@@ -231,7 +231,9 @@ enum SettingsContent {
         case .cinemaTrailersPicker:   return cinemaTrailersPicker
         case .skipIntervalPicker:     return skipIntervalPicker
         case .skipBackIntervalPicker: return skipBackIntervalPicker
-        case .heightSpeakersPicker:   return heightSpeakersPicker
+        case .heightSpeakersPicker:   return AudioSettings.layoutPicker
+        case .audioOutputPicker:      return AudioSettings.outputPicker
+        case .passthroughFormats:     return AudioSettings.formatRows
         case .dolbyVisionPicker:      return dolbyVisionPicker
         case .subtitleModePicker:     return subtitleModePicker
         case .autoplayLimitPicker:    return autoplayLimitPicker
@@ -396,21 +398,6 @@ enum SettingsContent {
         }
     }
 
-    /// "" is Off; the rest are the layouts the engine renders heights into.
-    private static var heightSpeakersPicker: [SettingsRowItem] {
-        ["", "5.1.2", "5.1.4", "7.1.2", "7.1.4", "9.1.6"].map { layout in
-            SettingsRowItem(id: "hs_\(layout.isEmpty ? "off" : layout)", verbatim: layout.isEmpty ? String(localized: "Off") : layout,
-                            kind: .selectable(isSelected: { heightSpeakers == layout }, value: { nil }, handler: { vc in
-                SettingsStore.setString(AetherPlayer.heightSpeakersKey, layout)
-                (vc as? SettingsPageViewController)?.onPop?()
-            }))
-        }
-    }
-
-    private static var heightSpeakers: String {
-        SettingsStore.string(AetherPlayer.heightSpeakersKey, default: "")
-    }
-
     /// Read at play time by the player (`StreamingQuality.setting`).
     private static func qualityPicker(home: Bool) -> [SettingsRowItem] {
         let key = home ? StreamingQuality.homeKey : StreamingQuality.awayKey
@@ -565,7 +552,7 @@ enum SettingsContent {
         let ownSubtitleRules = { !PlexSubtitles.follows }
         let subtitlesOn = { ownSubtitleRules() && SubtitleMode.current != .off }
         // Grouped under headers whose titles the rows then drop ("Intro" under AUTO-SKIP).
-        return [
+        var rows: [SettingsRowItem] = [
             .header("Audio & Subtitles"),
             SettingsRowItem(id: "audioLanguage", title: "Audio Language",
                             kind: .navigationValue(.audioLanguagePicker, value: {
@@ -595,6 +582,10 @@ enum SettingsContent {
                     if on { SpeechModelStore.shared.prepare() }
                     (vc as? SettingsPageViewController)?.reloadRows()
                 })),
+        ]
+        rows += AudioSettings.rows
+        rows += [
+            toggle("stereoWithSubwoofer", "Stereo with Subwoofer", key: StereoWithSubwoofer.key, default: false),
             .header("Start & Pause"),
             toggle("instantResume", "Instant Resume", key: "continueWatchingInstantResume", default: true),
             // The prompt only has anything to interrupt while a Continue
@@ -641,16 +632,20 @@ enum SettingsContent {
                             kind: .navigationValue(.creditsPicker, value: { CreditsBehavior.current().label })),
             SettingsRowItem(id: "beforeMovies", title: "Before Movies", kind: .navigation(.beforeMovies)),
             .header("Home Theater"),
-        ] + dolbyVisionRows + [
+        ]
+        rows += dolbyVisionRows
+        rows += [
             toggle("upscaleLowResolution", "Upscale SD and 720p", key: AetherPlayer.upscaleKey, default: false),
-            toggle("stereoWithSubwoofer", "Stereo with Subwoofer", key: StereoWithSubwoofer.key, default: false),
-        ] + selfBuiltHomeTheaterRows + [
+        ]
+        rows += selfBuiltHomeTheaterRows
+        rows += [
             .header("Filtering"),
             SettingsRowItem(id: "cat_contentFilter", title: "Content Filtering",
                             kind: .navigationValue(.contentFilter, value: {
                                 SettingsStore.bool(ContentFilterManager.Keys.enabled, default: false) ? String(localized: "On") : String(localized: "Off")
                             })),
         ]
+        return rows
     }
 
     /// Only where the TV takes Dolby Vision (#811).
@@ -660,7 +655,7 @@ enum SettingsContent {
                                 kind: .navigationValue(.dolbyVisionPicker, value: { DolbyVisionProfile7Mode.current().title }))]
     }
 
-    /// Nether: everything the engine offers, height channels and passthrough included.
+    /// Nether: everything the engine offers. The everyday sound settings are `AudioSettings`.
     private static var selfBuiltHomeTheaterRows: [SettingsRowItem] {
         [SettingsRowItem(id: "engineOptions", verbatim: "Engine Options", kind: .action(destructive: false, handler: { vc in
             EngineOptionsView.present(on: vc)
