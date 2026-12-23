@@ -656,14 +656,11 @@ enum SettingsContent {
                                 kind: .navigationValue(.dolbyVisionPicker, value: { DolbyVisionProfile7Mode.current().title }))]
     }
 
-    /// Rows for the self-built options (#609, Scripts/enthusiast-build.py); none in the App Store build.
+    /// Nether: everything the engine offers, height channels and passthrough included.
     private static var selfBuiltHomeTheaterRows: [SettingsRowItem] {
-        var rows: [SettingsRowItem] = []
-        if AetherPlayer.buildsHeightAudio {
-            rows.append(SettingsRowItem(id: "heightSpeakers", title: "Height Speakers",
-                                        kind: .navigationValue(.heightSpeakersPicker, value: { heightSpeakers.isEmpty ? String(localized: "Off") : heightSpeakers })))
-        }
-        return rows
+        [SettingsRowItem(id: "engineOptions", verbatim: "Engine Options", kind: .action(destructive: false, handler: { vc in
+            EngineOptionsView.present(on: vc)
+        }))]
     }
 
     private static var generatedSubtitlesValue: String {
@@ -1712,9 +1709,6 @@ enum SettingsContent {
         let version = "\(short) (\(build))"
         return [
             SettingsRowItem(id: "about_version", title: "Version", kind: .info(value: { version })),
-            SettingsRowItem(id: "leaveTip", title: "Leave a Tip", kind: .action(destructive: false, handler: { vc in
-                presentTipJar(on: vc)
-            })),
             SettingsRowItem(id: "changelog", title: "Changelog", kind: .action(destructive: false, handler: { vc in
                 presentChangelog(on: vc)
             })),
@@ -1756,7 +1750,7 @@ enum SettingsContent {
                     vc.present(popup, animated: true)
                 }
             }), isBusy: { DiagnosticsReport.isSending })
-        ]
+        ].filter { $0.id != "sendDiagnostics" } // Nether: that server is for the original app only.
     }
 
     /// Settings → Changelog shows the FULL release history (every entry in

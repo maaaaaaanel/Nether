@@ -13,7 +13,7 @@ struct IOSLicensesView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } header: {
-                Text("Rivulet")
+                Text(verbatim: "Nether")
             }
 
             Section("Open Source Software") {

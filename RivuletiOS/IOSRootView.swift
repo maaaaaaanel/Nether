@@ -23,7 +23,7 @@ struct IOSRootView: View {
     /// The tab last switched away from, and when.
     @State private var leftTab: (tab: String, at: Date)?
     /// The tab after Home: Discover, or the library picked in Account > Library.
-    @AppStorage(IOSSecondTab.key) private var secondTab = IOSSecondTab.discover
+    @AppStorage(IOSSecondTab.key) private var secondTab = IOSSecondTab.watchlist
     @AppStorage(IOSSecondTab.titleKey) private var secondTabStoredTitle = ""
     @AppStorage(IOSSecondTab.iconKey) private var secondTabStoredIcon = ""
     /// The Library tab's open library or list, reopened at the next launch.
@@ -402,7 +402,7 @@ struct IOSRootView: View {
     private var showsSecondTab: Bool { secondLibrary != nil || secondTabWaiting || showsDiscover }
 
     /// The Watchlist picked for the tab, with Plex signed in; signed out, Discover's rule hides the tab.
-    private var secondIsWatchlist: Bool { secondTab == IOSSecondTab.watchlist && plex.isSignedIn }
+    private var secondIsWatchlist: Bool { (secondTab == IOSSecondTab.watchlist || !Nether.offersDiscover) && plex.isSignedIn }
 
     private var secondTabTitle: String {
         if let library = secondLibrary { return browse.labels.title(library.title, providerID: library.providerID) }

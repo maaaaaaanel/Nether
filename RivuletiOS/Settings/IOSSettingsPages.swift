@@ -10,7 +10,7 @@ struct IOSLibrarySettingsView: View {
     @AppStorage(IOSLibrarySettingsView.showPlaylistsKey) private var showPlaylists = true
     /// The tvOS sidebar's key, so sync and a shared profile agree.
     @AppStorage("showFavoritesTab") private var showFavorites = false
-    @AppStorage(IOSSecondTab.key) private var secondTab = IOSSecondTab.discover
+    @AppStorage(IOSSecondTab.key) private var secondTab = IOSSecondTab.watchlist
     @AppStorage(IOSSecondTab.titleKey) private var secondTabTitle = ""
     @AppStorage(IOSSecondTab.iconKey) private var secondTabIcon = ""
 
@@ -36,7 +36,7 @@ struct IOSLibrarySettingsView: View {
         Form {
             Section {
                 Picker("Second Tab", selection: secondTabChoice) {
-                    Text("Discover").tag(IOSSecondTab.discover)
+                    if Nether.offersDiscover { Text("Discover").tag(IOSSecondTab.discover) }
                     Text("Watchlist").tag(IOSSecondTab.watchlist)
                     ForEach(tabLibraries, id: \.self) { library in
                         Text(verbatim: browse.labels.title(library.title, providerID: library.providerID))
@@ -48,7 +48,7 @@ struct IOSLibrarySettingsView: View {
                     }
                 }
             } footer: {
-                Text("The tab next to Home: Discover, your Watchlist, or any of your libraries.")
+                Text("The tab next to Home: your Watchlist or any of your libraries.")
             }
             Section {
                 Toggle("Playlists", isOn: $showPlaylists)
@@ -85,7 +85,7 @@ struct IOSPlaybackSettingsView: View {
     @AppStorage(StreamingQuality.awayKey) private var awayQuality = StreamingQuality.awayDefault
     @AppStorage(AetherPlayer.upscaleKey) private var upscales = false
     @AppStorage(StereoWithSubwoofer.key) private var stereoWithSubwoofer = false
-    @AppStorage(DolbyVisionProfile7Mode.key) private var dolbyVisionMode = DolbyVisionProfile7Mode.foldCurves
+    @AppStorage(DolbyVisionProfile7Mode.key) private var dolbyVisionMode = DolbyVisionProfile7Mode.dualLayer
     /// Bumped on every track-intent write: `TrackIntentStore` is not observable.
     @State private var trackRevision = 0
 
@@ -136,6 +136,12 @@ struct IOSPlaybackSettingsView: View {
             }
 
             Section {
+                NavigationLink("Engine Options") { EngineOptionsView() }
+            } footer: {
+                Text("Height channels, HDR, upscaling and every other option of the player engine.")
+            }
+
+            Section {
                 Toggle("Upscale SD and 720p", isOn: $upscales)
             } footer: {
                 Text("Sharpens video smaller than your screen with Apple's machine learning upscaler. Uses more power, and stops on its own if the device can't keep up. HDR and Dolby Vision play as before.")
@@ -144,10 +150,10 @@ struct IOSPlaybackSettingsView: View {
             if AetherPlayer.displaySupportsDolbyVision {
                 Section {
                     Picker("Dolby Vision", selection: $dolbyVisionMode) {
-                        ForEach(DolbyVisionProfile7Mode.choices(dualLayerBuilt: false), id: \.self) { Text($0.title).tag($0) }
+                        ForEach(DolbyVisionProfile7Mode.choices(dualLayerBuilt: AetherPlayer.buildsFEL), id: \.self) { Text($0.title).tag($0) }
                     }
                 } footer: {
-                    Text("FEL Curves adds the enhancement layer's brightness to Profile 7, Standard plays it as Profile 8.1, and HDR10 plays its HDR10 base layer.")
+                    Text("Dual Layer combines both layers of Profile 7. FEL Curves adds the enhancement layer's brightness to Profile 7, Standard plays it as Profile 8.1, and HDR10 plays its HDR10 base layer.")
                 }
             }
 

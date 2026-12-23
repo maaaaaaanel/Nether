@@ -113,3 +113,6 @@ Screenshots/AppStore/*
 # MCP server config — machine-specific, holds absolute local paths.
 .mcp.json
 .vscode/
+
+# Nether: the owner's bundle ID and signing team
+/Nether.local.json

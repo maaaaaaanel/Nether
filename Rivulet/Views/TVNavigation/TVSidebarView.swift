@@ -118,10 +118,10 @@ struct TVSidebarView: View {
             liveTVSources: liveTVDataStore.sources,
             combineLiveTV: combineLiveTVSources,
             // Both need a Plex account; a Jellyfin-only setup has neither (#478).
-            showDiscover: showDiscoverTab && authManager.hasCredentials,
+            showDiscover: Nether.offersDiscover && showDiscoverTab && authManager.hasCredentials,
             showWatchlist: showWatchlistTab && authManager.hasCredentials,
             showFavorites: showFavoritesTab && hasFavoritesServer,
-            showWatchTogether: showWatchTogetherTab,
+            showWatchTogether: Nether.offersWatchTogether && showWatchTogetherTab,
             order: librarySettings.libraryOrder,
             hiddenKeys: librarySettings.hiddenLibraryKeys,
             profileName: profileName,

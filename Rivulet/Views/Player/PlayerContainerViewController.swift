@@ -979,7 +979,7 @@ class PlayerContainerViewController: UIViewController {
                 }),
                 width: CardTrackListView.menuWidth, from: rail.filterButton)
         }
-        rail.setWatchTogetherAvailable(true)
+        rail.setWatchTogetherAvailable(Nether.offersWatchTogether)
         rail.onWatchTogether = { [weak self] in self?.presentWatchTogetherMenu() }
         WatchTogetherSession.shared.$code
             .receive(on: DispatchQueue.main)

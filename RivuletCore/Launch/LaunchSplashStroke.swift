@@ -3,32 +3,31 @@
 
 import CoreGraphics
 
-/// The line that draws the launch splash's R: one centre line along the ribbon of `LaunchRiver`,
-/// from the top stroke's left tip round the bowl, through the middle and out the tail, plus the strands
-/// that fan down-left once the line passes the middle.
-///
-/// The splash moves the line's head along it, and uncovers the art by `LaunchRiverArrivals.bin`: how far
-/// along the line each part of the R is reached. `tools/launch-splash` writes that map from this file,
-/// so a change here means running it again.
+/// The line that draws the launch splash's N along its middle: up, across, up.
+/// Written by `Scripts/nether/brand.py`, which also draws the art and its arrival map. An N has no strands
+/// that fan out like Rivulet's R, so `fan` only repeats the line's end.
 enum LaunchSplashStroke {
     /// The points are traced on the 772x658 art, top-left origin.
     static let artSize = CGSize(width: 772, height: 658)
 
     static let line: [CGPoint] = [
-        CGPoint(x: 135, y: 32), CGPoint(x: 330, y: 36), CGPoint(x: 515, y: 50), CGPoint(x: 592, y: 92),
-        CGPoint(x: 596, y: 142), CGPoint(x: 545, y: 182), CGPoint(x: 430, y: 210), CGPoint(x: 335, y: 245),
-        CGPoint(x: 290, y: 305), CGPoint(x: 295, y: 372), CGPoint(x: 340, y: 432), CGPoint(x: 425, y: 482),
-        CGPoint(x: 550, y: 532), CGPoint(x: 670, y: 572), CGPoint(x: 772, y: 602),
+        CGPoint(x: 157, y: 575), CGPoint(x: 157, y: 519), CGPoint(x: 157, y: 459), CGPoint(x: 157, y: 403),
+        CGPoint(x: 157, y: 343), CGPoint(x: 157, y: 287), CGPoint(x: 157, y: 227), CGPoint(x: 168, y: 171),
+        CGPoint(x: 222, y: 164), CGPoint(x: 267, y: 201), CGPoint(x: 305, y: 242), CGPoint(x: 346, y: 286),
+        CGPoint(x: 387, y: 330), CGPoint(x: 425, y: 371), CGPoint(x: 466, y: 415), CGPoint(x: 504, y: 456),
+        CGPoint(x: 549, y: 494), CGPoint(x: 603, y: 487), CGPoint(x: 615, y: 432), CGPoint(x: 615, y: 372),
+        CGPoint(x: 615, y: 316), CGPoint(x: 615, y: 256), CGPoint(x: 615, y: 200), CGPoint(x: 615, y: 140),
+        CGPoint(x: 615, y: 83),
     ]
     /// How wide the ribbon is along `line`, in art px, from the point each width starts at: the map
     /// gives each stretch the art within half its width.
-    static let widths: [(from: Int, width: CGFloat)] = [(0, 140), (3, 150), (7, 400), (10, 250)]
+    static let widths: [(from: Int, width: CGFloat)] = [(0, 98)]
     /// The down-left fan, reached once the line passes point `fanFrom`.
     static let fan: [CGPoint] = [
-        CGPoint(x: 300, y: 250), CGPoint(x: 210, y: 320), CGPoint(x: 130, y: 400), CGPoint(x: 50, y: 470),
+        CGPoint(x: 615, y: 140), CGPoint(x: 615, y: 83),
     ]
-    static let fanFrom = 7
-    static let fanWidth: CGFloat = 190
+    static let fanFrom = 23
+    static let fanWidth: CGFloat = 78
 
     /// A dense polyline with its length so far at each point, so a point along it is a plain distance.
     struct Polyline {

@@ -1014,13 +1014,15 @@ private struct IOSPlexPlayerScreen: View {
                 )
             }
         } trailing: {
-            Button { showsWatchTogether = true } label: {
-                Image(systemName: room.code == nil ? "person.2" : "person.2.fill")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 44, height: 44)
-                    .glassEffect(.regular.interactive(), in: .circle)
+            if Nether.offersWatchTogether {
+                Button { showsWatchTogether = true } label: {
+                    Image(systemName: room.code == nil ? "person.2" : "person.2.fill")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .glassEffect(.regular.interactive(), in: .circle)
+                }
+                .accessibilityLabel("Watch Together")
             }
-            .accessibilityLabel("Watch Together")
             if !session.chapters.isEmpty {
                 Button { showsChapters = true } label: {
                     Image(systemName: "list.bullet.rectangle")

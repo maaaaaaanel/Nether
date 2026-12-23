@@ -32,7 +32,7 @@ struct IOSAccountView: View {
                     serversSection
                 }
 
-                if plex.isSignedIn {
+                if Nether.offersWatchTogether, plex.isSignedIn {
                     IOSWatchTogetherJoinSection()
                 }
 
@@ -105,8 +105,6 @@ struct IOSAccountView: View {
                         Button("Year in Review") { yearInReview = latest }
                     }
                     NavigationLink("Licenses") { IOSLicensesView() }
-                    NavigationLink("Leave a Tip") { IOSTipJarView() }
-                    IOSSendDiagnosticsRow()
                 }
 
                 if plex.isSignedIn, !profiles.isRestrictedProfile {

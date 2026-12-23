@@ -12,6 +12,9 @@ nonisolated enum HeroSources {
 
     enum Source: String, CaseIterable, Sendable {
         case trending, continueWatching, recentlyAdded, watchlist, favoriteMovies, favoriteShows
+
+        /// Nether leaves trending out: it comes from TMDB (`Nether.offersDiscover`).
+        static let allCases: [Source] = [.continueWatching, .recentlyAdded, .watchlist, .favoriteMovies, .favoriteShows]
     }
 
     /// Posted after any change, the hero playlists' included.
@@ -23,9 +26,9 @@ nonisolated enum HeroSources {
     /// mixed: one list (`homeHeroContent`), or none (`showHomeHero` off).
     static var sources: Set<Source> {
         let defaults = UserDefaults.standard
-        if let saved = defaults.stringArray(forKey: key) { return Set(saved.compactMap(Source.init)) }
+        if let saved = defaults.stringArray(forKey: key) { return Set(saved.compactMap(Source.init)).subtracting([.trending]) }
         guard defaults.object(forKey: "showHomeHero") == nil || defaults.bool(forKey: "showHomeHero") else { return [] }
-        return [defaults.string(forKey: "homeHeroContent").flatMap(Source.init) ?? .trending]
+        return [defaults.string(forKey: "homeHeroContent").flatMap(Source.init) ?? .recentlyAdded]
     }
 
     static func isOn(_ source: Source) -> Bool { sources.contains(source) }
@@ -42,9 +45,9 @@ nonisolated enum HeroSources {
         write(current)
     }
 
-    /// Trending only, no playlists.
+    /// Recently added only, no playlists.
     static func reset() {
-        write([.trending])
+        write([.recentlyAdded])
         HomePlaylistPins.removeAll(in: .hero)
     }
 
