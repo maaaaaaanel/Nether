@@ -61,6 +61,10 @@ struct IOSPlexDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(removing: .title)
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+        // Nether: tracks can have been changed in another app meanwhile.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            Task { await load() }
+        }
         .task(id: browse.watchStateRevision) {
             guard loadedRevision != browse.watchStateRevision else { return }
             await load()
@@ -383,6 +387,8 @@ private struct IOSPlexDetailHeader: View {
             .font(.subheadline)
             .foregroundStyle(.white.opacity(0.8))
             .lineLimit(1)
+
+            if let source = detail?.primarySource { IOSDetailTags(tags: DetailTags(source), centered: !isWide) }
 
             actionRow.padding(.top, 6)
 

@@ -111,6 +111,8 @@ final class MediaDetailChromeView: UIView {
     private var episodeDescription: (prefix: String, body: String)?
     /// That episode's file, for a show or season's quality badges: the show itself has none.
     private var playTargetSource: MediaSource?
+    /// Nether: this title's file from a later read, for tracks changed while the page was open.
+    private var refreshedSource: MediaSource?
 
     /// Sizes the logo view to the image's aspect, since `.scaleAspectFit` centres the glyphs
     /// and would push them right of the metadata's leading edge.
@@ -379,6 +381,7 @@ final class MediaDetailChromeView: UIView {
         episodeDescription = nil
         playTargetSource = nil
         clearVersionState()
+        refreshedSource = nil
         if let prev = logoAspectConstraint {
             prev.isActive = false
             logoAspectConstraint = nil
@@ -426,6 +429,13 @@ final class MediaDetailChromeView: UIView {
         resolvePlayTarget(for: refreshed, token: loadToken)
     }
 
+    /// Nether: repaints the tags after a track was changed in the player or in another Plex app.
+    func refreshTags(from refreshed: MediaItemDetail) {
+        guard let item, item.ref == refreshed.item.ref, let source = refreshed.primarySource else { return }
+        refreshedSource = source
+        rebuildQualityRow(item: item, detail: detail)
+    }
+
     /// Set while `refreshWatchState` swaps the re-fetched item in, so the
     /// `item` `didSet` skips the full rebuild.
     private var isRefreshingWatchState = false
@@ -460,6 +470,7 @@ final class MediaDetailChromeView: UIView {
         episodeDescription = nil
         playTargetSource = nil
         clearVersionState()
+        refreshedSource = nil
 
         titleLogoImageView.image = nil
         titleFallbackLabel.text = nil
@@ -1079,9 +1090,11 @@ final class MediaDetailChromeView: UIView {
                                   alpha: Self.qualityRowAlpha).forEach(qualityRow.addArrangedSubview)
         }
 
-        for badge in (detail?.primarySource ?? playTargetSource)?.detailBadges ?? [] {
-            qualityRow.addArrangedSubview(Self.makeBadge(badge, alpha: Self.qualityRowAlpha,
-                                                         filled: MediaSource.filledBadges.contains(badge)))
+        // Nether: the tracks that will play, not only the file's best.
+        if let tags = (refreshedSource ?? detail?.primarySource ?? playTargetSource).map(DetailTags.init) {
+            for tag in tags.all {
+                qualityRow.addArrangedSubview(Self.makeBadge(tag, alpha: Self.qualityRowAlpha, filled: tags.picture.contains(tag)))
+            }
         }
         // With more than one server signed in, which copy this is matters.
         if let server = Self.serverName(for: item) {
