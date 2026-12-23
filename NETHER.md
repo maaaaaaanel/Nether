@@ -3,7 +3,9 @@
 A personal, noncommercial fork of [Rivulet](https://github.com/l984-451/Rivulet). Goal: full Dolby Vision FEL, every way
 of handling lossless and spatial audio including receiver passthrough, and settings for nearly all engine options.
 
-**Current milestone: 5 by sideloading. 1 to 3 are built for Apple TV; the iPhone and iPad app has not compiled yet.**
+**Current milestone: 5 by sideloading. 1 to 3 are built for all three devices.** On Apple TV the owner confirmed FEL, TrueHD
+Atmos and DTS:X height, and Plex's audio and subtitle choices. Passthrough played noise on the one setup tried. The iPhone
+and iPad app is being tested on a device.
 
 1. Rivulet imported, engine parts on, both apps compile in CI.
 2. Nether's own name, icon, bundle ID and signing. Drop what needs the original author's servers; keep iCloud sync and the
