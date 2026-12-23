@@ -1,0 +1,16 @@
+# Your signing team and bundle ID
+Config/Local.xcconfig
+
+# Keys and certificates never belong here
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+
+.DS_Store
+xcuserdata/
+.build/
+build/
+DerivedData/
+Packages/*/Package.resolved
+Packages/*/.swiftpm/

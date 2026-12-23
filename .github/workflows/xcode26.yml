@@ -1,0 +1,58 @@
+name: Xcode 26.3 build
+
+# Proves the project builds with the newest Xcode the 2018 MacBook can run. Manual, to save macOS minutes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xcode26-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+  BUILD_DIR: ${{ github.workspace }}/build
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Cache packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/packages
+          key: packages-${{ hashFiles('Packages/PlayerEngine/Package.swift', 'Nether.xcodeproj/**/Package.resolved') }}
+
+      - name: Resolve packages
+        id: resolve
+        run: Scripts/ci/xcode.sh resolve
+
+      - name: Apple TV, device
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
+        run: Scripts/ci/xcode.sh build "Nether TV" appletvos arm64
+
+      - name: iPhone and iPad, device
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
+        run: Scripts/ci/xcode.sh build "Nether" iphoneos arm64
+
+      # x86_64 is what an Intel Mac's Simulator runs.
+      - name: iPhone and iPad, Intel Simulator
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
+        run: Scripts/ci/xcode.sh build "Nether" iphonesimulator x86_64
+
+      - name: Apple TV preview, Intel Simulator
+        if: ${{ !cancelled() && steps.resolve.outcome == 'success' }}
+        run: Scripts/ci/xcode.sh build "Nether TV Preview" appletvsimulator x86_64
+
+      - name: Upload logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: logs-xcode26
+          path: build/logs
+          retention-days: 7

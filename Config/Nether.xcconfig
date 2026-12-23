@@ -1,0 +1,28 @@
+// Settings shared by every target. Xcode reads this file directly.
+//
+// Do not put your own team or bundle ID here. They go in Local.xcconfig, which git ignores.
+// Create it by running Scripts/setup-signing.sh, or by copying Local.xcconfig.example.
+
+// Placeholders for CI and for a checkout without Local.xcconfig.
+NETHER_BUNDLE_ID = com.example.nether
+DEVELOPMENT_TEAM =
+
+// YES: personal build, every feature.
+// NO: leaves out what would block an App Store release (see App/Shared/Engine/BuildFeatures.swift).
+NETHER_PERSONAL_FEATURES = YES
+
+#include? "Local.xcconfig"
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+SWIFT_VERSION = 6.0
+IPHONEOS_DEPLOYMENT_TARGET = 18.0
+TVOS_DEPLOYMENT_TARGET = 18.0
+
+CODE_SIGN_STYLE = Automatic
+
+NETHER_CONDITIONS_YES = NETHER_PERSONAL_FEATURES
+NETHER_CONDITIONS_NO =
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(NETHER_CONDITIONS_$(NETHER_PERSONAL_FEATURES))
+SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug] = $(inherited) DEBUG $(NETHER_CONDITIONS_$(NETHER_PERSONAL_FEATURES))

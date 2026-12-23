@@ -1,0 +1,77 @@
+name: TestFlight
+
+# DISABLED until the paid Apple Developer Program is joined. It only starts by hand, and even then the job
+# is skipped unless the repository variable NETHER_TESTFLIGHT_ENABLED is "true". It has never been run.
+#
+# Before enabling it (Settings > Secrets and variables > Actions):
+#   Variables: NETHER_TESTFLIGHT_ENABLED = true, NETHER_BUNDLE_ID
+#   Secrets:   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (the text of the .p8 file)
+on:
+  workflow_dispatch:
+    inputs:
+      personal_features:
+        description: NETHER_PERSONAL_FEATURES (use NO for anything public)
+        type: choice
+        options: ["YES", "NO"]
+        default: "YES"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: ${{ vars.NETHER_TESTFLIGHT_ENABLED == 'true' }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scheme: Nether
+            platform: iOS
+          - scheme: Nether TV
+            platform: tvOS
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Archive and upload
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUNDLE_ID: ${{ vars.NETHER_BUNDLE_ID }}
+          PERSONAL_FEATURES: ${{ inputs.personal_features }}
+          SCHEME: ${{ matrix.scheme }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/asc.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$key")
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+
+          printf 'DEVELOPMENT_TEAM = %s\nNETHER_BUNDLE_ID = %s\n' "$TEAM_ID" "$BUNDLE_ID" > Config/Local.xcconfig
+
+          xcodebuild archive -project Nether.xcodeproj -scheme "$SCHEME" \
+            -destination "generic/platform=$PLATFORM" -archivePath "$RUNNER_TEMP/Nether.xcarchive" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" NETHER_PERSONAL_FEATURES="$PERSONAL_FEATURES" \
+            "${auth[@]}"
+
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Nether.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
