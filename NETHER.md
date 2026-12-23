@@ -21,8 +21,9 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 - The repository is public: no personal details, addresses or server names in code, docs, logs or screenshots.
 - Never publish built apps, in releases or artifacts. Two private places may keep one for sideloading: the owner's
   Codemagic account (`Apple TV to install`) and the private repository `nether-builds`, which must never become public.
-  No public links. Mac minutes count tenfold there, so start its builds only for an app the owner will install. The dual-layer Dolby Vision code is covered by Dolby patents
-  according to the engine's docs, and this app is for the owner's devices only.
+  No public links. Its Mac minutes are limited and count tenfold: about 200 a month, 10 or so per build. Compile in the
+  public repository first, and start a private build only for an app the owner will install. The dual-layer Dolby Vision
+  code is covered by Dolby patents according to the engine's docs, and this app is for the owner's devices only.
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets. Tokens go in the Keychain, never in logs.
 - Signing team and bundle ID live in the git-ignored `Nether.local.json` or in GitHub Secrets, never in the project file.
 - Direct play by default.
@@ -45,7 +46,8 @@ of handling lossless and spatial audio including receiver passthrough, and setti
   Always a merge commit: squashing or rebasing would lose the shared history and make every later update conflict.
 - Keep our code in new files where possible and touch Rivulet's files lightly.
 - Deleted here on purpose, keep them deleted when merging: the author's Claude, pin guard and build workflows (one of
-  them uploads the built app), Dependabot, issue templates, the sponsor button, store screenshots and branding.
+  them uploads the built app), Dependabot, issue templates, the sponsor button, store screenshots and branding, `Docs/superpowers`, `Docs/handoff`,
+  `ci_scripts`, `tools/screenshots`, and in `Scripts` the store and self-build files.
 - Never open issues or pull requests on Rivulet without the owner asking.
 
 ## Engine
