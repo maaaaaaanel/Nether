@@ -1032,7 +1032,7 @@ private struct IOSPlexPlayerScreen: View {
                 details: { showsDetails = true },
                 pictureInPicture: controller.startPictureInPicture,
                 toggleMute: { player.setMuted(!player.isMuted) },
-                setFillsScreen: { player.fillsScreen = $0 },
+                setFillsScreen: player.pinchZoom,
                 retry: session.retry,
                 swipeDown: controller.dismissGesture
             )

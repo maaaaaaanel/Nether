@@ -152,6 +152,11 @@ final class AetherPlayer: ObservableObject {
     @Published var fillsScreen = false {
         didSet { engine.videoGravity = fillsScreen ? .resizeAspectFill : .resizeAspect }
     }
+    /// Nether: see `pinchZoom`.
+    private var pictureArea: PictureArea?
+    private var barSearch: Task<Void, Never>?
+    private var cropsPicture = false
+    private weak var renderSurface: AetherPlayerView?
     /// What an AVPictureInPictureController presents for the current session.
     @Published private(set) var pictureInPictureSource: AVPictureInPictureController.ContentSource?
 
@@ -686,6 +691,7 @@ final class AetherPlayer: ObservableObject {
             if userIntendsToPlay, rate != 1 { engine.setRate(rate) }
             if engine.sourceDVProfile == 7 { probeEnhancementLayer(url: url, headers: headers) }
             seedVideoSize()
+            findBars()
         } catch {
             failLoad(error)
             throw error
@@ -714,6 +720,7 @@ final class AetherPlayer: ObservableObject {
 
     private func beginLoad(keepingTransport: Bool = false) {
         dropFrameExtractor()
+        forgetBars()
         state = .loading
         canRetry = true
         videoSize = .zero
@@ -953,6 +960,7 @@ final class AetherPlayer: ObservableObject {
         rate = 1
         engine.pictureInPictureActive = false
         dropFrameExtractor()
+        forgetBars()
         engine.stop()
         state = .idle
     }
@@ -1079,6 +1087,63 @@ final class AetherPlayer: ObservableObject {
         if let extractor = frameExtractor { Task { await extractor.shutdown() } }
     }
 
+    // MARK: - Black bars in the picture (Nether)
+
+    /// Whether a pinch zooms past black bars that are part of the video, such as a 1.43 film in a 16:9 file.
+    static let zoomsPastBarsKey = "nether.zoomsPastBars"
+    private static var zoomsPastBars: Bool { UserDefaults.standard.bool(forKey: zoomsPastBarsKey) }
+
+    /// Pinching out fills the screen and pinching in shows the whole frame. With the setting on and bars found, the
+    /// first pinch out shows the picture as large as it goes uncropped, and a second one fills the screen with it.
+    func pinchZoom(_ zoomsIn: Bool) {
+        cropsPicture = zoomsIn && fillsScreen
+        if fillsScreen != zoomsIn { fillsScreen = zoomsIn }
+        applyBarZoom()
+    }
+
+    private func applyBarZoom() {
+        guard fillsScreen, let area = pictureArea, !area.isFullFrame else {
+            engine.setFillPictureArea(nil, animated: true)
+            return
+        }
+        // Fitting changes nothing where the picture already touches the screen's edges, as a letterboxed film does on
+        // an iPad: the first pinch then fills.
+        let fits = !cropsPicture && renderSurface.map {
+            PictureFillGeometry.changesPicture(presentationSize: videoSize, area: area.rect, bounds: $0.bounds.size, scaling: .fit)
+        } ?? false
+        engine.setFillPictureArea(area.rect, scaling: fits ? .fit : .cover, animated: true)
+    }
+
+    /// Looks for the bars in stills from across the file, then ahead of the playhead, where the area can only grow.
+    /// The stills wait while playback is short of data. It has its own reader, so scrubbing keeps its previews.
+    private func findBars() {
+        guard Self.zoomsPastBars, engine.duration > 0, videoSize.width > 0, videoSize.height > 0,
+              let frames = engine.makeFrameExtractor() else { return }
+        let scanner = PictureAreaScanner(source: frames, duration: engine.duration,
+                                         displayAspect: videoSize.width / videoSize.height)
+        barSearch = Task { [weak self] in
+            var found = await scanner.firstPass()
+            while !Task.isCancelled {
+                if let found {
+                    self?.pictureArea = found
+                    if self?.fillsScreen == true { self?.applyBarZoom() }
+                    if found.isFullFrame { break }
+                }
+                try? await Task.sleep(for: .seconds(5))
+                guard !Task.isCancelled, let playhead = self?.engine.currentTime else { break }
+                found = await scanner.advance(playhead: playhead)
+            }
+            await frames.shutdown()
+        }
+    }
+
+    private func forgetBars() {
+        barSearch?.cancel()
+        barSearch = nil
+        pictureArea = nil
+        engine.setFillPictureArea(nil)
+    }
+
     // MARK: - Render surface and Picture in Picture
 
     /// A render surface typed as a plain view, so hosts never name the engine's view.
@@ -1090,6 +1155,7 @@ final class AetherPlayer: ObservableObject {
 
     func bind(surface: UIView) {
         guard let view = surface as? AetherPlayerView else { return }
+        renderSurface = view
         engine.bind(view: view)
     }
 
