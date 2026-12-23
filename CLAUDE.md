@@ -36,7 +36,7 @@ A native Plex client for Apple TV, iPad and iPhone. Swift 6, SwiftUI, playback b
 - Read AetherEngine's README and docs (`installation`, `api`, `formats`, `dolby-vision-fel`, `licensing`) at the pinned
   tag before writing player code. Do not guess its API.
 - Design: should feel like Apple's own TV app. System components, SF Symbols, system fonts, standard focus. Original
-  artwork and naming; no Apple or Plex logos.
+  artwork and naming; no Apple or Plex logos. iPad: sidebar in landscape, hidden behind its button when upright.
 - The owner is new to Xcode: give exact steps for anything done there.
 - TestFlight workflow stays manual-only and disabled until the owner says otherwise.
 
