@@ -452,6 +452,7 @@ final class AetherPlayer: ObservableObject {
     static let upscaleKey = "upscaleLowResolution"
 
     /// Whether this display takes Dolby Vision; the Dolby Vision setting shows only then.
+    static let buildsFEL = AetherEngine.OptionalComponent.dualLayerDolbyVision.isBuiltIn
     static var displaySupportsDolbyVision: Bool { AetherEngine.displayCapabilities.supportsDolbyVision }
 
     /// Stereo with Subwoofer (#614): a stereo fold that keeps the LFE.
@@ -512,6 +513,7 @@ final class AetherPlayer: ObservableObject {
                 options.liveJoinsAtPlaylistStart = true
                 options.dvrWindowSeconds = 4 * 3600
             }
+            EngineOptions.apply(to: &options)
             return options
         }
 
@@ -666,13 +668,15 @@ final class AetherPlayer: ObservableObject {
         options.upscalesLowResolutionVideo = UserDefaults.standard.bool(forKey: Self.upscaleKey)
         // Settings > Playback > Dolby Vision (#811).
         let dvMode = DolbyVisionProfile7Mode.current()
-        let dv = dvMode.hostValues(dualLayerBuilt: false)
-        appliedDolbyVisionMode = dvMode == .dualLayer ? .foldCurves : dvMode
+        let dv = dvMode.hostValues(dualLayerBuilt: Self.buildsFEL)
+        appliedDolbyVisionMode = dvMode == .dualLayer && !Self.buildsFEL ? .foldCurves : dvMode
         dolbyVisionEnhancementLayer = nil
         enhancementLayerURL = url
         options.foldsDolbyVisionFEL = dv.foldsCurves
+        options.preferDualLayerDolbyVision = dv.dualLayer && Self.displaySupportsDolbyVision
         options.dolbyVisionHandling = dv.baseLayerOnly ? .baseLayerOnlyForProfile7 : .automatic
 
+        EngineOptions.apply(to: &options)
         do {
             // Opens on the host's audio pick. Switching once the engine lists its tracks rebuilds
             // the load before its display handshake ends, and the rebuild serves Dolby Vision as

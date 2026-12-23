@@ -59,6 +59,9 @@ enum PlaybackAudioSessionConfigurator {
         let session = AVAudioSession.sharedInstance()
         let now = CFAbsoluteTimeGetCurrent()
 
+        // Nether: with passthrough on, the engine owns the session's mode and rate once it is up.
+        if EngineOptions.passesAudioThrough, lastActivationTimestamp > 0 { return }
+
         // Skip setCategory/setActive when already configured: re-applying setCategory on a
         // running session renegotiates HDMI and breaks bitstream passthrough mid-stream.
         let alreadyConfigured = session.category == .playback

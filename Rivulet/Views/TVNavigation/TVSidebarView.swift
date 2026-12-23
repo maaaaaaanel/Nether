@@ -121,7 +121,7 @@ struct TVSidebarView: View {
             showDiscover: showDiscoverTab && authManager.hasCredentials,
             showWatchlist: showWatchlistTab && authManager.hasCredentials,
             showFavorites: showFavoritesTab && hasFavoritesServer,
-            showWatchTogether: showWatchTogetherTab,
+            showWatchTogether: Nether.offersWatchTogether && showWatchTogetherTab,
             order: librarySettings.libraryOrder,
             hiddenKeys: librarySettings.hiddenLibraryKeys,
             profileName: profileName,

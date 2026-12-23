@@ -13,7 +13,8 @@ import Foundation
 nonisolated enum TMDBConfig {
     /// Proxy base URL (Cloudflare Worker) that forwards TMDB requests with caching.
     /// The custom domain, not workers.dev: only this host has the per-IP rate limit.
-    static let proxyBaseURL = URL(string: "https://tmdb.gurleystudios.com")!
+    /// Nether: `.invalid` never resolves. That service is for the original app only; use a key of your own (`TMDBCredential`).
+    static let proxyBaseURL = URL(string: "https://tmdb.invalid")!
 
     /// TMDB's own v3 API, used instead of the proxy by a self-build with its own key (`TMDBCredential`).
     static let apiBaseURL = URL(string: "https://api.themoviedb.org/3")!

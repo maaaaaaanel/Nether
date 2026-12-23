@@ -55,8 +55,9 @@ enum DolbyVisionProfile7Mode: String, CaseIterable {
     /// The saved choice. The first read after the old FEL toggle moves a stored On to Dual Layer
     /// and removes the toggle (Off was the engine default anyway).
     static func current(defaults: UserDefaults = .standard) -> DolbyVisionProfile7Mode {
+        // Nether: both layers unless you choose otherwise. Without the engine part it plays as `.foldCurves`.
         if let raw = defaults.string(forKey: key), let mode = DolbyVisionProfile7Mode(rawValue: raw) { return mode }
-        guard let legacy = defaults.object(forKey: legacyFELKey) as? Bool else { return .foldCurves }
+        guard let legacy = defaults.object(forKey: legacyFELKey) as? Bool else { return .dualLayer }
         defaults.removeObject(forKey: legacyFELKey)
         guard legacy else { return .foldCurves }
         defaults.set(DolbyVisionProfile7Mode.dualLayer.rawValue, forKey: key)

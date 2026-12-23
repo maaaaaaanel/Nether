@@ -5,7 +5,6 @@ import pathlib
 import re
 import sys
 
-ENGINE = "7.85.0"
 TRAITS = {"DualLayerDolbyVision", "TrueHDObjectAudio", "DTSXObjectAudio"}
 WORKFLOWS = {"nether.yml", "swiftlint.yml"}
 
@@ -16,8 +15,12 @@ project = (root / "Rivulet.xcodeproj/project.pbxproj").read_text()
 reference = re.search(r'XCRemoteSwiftPackageReference "AetherEngine" \*/ = \{\n(.*?)\n\t\t\};', project, re.S)
 if not reference:
     sys.exit("The project has no AetherEngine reference")
-if f"version = {ENGINE};" not in reference[1]:
-    problems.append(f"the project does not pin AetherEngine {ENGINE}")
+pin = re.search(r"kind = exactVersion;\s*version = ([\d.]+);", reference[1])
+if not pin:
+    sys.exit("The project does not pin an exact AetherEngine version")
+ENGINE = pin[1]
+if tuple(map(int, ENGINE.split("."))) < (7, 85, 0):
+    problems.append(f"AetherEngine went back to {ENGINE}; receiver passthrough needs 7.85.0 or newer")
 missing = TRAITS - set(re.findall(r"^\t\t\t\t(\w+),$", reference[1], re.M))
 if missing:
     problems.append(f"engine traits missing: {', '.join(sorted(missing))}")

@@ -970,6 +970,7 @@ final class AetherPlayer: PlayerProtocol {
                 options.liveJoinStartsImmediately = false
                 options.autoplay = false
             }
+            EngineOptions.apply(to: &options)
             return options
         }
 
@@ -1302,6 +1303,7 @@ final class AetherPlayer: PlayerProtocol {
         // failure, which the error itself does not carry (RIVULET-70).
         Self.engineLogTail = EngineLogTail()
         Self.installEngineLogHandler()
+        EngineOptions.apply(to: &options)
         do {
             // Opens on the host's audio pick. Switching once the engine lists its tracks rebuilds
             // the load before its display handshake ends, and the rebuild serves Dolby Vision as

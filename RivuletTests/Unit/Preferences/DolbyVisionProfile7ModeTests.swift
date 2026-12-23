@@ -12,8 +12,8 @@ final class DolbyVisionProfile7ModeTests: XCTestCase {
         defaults.removePersistentDomain(forName: "DolbyVisionProfile7ModeTests")
     }
 
-    func testDefaultIsFoldCurves() {
-        XCTAssertEqual(DolbyVisionProfile7Mode.current(defaults: defaults), .foldCurves)
+    func testDefaultIsDualLayer() {
+        XCTAssertEqual(DolbyVisionProfile7Mode.current(defaults: defaults), .dualLayer)
         XCTAssertNil(defaults.string(forKey: DolbyVisionProfile7Mode.key))
     }
 
@@ -27,7 +27,7 @@ final class DolbyVisionProfile7ModeTests: XCTestCase {
 
     func testUnknownStoredValueFallsBackToDefault() {
         defaults.set("bogus", forKey: DolbyVisionProfile7Mode.key)
-        XCTAssertEqual(DolbyVisionProfile7Mode.current(defaults: defaults), .foldCurves)
+        XCTAssertEqual(DolbyVisionProfile7Mode.current(defaults: defaults), .dualLayer)
     }
 
     func testHostValues() {

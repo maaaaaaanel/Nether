@@ -3,7 +3,7 @@
 A personal, noncommercial fork of [Rivulet](https://github.com/l984-451/Rivulet). Goal: full Dolby Vision FEL, every way
 of handling lossless and spatial audio including receiver passthrough, and settings for nearly all engine options.
 
-**Current milestone: 1.**
+**Current milestone: 1, with 2 and 3 written and waiting for their first build.**
 
 1. Rivulet imported, engine parts on, both apps compile in CI.
 2. Nether's own name, icon, bundle ID and signing. Remove what needs the original author's account or servers: iCloud,
@@ -21,7 +21,7 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 - Never publish built apps, in releases or artifacts. The dual-layer Dolby Vision code is covered by Dolby patents
   according to the engine's docs, and this app is for the owner's devices only.
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets. Tokens go in the Keychain, never in logs.
-- Signing team and bundle ID belong in a git-ignored file, never in the project file (milestone 2).
+- Signing team and bundle ID live in the git-ignored `Nether.local.json` or in GitHub Secrets, never in the project file.
 - Direct play by default.
 - Read AetherEngine's docs (`api`, `formats`, `dolby-vision-fel`, `licensing`) at the pinned tag before using an option.
 - Every engine setting gets a short explanation. Explain conflicts in the interface. Passthrough is marked experimental.
@@ -45,12 +45,36 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 
 ## Engine
 
-- Pinned to 7.85.0 (Rivulet uses 7.83.0), because `audioBitstreamPassthroughCodecs` is newer than 7.83.0. Traits are set
-  in `project.pbxproj`. `Scripts/nether/check_fork.py` checks both.
-- Full FEL and height audio are only connected on Apple TV in Rivulet. Passthrough is not connected at all.
+- Pinned to an exact version, 7.85.0 or newer (`audioBitstreamPassthroughCodecs` needs it). Traits are set in
+  `project.pbxproj`. `Scripts/nether/check_fork.py` checks both.
 - Needs Xcode 27. The owner's Mac cannot run it, so CI is the only build.
+- `RivuletCore/Nether/EngineOptions.swift` is the list of options on the Engine Options screen. Each player calls
+  `EngineOptions.apply` right before a load, so a choice there wins over what Rivulet set. "Automatic" changes nothing.
+- `Scripts/nether/engine_options.json` accounts for every option the engine has: `screen`, `app: who sets it` or
+  `skip: why`. CI fails when one is missing.
+- While passthrough is on, nothing may touch the audio session during playback (`PlaybackAudioSessionConfigurator`).
+
+### Updating the engine
+
+When the owner asks for the newest engine:
+
+1. `python3 Scripts/nether/engine.py update` moves the pin, `Package.resolved` and the licence entry, and prints what is
+   new, gone or changed.
+2. Read the engine's release notes and docs for each new option. Add it to `EngineOptions.swift` with a short, plain
+   explanation and to `engine_options.json`, or say there why not. Add conflicts to `EngineOptions.conflicts()`.
+3. For a `PACKAGE` line, update that package in `Package.resolved` and its version in `OpenSourceLicenses.swift`.
+4. `engine.py check` and `check_fork.py` must pass, then CI. Tell the owner what is new and what to try on a device.
+
+## Identity
+
+- Rivulet's files keep Rivulet's name in git. `Scripts/nether/apply.py` turns a throwaway checkout into Nether for a build:
+  name, bundle ID, team, no special capabilities, no extensions, wording. Never commit its result.
+- `Scripts/nether/brand.py` draws all artwork. Change it there, not in the images.
+- Off here on purpose: iCloud sync, tips, crash reports, diagnostics upload, trivia, ratings and scores from the author's
+  servers, Top Shelf, CarPlay, and Watch Together (its relays gave permission to Rivulet only). Discover needs a TMDB key
+  of the owner's own.
 
 ## CI
 
-`nether.yml`: the fork check on Linux, then the Apple TV and iPhone/iPad apps, unsigned Release builds for devices, with
-proof from the built app that the engine parts are in. `swiftlint.yml` is Rivulet's.
+`nether.yml`: the fork and engine option checks on Linux, then `apply.py` and the Apple TV and iPhone/iPad apps, unsigned
+Release builds for devices, with proof from the built app that the engine parts are in. `swiftlint.yml` is Rivulet's.

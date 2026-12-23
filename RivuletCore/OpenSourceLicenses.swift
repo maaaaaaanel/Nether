@@ -35,7 +35,7 @@ enum OpenSourceLicenses {
     /// Where the corresponding FFmpeg source and the scripts/configure flags used to build the
     /// bundled frameworks can be obtained — required to satisfy the LGPL. FFmpegBuild hosts the
     /// build script (build.sh) with the exact flags and the pinned upstream source revisions
-    /// (FFmpeg n8.1.3, dav1d 1.5.4).
+    /// (FFmpeg n9.1, dav1d 1.5.5).
     static let ffmpegSourceURL = "https://github.com/superuser404notfound/FFmpegBuild"
 
     /// Where the corresponding AetherEngine source for the version linked by this app can be
@@ -45,6 +45,11 @@ enum OpenSourceLicenses {
 
     /// Shown at the top of the Licenses & Legal screen.
     static let appLicense = """
+    Nether is a modified version of Rivulet, made for personal, noncommercial use. It is not affiliated with \
+    or endorsed by Rivulet's author. Source: https://github.com/maaaaaaanel/Nether
+
+    Required Notice: Copyright (C) 2025-2026 Bain Gurley
+
     Rivulet is distributed under the PolyForm Noncommercial License 1.0.0, which permits \
     use for noncommercial purposes. The complete license text is included with the source \
     distribution.
@@ -60,7 +65,7 @@ enum OpenSourceLicenses {
         [
             Entry(
                 name: "AetherEngine",
-                summary: "Video playback engine — the default player for on-demand titles. Dynamically linked and used under the GNU Lesser General Public License, version 3, with an Apple Store / DRM Exception. Copyright © 2026 Vincent Herbst. The complete corresponding source for the exact version linked by this app (tag 7.83.0, commit d32ebee) is available at \(aetherSourceURL).",
+                summary: "Video playback engine — the default player for on-demand titles. Dynamically linked and used under the GNU Lesser General Public License, version 3, with an Apple Store / DRM Exception. Copyright © 2026 Vincent Herbst. The complete corresponding source for the exact version linked by this app (tag 7.85.0, commit 7e0235f) is available at \(aetherSourceURL).",
                 licenseText: aetherLGPLv3
             ),
             Entry(
@@ -70,12 +75,12 @@ enum OpenSourceLicenses {
             ),
             Entry(
                 name: "FFmpeg",
-                summary: "Used for demuxing, decoding, and remuxing. FFmpeg 8.1.3, dynamically linked (via the FFmpegBuild package) and used under the GNU Lesser General Public License, version 2.1 or later, built without GPL or nonfree components. Copyright © the FFmpeg developers. The build scripts, the exact configure flags used, the pinned source revisions, and the patches applied to the FFmpeg source are all at \(ffmpegSourceURL); the corresponding upstream FFmpeg source is at https://github.com/FFmpeg/FFmpeg (tag n8.1.3).",
+                summary: "Used for demuxing, decoding, and remuxing. FFmpeg 9.1, dynamically linked (via the FFmpegBuild package) and used under the GNU Lesser General Public License, version 2.1 or later, built without GPL or nonfree components. Copyright © the FFmpeg developers. The build scripts, the exact configure flags used, the pinned source revisions, and the patches applied to the FFmpeg source are all at \(ffmpegSourceURL); the corresponding upstream FFmpeg source is at https://github.com/FFmpeg/FFmpeg (tag n9.1).",
                 licenseText: ffmpegLGPL
             ),
             Entry(
                 name: "dav1d",
-                summary: "AV1 video decoder bundled with the FFmpeg build (dav1d 1.5.4). Used under the BSD 2-Clause License. Copyright © 2018-2019, VideoLAN and dav1d authors. Source: https://code.videolan.org/videolan/dav1d (tag 1.5.4).",
+                summary: "AV1 video decoder bundled with the FFmpeg build (dav1d 1.5.5). Used under the BSD 2-Clause License. Copyright © 2018-2019, VideoLAN and dav1d authors. Source: https://code.videolan.org/videolan/dav1d (tag 1.5.5).",
                 licenseText: dav1dBSD2
             ),
             Entry(
@@ -143,17 +148,17 @@ enum OpenSourceLicenses {
                 summary: "Used for crash and error diagnostics. Used under the MIT License.",
                 licenseText: sentryMIT
             ),
-        ] + heightAudioEntries
+        ] + heightAudioEntries + [anime4K]
     }
 
-    /// Set by the host when its engine links LibTrueHD (a self-built height audio app, #609).
-    nonisolated(unsafe) static var linksLibTrueHD = false
+    /// Nether always links it. Set by the host when its engine links LibTrueHD (a self-built height audio app, #609).
+    nonisolated(unsafe) static var linksLibTrueHD = true
 
     private static var heightAudioEntries: [Entry] {
         guard linksLibTrueHD else { return [] }
         return [Entry(
             name: "LibTrueHD",
-            summary: "Used to keep the height channels of Dolby TrueHD Atmos soundtracks. LibTrueHD 3.2.0, used under the MIT License. It includes the truehd and oamd crates from the truehdd project (https://github.com/truehdd/truehdd), Copyright © Rainbaby and the truehdd contributors, used under the Apache License, Version 2.0. Source: https://github.com/superuser404notfound/LibTrueHD (tag 3.2.0).",
+            summary: "Used to keep the height channels of Dolby TrueHD Atmos soundtracks. LibTrueHD 3.2.1, used under the MIT License. It includes the truehd and oamd crates from the truehdd project (https://github.com/truehdd/truehdd), Copyright © Rainbaby and the truehdd contributors, used under the Apache License, Version 2.0. Source: https://github.com/superuser404notfound/LibTrueHD (tag 3.2.1).",
             licenseText: libTrueHDLicenses
         )]
     }
