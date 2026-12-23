@@ -14,6 +14,8 @@ and iPad app is being tested on a device.
 4. TestFlight, private to the owner. Tell the owner when to join the Developer Program: not before a build compiles.
 5. Test FEL, HDR, TrueHD Atmos and DTS:X on the owner's devices and fix what fails.
 
+How to do the usual jobs, what has been decided and what is still open: [HANDOVER.md](HANDOVER.md).
+
 ## Rules
 
 - Priority: full FEL on Apple TV, with Rivulet's interface. iPhone and iPad matter too, but never hold up Apple TV work.
@@ -27,6 +29,8 @@ and iPad app is being tested on a device.
   No public links. Its Mac minutes are limited and count tenfold: about 200 a month, 10 or so per build. Compile in the
   public repository first, and start a private build only for an app the owner will install. The dual-layer Dolby Vision
   code is covered by Dolby patents according to the engine's docs, and this app is for the owner's devices only.
+- Ask the owner before every build in `nether-builds`, and wait for a yes.
+- Keep `HANDOVER.md` current in the same pull request as the change: decisions, what a device has confirmed, open points.
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets. Tokens go in the Keychain, never in logs.
 - Signing team and bundle ID live in the git-ignored `Nether.local.json` or in GitHub Secrets, never in the project file.
 - Direct play by default.

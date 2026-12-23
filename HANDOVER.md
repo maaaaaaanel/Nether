@@ -1,0 +1,179 @@
+# Handover
+
+For whoever continues Nether: a person, or an AI of any kind. [NETHER.md](NETHER.md) has the rules; this explains the rest.
+Keep both current: a pull request that changes how something works, settles a question or closes an open point updates them.
+
+## The project in one minute
+
+- [Rivulet](https://github.com/l984-451/Rivulet) is a Plex app for Apple TV, iPad and iPhone, written in Swift.
+- [AetherEngine](https://github.com/superuser404notfound/AetherEngine) is the video engine inside it, a separate package.
+- Nether is Rivulet with the engine's optional parts switched on (full Dolby Vision FEL, TrueHD Atmos and DTS:X height), nearly
+  all engine options in settings, and changes the owner asked for. Only the owner uses it. It is never published.
+- The Apple TV comes first. The Mac app in `RivuletMac/` is Rivulet's: Nether neither builds nor maintains it.
+
+## Where things are
+
+| Place | What |
+|---|---|
+| `RivuletCore/` | Code all apps share. No `#if os(...)` allowed |
+| `Rivulet/` | The Apple TV app, UIKit |
+| `RivuletiOS/` | The iPad and iPhone app, SwiftUI |
+| `RivuletCore/Nether/`, `Rivulet/Nether/` | Nether's own code |
+| `Scripts/nether/` | Turning the code into Nether, checks, artwork, builds |
+| `.github/workflows/nether.yml` | The build for every pull request |
+
+Files join their app by the folder they are in; the Xcode project needs no edit. Most edits to Rivulet's Swift files carry a
+`Nether:` comment. To see them all, and then every difference:
+
+```bash
+git grep -n "Nether:" -- '*.swift'
+```
+
+```bash
+git diff $(git merge-base HEAD upstream/main) HEAD -- '*.swift'
+```
+
+## Accounts and access
+
+No key, token or certificate is in the repository. Someone taking over needs:
+
+- **GitHub:** this public repository, and the private `nether-builds`. A new owner makes a private repository of their own with
+  the same two small workflows: check out Nether, run `Scripts/nether/build.sh tvos package` (or `ios`), keep the file as an
+  artifact. It must stay private.
+- **An Apple Account** to sign the app. A free one works for sideloading, with the limits below. TestFlight, iCloud sync and
+  the Top Shelf need the paid Developer Program.
+- **Codemagic**, only as a backup for builds. Nothing depends on it.
+
+The name, bundle ID and team come from `Nether.local.json` or environment variables; see `Nether.example.json`.
+
+## The usual jobs
+
+### Change something
+
+1. Branch from `main`. Look in `CLAUDE.md` for the screen you are changing: many odd-looking things there are deliberate.
+2. Make the change for Apple TV, iPad and iPhone unless it can only exist on one. Shared logic goes in `RivuletCore/`.
+3. Add a line to `RivuletCore/Nether/NetherChangelog.swift` if the owner can notice it.
+4. Run what works anywhere:
+
+   ```bash
+   python3 Scripts/nether/check_fork.py
+   ```
+
+   ```bash
+   python3 Scripts/nether/engine.py check
+   ```
+
+   With a Swift toolchain on Linux, `swiftc -parse <files>` finds typing mistakes. It does not find wrong types or names.
+5. Open a draft pull request, collect everything asked for in it, then mark it ready. That starts the Mac builds.
+6. Merge when both apps are green, with a merge commit.
+
+### Read a build
+
+- The Mac runners are often taken. GitHub cancels a job that waited about 15 minutes. Run that job again; it is not a fault.
+- The Apple TV build takes 20 to 25 minutes, iPad and iPhone 14 to 18.
+- A failed build lists its errors at the end of the Build step, all of them at once.
+- The last step proves from the finished app that the engine parts are in it.
+- **Not covered:** the unit tests in `RivuletTests/` are neither compiled nor run by any build here. They need Xcode on a Mac.
+
+### Put it on a device
+
+1. Ask the owner first, every time: Mac minutes in the private repository are limited.
+2. In `nether-builds`: Actions > Apple TV, or iPhone and iPad > Run workflow, with the branch or tag of Nether.
+3. Download the file from the bottom of the finished run and unzip it to get the `.ipa`.
+4. Apple TV: install it with ATVLoadly, after pairing it with the TV under Settings > Remotes and Devices > Remote App and
+   Devices. iPad and iPhone: use Sideloadly on a computer, then allow Developer Mode and trust the account on the device.
+5. With a free Apple Account the app stops opening after 7 days until it is installed again. ATVLoadly and Sideloadly can
+   renew it. Installing over the old app keeps its settings.
+
+Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, nor iCloud sync with a free account.
+
+### Take in a new Rivulet version
+
+1. The first time in a new clone: `git remote add upstream https://github.com/l984-451/Rivulet.git`
+2. ```bash
+   git fetch upstream main && git merge upstream/main
+   ```
+3. Conflicts: keep Rivulet's new code and put the `Nether:` change back into it. If Rivulet now does the same thing, drop ours.
+   Files Nether deleted stay deleted; NETHER.md lists them.
+4. Look for new features that call the author's servers and switch those off, as `TMDBConfig` and `InsightsConfig` do. This
+   should find only `DiagLog.swift` and `TMDBTransportTests.swift`: `git grep -l gurleystudios -- '*.swift'`
+5. If Rivulet moved the engine, compare its version with ours and keep the newest that is at least 7.85.0, with all traits on.
+6. Run both checks above. `check_fork.py` finds lost settings. `apply.py` stops with a message when Rivulet moved something it
+   edits; run it only in a throwaway copy.
+7. Tell the owner what is new and what to try.
+
+### Take in a new engine version
+
+Follow "Updating the engine" in NETHER.md. The checks fail while a new option is not accounted for.
+
+### A new iOS, tvOS or Xcode
+
+- Installed apps usually keep working on a new system. Try playback, HDR, audio output and the remote first.
+- For a new Xcode, change `.xcode-version`, and `runs-on` for a new major version, here, in `nether-builds` and in
+  `codemagic.yaml`. Check first that Rivulet and the engine build with it.
+
+## Decided, do not reopen without the owner
+
+| Decision | Why |
+|---|---|
+| A fork, not an app of our own | Rivulet's interface is what the owner wants, and updates keep coming |
+| Public repository, no published app | Free Mac builds. Dolby patents may cover the dual-layer code, and the licence is noncommercial |
+| Rivulet's name stays in its files; `apply.py` renames at build time | Updates merge without conflicts |
+| Audio and subtitles follow Plex | The owner uses several Plex apps and wants the same choice in all of them |
+| Subtitle size and style come from the system settings | That is how native apps do it |
+| Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
+| Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
+| No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
+| Sideloading before the paid Developer Program | Test first, pay later |
+| A dotted build number, like `261223.2048` | tvOS needs a new one to refresh the icon, and Rivulet's own What's New stays closed |
+
+## What is known
+
+**Confirmed by the owner on Apple TV:** full FEL; TrueHD Atmos and DTS:X height; Plex's audio and subtitle choices; the tags on
+movie pages. **On iPad:** the app installs and runs.
+
+**Does not work:** receiver passthrough played white noise on the one setup tried. The cause is unknown.
+
+**Built, not yet confirmed on a device**
+- iPad: the sidebar's own Edit and its settings page following each other, the Settings button, the microphone in Search.
+- iPad and iPhone: subtitle size, corrected from Apple TV measurements (`IOSCaptionOverlay`). Compare it with another app at the
+  same system setting.
+- iPad and iPhone: intro and credits colors on the progress bar, the black bars button on slow files.
+- Apple TV: search with the remote's Siri button, also in a sideloaded build.
+- Editions, such as IMAX, in search results: only if the server sends them there.
+- Most of the sound settings, one by one.
+
+**Open**
+- Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
+- Later: signing through GitHub Secrets and TestFlight; deploying the iCloud schema to production; asking Apple for CarPlay.
+
+## The tests
+
+`RivuletTests/` has about 4,300 tests in 456 files, nearly all Rivulet's. No build runs them yet; the owner wants to leave that
+for later. The plan then: run them only when a new Rivulet or engine version comes in, and by hand before a build for a device.
+Everything here comes from reading the tests (December 2026), not from running them.
+
+**Skip these, do not delete them** (deleted files come back as conflicts in later merges). They cover what Nether switched off,
+13 files with 75 tests:
+
+- Discover: `DiscoverForYou`, `DiscoverRows`, `DiscoverRecommendationService`, `TMDBDiscoverService`.
+  Keep `DiscoverOwnership` and `WatchProfileBuilder`: the watchlist and Home's recommendations use that code.
+- Watch Together: `WatchTogether`.
+- Trivia: `TriviaFact`, `InsightsTriviaPanel`, `InsightsTriviaRowLayout`.
+- The original author's servers: `AppAttestClient`, `IngestPass`, `SettingsUsageTelemetry`, `DiagnosticsReport`, `RatingsTMDBFallback`.
+
+**Less important here.** About 1,250 tests in 112 files cover Jellyfin, Emby, Live TV, music and photos. The features are still in
+the app and some of the code is shared, so keep them unless they get in the way.
+
+**Out of date, fix these first.** They expect something Nether changed on purpose:
+
+| Test | Expects | Nether |
+|---|---|---|
+| `HeroSourcesTests`: default, mix, per profile and reset | Trending in the hero | Recently Added, never Trending |
+| `TMDBTransportTests`: `testProxyRequestsAreUnchanged`, `testWithoutKeyAsksTheProxy` | The author's server | An address that never answers |
+| `JellyfinClientTests`, `EmbyClientTests` and `Mocks/FakeEmbyServer.swift`: the sign-in header | `Client="Rivulet"` | `Client="Nether"` |
+
+**May fail, look at them in the first run:** `SettingsDescriptorLengthTests` (our setting descriptions may be too long for the
+panel), and `PlexPlaybackLifecycleTests` and `PlexPlaybackReportingTests` (playback now first asks Plex which subtitle is selected).
+
+Run them on a checkout where `apply.py` has not been run: some compare texts and identifiers that it changes.
