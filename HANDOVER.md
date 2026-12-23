@@ -136,6 +136,8 @@ movie pages. **On iPad:** the app installs and runs.
 
 **Built, not yet confirmed on a device**
 - iPad: the sidebar's own Edit and its settings page following each other, the Settings button, the microphone in Search.
+- iPad and iPhone: subtitle size, corrected from Apple TV measurements (`IOSCaptionOverlay`). Compare it with another app at the
+  same system setting.
 - iPad and iPhone: intro and credits colors on the progress bar, the black bars button on slow files.
 - Apple TV: search with the remote's Siri button, also in a sideloaded build.
 - Editions, such as IMAX, in search results: only if the server sends them there.
