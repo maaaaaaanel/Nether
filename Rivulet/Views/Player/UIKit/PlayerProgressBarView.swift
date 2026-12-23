@@ -74,13 +74,7 @@ final class PlayerProgressBarView: UIView {
 
     /// Soft tints that sit with the white fill and glass track.
     static func color(for marker: PlexMarker) -> UIColor {
-        if marker.isIntro {
-            return UIColor(red: 0.58, green: 0.72, blue: 1.0, alpha: 0.5)
-        } else if marker.isCredits {
-            return UIColor(red: 0.78, green: 0.66, blue: 1.0, alpha: 0.5)
-        } else {
-            return UIColor(red: 1.0, green: 0.86, blue: 0.52, alpha: 0.5)
-        }
+        UIColor(cgColor: MarkerBand.color(for: marker))
     }
 
     // MARK: - Subviews

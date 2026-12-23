@@ -1026,6 +1026,7 @@ private struct IOSPlexPlayerScreen: View {
                 duration: duration
             ),
             chapterCuts: ChapterMarks.cuts(session.chapters, duration: duration).map { $0 * duration },
+            markerBands: MarkerBand.bands(session.request.markers, duration: duration),
             // The room owns the speed: every copy has to run at the same one.
             rate: room.isActive ? nil : player.rate,
             // A downloaded file has one quality: the one on disk.
