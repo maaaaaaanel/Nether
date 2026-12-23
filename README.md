@@ -43,6 +43,8 @@ with this fork should not be reported to Rivulet's author.
 
 ## For whoever works on it
 
+- [HANDOVER.md](HANDOVER.md) explains how the project works, how to do the usual jobs, and what is open. AI tools start at
+  [AGENTS.md](AGENTS.md).
 - [NETHER.md](NETHER.md) has the rules, the current milestone, and how to update the engine and merge Rivulet's changes.
 - Rivulet's files keep Rivulet's name here. `Scripts/nether/apply.py` turns a throwaway copy into Nether for a build.
 - GitHub Actions compiles both apps for every pull request and checks that the engine parts are in them. The apps are not
