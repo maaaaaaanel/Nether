@@ -178,7 +178,7 @@ def welcome():
     Y, X = np.mgrid[0:height, 0:width].astype(float)
     phase = np.clip(0.5 + 0.45 * (X / width - 0.5) + 0.55 * (0.5 - Y / height), 0, 1)
     coarse = np.floor(phase * 255)
-    flow = np.dstack([coarse, blurred(6) * 235, np.round((phase * 255 - coarse) * 255)])
+    flow = np.dstack([coarse, blurred(6) * 150, np.round((phase * 255 - coarse) * 255)])
     save(Image.fromarray(flow.astype(np.uint8), "RGB"), "Rivulet/Views/Components/WelcomeFlow.png")
     wide, wash = blurred(40) * 0.6 + blurred(90) * 0.4, blurred(200)
     spill = np.dstack([wide / wide.max(), wash / wash.max(), phase])
