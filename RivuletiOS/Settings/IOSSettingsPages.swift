@@ -84,7 +84,6 @@ struct IOSPlaybackSettingsView: View {
     @AppStorage(StreamingQuality.homeKey) private var homeQuality = StreamingQuality.homeDefault
     @AppStorage(StreamingQuality.awayKey) private var awayQuality = StreamingQuality.awayDefault
     @AppStorage(AetherPlayer.upscaleKey) private var upscales = false
-    @AppStorage(AetherPlayer.zoomsPastBarsKey) private var zoomsPastBars = false
     @AppStorage(StereoWithSubwoofer.key) private var stereoWithSubwoofer = false
     @AppStorage(DolbyVisionProfile7Mode.key) private var dolbyVisionMode = DolbyVisionProfile7Mode.dualLayer
     /// Bumped on every track-intent write: `TrackIntentStore` is not observable.
@@ -142,12 +141,6 @@ struct IOSPlaybackSettingsView: View {
                 }
             } footer: {
                 Text("Up Next opens the next episode card when the credits start. Skip Button shows only Skip Credits, then Up Next opens at the end. Off waits for the end. Countdown decides autoplay.")
-            }
-
-            Section {
-                Toggle("Zoom Past Black Bars", isOn: $zoomsPastBars)
-            } footer: {
-                Text("For films with black bars inside the video, such as 1.43 in a 16:9 file. Pinch out to show the whole picture as large as it goes, and again to fill the screen. Finding the bars reads a few extra frames, so it can take a moment after a film starts.")
             }
 
             Section {

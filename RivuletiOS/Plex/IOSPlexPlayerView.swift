@@ -988,6 +988,29 @@ private struct IOSPlexPlayerScreen: View {
     /// A passing note: Watch Together's, or the session's own.
     @State private var notice: PlaybackNotice?
     @ObservedObject private var room = WatchTogetherSession.shared
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    /// Nether: no room for another button there, and nothing to gain from the zoom.
+    private var isPortraitPhone: Bool { horizontalSizeClass == .compact && verticalSizeClass == .regular }
+
+    /// Nether: finds black bars that are part of the video and zooms past them.
+    private var barZoomButton: some View {
+        Button(action: player.toggleBarZoom) {
+            Group {
+                if player.barZoom == .searching {
+                    ProgressView()
+                } else {
+                    Image(systemName: player.barZoom == .on
+                        ? "rectangle.arrowtriangle.2.inward" : "rectangle.arrowtriangle.2.outward")
+                }
+            }
+            .font(.body.weight(.semibold))
+            .frame(width: 44, height: 44)
+            .glassEffect(.regular.interactive(), in: .circle)
+        }
+        .accessibilityLabel(player.barZoom == .off ? "Zoom Past Black Bars" : "Show Whole Frame")
+    }
 
     var body: some View {
         let item = session.request.item
@@ -1032,7 +1055,7 @@ private struct IOSPlexPlayerScreen: View {
                 details: { showsDetails = true },
                 pictureInPicture: controller.startPictureInPicture,
                 toggleMute: { player.setMuted(!player.isMuted) },
-                setFillsScreen: player.pinchZoom,
+                setFillsScreen: { player.fillsScreen = $0 },
                 retry: session.retry,
                 swipeDown: controller.dismissGesture
             )
@@ -1045,10 +1068,11 @@ private struct IOSPlexPlayerScreen: View {
                     style: captionStyle,
                     osdTop: osdTop,
                     videoSize: player.videoSize,
-                    fillsScreen: player.fillsScreen
+                    fillsScreen: player.fillsScreen || player.barZoom == .on
                 )
             }
         } trailing: {
+            if !isPortraitPhone { barZoomButton }
             if Nether.offersWatchTogether {
                 Button { showsWatchTogether = true } label: {
                     Image(systemName: room.code == nil ? "person.2" : "person.2.fill")
@@ -1114,6 +1138,9 @@ private struct IOSPlexPlayerScreen: View {
         .animation(.spring(response: 0.4, dampingFraction: 0.9), value: notice)
         .task {
             for await text in room.notices.values { show(PlaybackNotice(title: text, symbol: "person.2.fill")) }
+        }
+        .onReceive(player.barsNotFound) {
+            show(PlaybackNotice(title: String(localized: "No Black Bars Found"), symbol: "rectangle"))
         }
         .onChange(of: session.notice) { _, notice in
             if let notice { show(notice, for: 7) }
