@@ -18,12 +18,15 @@ enum NetherChangelog {
         Entry(version: "Nether 2",
               all: ["Every row of the sidebar can be moved, and all but a few hidden",
                     "The progress bar shows chapters, with a switch in Playback settings",
+                    "A movie's edition, such as IMAX, shows as a tag on its page",
                     "Nether has its own changelog"],
               tv: ["Fewer buttons in the player: Details is now part of Playback, and a person shows the cast",
                    "The player's Info card shows the tags for what is playing",
                    "The dots on Home stay on the picture when you scroll down"],
               mobile: ["The sidebar on iPad has a Settings button",
                        "Edit in the iPad sidebar and the Sidebar page in settings always match",
+                       "Search shows a movie's edition, and its field has a shorter text and a microphone",
+                       "Zooming past black bars is much faster when Plex has preview thumbnails",
                        "The progress bar colors intros, credits and commercials",
                        "The picture at the top of Home ends in a clean edge"]),
         Entry(version: "Nether 1",
@@ -32,8 +35,8 @@ enum NetherChangelog {
                     "Receiver passthrough, as an experiment",
                     "Sound settings with explanations, and Engine Options for the rest",
                     "Audio and subtitles follow what you picked in Plex",
-                    "Tags on movie and episode pages show the picture, sound and subtitles",
-                    "A player button zooms past black bars"]),
+                    "Tags on movie and episode pages show the picture, sound and subtitles"],
+              mobile: ["A player button zooms past black bars"]),
     ]
 
     static var entries: [(version: String, lines: [String])] {

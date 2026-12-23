@@ -38,7 +38,9 @@ struct IOSPlexSearchView: View {
     var body: some View {
         content
             .navigationTitle("Search")
-            .searchable(text: $query, prompt: "Movies, Shows, People, and More")
+            .searchable(text: $query, prompt: "Search")
+            // The microphone in the field.
+            .searchDictationBehavior(.inline(activation: .onSelect))
             .searchScopes($scope) {
                 ForEach(Scope.allCases) { Text($0.title).tag($0) }
             }
@@ -214,10 +216,13 @@ struct IOSPlexSearchRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.displayTitle)
                     .lineLimit(2)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                HStack(spacing: 8) {
+                    Text(detail).font(.subheadline)
+                    // Nether: two copies of a movie tell apart.
+                    if let edition = MediaItem.shortEdition(item.editionTitle) { Text(verbatim: edition).plexPill() }
+                }
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
             }
         }
         .accessibilityElement(children: .combine)

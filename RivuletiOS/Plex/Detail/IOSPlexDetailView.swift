@@ -388,7 +388,11 @@ private struct IOSPlexDetailHeader: View {
             .foregroundStyle(.white.opacity(0.8))
             .lineLimit(1)
 
-            if let source = detail?.primarySource { IOSDetailTags(tags: DetailTags(source), centered: !isWide) }
+            let edition = MediaItem.shortEdition(detail?.item.editionTitle ?? item.editionTitle)
+            let source = detail?.primarySource
+            if edition != nil || source != nil {
+                IOSDetailTags(edition: edition, tags: source.map(DetailTags.init), centered: !isWide)
+            }
 
             actionRow.padding(.top, 6)
 

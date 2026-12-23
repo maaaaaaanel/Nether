@@ -399,18 +399,28 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
     /// The still for a scrub position: the server's BIF, loaded on the first scrub, else
     /// a frame decoded from the file. A transcode has no file to decode from.
     func scrubStill(at time: Double) async -> UIImage? {
-        if let still = await providerPreviews.image(at: time, for: request.providerPlayback) { return UIImage(cgImage: still) }
+        if let still = await serverStill(at: time) { return UIImage(cgImage: still) }
+        guard !isTranscoding, let frame = await player.still(atSeconds: time, maxWidth: 320) else { return nil }
+        return UIImage(cgImage: frame)
+    }
+
+    /// The server's own preview image, or nil when it made none.
+    private func serverStill(at time: Double) async -> CGImage? {
+        if let still = await providerPreviews.image(at: time, for: request.providerPlayback) { return still }
         let parts = request.item.Media.flatMap { $0.indices.contains(request.mediaIndex) ? $0[request.mediaIndex] : nil }?.Part
         if !request.isLocal, !request.serverURL.isEmpty, parts?.count == 1, let partID = parts?.first?.id,
            !PlexThumbnailService.shared.isUnavailable(partId: partID) {
             if partID != thumbnailPartID { releaseThumbnails() }
             thumbnailPartID = partID
-            let still = await PlexThumbnailService.shared.getThumbnail(
+            return await PlexThumbnailService.shared.getThumbnail(
                 partId: partID, time: time, serverURL: request.serverURL, authToken: request.token)
-            if let still { return UIImage(cgImage: still) }
         }
-        guard !isTranscoding, let frame = await player.still(atSeconds: time, maxWidth: 320) else { return nil }
-        return UIImage(cgImage: frame)
+        return nil
+    }
+
+    /// Nether: see `AetherPlayer.toggleBarZoom`.
+    func toggleBarZoom() {
+        player.toggleBarZoom { [weak self] in await self?.serverStill(at: $0) }
     }
 
     private func releaseThumbnails() {
@@ -996,7 +1006,7 @@ private struct IOSPlexPlayerScreen: View {
 
     /// Nether: finds black bars that are part of the video and zooms past them.
     private var barZoomButton: some View {
-        Button(action: player.toggleBarZoom) {
+        Button(action: session.toggleBarZoom) {
             Group {
                 if player.barZoom == .searching {
                     ProgressView()
@@ -1142,8 +1152,9 @@ private struct IOSPlexPlayerScreen: View {
         .task {
             for await text in room.notices.values { show(PlaybackNotice(title: text, symbol: "person.2.fill")) }
         }
-        .onReceive(player.barsNotFound) {
-            show(PlaybackNotice(title: String(localized: "No Black Bars Found"), symbol: "rectangle"))
+        .onReceive(player.barsNotFound) { timedOut in
+            show(PlaybackNotice(title: timedOut ? String(localized: "Couldn't Check for Black Bars")
+                : String(localized: "No Black Bars Found"), symbol: "rectangle"))
         }
         .onChange(of: session.notice) { _, notice in
             if let notice { show(notice, for: 7) }
