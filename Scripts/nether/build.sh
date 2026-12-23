@@ -11,8 +11,9 @@ case "${1:-}" in
   *) echo "Usage: build.sh tvos | ios [package]"; exit 2 ;;
 esac
 
-xcodebuild -version | tee /dev/stderr | grep -qx "Xcode $(cat .xcode-version)" \
-  || { echo "This needs Xcode $(cat .xcode-version)"; exit 1; }
+version="$(xcodebuild -version)"
+echo "$version"
+[ "${version%%$'\n'*}" = "Xcode $(cat .xcode-version)" ] || { echo "This needs Xcode $(cat .xcode-version)"; exit 1; }
 defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
 
 python3 Scripts/nether/apply.py
