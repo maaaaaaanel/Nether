@@ -27,24 +27,50 @@ xcrun simctl bootstatus "$udid" -b > /dev/null || exit 1
 [ "$kind" = appletv ] || xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100
 xcrun simctl install "$udid" "$app" || exit 1
 
-for tab in home library settings; do
-    if ! xcrun simctl launch --terminate-running-process "$udid" "$bundle_id" \
-        --sample-data --write-engine-report --tab "$tab"; then
-        echo "The app did not launch"
-        exit 1
-    fi
-    # The first launch on a new Simulator is slow.
-    if [ "$tab" = home ]; then sleep 20; else sleep 6; fi
+container="$(xcrun simctl get_app_container "$udid" "$bundle_id" data)" || exit 1
+report="$container/Library/Caches/engine-report.json"
+
+is_running() {
     # Captured first: `| grep -q` would close the pipe early, and pipefail would report that as a crash.
-    running="$(xcrun simctl spawn "$udid" launchctl list)"
-    if ! grep -qE "^[0-9]+.*$bundle_id" <<< "$running"; then
-        echo "The app is no longer running: it crashed on the $tab tab"
+    local jobs
+    jobs="$(xcrun simctl spawn "$udid" launchctl list)"
+    grep -qE "^[0-9]+.*$bundle_id" <<< "$jobs"
+}
+
+# Launches one tab and waits until the app reports that it is on screen.
+show() {
+    xcrun simctl terminate "$udid" "$bundle_id" 2> /dev/null
+    rm -f "$report"
+    # Apple TV goes back to its Home Screen first, and a launch during that animation can stay in the background.
+    sleep 4
+    xcrun simctl launch "$udid" "$bundle_id" --sample-data --write-engine-report --tab "$1" || return 1
+    for _ in $(seq 1 30); do
+        [ -f "$report" ] && return 0
+        sleep 1
+    done
+    return 1
+}
+
+for tab in home library settings; do
+    if ! show "$tab"; then
+        echo "The $tab tab did not come on screen, trying once more"
+        xcrun simctl io "$udid" screenshot "$build/logs/$kind-$tab-not-shown.png"
+        if ! show "$tab"; then
+            echo "FAILED: the $tab tab did not come on screen"
+            find ~/Library/Logs/DiagnosticReports -name 'Nether*' -exec cp {} "$build/logs/" \;
+            exit 1
+        fi
+    fi
+    # Let the opening animation finish.
+    sleep 4
+    xcrun simctl io "$udid" screenshot "$build/screenshots/$kind-$tab.png" || exit 1
+    if ! is_running; then
+        echo "FAILED: the app crashed on the $tab tab"
         find ~/Library/Logs/DiagnosticReports -name 'Nether*' -exec cp {} "$build/logs/" \;
         exit 1
     fi
-    xcrun simctl io "$udid" screenshot "$build/screenshots/$kind-$tab.png" || exit 1
+    echo "OK: $tab was on screen"
 done
 
-container="$(xcrun simctl get_app_container "$udid" "$bundle_id" data)" || exit 1
-cp "$container/Library/Caches/engine-report.json" "$build/logs/engine-report-$kind.json" || exit 1
+cp "$report" "$build/logs/engine-report-$kind.json" || exit 1
 python3 "$root/Scripts/ci/check_engine_report.py" "$build/logs/engine-report-$kind.json"

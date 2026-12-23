@@ -4,7 +4,7 @@ import Foundation
 struct LaunchOptions {
     /// Show invented titles instead of a server's library.
     var usesSampleData = false
-    /// Write `engine-report.json` to the app's Caches folder at launch.
+    /// Write `engine-report.json` to the app's Caches folder once the app is on screen.
     var writesEngineReport = false
     /// The tab to open first.
     var initialTab = AppTab.home
