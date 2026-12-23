@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Checks what an upstream merge could silently undo: engine version, traits, licence and removed workflows."""
+import json
+import pathlib
+import re
+import sys
+
+ENGINE = "7.85.0"
+TRAITS = {"DualLayerDolbyVision", "TrueHDObjectAudio", "DTSXObjectAudio"}
+WORKFLOWS = {"nether.yml", "swiftlint.yml"}
+
+root = pathlib.Path(__file__).resolve().parents[2]
+problems = []
+
+project = (root / "Rivulet.xcodeproj/project.pbxproj").read_text()
+reference = re.search(r'XCRemoteSwiftPackageReference "AetherEngine" \*/ = \{\n(.*?)\n\t\t\};', project, re.S)
+if not reference:
+    sys.exit("The project has no AetherEngine reference")
+if f"version = {ENGINE};" not in reference[1]:
+    problems.append(f"the project does not pin AetherEngine {ENGINE}")
+missing = TRAITS - set(re.findall(r"^\t\t\t\t(\w+),$", reference[1], re.M))
+if missing:
+    problems.append(f"engine traits missing: {', '.join(sorted(missing))}")
+
+resolved = json.loads((root / "Rivulet.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved").read_text())
+pins = {pin["identity"]: pin["state"].get("version") for pin in resolved["pins"]}
+if pins.get("aetherengine") != ENGINE:
+    problems.append(f"Package.resolved has AetherEngine {pins.get('aetherengine')}, not {ENGINE}")
+if "libtruehd" not in pins:
+    problems.append("Package.resolved has no LibTrueHD")
+
+licence = (root / "LICENSE").read_text()
+if "PolyForm Noncommercial License 1.0.0" not in licence or "Required Notice: Copyright (C) 2025-2026 Bain Gurley" not in licence:
+    problems.append("LICENSE lost its terms or its Required Notice")
+
+extra = {path.name for path in (root / ".github/workflows").iterdir()} - WORKFLOWS
+if extra:
+    problems.append(f"unexpected workflows: {', '.join(sorted(extra))}")
+
+for problem in problems:
+    print("PROBLEM:", problem)
+if problems:
+    sys.exit(1)
+print("Fork checks passed")

@@ -1,0 +1,75 @@
+name: Nether build
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths-ignore: ['**/*.md']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nether-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 Scripts/nether/check_fork.py
+
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Apple TV, scheme: Rivulet, platform: tvOS, sdk: appletvos }
+          - { name: iPhone and iPad, scheme: Rivulet iOS, platform: iOS, sdk: iphoneos }
+    name: ${{ matrix.name }}
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app/Contents/Developer"
+          xcodebuild -version
+          cp RivuletCore/Config/Secrets.swift.template RivuletCore/Config/Secrets.swift
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
+
+      - name: Cache packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: SourcePackages
+          key: spm-${{ hashFiles('Rivulet.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-
+
+      - name: Resolve packages
+        run: |
+          xcodebuild -resolvePackageDependencies -project Rivulet.xcodeproj -scheme "${{ matrix.scheme }}" \
+            -clonedSourcePackagesDirPath SourcePackages | sed -n '/Resolved source packages/,$p'
+          git diff -- Rivulet.xcodeproj
+          python3 Scripts/nether/check_fork.py
+
+      # Unsigned. The app stays on the runner: it must never be uploaded from this public repository.
+      - name: Build
+        run: |
+          status=0
+          xcodebuild build -project Rivulet.xcodeproj -scheme "${{ matrix.scheme }}" -configuration Release \
+            -destination "generic/platform=${{ matrix.platform }}" -derivedDataPath build \
+            -clonedSourcePackagesDirPath SourcePackages CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || status=$?
+          if [ $status -ne 0 ]; then
+            grep -E "error:|Undefined symbols|ld: |FAILED" build.log | sort -u | head -200
+          fi
+          tail -30 build.log
+          exit $status
+
+      - name: Prove the engine parts are in the app
+        run: |
+          app="$(find "build/Build/Products/Release-${{ matrix.sdk }}" -maxdepth 1 -name 'Rivulet*.app' | head -1)"
+          echo "Checking $app"
+          Scripts/nether/check-engine.sh "$app"
