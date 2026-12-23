@@ -5,8 +5,8 @@ import SwiftUI
 
 /// Edge-to-edge paging hero. Advances every 7 s; a swipe restarts the wait.
 /// Only the artwork pages, with a parallax lag like the tvOS detail carousel; the title
-/// crossfades and the buttons stay put. The artwork fades out at the bottom into the
-/// page's ambient wash, which follows `selection`.
+/// crossfades and the buttons stay put. Nether: the artwork ends in a clean edge, as on
+/// Apple TV, above the page's ambient wash, which follows `selection`.
 struct IOSPlexHomeHero: View {
     let items: [MediaItem]
     /// Screen size including the area under the navigation bar.
@@ -56,7 +56,7 @@ struct IOSPlexHomeHero: View {
                     LinearGradient(
                         stops: [
                             .init(color: .clear, location: 0.35),
-                            .init(color: .black.opacity(0.75), location: 1)
+                            .init(color: .black.opacity(0.55), location: 1)
                         ],
                         startPoint: .top,
                         endPoint: .bottom
@@ -64,17 +64,6 @@ struct IOSPlexHomeHero: View {
                     .allowsHitTesting(false)
                 }
                 .ignoresSafeArea(edges: .horizontal)
-                // Fades out at the bottom into the page's ambient wash.
-                .mask {
-                    LinearGradient(
-                        stops: [
-                            .init(color: .white, location: 0.8),
-                            .init(color: .clear, location: 1)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                }
                 IOSPlexHeroControls(item: current, isWide: isWide, holdsPage: $holdsPage)
                 if items.count > 1 {
                     pageDots
