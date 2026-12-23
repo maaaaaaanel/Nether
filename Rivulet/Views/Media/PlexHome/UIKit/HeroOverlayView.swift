@@ -148,7 +148,7 @@ final class HeroOverlayView: UIView {
         let lift = CGAffineTransform(translationX: 0, y: -(1 - p) * Self.showcaseTextLift)
         slideView.transform = lift
         buttonRow.transform = lift
-        pagingDotsBackground.transform = lift
+        pagingDotsBackground.transform = CGAffineTransform(translationX: 0, y: -(1 - p) * HeroOverlayView.showcaseDotsLift)
         mediaItemOverlay?.applyShowcase(p)
         let wasAtTop = showcasePercentage == 1
         showcasePercentage = p
@@ -158,6 +158,9 @@ final class HeroOverlayView: UIView {
     /// Apple lifts 120 from a stack resting ~30 pt lower than ours; 80 puts the
     /// buttons where Apple's sit on the first shelf (y ~120).
     static let showcaseTextLift: CGFloat = 80
+    /// Nether: at 80 the dots end up across the backdrop's bottom edge (screen y 325). This rests them 24 pt above it,
+    /// whole on the picture as in the TV app.
+    static let showcaseDotsLift: CGFloat = 108
 
     // MARK: - Auto-advance
 
@@ -682,7 +685,7 @@ final class MediaItemHeroOverlayView: UIView {
         let lift = CGAffineTransform(translationX: 0, y: -(1 - p) * HeroOverlayView.showcaseTextLift)
         slideView.transform = lift
         buttonRow.transform = lift
-        pagingDotsBackground.transform = lift
+        pagingDotsBackground.transform = CGAffineTransform(translationX: 0, y: -(1 - p) * HeroOverlayView.showcaseDotsLift)
     }
 
     /// Per-item primary action (Discover): library-matched items get the
