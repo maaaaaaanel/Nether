@@ -19,7 +19,8 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 - Report what CI tested, what only the owner's devices can confirm, and what is unknown.
 - Small pull requests. Standard macOS runners only, never `-large` or `-xlarge`. Read the whole log, fix every error at once.
 - The repository is public: no personal details, addresses or server names in code, docs, logs or screenshots.
-- Never publish built apps, in releases or artifacts. The dual-layer Dolby Vision code is covered by Dolby patents
+- Never publish built apps, in releases or artifacts. The one place that may keep one is the owner's private Codemagic
+  account (`Apple TV to install`), for sideloading; no public links. The dual-layer Dolby Vision code is covered by Dolby patents
   according to the engine's docs, and this app is for the owner's devices only.
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets. Tokens go in the Keychain, never in logs.
 - Signing team and bundle ID live in the git-ignored `Nether.local.json` or in GitHub Secrets, never in the project file.
