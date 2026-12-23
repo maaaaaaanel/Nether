@@ -192,13 +192,25 @@ final class MediaDetailChromeView: UIView {
         return l
     }()
 
-    /// "2023 · 49 min   ⭐ 7.8   [4K] [DV] [5.1]", dimmer than the genre row.
+    /// "2023 · 49 min   ⭐ 7.8", dimmer than the genre row.
     private let qualityRow: UIStackView = {
         let s = UIStackView()
         s.translatesAutoresizingMaskIntoConstraints = false
         s.axis = .horizontal
         s.spacing = 12
         s.alignment = .center
+        return s
+    }()
+
+    /// Nether: "[IMAX] [4K] [Dolby Vision P7] [TrueHD 7.1 Atmos]", on a line of its own: beside the runtime and the
+    /// scores they ran out of room. Its height is fixed, so the page doesn't jump when the tags load.
+    private let tagRow: UIStackView = {
+        let s = UIStackView()
+        s.translatesAutoresizingMaskIntoConstraints = false
+        s.axis = .horizontal
+        s.spacing = 12
+        s.alignment = .center
+        s.heightAnchor.constraint(equalToConstant: 22).isActive = true
         return s
     }()
 
@@ -259,9 +271,11 @@ final class MediaDetailChromeView: UIView {
         metadataBlock.addArrangedSubview(genreRow)
         metadataBlock.addArrangedSubview(descriptionLabel)
         metadataBlock.addArrangedSubview(qualityRow)
+        metadataBlock.addArrangedSubview(tagRow)
         // Measured: genre to synopsis 35 and synopsis to date 34.5 against 32 and 30 at 18.
         metadataBlock.setCustomSpacing(21, after: genreRow)
         metadataBlock.setCustomSpacing(22.5, after: descriptionLabel)
+        metadataBlock.setCustomSpacing(14, after: qualityRow)
         chromeStack.addArrangedSubview(metadataBlock)
 
         // Apple's rhythm: 18 between the text rows, 32 above the buttons.
@@ -393,6 +407,7 @@ final class MediaDetailChromeView: UIView {
         descriptionLabel.text = nil
         genreRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        tagRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         actionButtonsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         playButton = nil
         castLabel.text = nil
@@ -479,6 +494,7 @@ final class MediaDetailChromeView: UIView {
         resolvedGenres = []
         genreRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        tagRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
 
         guard let item = item else { return }
 
@@ -1067,6 +1083,8 @@ final class MediaDetailChromeView: UIView {
 
     private func rebuildQualityRow(item: MediaItem, detail: MediaItemDetail?) {
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        tagRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        tagRow.isHidden = ![.movie, .show, .season, .episode].contains(item.kind)
 
         var parts: [String] = []
         if item.kind == .episode,
@@ -1091,12 +1109,12 @@ final class MediaDetailChromeView: UIView {
 
         // Nether: the edition is a tag too, first of them.
         if let edition = MediaItem.shortEdition(detail?.item.editionTitle ?? item.editionTitle) {
-            qualityRow.addArrangedSubview(Self.makeBadge(edition, alpha: Self.qualityRowAlpha, filled: true))
+            tagRow.addArrangedSubview(Self.makeBadge(edition, alpha: Self.qualityRowAlpha, filled: true))
         }
         // Nether: the tracks that will play, not only the file's best.
         if let tags = (refreshedSource ?? detail?.primarySource ?? playTargetSource).map(DetailTags.init) {
             for tag in tags.all {
-                qualityRow.addArrangedSubview(Self.makeBadge(tag, alpha: Self.qualityRowAlpha, filled: tags.picture.contains(tag)))
+                tagRow.addArrangedSubview(Self.makeBadge(tag, alpha: Self.qualityRowAlpha, filled: tags.picture.contains(tag)))
             }
         }
         // With more than one server signed in, which copy this is matters.

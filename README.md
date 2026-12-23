@@ -28,7 +28,7 @@ with this fork should not be reported to Rivulet's author.
 - Any row of the sidebar can be moved, and all but a few hidden. On iPhone the same goes for the tabs.
 - The progress bar shows chapters.
 - A movie's edition, such as IMAX, is a tag on its page, and Apple TV posters always show it.
-- On Apple TV, the Siri button searches inside the app (not yet confirmed on a device).
+- On Apple TV, the Siri button searches inside the app.
 - Its own changelog in settings.
 - On Apple TV, fewer buttons under the progress bar.
 - Its own name and artwork.
