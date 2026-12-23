@@ -150,8 +150,17 @@ final class AetherPlayer: ObservableObject {
     @Published private(set) var isMuted = false
     @Published private(set) var canRetry = true
     @Published var fillsScreen = false {
-        didSet { engine.videoGravity = fillsScreen ? .resizeAspectFill : .resizeAspect }
+        didSet {
+            if barZoom != .off { endBarZoom() } // Nether: a pinch takes over from the button
+            engine.videoGravity = fillsScreen ? .resizeAspectFill : .resizeAspect
+        }
     }
+    /// Nether: see `toggleBarZoom`.
+    @Published private(set) var barZoom: BarZoom = .off
+    let barsNotFound = PassthroughSubject<Void, Never>()
+    private var pictureArea: PictureArea?
+    private var barSearch: Task<Void, Never>?
+    private weak var renderSurface: AetherPlayerView?
     /// What an AVPictureInPictureController presents for the current session.
     @Published private(set) var pictureInPictureSource: AVPictureInPictureController.ContentSource?
 
@@ -714,6 +723,8 @@ final class AetherPlayer: ObservableObject {
 
     private func beginLoad(keepingTransport: Bool = false) {
         dropFrameExtractor()
+        endBarZoom(animated: false)
+        pictureArea = nil
         state = .loading
         canRetry = true
         videoSize = .zero
@@ -953,6 +964,8 @@ final class AetherPlayer: ObservableObject {
         rate = 1
         engine.pictureInPictureActive = false
         dropFrameExtractor()
+        endBarZoom(animated: false)
+        pictureArea = nil
         engine.stop()
         state = .idle
     }
@@ -1079,6 +1092,55 @@ final class AetherPlayer: ObservableObject {
         if let extractor = frameExtractor { Task { await extractor.shutdown() } }
     }
 
+    // MARK: - Black bars in the picture (Nether)
+
+    enum BarZoom { case off, searching, on }
+
+    /// Finds the black bars that are part of the video, such as a 1.43 film's in a 16:9 file, and zooms past them.
+    /// A second call goes back. Lasts for this title only.
+    func toggleBarZoom() {
+        guard barZoom == .off else { return endBarZoom() }
+        guard engine.duration > 0, videoSize.width > 0, videoSize.height > 0,
+              let frames = engine.makeFrameExtractor() else { return barsNotFound.send() }
+        fillsScreen = false
+        barZoom = .searching
+        // Its own reader, so scrubbing keeps its previews. The stills wait while playback is short of data.
+        let scanner = PictureAreaScanner(source: frames, duration: engine.duration,
+                                         displayAspect: videoSize.width / videoSize.height, seed: pictureArea)
+        barSearch = Task { [weak self] in
+            var found = await scanner.firstPass()
+            if !Task.isCancelled, found?.isFullFrame != false {
+                self?.endBarZoom()
+                self?.barsNotFound.send()
+            }
+            // Then ahead of the playhead: the area only grows, so a taller scene is shown whole.
+            while !Task.isCancelled {
+                if let found { self?.zoom(to: found) }
+                try? await Task.sleep(for: .seconds(5))
+                guard !Task.isCancelled, let playhead = self?.engine.currentTime else { break }
+                found = await scanner.advance(playhead: playhead)
+            }
+            await frames.shutdown()
+        }
+    }
+
+    private func zoom(to area: PictureArea) {
+        pictureArea = area
+        barZoom = .on
+        // Uncropped where that gains anything. A letterboxed film already touches an iPad's sides, so it fills instead.
+        let fits = renderSurface.map {
+            PictureFillGeometry.changesPicture(presentationSize: videoSize, area: area.rect, bounds: $0.bounds.size, scaling: .fit)
+        } ?? false
+        engine.setFillPictureArea(area.rect, scaling: fits ? .fit : .cover, animated: true)
+    }
+
+    private func endBarZoom(animated: Bool = true) {
+        barSearch?.cancel()
+        barSearch = nil
+        barZoom = .off
+        engine.setFillPictureArea(nil, animated: animated)
+    }
+
     // MARK: - Render surface and Picture in Picture
 
     /// A render surface typed as a plain view, so hosts never name the engine's view.
@@ -1090,6 +1152,7 @@ final class AetherPlayer: ObservableObject {
 
     func bind(surface: UIView) {
         guard let view = surface as? AetherPlayerView else { return }
+        renderSurface = view
         engine.bind(view: view)
     }
 
