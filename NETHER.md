@@ -14,6 +14,7 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 
 ## Rules
 
+- Priority: full FEL on Apple TV, with Rivulet's interface. iPhone and iPad matter too, but never hold up Apple TV work.
 - Never say something works until CI has passed. Claude runs on Linux and cannot compile this.
 - Report what CI tested, what only the owner's devices can confirm, and what is unknown.
 - Small pull requests. Standard macOS runners only, never `-large` or `-xlarge`. Read the whole log, fix every error at once.
