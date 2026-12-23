@@ -355,7 +355,7 @@ nonisolated struct PlexMedia: Codable, Sendable {
     let videoResolution: String?
     let container: String?
     let videoFrameRate: String?
-    let Part: [PlexPart]?
+    var Part: [PlexPart]?
     /// A version the server still lists but whose file is gone (known only after `checkFiles=1`).
     var isMissing: Bool { Part?.contains { $0.exists == false || $0.accessible == false } == true }
     // Photo EXIF, on item requests: "f/1.6", "1/5", and ISO as a string. Lenient, as every video shares this type.
@@ -401,7 +401,7 @@ nonisolated struct PlexPart: Codable, Sendable {
     let file: String?
     let size: Int?
     let container: String?
-    let Stream: [PlexStream]?
+    var Stream: [PlexStream]?
     // Sent only with `checkFiles=1`.
     var exists: Bool? = nil
     var accessible: Bool? = nil

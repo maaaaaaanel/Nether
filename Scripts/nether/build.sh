@@ -1,17 +1,19 @@
 #!/bin/bash
-# Builds one app unsigned and proves the engine parts are in it: build.sh tvos | ios
-# Used by Codemagic. GitHub's nether.yml runs the same steps. The app must never be uploaded anywhere.
+# Builds one app unsigned and proves the engine parts are in it: build.sh tvos | ios [package]
+# "package" also leaves Nether-<platform>.ipa for sideloading, without extensions: a free Apple ID cannot sign them all.
+# Used by Codemagic. GitHub's nether.yml runs the same steps. The app must never be made public.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 case "${1:-}" in
   tvos) scheme="Rivulet"; platform="tvOS"; sdk="appletvos" ;;
   ios) scheme="Rivulet iOS"; platform="iOS"; sdk="iphoneos" ;;
-  *) echo "Usage: build.sh tvos | ios"; exit 2 ;;
+  *) echo "Usage: build.sh tvos | ios [package]"; exit 2 ;;
 esac
 
-xcodebuild -version | tee /dev/stderr | grep -qx "Xcode $(cat .xcode-version)" \
-  || { echo "This needs Xcode $(cat .xcode-version)"; exit 1; }
+version="$(xcodebuild -version)"
+echo "$version"
+[ "${version%%$'\n'*}" = "Xcode $(cat .xcode-version)" ] || { echo "This needs Xcode $(cat .xcode-version)"; exit 1; }
 defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
 
 python3 Scripts/nether/apply.py
@@ -32,3 +34,12 @@ tail -30 build.log
 app="$(find "build/Build/Products/Release-$sdk" -maxdepth 1 -name 'Rivulet*.app' | head -1)"
 echo "Checking $app"
 Scripts/nether/check-engine.sh "$app"
+
+if [ "${2:-}" = package ]; then
+  rm -rf package && mkdir -p package/Payload
+  ditto "$app" package/Payload/Nether.app
+  rm -rf package/Payload/Nether.app/PlugIns package/Payload/Nether.app/Extensions
+  (cd package && zip -qry "../Nether-$platform.ipa" Payload)
+  unzip -tq "Nether-$platform.ipa"
+  ls -lh "Nether-$platform.ipa"
+fi

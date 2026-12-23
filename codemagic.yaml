@@ -1,6 +1,6 @@
 # The backup for .github/workflows/nether.yml, for when GitHub has no free Mac.
 # Started by hand only: the free minutes are limited. Keep `xcode` equal to .xcode-version.
-# No artifacts section on purpose: the built app stays on the build machine.
+# Only "Apple TV to install" keeps the built app, in the owner's private account. Never make a public link to it.
 definitions:
   shared: &shared
     instance_type: mac_mini_m2
@@ -18,6 +18,15 @@ workflows:
     scripts:
       - name: Build and check
         script: Scripts/nether/build.sh tvos
+
+  apple-tv-install:
+    <<: *shared
+    name: Apple TV to install
+    scripts:
+      - name: Build, check and package
+        script: Scripts/nether/build.sh tvos package
+    artifacts:
+      - Nether-tvOS.ipa
 
   iphone-ipad:
     <<: *shared

@@ -3,7 +3,7 @@
 A personal, noncommercial fork of [Rivulet](https://github.com/l984-451/Rivulet). Goal: full Dolby Vision FEL, every way
 of handling lossless and spatial audio including receiver passthrough, and settings for nearly all engine options.
 
-**Current milestone: 1, with 2 and 3 written and waiting for their first build.**
+**Current milestone: 5 by sideloading. 1 to 3 are built for Apple TV; the iPhone and iPad app has not compiled yet.**
 
 1. Rivulet imported, engine parts on, both apps compile in CI.
 2. Nether's own name, icon, bundle ID and signing. Drop what needs the original author's servers; keep iCloud sync and the
@@ -19,11 +19,15 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 - Report what CI tested, what only the owner's devices can confirm, and what is unknown.
 - Small pull requests. Standard macOS runners only, never `-large` or `-xlarge`. Read the whole log, fix every error at once.
 - The repository is public: no personal details, addresses or server names in code, docs, logs or screenshots.
-- Never publish built apps, in releases or artifacts. The dual-layer Dolby Vision code is covered by Dolby patents
+- Never publish built apps, in releases or artifacts. Two private places may keep one for sideloading: the owner's
+  Codemagic account (`Apple TV to install`) and the private repository `nether-builds`, which must never become public.
+  No public links. Mac minutes count tenfold there, so start its builds only for an app the owner will install. The dual-layer Dolby Vision code is covered by Dolby patents
   according to the engine's docs, and this app is for the owner's devices only.
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets. Tokens go in the Keychain, never in logs.
 - Signing team and bundle ID live in the git-ignored `Nether.local.json` or in GitHub Secrets, never in the project file.
 - Direct play by default.
+- Subtitles follow Plex: play the stream selected on the server for that title, off when none is, and save picks back to it.
+  Never choose with rules of our own while `Use Plex Subtitle Choice` is on (`RivuletCore/Nether/PlexSubtitles.swift`).
 - Read AetherEngine's docs (`api`, `formats`, `dolby-vision-fel`, `licensing`) at the pinned tag before using an option.
 - Every engine setting gets a short explanation. Explain conflicts in the interface. Passthrough is marked experimental.
 - The owner is new to Xcode: give exact steps for anything done there.
