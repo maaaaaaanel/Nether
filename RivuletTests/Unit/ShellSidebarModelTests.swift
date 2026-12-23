@@ -29,6 +29,46 @@ final class ShellSidebarModelTests: XCTestCase {
         XCTAssertFalse(tabs(showFavorites: true, hasServer: false).contains(.favorites))
     }
 
+    // MARK: Nether: Search, Home and Live TV move and hide too
+
+    private func customized(order: [String] = ShellSidebarModel.defaultOrder, hidden: Set<String> = [],
+                            hasServer: Bool = true) -> [ShellSidebarSection] {
+        let source = LiveTVDataStore.LiveTVSourceInfo(
+            id: "m3u", sourceType: .genericM3U, displayName: "IPTV", channelCount: 10, isConnected: true, lastSync: nil)
+        return ShellSidebarModel.sections(
+            libraries: hasServer ? [SidebarLibrary(plex: movies, serverName: "Angel")] : [],
+            liveTVSources: [source], combineLiveTV: true, showDiscover: false, showWatchlist: false,
+            showWatchTogether: false, order: order, hiddenKeys: hidden, profileName: "Bain", hasMediaServer: hasServer)
+    }
+
+    func test_homeSearchAndLiveTV_hide_andSettingsStays() {
+        let sections = customized(hidden: [SidebarArrangement.home, SidebarArrangement.search, SidebarArrangement.liveTV])
+        XCTAssertEqual(sections.flatMap(\.items).map(\.tab), [.account, .library(key: "1"), .settings])
+    }
+
+    func test_liveTVOnly_ignoresAHiddenLiveTV() {
+        XCTAssertEqual(customized(hidden: [SidebarArrangement.liveTV], hasServer: false).flatMap(\.items).map(\.tab),
+                       [.account, .liveTV(sourceId: nil), .settings])
+    }
+
+    func test_search_movesBelowTheLibraries() {
+        let visible = [SidebarArrangement.search, SidebarArrangement.home, "1", SidebarArrangement.liveTV]
+        var order = SidebarArrangement.seed(libraryOrder: ["1"], discoverAbove: true, liveTVAbove: false)
+        order = SidebarArrangement.move(SidebarArrangement.search, up: false, visible: visible, order: order)
+        XCTAssertEqual(SidebarArrangement.arrange(visible, order: order),
+                       [SidebarArrangement.home, SidebarArrangement.search, "1", SidebarArrangement.liveTV])
+        order = SidebarArrangement.move(SidebarArrangement.search, up: false,
+                                        visible: SidebarArrangement.arrange(visible, order: order), order: order)
+        XCTAssertEqual(customized(order: order).flatMap(\.items).map(\.tab),
+                       [.account, .home, .library(key: "1"), .search, .liveTV(sourceId: nil), .settings])
+    }
+
+    func test_startTab_isHome_orTheFirstPageWithoutIt() {
+        XCTAssertEqual(ShellSidebarModel.startTab(in: customized()), .home)
+        XCTAssertEqual(ShellSidebarModel.startTab(in: customized(hidden: [SidebarArrangement.home])), .library(key: "1"))
+        XCTAssertNil(ShellSidebarModel.startTab(in: []))
+    }
+
     func test_favorites_areOffUnlessAskedFor() {
         let rows = ShellSidebarModel.arrangeableRows(
             libraries: [], liveTVSources: [], combineLiveTV: true, showDiscover: false, showWatchlist: false)

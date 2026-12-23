@@ -124,7 +124,7 @@ struct IOSLibraryMenu: View {
             if showFavorites, browse.offersFavorites {
                 row(Text("Favorites"), icon: "heart", .favorites)
             }
-            if plex.isSignedIn {
+            if plex.isSignedIn, browse.isSidebarRowShown(SidebarArrangement.watchlist) {
                 row(Text("Watchlist"), icon: "bookmark", .watchlist)
             }
             ForEach(browse.libraryGroups(music: musicStore.libraries), id: \.id) { group in
@@ -137,7 +137,8 @@ struct IOSLibraryMenu: View {
                 ForEach(group.libraries) { library in
                     row(Text(verbatim: library.title), icon: library.listIcon, library.selection)
                 }
-                if showPlaylists, !browse.playlists(providerID: group.id).isEmpty {
+                if showPlaylists, !browse.playlists(providerID: group.id).isEmpty,
+                   browse.isSidebarRowShown(SidebarArrangement.playlists(server: group.id)) {
                     row(Text("Playlists"), icon: "list.and.film", .playlists(providerID: group.id))
                 }
             }

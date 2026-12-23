@@ -20,6 +20,16 @@ final class SidebarArrangementTests: XCTestCase {
         XCTAssertNil(A.server(ofKey: A.liveTV(source: "m3u")))
     }
 
+    /// Nether: the iPhone and iPad rows.
+    func test_sidebarRows_orderAndRearrange() {
+        let natural = ["d", "f", "a", "b", "p"]
+        func ordered(_ order: [String]) -> [String] { SidebarRows.ordered(natural, by: order, key: { $0 }) }
+        XCTAssertEqual(ordered([]), natural)
+        XCTAssertEqual(ordered(["b", "a"]), ["d", "f", "b", "a", "p"])
+        XCTAssertEqual(ordered(["a", "p", "d", "f", "b"]), ["a", "p", "d", "f", "b"])
+        XCTAssertEqual(SidebarRows.rearranged(["b", "a", "c"], in: ["x", "a", "y", "b"]), ["x", "b", "y", "a", "c"])
+    }
+
     func test_seed_keepsTodaysLayout() {
         XCTAssertEqual(A.seed(libraryOrder: ["1", "2"], discoverAbove: true, liveTVAbove: false),
                        [A.discover, A.watchlist, A.favorites, A.librariesAnchor, "1", "2", A.liveTV, A.watchTogether])

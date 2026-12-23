@@ -946,7 +946,6 @@ class PlayerContainerViewController: UIViewController {
         rail.onChapters = { [weak self] in self?.presentPane(.chapters) }
         rail.onUpNext = { [weak self] in self?.presentPane(.upNext) }
         rail.onInsights = { [weak self] in self?.presentPane(.insights) }
-        rail.onDetails = { [weak self] in self?.presentPane(.details) }
         rail.onPlaybackOptions = { [weak self] in self?.presentPane(.playbackOptions) }
         rail.onPillFocused = { [weak self] pill in
             guard let self, self.activeRailPanel?.isPane == true,
@@ -954,7 +953,6 @@ class PlayerContainerViewController: UIViewController {
             self.presentPane(tab)
         }
         rail.setChaptersAvailable(!(vm.metadata.Chapter ?? []).isEmpty)
-        rail.setDetailsAvailable(true)
         rail.setPlaybackOptionsAvailable(true)
         // The Quality card follows the pick: the stream plan settles after it.
         vm.$activeStreamPlan
@@ -1144,7 +1142,7 @@ class PlayerContainerViewController: UIViewController {
 
     // MARK: - Info pane
 
-    enum PaneTab: String { case info, chapters, upNext, insights, details, playbackOptions }
+    enum PaneTab: String { case info, chapters, upNext, insights, playbackOptions }
 
     #if DEBUG
     /// The live player, for DEBUG launch hooks (RIVULET_AUTOPLAY_PANE).
@@ -1175,7 +1173,6 @@ class PlayerContainerViewController: UIViewController {
         case rail.chaptersButton: return .chapters
         case rail.upNextButton: return .upNext
         case rail.insightsButton: return .insights
-        case rail.detailsButton: return .details
         case rail.playbackOptionsButton: return .playbackOptions
         default: return nil
         }
@@ -1187,7 +1184,6 @@ class PlayerContainerViewController: UIViewController {
         case .chapters: return rail?.chaptersButton
         case .upNext: return rail?.upNextButton
         case .insights: return rail?.insightsButton
-        case .details: return rail?.detailsButton
         case .playbackOptions: return rail?.playbackOptionsButton
         }
     }
@@ -1228,21 +1224,17 @@ class PlayerContainerViewController: UIViewController {
             let meta = vm.metadata
             var badges: [String] = []
             if let rating = meta.displayContentRating { badges.append(rating) }
-            // No SD badge: Apple's TV app has none.
-            switch meta.Media?.first?.videoResolution?.lowercased() {
-            case "4k", "2160": badges.append("4K")
-            case "1080", "720": badges.append("HD")
-            default: break
-            }
-            if meta.hasDolbyVision { badges.append("Dolby Vision") } else if meta.hasHDR { badges.append("HDR") }
-            if !vm.subtitleTracks.isEmpty { badges.append("CC") }
+            // Nether: the detail page's tags, for what is playing now.
+            let tags = vm.playingTags
+            badges += tags?.all ?? []
             let card = PlayerInfoCardView(content: .init(
                 posterURL: vm.nowPlayingArtworkURL,
                 title: meta.type == "episode" ? (meta.grandparentTitle ?? vm.title) : vm.title,
                 summary: meta.summary,
                 genre: meta.Genre?.first?.tag,
                 runtimeMinutes: meta.duration.map { $0 / 60000 },
-                badges: badges))
+                badges: badges,
+                filledBadges: Set(tags?.picture ?? [])))
             card.onFromBeginning = { [weak self, weak vm] in
                 self?.activeRailPanel?.dismissPanel()
                 vm?.endReplayWindow(reason: "from beginning")
@@ -1321,7 +1313,8 @@ class PlayerContainerViewController: UIViewController {
             insights.onReadBio = { [weak self] in self?.presentDescription($0) }
             return (insights, nil)
 
-        case .details:
+        case .playbackOptions:
+            // Nether: Details sits beside the options instead of behind its own pill.
             // Live stats exist only on the aether route (an AetherPlayer is present).
             let statsProvider: (() -> AetherAdvancedStats?)? =
                 vm.aetherPlayer != nil ? { [weak vm] in vm?.aetherPlayer?.advancedStats() } : nil
@@ -1331,12 +1324,9 @@ class PlayerContainerViewController: UIViewController {
             let details = PlayerDetailsPaneView(
                 media: PlaybackDetails.mediaSections(metadata: vm.metadata, modes: vm.streamingModeInfo, host: host),
                 statsProvider: statsProvider)
-            return (details, nil)
-
-        case .playbackOptions:
             // One card per setting; a new setting is one more case in `playbackMenu`.
             let pane = PlaybackOptionsPaneView(lists: (0..<3).map { playbackMenu($0, vm) },
-                                               current: playbackCard) { [weak self] column in
+                                               current: playbackCard, details: details) { [weak self] column in
                 guard let self, let vm = self.viewModel else { return nil }
                 return self.playbackMenu(column, vm)
             }

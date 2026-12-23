@@ -52,9 +52,7 @@ nonisolated enum SidebarLibraryOrder {
 extension BrowseStore {
     /// One server's libraries listed in a new order. Other servers' places are kept.
     func setLibraryOrder(_ libraries: [MediaLibrary]) {
-        let keys = libraries.map(SidebarLibraryVisibility.key(for:))
-        libraryOrder = keys + libraryOrder.filter { !keys.contains($0) }
-        SidebarLibraryOrder.save(libraryOrder)
+        setSidebarOrder(libraries.map(SidebarLibraryVisibility.key(for:)))
     }
 
     /// The libraries the sidebar lists: all of them less the hidden ones.

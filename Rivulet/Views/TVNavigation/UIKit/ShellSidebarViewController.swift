@@ -1311,6 +1311,10 @@ extension ShellSidebarViewController {
                 ShufflePlayback.shuffle(library, from: self)
             }
         }
+        // Nether: every row can be hidden here, and brought back in Settings > Sidebar.
+        let hide = TileMenuAction(title: "Hide from Sidebar", systemImage: "eye.slash") { [weak self] in
+            self?.hideRow(key)
+        }
         if SidebarArrangement.isLiveTV(key) {
             let current = LiveTVLayout(rawValue: UserDefaults.standard.string(forKey: "liveTVLayout") ?? "") ?? .fallback
             let layouts = [LiveTVLayout.browse, .guide].map { layout -> TileMenuAction in
@@ -1319,23 +1323,14 @@ extension ShellSidebarViewController {
                     UserDefaults.standard.set(layout.rawValue, forKey: "liveTVLayout")
                 }
             }
-            return [layouts, [move]]
-        }
-        guard SidebarArrangement.server(ofKey: key) != nil else { return [[move]] }
-        let hide = TileMenuAction(title: "Hide from Sidebar", systemImage: "eye.slash") { [weak self] in
-            self?.hideRow(key)
+            return [layouts, [move], [hide]]
         }
         return [[move, shuffle].compactMap { $0 }, [hide]]
     }
 
     private func hideRow(_ key: String) {
-        let settings = LibrarySettingsManager.shared
-        if SidebarArrangement.isAppRow(key) {
-            let playlists = arrangeKeys.filter { SidebarArrangement.isAppRow($0) && SidebarArrangement.server(ofKey: $0) != nil }
-            settings.setPlaylistsRow(key, visible: false, allKeys: playlists)
-        } else {
-            settings.hideLibrary(key)
-        }
+        let playlists = arrangeKeys.filter { SidebarArrangement.isAppRow($0) && SidebarArrangement.server(ofKey: $0) != nil }
+        SidebarRowVisibility.set(key, visible: false, playlistKeys: playlists)
     }
 
     private func beginRowMove(_ key: String) {

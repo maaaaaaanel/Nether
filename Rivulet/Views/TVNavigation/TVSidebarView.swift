@@ -143,6 +143,13 @@ struct TVSidebarView: View {
         ShellSidebarModel.opensToLiveTV(hasMediaServer: isSignedInToAnyServer, liveTVSources: liveTVDataStore.sources)
     }
 
+    /// Nether: where the app opens and Menu returns to (`ShellSidebarModel.startTab`). Home while the libraries
+    /// are still loading, so a hidden Home never opens on the wrong page or leaves an empty one offline.
+    private var startTab: SidebarTab {
+        guard !authManager.hasCredentials || !dataStore.libraries.isEmpty else { return .home }
+        return ShellSidebarModel.startTab(in: shellSections) ?? .home
+    }
+
     private var tabSelection: Binding<SidebarTab> {
         Binding(
             get: { selectedTab },
@@ -180,10 +187,13 @@ struct TVSidebarView: View {
             collapseRequest: sidebarCollapseRequest,
             profilePanelOpen: showProfileSwitcher,
             profileRowRequest: sidebarProfileRowRequest,
+            startTab: startTab,
             sections: shellSections,
             content: { tab in contentViewController(for: tab) },
             hostedRoot: { tab in hostedRoot(for: tab) })
         .ignoresSafeArea()
+        .modifier(HiddenRowRedirect(selectedTab: $selectedTab, startTab: startTab,
+                                    hiddenKeys: librarySettings.hiddenLibraryKeys))
         .onChange(of: selectedTab) { _, newTab in
             nestedNavState.isNested = false
             AppHangContext.setScreen(newTab.diagnosticsLabel)
