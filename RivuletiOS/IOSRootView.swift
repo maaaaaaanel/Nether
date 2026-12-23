@@ -45,7 +45,7 @@ struct IOSRootView: View {
     @AppStorage("lastSeenBuild") private var lastSeenBuild = ""
     @AppStorage(IOSLibrarySettingsView.showPlaylistsKey) private var showPlaylists = true
     /// The iPad sidebar's own tab customization: a library dragged into the top bar stays there.
-    @AppStorage("iosTabCustomization") private var tabCustomization = TabViewCustomization()
+    @AppStorage(IOSSidebarSettingsView.customizationKey) private var tabCustomization = TabViewCustomization()
     @ObservedObject private var liveTV = LiveTVDataStore.shared
     @AppStorage("showFavoritesTab") private var showFavorites = false
     @State private var backgroundedAt: Date?
@@ -188,8 +188,8 @@ struct IOSRootView: View {
     private func applyRowOrder() {
         guard !showingAccount else { return }
         let main = SidebarRows.ordered(SidebarRows.main, by: browse.libraryOrder, key: { $0 })
-        // On iPhone the libraries are not tabs: their order alone rebuilds nothing.
-        guard main != mainOrder || (IOSSidebarSettingsView.isPad && browse.libraryOrder != rowOrder) else { return }
+        // The libraries' order alone rebuilds nothing: the iPad sidebar's own Edit arranges those.
+        guard main != mainOrder else { return }
         rowOrder = browse.libraryOrder
         tabViewReported = false
         tabGeneration += 1
@@ -365,18 +365,15 @@ struct IOSRootView: View {
             }
             .defaultVisibility(.hidden, for: .tabBar)
             .customizationID(tab(for: page))
-            // Nether: Account > Sidebar arranges these, so the sidebar's own Edit does not. The top bar's still does.
-            .customizationBehavior(.disabled, for: .sidebar)
         }
     }
 
-    /// Nether: the pages those tabs show, less the hidden ones, in the profile's order.
+    /// Nether: the pages those tabs show, less the hidden ones. The sidebar's own Edit orders them (`tabCustomization`).
     private var sidebarPages: [IOSLibrarySelection] {
         guard showsSidebarLibraries else { return [] }
-        let pages = IOSLibrarySelection.pages(video: videoLibraries, music: musicLibraries, playlistServers: playlistServers,
+        return IOSLibrarySelection.pages(video: videoLibraries, music: musicLibraries, playlistServers: playlistServers,
                                               favorites: showsFavorites, watchlist: showsWatchlist)
             .filter { browse.isSidebarRowShown($0.rowKey) }
-        return SidebarRows.ordered(pages, by: rowOrder, key: \.rowKey)
     }
 
     @ViewBuilder
