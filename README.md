@@ -1,16 +1,52 @@
 # Nether
 
-A personal, noncommercial fork of [Rivulet](https://github.com/l984-451/Rivulet) by Bain Gurley, for one person's own
-Apple TV and iPad. It is not affiliated with or supported by Rivulet, Plex, Dolby or DTS.
+<img src="RivuletiOS/Assets.xcassets/AppIcon.appiconset/Rivulet-iOS-1024.png" width="96" alt="Nether's icon: a thick N">
+
+A personal, noncommercial fork of [Rivulet](https://github.com/l984-451/Rivulet) by Bain Gurley, a video player for Apple
+TV, iPad and iPhone. It is made for one person's own devices and Plex server. It is not affiliated with or supported by
+Rivulet, Plex, Dolby or DTS.
 
 If you want the app, get [Rivulet](https://github.com/l984-451/Rivulet) itself. There are no builds here, and problems
 with this fork should not be reported to Rivulet's author.
 
 ## What is different
 
-- [AetherEngine](https://github.com/superuser404notfound/AetherEngine) is built with its optional parts switched on:
-  both Dolby Vision Profile 7 layers, and the height channels of TrueHD Atmos and DTS:X.
-- Planned: receiver passthrough, and settings for the engine's picture and audio options.
+**Picture and sound**
+- [AetherEngine](https://github.com/superuser404notfound/AetherEngine) is built with its optional parts switched on: both
+  layers of Dolby Vision Profile 7 (FEL), and the height channels of TrueHD Atmos and DTS:X.
+- Receiver passthrough, which is experimental.
+- The everyday sound settings are in Playback settings, with a short explanation for each. An Engine Options screen has
+  nearly every other option of the engine, and says when two of them conflict.
+- A player button that zooms past black bars in the picture.
+
+**Plex**
+- Audio and subtitles follow the choice stored in Plex for each title, and picks are saved back to it.
+- Movie and episode pages show what will play: resolution, HDR format, Dolby Vision profile, audio format and subtitles.
+  On Apple TV the player's Info card does too.
+
+**Interface**
+- Any row of the sidebar can be moved, and all but a few hidden. On iPhone the same goes for the tabs.
+- The progress bar shows chapters.
+- On Apple TV, fewer buttons under the progress bar.
+- Its own name and artwork.
+
+**Left out:** Discover, Watch Together, trivia, tips, and anything else that needs the original author's servers.
+
+## Status
+
+| | Apple TV | iPad and iPhone |
+|---|---|---|
+| Compiles | Yes | Yes |
+| Dolby Vision FEL, Atmos and DTS:X height | Work on the owner's device | Being tested |
+| Plex audio and subtitle choices | Work on the owner's device | Being tested |
+| Receiver passthrough | Not working yet: noise on the one setup tried | Not tested |
+
+## For whoever works on it
+
+- [NETHER.md](NETHER.md) has the rules, the current milestone, and how to update the engine and merge Rivulet's changes.
+- Rivulet's files keep Rivulet's name here. `Scripts/nether/apply.py` turns a throwaway copy into Nether for a build.
+- GitHub Actions compiles both apps for every pull request and checks that the engine parts are in them. The apps are not
+  kept or published.
 
 ## Licence
 
