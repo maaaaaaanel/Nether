@@ -1,5 +1,5 @@
 # Changelog
 
-Release notes live in the app: Settings > About > Changelog shows the full
-release history. The source of truth is the `changelogs` array in
-`Rivulet/Views/Components/WhatsNewView.swift`.
+Release notes live in the app, under Changelog in the About settings. Nether's own are in
+`RivuletCore/Nether/NetherChangelog.swift`, one list for all devices. Rivulet's follow below them, from
+`Rivulet/Views/Components/WhatsNewView.swift` and `RivuletiOS/Settings/IOSWhatsNew.swift`.

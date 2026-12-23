@@ -984,14 +984,10 @@ struct TVSidebarView: View {
     private func checkAndShowWhatsNew() {
         guard !isAwaitingProfileSelection else { return }
 
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        let current = "\(version) (\(build))"
-
+        let current = NetherChangelog.current
         if current != lastSeenBuild {
             // A new install sets up instead; What's New is for updates.
-            let versions = WhatsNewRange.versions(WhatsNewView.changelogs.map(\.version),
-                                                  current: current, lastSeen: lastSeenBuild)
+            let versions = NetherChangelog.unseen(since: lastSeenBuild)
             if setupComplete, !versions.isEmpty {
                 whatsNewVersions = versions
                 showWhatsNew = true

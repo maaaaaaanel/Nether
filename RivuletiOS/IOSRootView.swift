@@ -45,7 +45,7 @@ struct IOSRootView: View {
     @AppStorage("lastSeenBuild") private var lastSeenBuild = ""
     @AppStorage(IOSLibrarySettingsView.showPlaylistsKey) private var showPlaylists = true
     /// The iPad sidebar's own tab customization: a library dragged into the top bar stays there.
-    @AppStorage(IOSSidebarSettingsView.customizationKey) private var tabCustomization = TabViewCustomization()
+    @AppStorage("iosTabCustomization") private var tabCustomization = TabViewCustomization()
     @ObservedObject private var liveTV = LiveTVDataStore.shared
     @AppStorage("showFavoritesTab") private var showFavorites = false
     @State private var backgroundedAt: Date?
@@ -86,7 +86,7 @@ struct IOSRootView: View {
     private static let lastLibraryKey = "iosLastLibrary"
 
     var body: some View {
-        libraryObservers(launchChrome)
+        sidebarSync(libraryObservers(launchChrome))
     }
 
     private var launchChrome: some View {
@@ -101,6 +101,17 @@ struct IOSRootView: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         .tabViewCustomization($tabCustomization)
+        // Nether: settings from the iPad sidebar too, as on Apple TV.
+        .tabViewSidebarBottomBar {
+            Button { showingAccount = true } label: {
+                Label("Settings", systemImage: "gearshape")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        }
         .id(tabGeneration)
         // Large loads (a large channel list or guide); the full-screen player covers it.
         .overlay(alignment: .top) { LoadingPill() }
@@ -114,7 +125,7 @@ struct IOSRootView: View {
         .musicHost(showingNowPlaying: $showingNowPlaying)
         .environment(\.openAccount) { showingAccount = true }
         .environment(\.openDownloads, openDownloads)
-        .sheet(isPresented: $showingAccount, onDismiss: applyRowOrder) { IOSAccountView().iosSessionObjects(plex) }
+        .sheet(isPresented: $showingAccount, onDismiss: { applyRowOrder() }) { IOSAccountView().iosSessionObjects(plex) }
         .sheet(isPresented: $showingWhatsNew) { IOSWhatsNewSheet(versions: whatsNewVersions) }
         .sheet(isPresented: $choosingProfile) { IOSProfilePickerSheet() }
         // Content is withheld until a profile is entered: ask who is watching,
@@ -185,14 +196,74 @@ struct IOSRootView: View {
     private var mainOrder: [String] { SidebarRows.ordered(SidebarRows.main, by: rowOrder, key: { $0 }) }
 
     /// Takes up a new order once Account, whose sheet this tab view presents, has closed.
-    private func applyRowOrder() {
-        guard !showingAccount else { return }
+    /// `newProfile` also takes up the order of pages that have not loaded yet.
+    private func applyRowOrder(newProfile: Bool = false) {
+        guard newProfile || !showingAccount else { return }
         let main = SidebarRows.ordered(SidebarRows.main, by: browse.libraryOrder, key: { $0 })
-        // The libraries' order alone rebuilds nothing: the iPad sidebar's own Edit arranges those.
-        guard main != mainOrder else { return }
+        // On iPhone the libraries are not tabs: their order alone rebuilds nothing.
+        guard main != mainOrder || arranged(by: browse.libraryOrder) != shownArrangement
+                || (newProfile && IOSSidebarSettingsView.isPad && browse.libraryOrder != rowOrder) else { return }
+        // The sidebar's own Edit would win over the order the tabs are built in.
+        tabCustomization[section: Self.librarySection].resetTabOrder()
         rowOrder = browse.libraryOrder
         tabViewReported = false
         tabGeneration += 1
+    }
+
+    private static let librarySection = "librarySection"
+
+    private func arranged(by order: [String]) -> [IOSLibrarySelection] {
+        SidebarRows.ordered(allSidebarPages, by: order, key: \.rowKey)
+    }
+
+    /// The Library section's pages as the sidebar shows them: as Edit left them, else as they were built.
+    private var shownArrangement: [IOSLibrarySelection] {
+        guard let order = tabCustomization[section: Self.librarySection].tabOrder else { return arranged(by: rowOrder) }
+        return SidebarRows.ordered(allSidebarPages, by: order, key: tab(for:))
+    }
+
+    /// Keeps the sidebar's own Edit and Account > Sidebar showing the same thing. The profile's lists in
+    /// `browse` are what counts: Edit writes to them, and they are written back to the sidebar.
+    private func sidebarSync(_ content: some View) -> some View {
+        content
+            .onChange(of: tabCustomization) { old, new in takeUpEdit(from: old, to: new) }
+            .onChange(of: allSidebarPages, initial: true) { showHiddenPages() }
+            .onChange(of: browse.hiddenSidebarLibraries) { showHiddenPages() }
+            .onChange(of: showFavorites) { showHiddenPages() }
+    }
+
+    /// Only what changed counts: a page that has just loaded says nothing about what the user wants.
+    private func takeUpEdit(from old: TabViewCustomization, to new: TabViewCustomization) {
+        let pages = allSidebarPages
+        guard !pages.isEmpty else { return }
+        for page in pages {
+            let id = tab(for: page)
+            let hidden = new[tab: id].sidebarVisibility == .hidden
+            guard hidden != (old[tab: id].sidebarVisibility == .hidden), hidden == isPageShown(page) else { continue }
+            // Favorites keep the switch they share with Account > Library and Apple TV.
+            if page == .favorites { showFavorites = !hidden }
+            browse.setSidebarRow(page.rowKey, shown: !hidden || page == .favorites)
+        }
+        if old[section: Self.librarySection].tabOrder != new[section: Self.librarySection].tabOrder {
+            let shown = shownArrangement
+            if shown != arranged(by: browse.libraryOrder) { browse.setSidebarOrder(shown.map(\.rowKey)) }
+        }
+    }
+
+    /// Hidden pages stay in the sidebar's Edit, unchecked, so they can come back there.
+    private func showHiddenPages() {
+        var customization = tabCustomization
+        for page in allSidebarPages {
+            let id = tab(for: page), shown = isPageShown(page)
+            if (customization[tab: id].sidebarVisibility == .hidden) == shown {
+                customization[tab: id].sidebarVisibility = shown ? .visible : .hidden
+            }
+        }
+        if customization != tabCustomization { tabCustomization = customization }
+    }
+
+    private func isPageShown(_ page: IOSLibrarySelection) -> Bool {
+        browse.isSidebarRowShown(page.rowKey) && (page != .favorites || showsFavorites)
     }
 
     /// The first tab: Home, or with Home hidden the first one shown, before Search.
@@ -258,7 +329,7 @@ struct IOSRootView: View {
             .customizationBehavior(.disabled, for: .sidebar, .tabBar)
             sidebarLibraryTabs
         }
-        .customizationID("librarySection")
+        .customizationID(Self.librarySection)
         // The top bar shows the whole section as one Library item, so the menu hangs from it.
         .popover(isPresented: $showingLibraryMenu) {
             IOSLibraryMenu(selection: librarySelection(forTab: selectedTab) ?? librarySelection, pick: pickLibrary)
@@ -322,7 +393,7 @@ struct IOSRootView: View {
         .onChange(of: sidebarTabs) { placeLibraryTab() }
         .onChange(of: browse.isLoadingContent) { placeLibraryTab() }
         .onChange(of: browse.sessionGeneration) {
-            applyRowOrder()
+            applyRowOrder(newProfile: true)
             librarySelection = nil
             libraryColumn = .sidebar
             libraryPath = NavigationPath()
@@ -359,21 +430,28 @@ struct IOSRootView: View {
     @TabContentBuilder<String>
     private var sidebarLibraryTabs: some TabContent<String> {
         // Not by a library's `id`: that is the server's own section number, so two servers collide and UIKit's sidebar throws.
-        ForEach(sidebarPages, id: \.self) { page in
+        // Hidden pages too: the sidebar leaves those out itself (`showHiddenPages`).
+        ForEach(arranged(by: rowOrder), id: \.self) { page in
             Tab(page.title(browse.labels), systemImage: page.icon, value: tab(for: page)) {
                 sidebarStack(tab(for: page)) { sidebarPage(page) }
             }
             .defaultVisibility(.hidden, for: .tabBar)
             .customizationID(tab(for: page))
+            // Downloads always stays, so there is always a page to open settings from.
+            .customizationBehavior(page == .downloads ? .reorderable : .automatic, for: .sidebar)
         }
     }
 
-    /// Nether: the pages those tabs show, less the hidden ones. The sidebar's own Edit orders them (`tabCustomization`).
-    private var sidebarPages: [IOSLibrarySelection] {
+    /// Nether: the pages those tabs show, less the hidden ones.
+    private var sidebarPages: [IOSLibrarySelection] { allSidebarPages.filter(isPageShown) }
+
+    /// Every page under Library, hidden ones included, in the original order.
+    private var allSidebarPages: [IOSLibrarySelection] {
         guard showsSidebarLibraries else { return [] }
-        return IOSLibrarySelection.pages(video: videoLibraries, music: musicLibraries, playlistServers: playlistServers,
-                                              favorites: showsFavorites, watchlist: showsWatchlist)
-            .filter { browse.isSidebarRowShown($0.rowKey) }
+        return IOSLibrarySelection.pages(
+            video: (browse.libraries + browse.photoLibraries).sidebarOrder(servers: browse.providerOrder),
+            music: musicStore.libraries, playlistServers: playlistServers,
+            favorites: browse.offersFavorites, watchlist: showsWatchlist)
     }
 
     @ViewBuilder
@@ -619,9 +697,9 @@ struct IOSRootView: View {
 
     /// Once per build, at launch and only when signed in, so it never stacks on the sign-in sheet.
     private func showWhatsNewIfUpdated() {
-        let current = IOSChangelog.currentVersion
+        let current = NetherChangelog.current
         guard plex.isConfigured, current != lastSeenBuild else { return }
-        whatsNewVersions = WhatsNewRange.versions(IOSChangelog.entries.map(\.version), current: current, lastSeen: lastSeenBuild)
+        whatsNewVersions = NetherChangelog.unseen(since: lastSeenBuild)
         lastSeenBuild = current
         whatsNewPending = !whatsNewVersions.isEmpty
         presentWhatsNewIfReady()

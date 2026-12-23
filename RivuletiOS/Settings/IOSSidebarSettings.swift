@@ -49,8 +49,8 @@ extension IOSLibrarySelection {
 }
 
 /// Account > Sidebar on iPad, Account > Tabs on iPhone: which rows show and in what order, as Apple TV's
-/// Settings > Sidebar. The root applies a new order when Account closes. The pages under Library only hide here:
-/// the sidebar's own Edit moves them.
+/// Settings > Sidebar. The root applies a new order when Account closes. The iPad sidebar's own Edit
+/// changes the same lists.
 struct IOSSidebarSettingsView: View {
     @EnvironmentObject private var browse: BrowseStore
     @EnvironmentObject private var plex: PlexSession
@@ -60,11 +60,7 @@ struct IOSSidebarSettingsView: View {
     @AppStorage("showFavoritesTab") private var showFavorites = false
     @AppStorage(IOSSecondTab.key) private var secondTab = IOSSecondTab.watchlist
     @AppStorage(IOSSecondTab.titleKey) private var secondTabTitle = ""
-    /// What the sidebar's own Edit changed.
-    @AppStorage(Self.customizationKey) private var tabCustomization = TabViewCustomization()
     @State private var confirmingReset = false
-
-    static let customizationKey = "iosTabCustomization"
 
     static var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
@@ -77,11 +73,12 @@ struct IOSSidebarSettingsView: View {
     }
 
     private var pages: [IOSLibrarySelection] {
-        IOSLibrarySelection.pages(
+        let all = IOSLibrarySelection.pages(
             video: (browse.libraries + browse.photoLibraries).sidebarOrder(servers: browse.providerOrder),
             music: music.libraries,
             playlistServers: showPlaylists ? browse.providerOrder.filter { browse.playlists[$0] != nil } : [],
             favorites: browse.offersFavorites, watchlist: plex.isSignedIn)
+        return SidebarRows.ordered(all, by: browse.libraryOrder, key: \.rowKey)
     }
 
     var body: some View {
@@ -105,10 +102,11 @@ struct IOSSidebarSettingsView: View {
                     ForEach(pages, id: \.self) { page in
                         row(page.rowKey, title: page.title(browse.labels), icon: page.icon)
                     }
+                    .onMove { move(pages.map(\.rowKey), from: $0, to: $1) }
                 } header: {
                     Text("Library")
                 } footer: {
-                    Text("To move these, tap Edit in the sidebar itself. A library hidden here also leaves Home.")
+                    Text("Edit in the sidebar changes these too. A hidden library also leaves Home.")
                 }
             }
             Section {
@@ -121,7 +119,6 @@ struct IOSSidebarSettingsView: View {
             Button("Reset", role: .destructive) {
                 browse.resetSidebarRows()
                 showFavorites = false
-                tabCustomization = TabViewCustomization()
             }
         } message: {
             Text("Every row comes back in the original order, hidden libraries included.")

@@ -297,10 +297,10 @@ struct IOSWhatsNewSheet: View {
                         .font(.largeTitle.bold())
                     ForEach(versions, id: \.self) { version in
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Version \(version)")
+                            Text(verbatim: version)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
-                            IOSChangelogLines(lines: IOSChangelog.lines(for: version) ?? [])
+                            IOSChangelogLines(lines: NetherChangelog.entries.first { $0.version == version }?.lines ?? [])
                         }
                     }
                 }
@@ -323,11 +323,11 @@ struct IOSWhatsNewSheet: View {
     }
 }
 
-/// Settings → About → Changelog: every release, newest first.
+/// Settings → About → Changelog: Nether's releases, then Rivulet's, newest first.
 struct IOSChangelogView: View {
     var body: some View {
-        List(IOSChangelog.entries, id: \.version) { entry in
-            Section(entry.version) {
+        List(NetherChangelog.entries + IOSChangelog.entries, id: \.version) { entry in
+            Section(NetherChangelog.title(entry.version)) {
                 IOSChangelogLines(lines: entry.lines)
                     .padding(.vertical, 4)
             }

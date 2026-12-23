@@ -30,8 +30,10 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 - Direct play by default.
 - Features are common to Apple TV, iPad and iPhone unless one platform cannot have them. Shared rules go in `RivuletCore`.
 - The sidebar: any row moves and hides, but one page always stays so settings can be reached. Apple TV: `SidebarRowVisibility`.
-  iPad and iPhone: `SidebarRows` and `IOSSidebarSettings`, and the iPad sidebar's own Edit moves the pages
-  under Library: keep it working. Each device kind keeps its own arrangement.
+  iPad and iPhone: `SidebarRows` and `IOSSidebarSettings`, and the iPad sidebar's own Edit, which change the
+  same lists (`sidebarSync` in `IOSRootView`). Each device kind keeps its own arrangement.
+- Every change a user can notice gets a line in `RivuletCore/Nether/NetherChangelog.swift`. Add to the top entry until it has
+  been installed on a device, then start the next number. Never write into Rivulet's lists.
 - Audio and subtitles follow Plex: play the streams selected on the server for that title, subtitles off when none is, and
   save picks back to it. Never choose with rules of our own while `Use Plex Audio & Subtitles` is on (`RivuletCore/Nether/PlexSubtitles.swift`).
 - Read AetherEngine's docs (`api`, `formats`, `dolby-vision-fel`, `licensing`) at the pinned tag before using an option.
