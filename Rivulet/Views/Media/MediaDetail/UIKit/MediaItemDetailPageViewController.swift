@@ -183,6 +183,8 @@ final class MediaItemDetailPageViewController: UIViewController {
         // Issue #228: this page is seeded from an immutable snapshot, so
         // playing the episode and coming back left it showing the old state.
         NotificationCenter.default.publisher(for: .plexDataNeedsRefresh)
+            // Nether: tracks can have been changed in another app meanwhile.
+            .merge(with: NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification))
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.refreshWatchState()
@@ -584,11 +586,15 @@ final class MediaItemDetailPageViewController: UIViewController {
         infoColumns.configure(detail: detail)
         showExtras(detail)
         if scrollStage > 0 { setScrollStage(scrollStage) }
-        badgeRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        for text in detail.primarySource?.detailBadges ?? [] {
-            badgeRow.addArrangedSubview(Self.badge(text, filled: MediaSource.filledBadges.contains(text)))
-        }
+        showTags(detail)
         addVersionsButton(detail)
+    }
+
+    /// Nether: the tracks that will play, not only the file's best.
+    private func showTags(_ detail: MediaItemDetail) {
+        guard let tags = detail.primarySource.map(DetailTags.init) else { return }
+        badgeRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for tag in tags.all { badgeRow.addArrangedSubview(Self.badge(tag, filled: tags.picture.contains(tag))) }
     }
 
     /// The Extras row between the title and the info columns, only when the episode has some.
@@ -660,6 +666,7 @@ final class MediaItemDetailPageViewController: UIViewController {
             await MainActor.run {
                 guard let self, self.watchRefreshToken == token, detail.item.ref == ref else { return }
                 self.applyWatchState(from: detail.item)
+                self.showTags(detail)
             }
         }
     }

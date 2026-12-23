@@ -288,6 +288,8 @@ final class PreviewCardView: UICollectionViewCell {
         chromeView.refreshWatchState(from: refreshed)
     }
 
+    func refreshTags(from refreshed: MediaItemDetail) { chromeView.refreshTags(from: refreshed) }
+
     /// Set while `refreshWatchState` swaps the re-fetched item in, so the
     /// `item` `didSet` skips the backdrop/chrome rebuild.
     private var isRefreshingWatchState = false

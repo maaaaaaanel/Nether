@@ -24,6 +24,8 @@ struct VideoTrack: Hashable, Sendable, Identifiable {
     let scanType: String?           // Plex "progressive" / "interlaced"; nil if unknown
     /// HDR10+ dynamic metadata alongside the range, e.g. a Dolby Vision file that also carries HDR10+.
     var hasHDR10Plus = false
+    /// Nether: what a Dolby Vision file's base layer plays as (Plex `DOVIBLCompatID`), the 1 in profile 8.1.
+    var dolbyVisionBase: Int? = nil
     /// The picture's shape as shown: width over height, corrected for non-square pixels. Nil when unknown.
     var aspectRatio: Double? = nil
 

@@ -375,6 +375,8 @@ final class PreviewCarouselViewController: UIViewController {
         // Refetch watch state after playback (#228). The player posts this once its
         // stopped report has committed; the player's dismiss is about 2 s too early.
         NotificationCenter.default.publisher(for: .plexDataNeedsRefresh)
+            // Nether: tracks can have been changed in another app meanwhile.
+            .merge(with: NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification))
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.refreshWatchState()
@@ -946,10 +948,11 @@ final class PreviewCarouselViewController: UIViewController {
                       self.items[index].ref == detail.item.ref
                 else { return }
                 let refreshed = detail.item
+                let path = IndexPath(item: index, section: 0)
+                (self.collectionView.cellForItem(at: path) as? PreviewCardView)?.refreshTags(from: detail)
                 guard refreshed != self.items[index] else { return }
                 self.items[index] = refreshed
                 self.expandedDetail.updateItemInPlace(refreshed)
-                let path = IndexPath(item: index, section: 0)
                 (self.collectionView.cellForItem(at: path) as? PreviewCardView)?
                     .refreshWatchState(from: refreshed)
             }
