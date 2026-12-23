@@ -43,6 +43,15 @@ struct IOSAccountView: View {
                         Label("Home", systemImage: "house")
                     }
                     NavigationLink {
+                        IOSSidebarSettingsView()
+                    } label: {
+                        if IOSSidebarSettingsView.isPad {
+                            Label("Sidebar", systemImage: "sidebar.left")
+                        } else {
+                            Label("Tabs", systemImage: "square.grid.2x2")
+                        }
+                    }
+                    NavigationLink {
                         IOSLibrarySettingsView()
                     } label: {
                         Label("Library", systemImage: "rectangle.stack")

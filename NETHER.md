@@ -17,7 +17,7 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 - Priority: full FEL on Apple TV, with Rivulet's interface. iPhone and iPad matter too, but never hold up Apple TV work.
 - Never say something works until CI has passed. Claude runs on Linux and cannot compile this.
 - Report what CI tested, what only the owner's devices can confirm, and what is unknown.
-- Small pull requests. Standard macOS runners only, never `-large` or `-xlarge`. Read the whole log, fix every error at once.
+- One pull request for work asked for together, so it takes one round of builds. Standard macOS runners only, never `-large` or `-xlarge`. Read the whole log, fix every error at once.
 - The repository is public: no personal details, addresses or server names in code, docs, logs or screenshots.
 - Never publish built apps, in releases or artifacts. Two private places may keep one for sideloading: the owner's
   Codemagic account (`Apple TV to install`) and the private repository `nether-builds`, which must never become public.
@@ -27,6 +27,9 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets. Tokens go in the Keychain, never in logs.
 - Signing team and bundle ID live in the git-ignored `Nether.local.json` or in GitHub Secrets, never in the project file.
 - Direct play by default.
+- Features are common to Apple TV, iPad and iPhone unless one platform cannot have them. Shared rules go in `RivuletCore`.
+- The sidebar: any row moves and hides, but one page always stays so settings can be reached. Apple TV: `SidebarRowVisibility`.
+  iPad and iPhone: `SidebarRows` and `IOSSidebarSettings`. Each keeps its own arrangement.
 - Audio and subtitles follow Plex: play the streams selected on the server for that title, subtitles off when none is, and
   save picks back to it. Never choose with rules of our own while `Use Plex Audio & Subtitles` is on (`RivuletCore/Nether/PlexSubtitles.swift`).
 - Read AetherEngine's docs (`api`, `formats`, `dolby-vision-fel`, `licensing`) at the pinned tag before using an option.
