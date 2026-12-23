@@ -142,6 +142,36 @@ movie pages. **On iPad:** the app installs and runs.
 - Most of the sound settings, one by one.
 
 **Open**
-- Unit tests are not run by any build, so some may be out of date. `TMDBTransportTests` still expects the address of
-  Rivulet's server, which Nether switched off.
+- Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - Later: signing through GitHub Secrets and TestFlight; deploying the iCloud schema to production; asking Apple for CarPlay.
+
+## The tests
+
+`RivuletTests/` has about 4,300 tests in 456 files, nearly all Rivulet's. No build runs them yet; the owner wants to leave that
+for later. The plan then: run them only when a new Rivulet or engine version comes in, and by hand before a build for a device.
+Everything here comes from reading the tests (December 2026), not from running them.
+
+**Skip these, do not delete them** (deleted files come back as conflicts in later merges). They cover what Nether switched off,
+14 files with about 80 tests:
+
+- Discover: `DiscoverForYou`, `DiscoverRows`, `DiscoverRecommendationService`, `TMDBDiscoverService`, `WatchProfileBuilder`.
+  Keep `DiscoverOwnership`: the watchlist uses that code.
+- Watch Together: `WatchTogether`.
+- Trivia: `TriviaFact`, `InsightsTriviaPanel`, `InsightsTriviaRowLayout`.
+- The original author's servers: `AppAttestClient`, `IngestPass`, `SettingsUsageTelemetry`, `DiagnosticsReport`, `RatingsTMDBFallback`.
+
+**Less important here.** About 1,250 tests in 112 files cover Jellyfin, Emby, Live TV, music and photos. The features are still in
+the app and some of the code is shared, so keep them unless they get in the way.
+
+**Out of date, fix these first.** They expect something Nether changed on purpose:
+
+| Test | Expects | Nether |
+|---|---|---|
+| `HeroSourcesTests`: default, mix, per profile and reset | Trending in the hero | Recently Added, never Trending |
+| `TMDBTransportTests`: `testProxyRequestsAreUnchanged`, `testWithoutKeyAsksTheProxy` | The author's server | An address that never answers |
+| `JellyfinClientTests`, `EmbyClientTests` and `Mocks/FakeEmbyServer.swift`: the sign-in header | `Client="Rivulet"` | `Client="Nether"` |
+
+**May fail, look at them in the first run:** `SettingsDescriptorLengthTests` (our setting descriptions may be too long for the
+panel), and `PlexPlaybackLifecycleTests` and `PlexPlaybackReportingTests` (playback now first asks Plex which subtitle is selected).
+
+Run them on a checkout where `apply.py` has not been run: some compare texts and identifiers that it changes.
