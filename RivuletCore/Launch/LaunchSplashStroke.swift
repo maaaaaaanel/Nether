@@ -11,12 +11,12 @@ enum LaunchSplashStroke {
     static let artSize = CGSize(width: 772, height: 658)
 
     static let line: [CGPoint] = [
-        CGPoint(x: 169, y: 543), CGPoint(x: 169, y: 491), CGPoint(x: 169, y: 439), CGPoint(x: 169, y: 383),
-        CGPoint(x: 169, y: 331), CGPoint(x: 169, y: 275), CGPoint(x: 169, y: 223), CGPoint(x: 181, y: 173),
-        CGPoint(x: 231, y: 176), CGPoint(x: 271, y: 216), CGPoint(x: 308, y: 252), CGPoint(x: 348, y: 292),
-        CGPoint(x: 385, y: 328), CGPoint(x: 422, y: 365), CGPoint(x: 462, y: 404), CGPoint(x: 499, y: 440),
-        CGPoint(x: 539, y: 480), CGPoint(x: 588, y: 486), CGPoint(x: 603, y: 438), CGPoint(x: 603, y: 386),
-        CGPoint(x: 603, y: 330), CGPoint(x: 603, y: 278), CGPoint(x: 603, y: 222), CGPoint(x: 603, y: 170),
+        CGPoint(x: 169, y: 543), CGPoint(x: 169, y: 483), CGPoint(x: 169, y: 423), CGPoint(x: 169, y: 359),
+        CGPoint(x: 169, y: 299), CGPoint(x: 169, y: 239), CGPoint(x: 169, y: 175), CGPoint(x: 182, y: 120),
+        CGPoint(x: 238, y: 135), CGPoint(x: 274, y: 182), CGPoint(x: 311, y: 230), CGPoint(x: 349, y: 281),
+        CGPoint(x: 386, y: 329), CGPoint(x: 422, y: 377), CGPoint(x: 461, y: 427), CGPoint(x: 497, y: 475),
+        CGPoint(x: 536, y: 526), CGPoint(x: 589, y: 538), CGPoint(x: 603, y: 484), CGPoint(x: 603, y: 420),
+        CGPoint(x: 603, y: 360), CGPoint(x: 603, y: 300), CGPoint(x: 603, y: 236), CGPoint(x: 603, y: 176),
         CGPoint(x: 603, y: 115),
     ]
     /// How wide the ribbon is along `line`, in art px, from the point each width starts at: the map
@@ -24,7 +24,7 @@ enum LaunchSplashStroke {
     static let widths: [(from: Int, width: CGFloat)] = [(0, 162)]
     /// The down-left fan, reached once the line passes point `fanFrom`.
     static let fan: [CGPoint] = [
-        CGPoint(x: 603, y: 170), CGPoint(x: 603, y: 115),
+        CGPoint(x: 603, y: 176), CGPoint(x: 603, y: 115),
     ]
     static let fanFrom = 23
     static let fanWidth: CGFloat = 142

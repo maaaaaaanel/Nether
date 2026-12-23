@@ -38,7 +38,9 @@ def path(step=4.0):
             c, s = np.cos(sweep * t), np.sin(sweep * t)
             points.append(middle + (c * start[0] - s * start[1], s * start[0] + c * start[1]))
     points = np.array(points + [corners[3]])
-    low, high = points[:, 1].min(), points[:, 1].max()
+    # Both legs end level with the turn beside them; the corners themselves lie further out than the turns reach.
+    low, high = points[1:-1, 1].min(), points[1:-1, 1].max()
+    points[0, 1], points[-1, 1] = high, low
     points[:, 1] = (points[:, 1] - low) / (high - low) * (BOTTOM - TOP - WEIGHT)
     points += (LEFT + WEIGHT / 2, TOP + WEIGHT / 2)
     lengths = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(points, axis=0).T))])
