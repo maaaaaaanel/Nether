@@ -127,17 +127,28 @@ enum AudioSettings {
         setStrength(all[(index + 1) % all.count], id)
     }
 
-    /// The adjustments that are on. They work on decoded sound, so the engine then skips passthrough and height channels.
-    static var activeAdjustments: [String] {
-        adjustments.filter { strength($0) != "Off" }.map(title)
-            + (StereoWithSubwoofer.isOn() ? [String(localized: "Stereo with Subwoofer")] : [])
+    private static var subwooferFold: [String] { StereoWithSubwoofer.isOn() ? [String(localized: "Stereo with Subwoofer")] : [] }
+
+    /// The adjustments that are on. They work on decoded sound, so the engine then skips passthrough.
+    static var activeAdjustments: [String] { adjustments.filter { strength($0) != "Off" }.map(title) + subwooferFold }
+
+    /// Those that also cost the height channels: fewer channels, or Headphone Surround together with another adjustment.
+    /// The others work on the height speakers too (`AudioShaping.shapesBedInPlace`).
+    static var heightBlockers: [String] {
+        let on = adjustments.filter { strength($0) != "Off" }
+        if on.contains("shaping.binaural"), on.count > 1 { return on.map(title) + subwooferFold }
+        return on.filter { $0 == "shaping.channels" }.map(title) + subwooferFold
     }
 
     /// Shown for Audio Output while an adjustment cancels it.
     static var notice: String? {
-        let active = activeAdjustments
-        guard !active.isEmpty, output == .passthrough || playsHeight else { return nil }
-        return String(localized: "Passthrough and height channels are off while this is on: \(active.joined(separator: ", ")).")
+        if output == .passthrough {
+            let active = activeAdjustments
+            return active.isEmpty ? nil : String(localized: "Passthrough is off while this is on: \(active.joined(separator: ", ")).")
+        }
+        let blockers = heightBlockers
+        guard playsHeight, !blockers.isEmpty else { return nil }
+        return String(localized: "Height channels are off while this is on: \(blockers.joined(separator: ", ")).")
     }
 
     // MARK: - Descriptions
@@ -156,7 +167,12 @@ enum AudioSettings {
         }
         guard let optionID = rest("audio_option_"), let option = option(optionID) else { return nil }
         if adjustments.contains(optionID) {
-            return option.detail + " " + String(localized: "Turns off passthrough and height channels.")
+            let cost = switch optionID {
+            case "shaping.channels": String(localized: "Turns off passthrough and height channels.")
+            case "shaping.binaural": String(localized: "Turns off passthrough, and height channels if another adjustment is on too.")
+            default: String(localized: "Turns off passthrough.")
+            }
+            return option.detail + " " + cost
         }
         return formatDetails[optionID] ?? option.detail
     }
