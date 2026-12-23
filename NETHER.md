@@ -5,7 +5,7 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 
 **Current milestone: 5 by sideloading. 1 to 3 are built for all three devices.** On Apple TV the owner confirmed FEL, TrueHD
 Atmos and DTS:X height, and Plex's audio and subtitle choices. Passthrough played noise on the one setup tried. The iPhone
-and iPad app has not been tested on a device.
+and iPad app is being tested on a device.
 
 1. Rivulet imported, engine parts on, both apps compile in CI.
 2. Nether's own name, icon, bundle ID and signing. Drop what needs the original author's servers; keep iCloud sync and the

@@ -37,8 +37,8 @@ with this fork should not be reported to Rivulet's author.
 | | Apple TV | iPad and iPhone |
 |---|---|---|
 | Compiles | Yes | Yes |
-| Dolby Vision FEL, Atmos and DTS:X height | Work on the owner's device | Not tested |
-| Plex audio and subtitle choices | Work on the owner's device | Not tested |
+| Dolby Vision FEL, Atmos and DTS:X height | Work on the owner's device | Being tested |
+| Plex audio and subtitle choices | Work on the owner's device | Being tested |
 | Receiver passthrough | Not working yet: noise on the one setup tried | Not tested |
 
 ## For whoever works on it
