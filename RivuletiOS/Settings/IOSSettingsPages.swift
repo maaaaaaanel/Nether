@@ -180,6 +180,8 @@ struct IOSPlaybackSettingsView: View {
         let followsPlex = PlexSubtitles.follows
         let subtitlesOn = !followsPlex && SubtitleMode.current != .off
         return Section {
+            Toggle("Use Plex Audio & Subtitles", isOn: trackBinding(get: { PlexSubtitles.follows },
+                                                                    set: { PlexSubtitles.follows = $0 }))
             Picker("Audio Language", selection: trackBinding(
                 get: { TrackIntentStore.audioIntent.map { TrackLanguage.normalize($0.language) } ?? "" },
                 set: { TrackIntentStore.audioIntent = $0.isEmpty ? nil : AudioIntent(language: $0) }
@@ -189,8 +191,7 @@ struct IOSPlaybackSettingsView: View {
                     Text(TrackLanguage.audioSettingName($0)).tag($0)
                 }
             }
-            Toggle("Use Plex Subtitle Choice", isOn: trackBinding(get: { PlexSubtitles.follows },
-                                                                  set: { PlexSubtitles.follows = $0 }))
+            .disabled(followsPlex)
             Picker("Subtitles", selection: trackBinding(get: { SubtitleMode.current },
                                                         set: { TrackIntentStore.setSubtitles(mode: $0) })) {
                 ForEach(SubtitleMode.choices, id: \.self) { Text($0.title).tag($0) }
@@ -209,7 +210,7 @@ struct IOSPlaybackSettingsView: View {
         } header: {
             Text("Audio & Subtitles")
         } footer: {
-            Text("Use Plex Subtitle Choice plays the subtitle selected on your Plex server and saves your picks to it. Without it, Foreign Audio shows subtitles when a title's audio is in another language, and only forced subtitles otherwise. Saved for each Plex profile.")
+            Text("Use Plex Audio & Subtitles plays the tracks selected on your Plex server and saves your picks to it. Without it, Foreign Audio shows subtitles when a title's audio is in another language, and only forced subtitles otherwise. Saved for each Plex profile.")
         }
         .onAppear { trackRevision += 1 }
     }

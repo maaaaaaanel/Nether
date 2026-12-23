@@ -76,7 +76,7 @@ final class LaunchSplashAnimation {
         static let bloomSize: CGFloat = 1.7
         static let skyDriftScale: CGFloat = 1.06
         static let exitScale: CGFloat = 1.12
-        static let starCount = 16
+        static let starCount = 0 // Nether: a plain sky
         /// The drawing line, in R heights: a short bright trail over a longer faint one, and its head
         /// (a hot core in a soft warm halo, which also covers the reveal's front).
         static let penTrail: CGFloat = 0.14
@@ -150,9 +150,9 @@ final class LaunchSplashAnimation {
         layer.addSublayer(stars)
 
         bloom.type = .radial
-        bloom.colors = [CGColor(srgbRed: 0.42, green: 0.36, blue: 0.95, alpha: 0.30),
-                        CGColor(srgbRed: 0.30, green: 0.45, blue: 0.95, alpha: 0.10),
-                        CGColor(srgbRed: 0.30, green: 0.45, blue: 0.95, alpha: 0)]
+        bloom.colors = [CGColor(srgbRed: 0.60, green: 0.54, blue: 0.95, alpha: 0.16),
+                        CGColor(srgbRed: 0.60, green: 0.54, blue: 0.95, alpha: 0.05),
+                        CGColor(srgbRed: 0.60, green: 0.54, blue: 0.95, alpha: 0)]
         bloom.locations = [0, 0.45, 1]
         bloom.startPoint = CGPoint(x: 0.5, y: 0.5)
         bloom.endPoint = CGPoint(x: 1, y: 1)
@@ -190,8 +190,8 @@ final class LaunchSplashAnimation {
         logo.addSublayer(sheen)
 
         // The drawing line: a glowing trail with a bright head, screened over the sky and the R.
-        let warm = { (alpha: CGFloat) in CGColor(srgbRed: 1, green: 0.95, blue: 0.86, alpha: alpha) }
-        for (trail, color) in [(penGlow, CGColor(srgbRed: 1, green: 0.8, blue: 0.6, alpha: 0.2)),
+        let warm = { (alpha: CGFloat) in CGColor(srgbRed: 0.93, green: 0.90, blue: 1, alpha: alpha) }
+        for (trail, color) in [(penGlow, CGColor(srgbRed: 0.75, green: 0.68, blue: 1, alpha: 0.2)),
                                (penTail, warm(0.35)), (pen, warm(0.95))] {
             trail.fillColor = nil
             trail.strokeColor = color
@@ -204,9 +204,9 @@ final class LaunchSplashAnimation {
             logo.addSublayer(trail)
         }
         penHalo.type = .radial
-        penHalo.colors = [CGColor(srgbRed: 1, green: 0.88, blue: 0.7, alpha: 0.55),
-                          CGColor(srgbRed: 1, green: 0.8, blue: 0.6, alpha: 0.18),
-                          CGColor(srgbRed: 1, green: 0.8, blue: 0.6, alpha: 0)]
+        penHalo.colors = [CGColor(srgbRed: 0.82, green: 0.76, blue: 1, alpha: 0.4),
+                          CGColor(srgbRed: 0.75, green: 0.68, blue: 1, alpha: 0.12),
+                          CGColor(srgbRed: 0.75, green: 0.68, blue: 1, alpha: 0)]
         penHalo.locations = [0, 0.35, 1]
         penHalo.startPoint = CGPoint(x: 0.5, y: 0.5)
         penHalo.endPoint = CGPoint(x: 1, y: 1)

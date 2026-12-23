@@ -37,7 +37,7 @@ struct DetailTags: Equatable {
 
     /// The track the player starts on, by the same rule as `TrackIntentResolver.startingPlexSelection`.
     static func audio(in tracks: [AudioTrack]) -> AudioTrack? {
-        if TrackIntentStore.audioIntent == nil, let selected = tracks.first(where: \.isSelected) { return selected }
+        if PlexSubtitles.follows || TrackIntentStore.audioIntent == nil, let selected = tracks.first(where: \.isSelected) { return selected }
         let id = TrackIntentResolver.resolveAudio(intent: TrackIntentStore.effectiveAudioIntent,
                                                   in: tracks.map { MediaTrack(from: $0) })?.id
         return tracks.first { Int($0.id) == id } ?? tracks.first

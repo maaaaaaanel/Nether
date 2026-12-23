@@ -33,8 +33,8 @@ enum WelcomeGlowShader {
     }
 
     constant float3 palette[4] = {
-        float3(0.30, 0.85, 0.95), float3(0.55, 0.42, 1.00),
-        float3(1.00, 0.45, 0.72), float3(1.00, 0.78, 0.42),
+        float3(0.49, 0.44, 0.91), float3(0.62, 0.55, 0.96),
+        float3(0.80, 0.72, 1.00), float3(0.62, 0.55, 0.96),
     };
 
     static float3 flowColor(float p) {
