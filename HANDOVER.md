@@ -152,10 +152,10 @@ for later. The plan then: run them only when a new Rivulet or engine version com
 Everything here comes from reading the tests (December 2026), not from running them.
 
 **Skip these, do not delete them** (deleted files come back as conflicts in later merges). They cover what Nether switched off,
-14 files with about 80 tests:
+13 files with 75 tests:
 
-- Discover: `DiscoverForYou`, `DiscoverRows`, `DiscoverRecommendationService`, `TMDBDiscoverService`, `WatchProfileBuilder`.
-  Keep `DiscoverOwnership`: the watchlist uses that code.
+- Discover: `DiscoverForYou`, `DiscoverRows`, `DiscoverRecommendationService`, `TMDBDiscoverService`.
+  Keep `DiscoverOwnership` and `WatchProfileBuilder`: the watchlist and Home's recommendations use that code.
 - Watch Together: `WatchTogether`.
 - Trivia: `TriviaFact`, `InsightsTriviaPanel`, `InsightsTriviaRowLayout`.
 - The original author's servers: `AppAttestClient`, `IngestPass`, `SettingsUsageTelemetry`, `DiagnosticsReport`, `RatingsTMDBFallback`.
