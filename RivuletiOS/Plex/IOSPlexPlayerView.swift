@@ -469,7 +469,14 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
     /// A pick other than what the saved intent resolves to becomes the new intent.
     func selectAudio(_ id: Int) {
         let tracks = mediaAudio
-        if let track = tracks.first(where: { $0.id == id }),
+        // Nether: while following Plex the pick is saved there; a transcode's reload does it.
+        if followsPlexSubtitles {
+            if !isTranscoding, !request.serverURL.isEmpty, let partID = request.item.Media?.first?.Part?.first?.id,
+               let stream = TrackMerge.serverID(forEngine: id, engine: player.audioTracks.map(Self.mediaTrack),
+                                                server: plexStreams.filter(\.isAudio).map { MediaTrack(from: $0) }) {
+                PlexSubtitles.saveAudio(stream, partID: partID, serverURL: request.serverURL, token: request.token)
+            }
+        } else if let track = tracks.first(where: { $0.id == id }),
            TrackIntentResolver.resolveAudio(intent: TrackIntentStore.effectiveAudioIntent, in: tracks)?.id != id {
             TrackIntentStore.audioIntent = AudioIntent(from: track)
         }
@@ -518,7 +525,7 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         reload(quality: request.quality, plan: request.plan, streams: TrackPicks(audio: nil, subtitle: SubtitlePick(id)))
     }
 
-    /// Nether: this title's subtitle is the one selected on the Plex server.
+    /// Nether: this title's audio and subtitle are the ones selected on the Plex server.
     private var followsPlexSubtitles: Bool { PlexSubtitles.follows && request.providerPlayback == nil }
 
     private func savePlexSubtitle(_ pick: SubtitlePick) {
@@ -539,7 +546,8 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         }
         guard needsStartingTracks else { return nil }
         return TrackIntentResolver.audioStreamIndex(
-            ofPlexStream: TrackIntentResolver.startingPlexSelection(streams: streams).audio, in: streams)
+            ofPlexStream: TrackIntentResolver.startingPlexSelection(
+                streams: streams, followsPlexSubtitles: followsPlexSubtitles).audio, in: streams)
     }
 
     // MARK: - Subtitle search
@@ -654,9 +662,10 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         let streams = plexStreams
         let audio = mediaAudio
         let openedIndex = TrackIntentResolver.audioStreamIndex(
-            ofPlexStream: TrackIntentResolver.startingPlexSelection(streams: streams).audio, in: streams)
+            ofPlexStream: TrackIntentResolver.startingPlexSelection(
+                streams: streams, followsPlexSubtitles: followsPlexSubtitles).audio, in: streams)
         let audioTrack = TrackIntentResolver.engineAudio(
-            opened: audio.first { openedIndex != nil && $0.streamIndex == openedIndex }, in: audio)
+            opened: audio.first { openedIndex != nil && $0.streamIndex == openedIndex }, in: audio, carried: followsPlexSubtitles)
         if let audioTrack, audioTrack.id != player.currentAudioTrackId { player.selectAudioTrack(id: audioTrack.id) }
 
         let subtitle = followsPlexSubtitles

@@ -549,20 +549,20 @@ enum SettingsContent {
     // MARK: Playback
 
     private static var playback: [SettingsRowItem] {
-        let ownSubtitleRules = { !PlexSubtitles.follows }
-        let subtitlesOn = { ownSubtitleRules() && SubtitleMode.current != .off }
+        let ownTrackRules = { !PlexSubtitles.follows }
+        let subtitlesOn = { ownTrackRules() && SubtitleMode.current != .off }
         // Grouped under headers whose titles the rows then drop ("Intro" under AUTO-SKIP).
         var rows: [SettingsRowItem] = [
             .header("Audio & Subtitles"),
+            SettingsRowItem(id: "followPlexSubtitles", title: "Use Plex Audio & Subtitles",
+                            kind: .toggle(get: { PlexSubtitles.follows }, set: { PlexSubtitles.follows = $0 })),
             SettingsRowItem(id: "audioLanguage", title: "Audio Language",
                             kind: .navigationValue(.audioLanguagePicker, value: {
                                 TrackLanguage.audioSettingName(TrackIntentStore.audioIntent.map { TrackLanguage.normalize($0.language) })
-                            })),
-            SettingsRowItem(id: "followPlexSubtitles", title: "Use Plex Subtitle Choice",
-                            kind: .toggle(get: { PlexSubtitles.follows }, set: { PlexSubtitles.follows = $0 })),
+                            }), isEnabled: ownTrackRules),
             SettingsRowItem(id: "subtitleMode", title: "Subtitles",
                             kind: .navigationValue(.subtitleModePicker, value: { SubtitleMode.current.title }),
-                            isEnabled: ownSubtitleRules),
+                            isEnabled: ownTrackRules),
             SettingsRowItem(id: "subtitleLanguage", title: "Subtitle Language",
                             kind: .navigationValue(.subtitleLanguagePicker, value: {
                                 TrackLanguage.displayName(TrackLanguage.normalize(TrackIntentStore.subtitleLanguage))

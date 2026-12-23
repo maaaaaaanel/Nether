@@ -2,8 +2,8 @@
 
 import Foundation
 
-/// Subtitles as Plex has them for each title: the stream selected on the server plays, none selected is off, and a pick
-/// here is saved there. Rivulet instead applies one saved language rule to every title.
+/// Audio and subtitles as Plex has them for each title: the streams selected on the server play, no subtitle selected is
+/// off, and a pick here is saved there. Rivulet instead applies one saved language rule to every title.
 enum PlexSubtitles {
     nonisolated static let key = "followPlexSubtitles"
 
@@ -55,6 +55,15 @@ enum PlexSubtitles {
             await previous?.value
             await PlexNetworkManager.shared.setSelectedSubtitleStream(
                 serverURL: serverURL, authToken: token, partId: partID, subtitleStreamID: pick.plexStreamID)
+        }
+    }
+
+    static func saveAudio(_ streamID: Int, partID: Int, serverURL: String, token: String) {
+        let previous = lastSave
+        lastSave = Task {
+            await previous?.value
+            await PlexNetworkManager.shared.setSelectedAudioStream(
+                serverURL: serverURL, authToken: token, partId: partID, audioStreamID: streamID)
         }
     }
 

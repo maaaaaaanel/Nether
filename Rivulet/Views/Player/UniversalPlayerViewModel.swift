@@ -5191,7 +5191,13 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         selectAudioTrackWithoutSaving(id: id)
 
         // Cinema clip picks belong to the clip. Picking the existing intent also leaves it alone.
-        if !isPlayingCinemaExtra, let track = audioTracks.first(where: { $0.id == id }),
+        // Nether: while following Plex the pick is saved there (a transcode's reload does it).
+        if followsPlexSubtitles {
+            if !isPlayingCinemaExtra, aetherPlayer != nil, let stream = currentPlexTrackIDs().audio,
+               let partID = metadata.Media?.first?.Part?.first?.id {
+                PlexSubtitles.saveAudio(stream, partID: partID, serverURL: serverURL, token: authToken)
+            }
+        } else if !isPlayingCinemaExtra, let track = audioTracks.first(where: { $0.id == id }),
            TrackIntentResolver.resolveAudio(intent: TrackIntentStore.effectiveAudioIntent, in: audioTracks)?.id != id {
             TrackIntentStore.audioIntent = AudioIntent(from: track)
         }
@@ -5439,7 +5445,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// The server's audio pick from the account's language, while no audio language is saved (#382).
     private var plexChosenAudioStreamId: Int? {
         TrackIntentResolver.plexChosenAudioStreamID(in: metadata.Media?.first?.Part?.first?.Stream ?? [],
-                                                    hasAudioIntent: TrackIntentStore.audioIntent != nil)
+                                                    hasAudioIntent: !followsPlexSubtitles && TrackIntentStore.audioIntent != nil)
     }
 
     /// Select the audio the load opened on (`startingTrackSelection`), mapped onto the merged list
@@ -5449,7 +5455,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         let carried = carriedAudioTrackId != nil
         let opened = startingTrackSelection.audio.flatMap(audioTrackMatchingPlexStreamId)
         carriedAudioTrackId = nil
-        if let track = TrackIntentResolver.engineAudio(opened: opened, in: audioTracks, carried: carried) {
+        if let track = TrackIntentResolver.engineAudio(opened: opened, in: audioTracks,
+                                                             carried: carried || followsPlexSubtitles) {
             selectAudioTrackWithoutSaving(id: track.id)
         } else if let id = currentAudioTrackId, audioTracks.contains(where: { $0.id == id }) {
             selectAudioTrackWithoutSaving(id: id)
@@ -5490,7 +5497,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         return audio?.languageCode ?? audio?.language
     }
 
-    // MARK: - Plex's own subtitle choice (Nether)
+    // MARK: - Plex's own audio and subtitle choice (Nether)
 
     private var followsPlexSubtitles: Bool {
         if case .plex = source { PlexSubtitles.follows } else { false }

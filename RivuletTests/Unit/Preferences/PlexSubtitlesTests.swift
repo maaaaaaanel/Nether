@@ -28,6 +28,19 @@ final class PlexSubtitlesTests: XCTestCase {
         XCTAssertEqual(picks.subtitle, .track(13))
     }
 
+    @MainActor
+    func testTheServersAudioWinsOverASavedLanguage() throws {
+        let saved = TrackIntentStore.audioIntent
+        defer { TrackIntentStore.audioIntent = saved }
+        TrackIntentStore.audioIntent = AudioIntent(language: "eng")
+        let list = try streams(#"""
+            [{"id":11,"streamType":2,"index":1,"languageCode":"eng","default":true},
+             {"id":12,"streamType":2,"index":2,"languageCode":"jpn","selected":true}]
+            """#)
+        XCTAssertEqual(TrackIntentResolver.startingPlexSelection(streams: list, followsPlexSubtitles: true).audio, 12)
+        XCTAssertEqual(TrackIntentResolver.startingPlexSelection(streams: list, followsPlexSubtitles: false).audio, 11)
+    }
+
     func testNoneSelectedIsOff() throws {
         let list = try streams(none)
         XCTAssertEqual(PlexSubtitles.selection(in: list), .off)

@@ -27,8 +27,8 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets. Tokens go in the Keychain, never in logs.
 - Signing team and bundle ID live in the git-ignored `Nether.local.json` or in GitHub Secrets, never in the project file.
 - Direct play by default.
-- Subtitles follow Plex: play the stream selected on the server for that title, off when none is, and save picks back to it.
-  Never choose with rules of our own while `Use Plex Subtitle Choice` is on (`RivuletCore/Nether/PlexSubtitles.swift`).
+- Audio and subtitles follow Plex: play the streams selected on the server for that title, subtitles off when none is, and
+  save picks back to it. Never choose with rules of our own while `Use Plex Audio & Subtitles` is on (`RivuletCore/Nether/PlexSubtitles.swift`).
 - Read AetherEngine's docs (`api`, `formats`, `dolby-vision-fel`, `licensing`) at the pinned tag before using an option.
 - Every engine setting gets a short explanation. Explain conflicts in the interface. Passthrough is marked experimental.
 - The owner is new to Xcode: give exact steps for anything done there.
@@ -79,7 +79,8 @@ When the owner asks for the newest engine:
 
 - Rivulet's files keep Rivulet's name in git. `Scripts/nether/apply.py` turns a throwaway checkout into Nether for a build:
   name, bundle ID, team, capabilities, wording. Never commit its result.
-- `Scripts/nether/brand.py` draws all artwork. Change it there, not in the images.
+- `Scripts/nether/brand.py` draws all artwork. Change it there, not in the images. The owner wants it minimal: a thick N,
+  two close colours in a soft gradient, a plain background, no stars or particles.
 - Kept, under the owner's own Apple account: iCloud sync (iCloud key-value store, and a CloudKit container
   `iCloud.<bundle ID>.sync` with record type `Accounts`, which must be deployed to production before TestFlight builds can
   use it) and the Top Shelf (app group `group.<bundle ID>`). Both need the paid Developer Program.
