@@ -1,0 +1,34 @@
+#!/bin/bash
+# Builds one app unsigned and proves the engine parts are in it: build.sh tvos | ios
+# Used by Codemagic. GitHub's nether.yml runs the same steps. The app must never be uploaded anywhere.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+case "${1:-}" in
+  tvos) scheme="Rivulet"; platform="tvOS"; sdk="appletvos" ;;
+  ios) scheme="Rivulet iOS"; platform="iOS"; sdk="iphoneos" ;;
+  *) echo "Usage: build.sh tvos | ios"; exit 2 ;;
+esac
+
+xcodebuild -version | tee /dev/stderr | grep -qx "Xcode $(cat .xcode-version)" \
+  || { echo "This needs Xcode $(cat .xcode-version)"; exit 1; }
+defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
+
+python3 Scripts/nether/apply.py
+xcodebuild -resolvePackageDependencies -project Rivulet.xcodeproj -scheme "$scheme" \
+  -clonedSourcePackagesDirPath SourcePackages | sed -n '/Resolved source packages/,$p'
+python3 Scripts/nether/check_fork.py
+
+status=0
+xcodebuild build -project Rivulet.xcodeproj -scheme "$scheme" -configuration Release \
+  -destination "generic/platform=$platform" -derivedDataPath build \
+  -clonedSourcePackagesDirPath SourcePackages CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || status=$?
+if [ "$status" -ne 0 ]; then
+  grep -E "error:|Undefined symbols|ld: |FAILED" build.log | sort -u | head -200 || true
+fi
+tail -30 build.log
+[ "$status" -eq 0 ] || exit "$status"
+
+app="$(find "build/Build/Products/Release-$sdk" -maxdepth 1 -name 'Rivulet*.app' | head -1)"
+echo "Checking $app"
+Scripts/nether/check-engine.sh "$app"

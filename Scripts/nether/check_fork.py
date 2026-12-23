@@ -32,6 +32,10 @@ if pins.get("aetherengine") != ENGINE:
 if "libtruehd" not in pins:
     problems.append("Package.resolved has no LibTrueHD")
 
+xcode = (root / ".xcode-version").read_text().strip()
+if f"xcode: {xcode}\n" not in (root / "codemagic.yaml").read_text():
+    problems.append(f"codemagic.yaml does not use Xcode {xcode}")
+
 licence = (root / "LICENSE").read_text()
 if "PolyForm Noncommercial License 1.0.0" not in licence or "Required Notice: Copyright (C) 2025-2026 Bain Gurley" not in licence:
     problems.append("LICENSE lost its terms or its Required Notice")

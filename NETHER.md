@@ -82,3 +82,6 @@ When the owner asks for the newest engine:
 
 `nether.yml`: the fork and engine option checks on Linux, then `apply.py` and the Apple TV and iPhone/iPad apps, unsigned
 Release builds for devices, with proof from the built app that the engine parts are in. `swiftlint.yml` is Rivulet's.
+
+`codemagic.yaml` is the backup for when GitHub has no free Mac: the same steps through `Scripts/nether/build.sh`, started by
+hand only because its free minutes are limited. Use it when GitHub cancels a build for lack of a Mac, one app at a time.

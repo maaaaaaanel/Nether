@@ -1,0 +1,27 @@
+# The backup for .github/workflows/nether.yml, for when GitHub has no free Mac.
+# Started by hand only: the free minutes are limited. Keep `xcode` equal to .xcode-version.
+# No artifacts section on purpose: the built app stays on the build machine.
+definitions:
+  shared: &shared
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      xcode: 27.2
+    cache:
+      cache_paths:
+        - $CM_BUILD_DIR/SourcePackages
+
+workflows:
+  apple-tv:
+    <<: *shared
+    name: Apple TV
+    scripts:
+      - name: Build and check
+        script: Scripts/nether/build.sh tvos
+
+  iphone-ipad:
+    <<: *shared
+    name: iPhone and iPad
+    scripts:
+      - name: Build and check
+        script: Scripts/nether/build.sh ios
