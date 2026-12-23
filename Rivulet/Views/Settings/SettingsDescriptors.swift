@@ -30,6 +30,7 @@ enum SettingsDescriptorStore {
 
     static func descriptor(for id: String) -> SettingDescriptor? {
         if let exact = descriptors[id] { return exact }
+        if let text = AudioSettings.detail(forRow: id) { return SettingDescriptor(icon: "hifispeaker.2", description: "\(text)") }
         // Rows built per item at runtime carry the item's identity in their id,
         // so they cannot have their own entry. Fall back on the row KIND, which
         // is what the panel wants to explain anyway.
@@ -43,7 +44,6 @@ enum SettingsDescriptorStore {
         if id.hasPrefix("sq_") { return descriptors["streamingQualityOption"] }
         if id.hasPrefix("al_") { return descriptors["audioLanguage"] }
         if id.hasPrefix("sl_") { return descriptors["subtitleLanguage"] }
-        if id.hasPrefix("hs_") { return descriptors["heightSpeakers"] }
         if id == "dv7_dualLayer" { return descriptors["dolbyVisionDualLayer"] }
         if id.hasPrefix("dv7_") { return descriptors["dolbyVision"] }
         if id.hasPrefix("sm_") { return descriptors["subtitleMode"] }
@@ -276,9 +276,9 @@ enum SettingsDescriptorStore {
             icon: "captions.bubble",
             description: "English only for now. With Subtitles set to Always, a title with no subtitles in your language gets them written from its dialogue. Downloads 230 MB."
         ),
-        "heightSpeakers": SettingDescriptor(
-            icon: "hifispeaker.2",
-            description: "Keeps the height channels of object-based soundtracks, lossless over HDMI. Some soundtracks need 7.1.4 or 9.1.6."
+        "engineOptions": SettingDescriptor(
+            icon: "slider.horizontal.3",
+            description: "Every option of the player engine, for testing and fine tuning. The Sound settings above change some of the same options."
         ),
         "upscaleLowResolution": SettingDescriptor(
             icon: "sparkles.tv",
@@ -775,7 +775,7 @@ enum SettingsDescriptorStore {
         case .beforeMovies, .cinemaTrailersPicker: return ("film.stack", .systemPurple)
         case .skipIntervalPicker: return ("forward.fill", .systemBlue)
         case .skipBackIntervalPicker: return ("backward.fill", .systemBlue)
-        case .heightSpeakersPicker: return ("hifispeaker.2", .systemCyan)
+        case .audioOutputPicker, .passthroughFormats, .heightSpeakersPicker: return ("hifispeaker.2", .systemCyan)
         case .dolbyVisionPicker: return ("4k.tv", .systemIndigo)
         case .subtitleModePicker: return ("captions.bubble", .systemYellow)
         case .autoplayLimitPicker: return ("moon.zzz", .systemPurple)

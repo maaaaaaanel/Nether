@@ -92,6 +92,7 @@ enum EngineOptions {
                 found.append("Passthrough comes before Height Channels: a format sent to the receiver is not rendered here.")
             }
         }
+        if !passesAudioThrough, let notice = AudioSettings.notice { found.append("Height Channels: " + notice) }
         if chosen("audioBitstreamDTSHDHighBitRate") == "on", chosen("passthrough.dtsHD") != "on" {
             found.append("DTS-HD High Bit Rate does nothing until DTS-HD passthrough is on.")
         }

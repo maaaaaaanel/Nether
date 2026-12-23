@@ -93,6 +93,14 @@ struct IOSPlaybackSettingsView: View {
         Form {
             audioAndSubtitles
 
+            IOSAudioSettings()
+
+            Section {
+                Toggle("Stereo with Subwoofer", isOn: $stereoWithSubwoofer)
+            } footer: {
+                Text("Plays surround soundtracks as stereo with the subwoofer channel mixed into left and right, for 2.1 speakers on a stereo connection.")
+            }
+
             Section {
                 Picker(String(localized: "streaming.home", defaultValue: "Home"), selection: $homeQuality) { qualityOptions }
                 Picker("Away", selection: $awayQuality) { qualityOptions }
@@ -136,12 +144,6 @@ struct IOSPlaybackSettingsView: View {
             }
 
             Section {
-                NavigationLink("Engine Options") { EngineOptionsView() }
-            } footer: {
-                Text("Height channels, HDR, upscaling and every other option of the player engine.")
-            }
-
-            Section {
                 Toggle("Upscale SD and 720p", isOn: $upscales)
             } footer: {
                 Text("Sharpens video smaller than your screen with Apple's machine learning upscaler. Uses more power, and stops on its own if the device can't keep up. HDR and Dolby Vision play as before.")
@@ -158,15 +160,15 @@ struct IOSPlaybackSettingsView: View {
             }
 
             Section {
-                Toggle("Stereo with Subwoofer", isOn: $stereoWithSubwoofer)
-            } footer: {
-                Text("Plays surround soundtracks as stereo with the subwoofer channel mixed into left and right, for 2.1 speakers on a stereo connection.")
-            }
-
-            Section {
                 Toggle("Community Markers", isOn: $useIntroDB)
             } footer: {
                 Text("Fills in intro and credits markers that Plex is missing, from introdb.app and TheIntroDB. Only the show’s IMDb ID and episode number are sent.")
+            }
+
+            Section {
+                NavigationLink("Engine Options") { EngineOptionsView() }
+            } footer: {
+                Text("Every option of the player engine, for testing and fine tuning. The Sound settings above change the same options.")
             }
         }
         .navigationTitle("Playback")

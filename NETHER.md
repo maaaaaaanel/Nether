@@ -55,6 +55,9 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 - Needs Xcode 27. The owner's Mac cannot run it, so CI is the only build.
 - `RivuletCore/Nether/EngineOptions.swift` is the list of options on the Engine Options screen. Each player calls
   `EngineOptions.apply` right before a load, so a choice there wins over what Rivulet set. "Automatic" changes nothing.
+- `RivuletCore/Nether/AudioSettings.swift` is the everyday sound part of Playback settings. It writes the same Engine
+  Options keys and stores no copy. Put a new audio feature there too when it is more than a test switch. Apple TV shows
+  three lines of description, about 180 characters.
 - `Scripts/nether/engine_options.json` accounts for every option the engine has: `screen`, `app: who sets it` or
   `skip: why`. CI fails when one is missing.
 - While passthrough is on, nothing may touch the audio session during playback (`PlaybackAudioSessionConfigurator`).
