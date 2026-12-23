@@ -1673,6 +1673,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             await fetchFullMetadataIfNeeded()
         }
         await checkVersionFilesIfNeeded()
+        await refreshPlexSubtitleSelection()
 
         await decideStreamPlan()
 
@@ -2884,6 +2885,14 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             return []
         case .auto:
             break
+        }
+
+        if followsPlexSubtitles {
+            if let id = PlexSubtitles.selection(in: plexStreams).trackID,
+               let track = plexSubtitleTracksFromMetadata().first(where: { $0.id == id }) {
+                languages.append(contentsOf: languageCandidates(for: track))
+            }
+            return uniqueNonEmpty(languages)
         }
 
         switch TrackIntentStore.effectiveSubtitleIntent {
@@ -4186,8 +4195,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// transcode starts on those tracks instead of restarting once they load. nil leaves the server's choice.
     private var startingTrackSelection: TrackPicks {
         let override = carriedAudioTrackId.flatMap { id in plexAudioTracksFromMetadata().contains { $0.id == id } ? id : nil }
-        let start = TrackIntentResolver.startingPlexSelection(streams: metadata.Media?.first?.Part?.first?.Stream ?? [],
-                                                              audioOverride: override)
+        let start = TrackIntentResolver.startingPlexSelection(streams: plexStreams, audioOverride: override,
+                                                              followsPlexSubtitles: followsPlexSubtitles)
         switch carriedSubtitleSelection {
         case .off:
             return TrackPicks(audio: start.audio, subtitle: .off)
@@ -5187,7 +5196,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             TrackIntentStore.audioIntent = AudioIntent(from: track)
         }
         // Foreign Audio follows the new language, unless subtitles were turned off for this title.
-        if case .foreignAudio = TrackIntentStore.effectiveSubtitleIntent, !subtitlesPickedOff {
+        if !followsPlexSubtitles, case .foreignAudio = TrackIntentStore.effectiveSubtitleIntent, !subtitlesPickedOff {
             applyGlobalSubtitleIntent()
         }
     }
@@ -5224,6 +5233,11 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             return
         }
         guard !isPlayingCinemaExtra else { return }
+        if followsPlexSubtitles {
+            // On a transcode the reload saves the pick.
+            if aetherPlayer != nil, let pick = currentPlexTrackIDs().subtitle { savePlexSubtitle(pick) }
+            return
+        }
         TrackIntentStore.savePick(
             id.flatMap { id in subtitleTracks.first { $0.id == id } }, audioLanguage: playingAudioLanguage)
     }
@@ -5279,7 +5293,11 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             guard let arrived else {
                 return showCompatibilityNotice(PlaybackNotice(title: String(localized: "Subtitles Didn't Arrive"), symbol: "captions.bubble"))
             }
-            TrackIntentStore.savePick(arrived, audioLanguage: playingAudioLanguage)
+            if followsPlexSubtitles {
+                savePlexSubtitle(.track(arrived.id))
+            } else {
+                TrackIntentStore.savePick(arrived, audioLanguage: playingAudioLanguage)
+            }
             tracks.subtitle = .track(arrived.id)
             hideCompatibilityNotice()
             enqueueStreamWork { vm in
@@ -5472,7 +5490,28 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         return audio?.languageCode ?? audio?.language
     }
 
+    // MARK: - Plex's own subtitle choice (Nether)
+
+    private var followsPlexSubtitles: Bool {
+        if case .plex = source { PlexSubtitles.follows } else { false }
+    }
+
+    private var plexStreams: [PlexStream] { metadata.Media?.first?.Part?.first?.Stream ?? [] }
+
+    private func savePlexSubtitle(_ pick: SubtitlePick) {
+        guard let partID = metadata.Media?.first?.Part?.first?.id else { return }
+        PlexSubtitles.save(pick, partID: partID, serverURL: serverURL, token: authToken)
+    }
+
     private func applyGlobalSubtitleIntent() {
+        if followsPlexSubtitles {
+            let selected = PlexSubtitles.selection(in: plexStreams)
+            let track = PlexSubtitles.track(for: selected, streams: plexStreams, in: subtitleTracks,
+                                            isPlexList: aetherPlayer == nil)
+            noteCaptions("Plex's choice \(selected): " + (track.map { describeSubtitle($0.id) } ?? "off"))
+            selectSubtitleTrackWithoutSaving(id: track?.id)
+            return
+        }
         // 2. Global subtitle intent, read only: no match means off for this
         //    title, and the stored intent is kept. Only a user pick writes it.
         let match = TrackIntentResolver.resolveSubtitle(intent: TrackIntentStore.effectiveSubtitleIntent,
@@ -6409,6 +6448,18 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
               !media.contains(where: { $0.Part?.contains { $0.exists != nil } == true }),
               let full = try? await plexMetadataFetch(serverURL, authToken, ratingKey) else { return }
         applyVersion(baseVersionChoice, to: full.Media)
+    }
+
+    /// Nether: the subtitle selected on the server right now, which another Plex app or a script may have changed.
+    private func refreshPlexSubtitleSelection() async {
+        guard followsPlexSubtitles, let ratingKey = metadata.ratingKey, metadata.Media?.isEmpty == false else { return }
+        let lookup = plexMetadataLookup, serverURL = serverURL, authToken = authToken
+        let fresh = try? await PlaybackReportTimeout.run { @MainActor in
+            await PlexSubtitles.finishSaving()
+            return try await lookup(serverURL, authToken, ratingKey)
+        }
+        guard let fresh, metadata.ratingKey == ratingKey, let media = metadata.Media else { return }
+        metadata.Media = PlexSubtitles.refreshed(media, from: fresh.Media ?? [])
     }
 
     /// Fetch full metadata if parent keys or Media info are missing (e.g., from Continue Watching)

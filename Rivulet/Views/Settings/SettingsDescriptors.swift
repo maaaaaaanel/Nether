@@ -256,6 +256,10 @@ enum SettingsDescriptorStore {
             icon: "waveform",
             description: "The audio track to play when a title has several. Original keeps the file's main track. Picking a track in the player also changes this."
         ),
+        "followPlexSubtitles": SettingDescriptor(
+            icon: "captions.bubble.fill",
+            description: "Plays each title with the subtitle selected on your Plex server, and saves what you pick here to it, so every Plex app matches. The subtitle settings below only apply without it."
+        ),
         "subtitleMode": SettingDescriptor(
             icon: "captions.bubble",
             description: "Foreign Audio shows subtitles only when a title isn't in your language. Always shows them on everything."
