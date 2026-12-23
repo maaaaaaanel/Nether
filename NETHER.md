@@ -17,7 +17,8 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 - Priority: full FEL on Apple TV, with Rivulet's interface. iPhone and iPad matter too, but never hold up Apple TV work.
 - Never say something works until CI has passed. Claude runs on Linux and cannot compile this.
 - Report what CI tested, what only the owner's devices can confirm, and what is unknown.
-- One pull request for work asked for together, so it takes one round of builds. Standard macOS runners only, never `-large` or `-xlarge`. Read the whole log, fix every error at once.
+- One pull request for work asked for together, so it takes one round of builds. Keep it a draft while work is still
+  being added: drafts start no Mac builds, and marking one ready starts them. Standard macOS runners only, never `-large` or `-xlarge`. Read the whole log, fix every error at once.
 - The repository is public: no personal details, addresses or server names in code, docs, logs or screenshots.
 - Never publish built apps, in releases or artifacts. Two private places may keep one for sideloading: the owner's
   Codemagic account (`Apple TV to install`) and the private repository `nether-builds`, which must never become public.

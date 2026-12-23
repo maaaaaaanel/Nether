@@ -3,6 +3,7 @@ name: Nether build
 on:
   workflow_dispatch:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore: ['**/*.md']
 
 permissions:
@@ -21,8 +22,10 @@ jobs:
       - run: python3 Scripts/nether/check_fork.py
       - run: python3 Scripts/nether/engine.py check
 
+  # Mac builds wait until a draft is marked ready.
   build:
     needs: check
+    if: ${{ !github.event.pull_request.draft }}
     strategy:
       fail-fast: false
       matrix:
