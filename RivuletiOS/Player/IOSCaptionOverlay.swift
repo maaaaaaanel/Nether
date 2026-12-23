@@ -31,10 +31,22 @@ struct IOSAetherSubtitleOverlay: View {
         static let sideSafeFraction: CGFloat = 0.05
         static let unpositionedBottomFraction: CGFloat = 0.06
 
-        /// Point size whose line pitch matches the ladder, using the caption font's own leading.
-        static func pointSize(videoHeight: CGFloat, reported: CGFloat, font: UIFont) -> CGFloat {
-            let leading = font.lineHeight / max(font.pointSize, 1)
-            return max(minimumPointSize, videoHeight * pitchFraction(forReported: reported) / max(leading, 0.5))
+        /// Nether: Apple's built-in Default style draws smaller than its reported size, as on Apple TV
+        /// (`CaptionOverlayView.Metrics`).
+        static let systemDefaultFactor: CGFloat = 0.0428 / 0.0482
+
+        /// Point size whose line pitch matches the ladder, using the caption font's own leading. Nether: and the space
+        /// Apple adds under each line. Left out, the letters filled it and came out a fifth too large.
+        static func pointSize(videoHeight: CGFloat, reported: CGFloat, isSystemDefault: Bool, font: UIFont) -> CGFloat {
+            let leading = (font.lineHeight + lineSpacing(for: font)) / max(font.pointSize, 1)
+            let size = videoHeight * pitchFraction(forReported: reported) / max(leading, 0.5)
+            return max(minimumPointSize, isSystemDefault ? size * systemDefaultFactor : size)
+        }
+
+        /// Apple's rule, as on Apple TV: the font's leading or a fifth of its height, whichever is larger.
+        static func lineSpacing(for font: UIFont) -> CGFloat {
+            let height = font.ascender - font.descender
+            return max(0, height + max(font.leading, height * 0.2) - font.lineHeight)
         }
 
         /// Linear between measured rungs, clamped at the ends.
@@ -56,6 +68,7 @@ struct IOSAetherSubtitleOverlay: View {
             let pointSize = Metrics.pointSize(
                 videoHeight: captionSizingHeight(in: proxy.size),
                 reported: style.fontScale,
+                isSystemDefault: style.isSystemDefault,
                 font: style.uiFont(ofSize: 100)
             )
             let picture = pictureRect(in: proxy.size)
@@ -147,6 +160,7 @@ struct IOSAetherSubtitleOverlay: View {
             // Align lines to the cue's anchored edge: centring a side-anchored cue
             // makes its first line slide as a longer line below it extends the box.
             .multilineTextAlignment(alignment)
+            .lineSpacing(Metrics.lineSpacing(for: style.uiFont(ofSize: pointSize)))
             .padding(.horizontal, pointSize * 0.30)
             .padding(.vertical, pointSize * 0.075)
             .background(
@@ -242,12 +256,13 @@ struct IOSAetherSubtitleOverlay: View {
 
     /// Height captions are sized from: the aspect-fit video height, 16:9 while the
     /// size is unknown (the software decode path never publishes one). Never the
-    /// container, which in portrait is about 4x the video band.
+    /// container, which in portrait is about 4x the video band. Nether: a picture taller than 16:9 (IMAX, 4:3) counts
+    /// as 16:9, or it would get larger captions than every other title on an iPad.
     private func captionSizingHeight(in container: CGSize) -> CGFloat {
         let aspect = videoSize.width > 0 && videoSize.height > 0
             ? videoSize.height / videoSize.width
             : 9.0 / 16.0
-        return min(container.height, container.width * aspect)
+        return min(container.height, container.width * min(aspect, 9.0 / 16.0))
     }
 
     /// Keeps a bitmap box inside the picture and the side safe inset, then moves

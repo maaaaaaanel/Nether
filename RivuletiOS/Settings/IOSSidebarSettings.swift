@@ -49,7 +49,8 @@ extension IOSLibrarySelection {
 }
 
 /// Account > Sidebar on iPad, Account > Tabs on iPhone: which rows show and in what order, as Apple TV's
-/// Settings > Sidebar. The root applies a new order when Account closes.
+/// Settings > Sidebar. The root applies a new order when Account closes. The iPad sidebar's own Edit
+/// changes the same lists.
 struct IOSSidebarSettingsView: View {
     @EnvironmentObject private var browse: BrowseStore
     @EnvironmentObject private var plex: PlexSession
@@ -97,11 +98,15 @@ struct IOSSidebarSettingsView: View {
                 }
             }
             if Self.isPad {
-                Section("Library") {
+                Section {
                     ForEach(pages, id: \.self) { page in
                         row(page.rowKey, title: page.title(browse.labels), icon: page.icon)
                     }
                     .onMove { move(pages.map(\.rowKey), from: $0, to: $1) }
+                } header: {
+                    Text("Library")
+                } footer: {
+                    Text("Edit in the sidebar changes these too. A hidden library also leaves Home.")
                 }
             }
             Section {

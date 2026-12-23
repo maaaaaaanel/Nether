@@ -1077,7 +1077,6 @@ final class MediaDetailChromeView: UIView {
             parts.append(String(year))
         }
         if let runtime = item.runtime, runtime > 0 { parts.append(Self.formatRuntime(runtime)) }
-        if let edition = detail?.item.editionTitle ?? item.editionTitle, !edition.isEmpty { parts.append(edition) }
 
         if !parts.isEmpty {
             qualityRow.addArrangedSubview(
@@ -1090,6 +1089,10 @@ final class MediaDetailChromeView: UIView {
                                   alpha: Self.qualityRowAlpha).forEach(qualityRow.addArrangedSubview)
         }
 
+        // Nether: the edition is a tag too, first of them.
+        if let edition = MediaItem.shortEdition(detail?.item.editionTitle ?? item.editionTitle) {
+            qualityRow.addArrangedSubview(Self.makeBadge(edition, alpha: Self.qualityRowAlpha, filled: true))
+        }
         // Nether: the tracks that will play, not only the file's best.
         if let tags = (refreshedSource ?? detail?.primarySource ?? playTargetSource).map(DetailTags.init) {
             for tag in tags.all {

@@ -157,9 +157,11 @@ final class AetherPlayer: ObservableObject {
     }
     /// Nether: see `toggleBarZoom`.
     @Published private(set) var barZoom: BarZoom = .off
-    let barsNotFound = PassthroughSubject<Void, Never>()
+    /// The search ended without a zoom: true when it ran out of time.
+    let barsNotFound = PassthroughSubject<Bool, Never>()
     private var pictureArea: PictureArea?
     private var barSearch: Task<Void, Never>?
+    private var barTimeout: Task<Void, Never>?
     private weak var renderSurface: AetherPlayerView?
     /// What an AVPictureInPictureController presents for the current session.
     @Published private(set) var pictureInPictureSource: AVPictureInPictureController.ContentSource?
@@ -1096,22 +1098,42 @@ final class AetherPlayer: ObservableObject {
 
     enum BarZoom { case off, searching, on }
 
+    /// The server's own preview images first: they are at hand. Reading frames from the file itself competes with
+    /// playback for the connection, and waits for as long as playback is short of data.
+    private nonisolated struct BarStills: StillSource {
+        let server: @MainActor @Sendable (Double) async -> CGImage?
+        let file: FrameExtractor?
+
+        func thumbnailOutcome(at seconds: Double, maxWidth: Int) async -> StillOutcome {
+            if let image = await server(seconds) { return .image(image) }
+            guard let file else { return .unavailable }
+            return await file.thumbnailOutcome(at: seconds, maxWidth: maxWidth)
+        }
+    }
+
     /// Finds the black bars that are part of the video, such as a 1.43 film's in a 16:9 file, and zooms past them.
     /// A second call goes back. Lasts for this title only.
-    func toggleBarZoom() {
+    func toggleBarZoom(serverStill: @escaping @MainActor @Sendable (Double) async -> CGImage?) {
         guard barZoom == .off else { return endBarZoom() }
-        guard engine.duration > 0, videoSize.width > 0, videoSize.height > 0,
-              let frames = engine.makeFrameExtractor() else { return barsNotFound.send() }
+        guard engine.duration > 0, videoSize.width > 0, videoSize.height > 0 else { return barsNotFound.send(false) }
         fillsScreen = false
         barZoom = .searching
-        // Its own reader, so scrubbing keeps its previews. The stills wait while playback is short of data.
-        let scanner = PictureAreaScanner(source: frames, duration: engine.duration,
+        // Its own reader, so scrubbing keeps its previews.
+        let frames = engine.makeFrameExtractor()
+        let scanner = PictureAreaScanner(source: BarStills(server: serverStill, file: frames), duration: engine.duration,
                                          displayAspect: videoSize.width / videoSize.height, seed: pictureArea)
+        // The scanner itself never gives up on a frame that has to wait.
+        barTimeout = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(25))
+            guard !Task.isCancelled, let self, barZoom == .searching else { return }
+            endBarZoom()
+            barsNotFound.send(true)
+        }
         barSearch = Task { [weak self] in
             var found = await scanner.firstPass()
             if !Task.isCancelled, found?.isFullFrame != false {
                 self?.endBarZoom()
-                self?.barsNotFound.send()
+                self?.barsNotFound.send(false)
             }
             // Then ahead of the playhead: the area only grows, so a taller scene is shown whole.
             while !Task.isCancelled {
@@ -1120,7 +1142,7 @@ final class AetherPlayer: ObservableObject {
                 guard !Task.isCancelled, let playhead = self?.engine.currentTime else { break }
                 found = await scanner.advance(playhead: playhead)
             }
-            await frames.shutdown()
+            await frames?.shutdown()
         }
     }
 
@@ -1137,6 +1159,8 @@ final class AetherPlayer: ObservableObject {
     private func endBarZoom(animated: Bool = true) {
         barSearch?.cancel()
         barSearch = nil
+        barTimeout?.cancel()
+        barTimeout = nil
         barZoom = .off
         engine.setFillPictureArea(nil, animated: animated)
     }

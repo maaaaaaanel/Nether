@@ -530,7 +530,7 @@ enum InfoPopupContent {
         stack.addArrangedSubview(label(String(localized: "What's New"), size: 44, weight: .bold, color: .white, lines: 1))
         for (i, entry) in entries.enumerated() {
             if i > 0, let last = stack.arrangedSubviews.last { stack.setCustomSpacing(40, after: last) }
-            let ver = label(String(localized: "Version \(entry.version)"), size: 22, weight: .regular, color: .white.withAlphaComponent(0.5), lines: 1)
+            let ver = label(entry.version, size: 22, weight: .regular, color: .white.withAlphaComponent(0.5), lines: 1)
             stack.addArrangedSubview(ver)
             stack.setCustomSpacing(24, after: ver)
             addChangelogLines(entry.features, to: stack, after: ver)
@@ -576,7 +576,7 @@ enum InfoPopupContent {
         stack.addArrangedSubview(label(String(localized: "Changelog"), size: 44, weight: .bold, color: .white, lines: 1))
         for entry in entries {
             if let last = stack.arrangedSubviews.last { stack.setCustomSpacing(40, after: last) }
-            let ver = label(String(localized: "Version \(entry.version)"), size: 27, weight: .semibold, color: .white.withAlphaComponent(0.92), lines: 1)
+            let ver = label(NetherChangelog.title(entry.version), size: 27, weight: .semibold, color: .white.withAlphaComponent(0.92), lines: 1)
             stack.addArrangedSubview(ver)
             stack.setCustomSpacing(14, after: ver)
             addChangelogLines(entry.features, to: stack, after: ver)

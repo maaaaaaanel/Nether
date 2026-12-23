@@ -91,6 +91,8 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     private let timeline: IOSPlayerTimeline
     /// Nether: chapter starts in seconds, which cut the bar into sections.
     private let chapterCuts: [Double]
+    /// Nether: intro, credits and commercials, tinted on the bar as on Apple TV.
+    private let markerBands: [MarkerBand]
     private let rate: Float?
     private let quality: IOSPlayerQuality?
     private let audioTracks: [AetherPlayer.Track]
@@ -142,6 +144,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         isBusy: Bool,
         timeline: IOSPlayerTimeline,
         chapterCuts: [Double] = [],
+        markerBands: [MarkerBand] = [],
         rate: Float? = nil,
         quality: IOSPlayerQuality? = nil,
         audioTracks: [AetherPlayer.Track] = [],
@@ -163,6 +166,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         self.isBusy = isBusy
         self.timeline = timeline
         self.chapterCuts = chapterCuts
+        self.markerBands = markerBands
         self.rate = rate
         self.quality = quality
         self.audioTracks = audioTracks
@@ -498,6 +502,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                     accessibilityValue: String(localized: "\(Self.format(shown)) of \(Self.format(duration))"),
                     scrubStill: actions.scrubStill,
                     sections: chapterCuts,
+                    bands: markerBands,
                     onCommit: commitScrub,
                     onStep: stepFromAccessibility
                 )
@@ -1040,6 +1045,8 @@ private struct IOSPlayerScrubber: View {
     var seekable: ClosedRange<Double>? = nil
     /// Programme or chapter boundaries on the bar's axis: they cut it into sections.
     var sections: [Double] = []
+    /// Stretches tinted on the bar, on the same axis.
+    var bands: [MarkerBand] = []
     let onCommit: (Double) -> Void
     let onStep: (Double) -> Void
     @State private var still: UIImage?
@@ -1142,7 +1149,7 @@ private struct IOSPlayerScrubber: View {
 extension IOSPlayerScrubber {
     @ViewBuilder
     fileprivate func track(width: CGFloat) -> some View {
-        if seekable == nil, sections.isEmpty {
+        if seekable == nil, sections.isEmpty, bands.isEmpty {
             ZStack(alignment: .leading) {
                 Capsule().fill(.white.opacity(0.28))
                 Capsule().fill(.white).frame(width: width * fraction)
@@ -1158,6 +1165,11 @@ extension IOSPlayerScrubber {
                 }
                 Rectangle().fill(.white)
                     .frame(width: max(0, width * fraction - start)).offset(x: start)
+                ForEach(bands.indices, id: \.self) { index in
+                    let left = width * fraction(bands[index].start)
+                    Rectangle().fill(Color(cgColor: bands[index].color))
+                        .frame(width: max(4, width * fraction(bands[index].end) - left)).offset(x: left)
+                }
             }
             .mask { IOSTimelineSections(cuts: sections.map(fraction)) }
         }

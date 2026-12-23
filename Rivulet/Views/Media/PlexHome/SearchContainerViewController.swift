@@ -5,6 +5,7 @@
 // keyboard and results share one focus hierarchy. Do not use `.searchable`: focus cannot cross the
 // search presentation boundary.
 
+import Combine
 import UIKit
 
 final class SearchContainerViewController: UIViewController {
@@ -63,6 +64,22 @@ final class SearchContainerViewController: UIViewController {
         searchContainer.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(searchContainer.view)
         searchContainer.didMove(toParent: self)
+
+        siriSearch = DeepLinkHandler.shared.searchPageShown.sink { [weak self] in
+            guard let self, self.view.window != nil else { return }  // `viewDidAppear` takes it
+            self.takeSiriSearch()
+        }
+    }
+
+    private var siriSearch: AnyCancellable?
+
+    /// Nether: the words spoken to the remote's Siri button go in the field and are searched for at once.
+    private func takeSiriSearch() {
+        guard let term = DeepLinkHandler.shared.takeSearch() else { return }
+        searchController.searchBar.text = term
+        results.updateSearchQuery(term)
+        results.submitSearch()
+        move(to: .keyboard)
     }
 
 
@@ -94,6 +111,7 @@ final class SearchContainerViewController: UIViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         if presentedViewController == nil { reportNested(false) }
+        takeSiriSearch()
         #if DEBUG
         if !debugQueryApplied, let query = ProcessInfo.processInfo.environment["RIVULET_SEARCH"] {
             debugQueryApplied = true

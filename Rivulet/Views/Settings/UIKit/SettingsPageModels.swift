@@ -1739,7 +1739,7 @@ enum SettingsContent {
     /// "What's New" which stays scoped to the current build.
     private static func presentChangelog(on vc: UIViewController) {
         let popup = InfoPopupViewController(
-            content: InfoPopupContent.changelogHistory(WhatsNewView.changelogs),
+            content: InfoPopupContent.changelogHistory(NetherChangelog.entries.map { ($0.version, $0.lines) } + WhatsNewView.changelogs),
             width: 1000, height: 920, scrollable: true)
         vc.present(popup, animated: true)
     }
@@ -1747,9 +1747,8 @@ enum SettingsContent {
     /// The fresh-launch "What's New": every build in `versions` (those since the last one
     /// seen), or the newest entry if empty, so it's never blank. Select/Menu dismiss.
     static func makeChangelogPopup(versions: [String]) -> InfoPopupViewController {
-        let entries = versions.isEmpty
-            ? Array(WhatsNewView.changelogs.prefix(1))
-            : WhatsNewView.changelogs.filter { versions.contains($0.version) }
+        let all: [(version: String, features: [String])] = NetherChangelog.entries.map { ($0.version, $0.lines) }
+        let entries = versions.isEmpty ? Array(all.prefix(1)) : all.filter { versions.contains($0.version) }
         return InfoPopupViewController(content: InfoPopupContent.changelog(entries), width: 1000, scrollable: true)
     }
 

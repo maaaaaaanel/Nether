@@ -45,8 +45,10 @@ final class PosterCellEditionBadgeTests: XCTestCase {
         XCTAssertTrue(cell.showsTrailingDot)
         cell.configure(item: movie(edition: "Director's Cut"))
         XCTAssertNil(cell.unwatchedBadgeText)
-        XCTAssertTrue(cell.showsTrailingDot, "an edition alone gets the dot")
+        XCTAssertTrue(cell.showsTrailingBadges, "an edition always shows")
+        XCTAssertFalse(cell.showsTrailingDot)
         cell.configure(item: movie(edition: nil))
+        XCTAssertFalse(cell.showsTrailingBadges)
         XCTAssertFalse(cell.showsTrailingDot, "nothing to reveal, no dot")
     }
 }

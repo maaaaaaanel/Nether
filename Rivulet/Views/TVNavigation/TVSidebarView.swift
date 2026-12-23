@@ -376,6 +376,7 @@ struct TVSidebarView: View {
             deepLinkHandler.pendingDetail = nil
             presentDetailForDeepLink(metadata)
         }
+        .onReceive(deepLinkHandler.searchRequests) { openSiriSearch() }
         .onReceive(deepLinkHandler.$pendingProviderLink.compactMap { $0 }.receive(on: DispatchQueue.main)) { link in
             guard deepLinkHandler.pendingProviderLink != nil else { return }  // already delivered
             deepLinkHandler.pendingProviderLink = nil
@@ -858,6 +859,16 @@ struct TVSidebarView: View {
         }
     }
 
+    /// Nether: opens the Search page over whatever is on screen; a playing video closes.
+    private func openSiriSearch() {
+        guard isSignedInToAnyServer else { return deepLinkHandler.dropHeldLink() }
+        presentReplacingStack { _ in
+            selectedTab = .search
+            sidebarCollapseRequest += 1
+            deepLinkHandler.searchPageShown.send()
+        }
+    }
+
     private func deepLinkItem(_ metadata: PlexMetadata) -> MediaItem? {
         guard let serverURL = authManager.selectedServerURL,
               let token = authManager.selectedServerToken else { return nil }
@@ -984,14 +995,10 @@ struct TVSidebarView: View {
     private func checkAndShowWhatsNew() {
         guard !isAwaitingProfileSelection else { return }
 
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
-        let current = "\(version) (\(build))"
-
+        let current = NetherChangelog.current
         if current != lastSeenBuild {
             // A new install sets up instead; What's New is for updates.
-            let versions = WhatsNewRange.versions(WhatsNewView.changelogs.map(\.version),
-                                                  current: current, lastSeen: lastSeenBuild)
+            let versions = NetherChangelog.unseen(since: lastSeenBuild)
             if setupComplete, !versions.isEmpty {
                 whatsNewVersions = versions
                 showWhatsNew = true
