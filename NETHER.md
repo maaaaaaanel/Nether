@@ -14,6 +14,7 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 
 ## Rules
 
+- Priority: full FEL on Apple TV, with Rivulet's interface. iPhone and iPad matter too, but never hold up Apple TV work.
 - Never say something works until CI has passed. Claude runs on Linux and cannot compile this.
 - Report what CI tested, what only the owner's devices can confirm, and what is unknown.
 - Small pull requests. Standard macOS runners only, never `-large` or `-xlarge`. Read the whole log, fix every error at once.
@@ -82,3 +83,6 @@ When the owner asks for the newest engine:
 
 `nether.yml`: the fork and engine option checks on Linux, then `apply.py` and the Apple TV and iPhone/iPad apps, unsigned
 Release builds for devices, with proof from the built app that the engine parts are in. `swiftlint.yml` is Rivulet's.
+
+`codemagic.yaml` is the backup for when GitHub has no free Mac: the same steps through `Scripts/nether/build.sh`, started by
+hand only because its free minutes are limited. Use it when GitHub cancels a build for lack of a Mac, one app at a time.
