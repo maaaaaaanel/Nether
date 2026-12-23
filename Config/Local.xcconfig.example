@@ -1,8 +1,0 @@
-// Copy this file to Local.xcconfig (same folder) and fill in both lines.
-// Local.xcconfig is ignored by git, so your team never ends up in the repository.
-
-// Ten letters and digits. Scripts/setup-signing.sh finds it for you.
-DEVELOPMENT_TEAM = ABCDE12345
-
-// Any name nobody else uses. Reverse-domain style, no spaces.
-NETHER_BUNDLE_ID = com.yourname.nether
