@@ -58,9 +58,8 @@ final class SpeechModelStore: ObservableObject {
             .appendingPathComponent(folderName, isDirectory: true)
     }
 
-    /// A copy re-signed on a free Apple ID has no App Group, and `AssetPackManager` crashes without one.
-    nonisolated private static let hasAssetPacks =
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.bain.Rivulet") != nil
+    /// Nether has no hosted asset pack; the model comes from Hugging Face.
+    nonisolated private static let hasAssetPacks = false
 
     /// Memoized once found: `AssetPackManager.url(for:)` is a synchronous XPC
     /// call that can block for seconds when cold. A miss is not kept, so a pack

@@ -6,8 +6,8 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 **Current milestone: 1, with 2 and 3 written and waiting for their first build.**
 
 1. Rivulet imported, engine parts on, both apps compile in CI.
-2. Nether's own name, icon, bundle ID and signing. Remove what needs the original author's account or servers: iCloud,
-   push, App Attest, app groups, CarPlay, the hosted speech model, the TMDB and insights services.
+2. Nether's own name, icon, bundle ID and signing. Drop what needs the original author's servers; keep iCloud sync and the
+   Top Shelf under the owner's own account.
 3. Receiver passthrough and the engine settings screens.
 4. TestFlight, private to the owner. Tell the owner when to join the Developer Program: not before a build compiles.
 5. Test FEL, HDR, TrueHD Atmos and DTS:X on the owner's devices and fix what fails.
@@ -68,11 +68,15 @@ When the owner asks for the newest engine:
 ## Identity
 
 - Rivulet's files keep Rivulet's name in git. `Scripts/nether/apply.py` turns a throwaway checkout into Nether for a build:
-  name, bundle ID, team, no special capabilities, no extensions, wording. Never commit its result.
+  name, bundle ID, team, capabilities, wording. Never commit its result.
 - `Scripts/nether/brand.py` draws all artwork. Change it there, not in the images.
-- Off here on purpose: iCloud sync, tips, crash reports, diagnostics upload, trivia, ratings and scores from the author's
-  servers, Top Shelf, CarPlay, and Watch Together (its relays gave permission to Rivulet only). Discover needs a TMDB key
-  of the owner's own.
+- Kept, under the owner's own Apple account: iCloud sync (iCloud key-value store, and a CloudKit container
+  `iCloud.<bundle ID>.sync` with record type `Accounts`, which must be deployed to production before TestFlight builds can
+  use it) and the Top Shelf (app group `group.<bundle ID>`). Both need the paid Developer Program.
+- Crash reports come from TestFlight. Nothing is sent to Rivulet's author.
+- CarPlay: the code stays, the entitlement is off until Apple grants it to the owner's account.
+- Not wanted by the owner: Discover and trending (metadata comes from the Plex server only) and Watch Together.
+- Also off: tips, diagnostics upload, trivia, ratings and scores from the author's servers.
 
 ## CI
 

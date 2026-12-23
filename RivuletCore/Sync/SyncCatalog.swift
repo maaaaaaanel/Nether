@@ -15,8 +15,9 @@ nonisolated enum SyncCatalog {
     /// Whether this build carries the iCloud entitlement. A free Apple ID cannot sign it, and CloudKit
     /// stops the app as soon as a container is made without it. Read from the provisioning profile
     /// Xcode embeds; App Store and TestFlight builds carry none and always have the entitlement.
-    /// Nether has no iCloud entitlement, and a TestFlight build could not tell.
-    static let cloudAvailable = false
+    static let cloudAvailable: Bool = cloudAvailable(
+        profile: Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision")
+            .flatMap { try? Data(contentsOf: $0) })
 
     /// No profile, or one that cannot be read, counts as available; a readable profile must list
     /// the iCloud services.

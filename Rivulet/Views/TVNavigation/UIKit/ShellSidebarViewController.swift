@@ -1132,7 +1132,7 @@ final class ShellSidebarViewController: UIViewController {
             libraries: SidebarLibrary.current(),
             liveTVSources: LiveTVDataStore.shared.sources,
             combineLiveTV: flag("combineLiveTVSources", default: true),
-            showDiscover: flag("showDiscoverTab", default: true) && PlexAuthManager.shared.hasCredentials,
+            showDiscover: Nether.offersDiscover && flag("showDiscoverTab", default: true) && PlexAuthManager.shared.hasCredentials,
             showWatchlist: flag("showWatchlistTab", default: true) && PlexAuthManager.shared.hasCredentials,
             showFavorites: flag("showFavoritesTab", default: false) && PersonalHomeRows.offersFavorites,
             showWatchTogether: Nether.offersWatchTogether && flag("showWatchTogetherTab", default: true),

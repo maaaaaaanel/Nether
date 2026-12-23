@@ -10,7 +10,7 @@ struct IOSLibrarySettingsView: View {
     @AppStorage(IOSLibrarySettingsView.showPlaylistsKey) private var showPlaylists = true
     /// The tvOS sidebar's key, so sync and a shared profile agree.
     @AppStorage("showFavoritesTab") private var showFavorites = false
-    @AppStorage(IOSSecondTab.key) private var secondTab = IOSSecondTab.discover
+    @AppStorage(IOSSecondTab.key) private var secondTab = IOSSecondTab.watchlist
     @AppStorage(IOSSecondTab.titleKey) private var secondTabTitle = ""
     @AppStorage(IOSSecondTab.iconKey) private var secondTabIcon = ""
 
@@ -36,7 +36,7 @@ struct IOSLibrarySettingsView: View {
         Form {
             Section {
                 Picker("Second Tab", selection: secondTabChoice) {
-                    Text("Discover").tag(IOSSecondTab.discover)
+                    if Nether.offersDiscover { Text("Discover").tag(IOSSecondTab.discover) }
                     Text("Watchlist").tag(IOSSecondTab.watchlist)
                     ForEach(tabLibraries, id: \.self) { library in
                         Text(verbatim: browse.labels.title(library.title, providerID: library.providerID))
@@ -48,7 +48,7 @@ struct IOSLibrarySettingsView: View {
                     }
                 }
             } footer: {
-                Text("The tab next to Home: Discover, your Watchlist, or any of your libraries.")
+                Text("The tab next to Home: your Watchlist or any of your libraries.")
             }
             Section {
                 Toggle("Playlists", isOn: $showPlaylists)

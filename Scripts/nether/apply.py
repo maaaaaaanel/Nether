@@ -46,15 +46,31 @@ replace(project, r"PRODUCT_BUNDLE_IDENTIFIER = com\.gstudios\.rivulet(\.\w+)?;",
 replace(project, r"INFOPLIST_KEY_CFBundleDisplayName = Rivulet;", "INFOPLIST_KEY_CFBundleDisplayName = Nether;", 4)
 text = (root / project).read_text()
 (root / project).write_text(re.sub(r"DEVELOPMENT_TEAM = \w+;", f'DEVELOPMENT_TEAM = "{team}";', text))
-# The Top Shelf and speech model extensions need an app group; the last one uploads symbols to the author's server.
-for item, uses in {"A70B44412F05AF3200DEF5ED": "PBXTargetDependency", "C400000E000000000000000E": "PBXTargetDependency",
-                   "A70B44472F05AF3200DEF5ED": "Embed Foundation Extensions", "C40000050000000000000005": "Embed ExtensionKit Extensions",
+# The speech model extension serves files only the author hosts; the script uploads symbols to the author's server.
+for item, uses in {"C400000E000000000000000E": "PBXTargetDependency",
+                   "C40000050000000000000005": "Embed ExtensionKit Extensions",
                    "F14974A8D7DB440F9A22ACBF": "Upload dSYMs to Sentry"}.items():
     replace(project, rf"^\t\t\t\t{item} /\* {uses} \*/,\n", "", 1)
 
-# Capabilities: none. iCloud, push, App Attest, app groups, CarPlay and Apple TV users are the author's set-up.
-for path in ("Rivulet/Rivulet.entitlements", "RivuletiOS/RivuletiOS.entitlements"):
-    plist(path, lambda data: data.clear())
+# Capabilities: iCloud and, on Apple TV, the app group that feeds the Top Shelf, both under Nether's own names.
+# Left out: App Attest (the author's servers), CarPlay (Apple grants it per account on request) and Apple TV users.
+group, container = f"group.{bundle_id}", f"iCloud.{bundle_id}.sync"
+
+
+def capabilities(data):
+    for key in ("com.apple.developer.user-management", "com.apple.developer.devicecheck.appattest-environment", "com.apple.developer.carplay-video"):
+        data.pop(key, None)
+    if "com.apple.security.application-groups" in data:
+        data["com.apple.security.application-groups"] = [group]
+    if "com.apple.developer.icloud-container-identifiers" in data:
+        data["com.apple.developer.icloud-container-identifiers"] = [container]
+
+
+for path in ("Rivulet/Rivulet.entitlements", "RivuletiOS/RivuletiOS.entitlements", "TopShelfExtension/TopShelfExtension.entitlements"):
+    plist(path, capabilities)
+for path in ("Rivulet/Services/Cache/TopShelfCache.swift", "TopShelfExtension/TopShelfCache.swift"):
+    replace(path, r'"group\.com\.bain\.Rivulet"', f'"{group}"', 1)
+replace("RivuletCore/Sync/AccountVault.swift", r'"iCloud\.com\.gstudios\.rivulet\.sync"', f'"{container}"', 1)
 
 
 def tv(data):
