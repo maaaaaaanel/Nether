@@ -1358,13 +1358,15 @@ enum SettingsContent {
 
     /// Every arrangeable sidebar row, hidden ones included, in the sidebar's order.
     private static func sidebarSettingsRows() -> [ShellSidebarModel.Row] {
+        let hasServer = PlexAuthManager.shared.hasCredentials || ServerDataStore.shared.isSignedIn
         let rows = ShellSidebarModel.arrangeableRows(
             libraries: SidebarLibrary.current(includeHidden: true),
             liveTVSources: LiveTVDataStore.shared.sources,
             combineLiveTV: SettingsStore.bool("combineLiveTVSources", default: true),
-            showDiscover: PlexAuthManager.shared.hasCredentials, showWatchlist: PlexAuthManager.shared.hasCredentials,
+            showDiscover: Nether.offersDiscover && PlexAuthManager.shared.hasCredentials, showWatchlist: PlexAuthManager.shared.hasCredentials,
             showFavorites: PersonalHomeRows.offersFavorites,
-            showWatchTogether: PlexAuthManager.shared.hasCredentials || ServerDataStore.shared.isSignedIn,
+            showWatchTogether: Nether.offersWatchTogether && hasServer,
+            showSearch: hasServer, showHome: hasServer,
             playlistServers: PlaylistServer.current(PlaylistAvailability.shared.providerIDs))
         let byKey = Dictionary(rows.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
         return SidebarArrangement.arrange(rows.map(\.key), order: LibrarySettingsManager.shared.libraryOrder)
@@ -1413,31 +1415,9 @@ enum SettingsContent {
             var title = entry.item.title
             if namesServer, let server = entry.serverName { title += " (\(server))" }
             if let badge = entry.item.badge, entry.serverName == nil { title += " (\(badge))" }
-            let kind: SettingsRowItem.Kind
-            switch key {
-            case SidebarArrangement.discover:
-                kind = .toggle(get: { SettingsStore.bool("showDiscoverTab", default: true) },
-                               set: { SettingsStore.setBool("showDiscoverTab", $0) })
-            case SidebarArrangement.watchlist:
-                kind = .toggle(get: { SettingsStore.bool("showWatchlistTab", default: true) },
-                               set: { SettingsStore.setBool("showWatchlistTab", $0) })
-            case SidebarArrangement.favorites:
-                kind = .toggle(get: { SettingsStore.bool("showFavoritesTab", default: false) },
-                               set: { SettingsStore.setBool("showFavoritesTab", $0) })
-            case SidebarArrangement.watchTogether:
-                kind = .toggle(get: { SettingsStore.bool("showWatchTogetherTab", default: true) },
-                               set: { SettingsStore.setBool("showWatchTogetherTab", $0) })
-            case _ where SidebarArrangement.isLiveTV(key):
-                // Live TV leaves the sidebar only with its sources: no toggle, nothing
-                // to open, but focusable so it can be held and moved.
-                kind = .action(destructive: false, handler: { _ in })
-            case _ where SidebarArrangement.isAppRow(key):
-                kind = .toggle(get: { LibrarySettingsManager.shared.isPlaylistsRowVisible(key) },
-                               set: { LibrarySettingsManager.shared.setPlaylistsRow(key, visible: $0, allKeys: playlistKeys) })
-            default:
-                kind = .toggle(get: { LibrarySettingsManager.shared.isLibraryVisible(key) },
-                               set: { _ in LibrarySettingsManager.shared.toggleVisibility(for: key) })
-            }
+            let kind = SettingsRowItem.Kind.toggle(
+                get: { SidebarRowVisibility.isVisible(key) },
+                set: { SidebarRowVisibility.set(key, visible: $0, playlistKeys: playlistKeys) })
             // Hold Select to grab + reorder (Apple-Home style). The page VC
             // animates the slot change; this persists it, over the list as it is now.
             return SettingsRowItem(id: SidebarArrangement.isAppRow(key) ? "sb_\(key)" : "lib_\(key)", verbatim: title, kind: kind,

@@ -25,6 +25,8 @@ struct RootShellHost: UIViewControllerRepresentable {
     /// reopens the sidebar on the profile row when it closes with no switch.
     var profilePanelOpen = false
     var profileRowRequest = 0
+    /// Nether: the page Menu returns to, Home unless it is hidden.
+    var startTab: SidebarTab = .home
     var sections: [ShellSidebarSection]
     let content: (SidebarTab) -> UIViewController
     /// The SwiftUI root of a hosted tab, for refreshing a cached controller.
@@ -38,6 +40,7 @@ struct RootShellHost: UIViewControllerRepresentable {
             // binding synchronously would mutate state during a view update.
             DispatchQueue.main.async { selection = tab }
         }
+        shell.startTab = startTab
         shell.updateSections(sections)
         shell.applySelection(selection)
         return shell
@@ -47,6 +50,7 @@ struct RootShellHost: UIViewControllerRepresentable {
         shell.makeContent = content
         shell.refreshContentRoots { tab, host in host.rootView = hostedRoot(tab) }
         shell.interactionBlocked = interactionBlocked
+        shell.startTab = startTab
         shell.pillSuppressed = pillSuppressed
         shell.profilePanelOpen = profilePanelOpen
         shell.collapseRequest = collapseRequest

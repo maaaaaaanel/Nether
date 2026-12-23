@@ -13,6 +13,9 @@
 import Foundation
 
 enum SidebarArrangement {
+    /// Nether: Search and Home move and hide like every other row.
+    static let search = "#search"
+    static let home = "#home"
     static let discover = "#discover"
     static let watchlist = "#watchlist"
     /// Favorite movies and shows from every server.
@@ -75,6 +78,10 @@ enum SidebarArrangement {
             // Beside the watchlist, its account-level sibling, in an order stored before Favorites existed.
             kin = order.firstIndex(of: watchlist) ?? order.firstIndex(of: discover)
                 ?? order.firstIndex(of: librariesAnchor).map { $0 - 1 }
+        } else if key == search || key == home {
+            // Nether: Search first and Home after it, in an order stored before they could move.
+            order.insert(key, at: key == home && order.first == search ? 1 : 0)
+            return order
         } else {
             kin = nil
         }

@@ -53,6 +53,7 @@ enum SettingsDescriptorStore {
         if id.hasPrefix("alim_") { return descriptors["autoplayLimit"] }
         if id.hasPrefix("plexServer_") { return descriptors["plexServerOption"] }
         if id.hasPrefix("lib_") { return descriptors["libraryRow"] }
+        if id == "sb_#home" { return descriptors["sidebarHomeRow"] }
         if id.hasPrefix("sb_#livetv") { return descriptors["sidebarLiveTVRow"] }
         if id.hasPrefix("sb_") { return descriptors["sidebarAppRow"] }
         return nil
@@ -120,7 +121,11 @@ enum SettingsDescriptorStore {
         ),
         "sidebarLiveTVRow": SettingDescriptor(
             icon: "tv",
-            description: "Hold Select to move Live TV up or down. It leaves the sidebar when its sources are removed."
+            description: "Select to show or hide Live TV in the sidebar. Hold Select to move it up or down. Its sources stay connected."
+        ),
+        "sidebarHomeRow": SettingDescriptor(
+            icon: "house.fill",
+            description: "Select to show or hide Home. Hidden, the app opens on the first page in the sidebar. Hold Select to move it."
         ),
         "libraryRow": SettingDescriptor(
             icon: "sidebar.squares.left",

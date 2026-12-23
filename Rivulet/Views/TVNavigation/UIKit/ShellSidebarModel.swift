@@ -171,26 +171,25 @@ enum ShellSidebarModel {
         // Search, Discover and the watchlist need a media server. Without one,
         // Home is only the welcome screen, kept while there is no Live TV instead.
         var top: [ShellSidebarItem] = []
-        if hasMediaServer {
-            top.append(ShellSidebarItem(tab: .search, title: String(localized: "Search"), icon: "magnifyingglass"))
-        }
-        if !opensToLiveTV(hasMediaServer: hasMediaServer, liveTVSources: liveTVSources) {
-            top.append(ShellSidebarItem(tab: .home, title: String(localized: "Home"), icon: SidebarHomeGlyph.name))
-        }
+        // Nether: with no server to browse, Home and Live TV are all there is, so neither stays hidden.
+        let hiddenKeys = hasMediaServer ? hiddenKeys : []
 
         let rows = arrangeableRows(libraries: libraries, liveTVSources: liveTVSources, combineLiveTV: combineLiveTV,
                                    showDiscover: showDiscover && hasMediaServer,
                                    showWatchlist: showWatchlist && hasMediaServer,
                                    showFavorites: showFavorites && hasMediaServer,
                                    showWatchTogether: showWatchTogether && hasMediaServer,
+                                   showSearch: hasMediaServer,
+                                   showHome: !opensToLiveTV(hasMediaServer: hasMediaServer, liveTVSources: liveTVSources),
                                    hiddenKeys: hiddenKeys, playlistServers: playlistServers)
         let byKey = Dictionary(rows.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
         let (arranged, grouped) = SidebarArrangement.sections(
             SidebarArrangement.arrange(rows.map(\.key), order: order))
         var middle = arranged
-        // Discover, the watchlist and Favorites leading the list join Search and Home, as before.
+        // Search, Home, Discover, the watchlist and Favorites leading the list share the top section.
         if let first = middle.first, first.server == nil {
-            let leading: Set = [SidebarArrangement.discover, SidebarArrangement.watchlist, SidebarArrangement.favorites]
+            let leading: Set = [SidebarArrangement.search, SidebarArrangement.home, SidebarArrangement.discover,
+                                SidebarArrangement.watchlist, SidebarArrangement.favorites]
             let lead = first.keys.prefix { leading.contains($0) }
             top += lead.compactMap { key in
                 byKey[key].map { row in var item = row.item; item.arrangeKey = key; return item }
@@ -245,10 +244,20 @@ enum ShellSidebarModel {
         showWatchlist: Bool,
         showFavorites: Bool = false,
         showWatchTogether: Bool = false,
+        showSearch: Bool = false,
+        showHome: Bool = false,
         hiddenKeys: Set<String> = [],
         playlistServers: [PlaylistServer] = []
     ) -> [Row] {
         var rows: [Row] = []
+        if showSearch, !hiddenKeys.contains(SidebarArrangement.search) {
+            rows.append(Row(key: SidebarArrangement.search,
+                            item: ShellSidebarItem(tab: .search, title: String(localized: "Search"), icon: "magnifyingglass"), serverName: nil))
+        }
+        if showHome, !hiddenKeys.contains(SidebarArrangement.home) {
+            rows.append(Row(key: SidebarArrangement.home,
+                            item: ShellSidebarItem(tab: .home, title: String(localized: "Home"), icon: SidebarHomeGlyph.name), serverName: nil))
+        }
         if showDiscover {
             rows.append(Row(key: SidebarArrangement.discover,
                             item: ShellSidebarItem(tab: .discover, title: String(localized: "Discover"), icon: "sparkles"), serverName: nil))
@@ -270,12 +279,12 @@ enum ShellSidebarModel {
             rows.append(Row(key: key, item: playlistsItem(server), serverName: server.name))
         }
         if !liveTVSources.isEmpty, combineLiveTV {
-            rows.append(Row(key: SidebarArrangement.liveTV,
+            if !hiddenKeys.contains(SidebarArrangement.liveTV) { rows.append(Row(key: SidebarArrangement.liveTV,
                             item: ShellSidebarItem(tab: .liveTV(sourceId: nil), title: String(localized: "Live TV"), icon: "play.rectangle.fill"),
-                            serverName: nil))
+                            serverName: nil)) }
         } else if !combineLiveTV {
             // Split sources: the source names the row, the badge says it is Live TV.
-            rows += liveTVSources.map { source in
+            rows += liveTVSources.filter { !hiddenKeys.contains(SidebarArrangement.liveTV(source: $0.id)) }.map { source in
                 Row(key: SidebarArrangement.liveTV(source: source.id),
                     item: ShellSidebarItem(tab: .liveTV(sourceId: source.id),
                                            title: source.displayName.replacingOccurrences(of: " Live TV", with: ""),
@@ -308,7 +317,17 @@ enum ShellSidebarModel {
     static func stopsUpwardRun(from: SidebarTab?, to: SidebarTab?, headingUp: Bool,
                                gestureAlreadyMoved: Bool, gestureOpenedSidebar: Bool = false) -> Bool {
         guard headingUp, from != to else { return false }
-        return gestureOpenedSidebar || (gestureAlreadyMoved && (from == .home || from == .search))
+        // Nether: any row can lead the list now, so the profile row always takes a fresh press.
+        return gestureOpenedSidebar || (gestureAlreadyMoved && (from == .home || from == .search || to == .account))
+    }
+
+    /// Nether: the page the app opens on and Menu returns to. Home, or with Home hidden the first page in the
+    /// sidebar, before Search, which would open on a keyboard. Nil when only Settings is left.
+    static func startTab(in sections: [ShellSidebarSection]) -> SidebarTab? {
+        let notPages: Set<SidebarTab> = [.account, .nowPlaying, .watchTogether, .settings]
+        let pages = sections.flatMap(\.items).map(\.tab).filter { !notPages.contains($0) }
+        if pages.contains(.home) { return .home }
+        return pages.first { $0 != .search } ?? pages.first
     }
 
     /// The first word of a display name; a one-word name or handle is whole.

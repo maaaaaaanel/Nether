@@ -75,6 +75,8 @@ final class RootShellViewController: UIViewController {
     }
 
     private(set) var currentTab: SidebarTab = .home
+    /// Nether: the page Menu returns to and exits from, Home unless it is hidden from the sidebar.
+    var startTab: SidebarTab = .home
     private var contentVCs: [SidebarTab: UIViewController] = [:]
     private let sidebar = ShellSidebarViewController()
     private let edgeCatcher = EdgeCatcherView()
@@ -445,11 +447,11 @@ extension RootShellViewController: MenuBackHandling {
         if sidebar.isExpanded {
             // Menu in the open sidebar returns to Home (issue #192 policy);
             // on Home it falls through so the system can exit the app.
-            guard currentTab != .home else {
+            guard currentTab != startTab else {
                 collapseSidebar()
                 return false
             }
-            onTabChange?(.home)
+            onTabChange?(startTab)
             collapseSidebar()
             return true
         }
