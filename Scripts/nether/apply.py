@@ -7,6 +7,7 @@ Rivulet's own files stay as they are in git, so its updates merge without confli
 The bundle ID and team come from NETHER_BUNDLE_ID and NETHER_TEAM_ID, or the git-ignored Nether.local.json
 (see Nether.example.json). Without them the app gets a placeholder ID and no team, which is enough for an unsigned build.
 """
+import datetime
 import json
 import os
 import pathlib
@@ -44,6 +45,10 @@ def plist(path, change):
 project = "Rivulet.xcodeproj/project.pbxproj"
 replace(project, r"PRODUCT_BUNDLE_IDENTIFIER = com\.gstudios\.rivulet(\.\w+)?;", rf"PRODUCT_BUNDLE_IDENTIFIER = {bundle_id}\1;", 10)
 replace(project, r"INFOPLIST_KEY_CFBundleDisplayName = Rivulet;", "INFOPLIST_KEY_CFBundleDisplayName = Nether;", 4)
+# A new build number each time. With the same one, tvOS keeps showing an older build's icon and launch picture.
+# Not a plain number on purpose: Rivulet's release notes, which describe its own builds, then stay closed.
+now = datetime.datetime.now(datetime.timezone.utc)
+replace(project, r"CURRENT_PROJECT_VERSION = \d+;", f"CURRENT_PROJECT_VERSION = {now:%y%m%d}.{now.hour * 100 + now.minute};", 12)
 text = (root / project).read_text()
 (root / project).write_text(re.sub(r"DEVELOPMENT_TEAM = \w+;", f'DEVELOPMENT_TEAM = "{team}";', text))
 # The speech model extension serves files only the author hosts; the script uploads symbols to the author's server.

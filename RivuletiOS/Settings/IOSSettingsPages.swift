@@ -84,6 +84,7 @@ struct IOSPlaybackSettingsView: View {
     @AppStorage(StreamingQuality.homeKey) private var homeQuality = StreamingQuality.homeDefault
     @AppStorage(StreamingQuality.awayKey) private var awayQuality = StreamingQuality.awayDefault
     @AppStorage(AetherPlayer.upscaleKey) private var upscales = false
+    @AppStorage(ChapterMarks.key) private var showsChapterMarks = true
     @AppStorage(StereoWithSubwoofer.key) private var stereoWithSubwoofer = false
     @AppStorage(DolbyVisionProfile7Mode.key) private var dolbyVisionMode = DolbyVisionProfile7Mode.dualLayer
     /// Bumped on every track-intent write: `TrackIntentStore` is not observable.
@@ -141,6 +142,12 @@ struct IOSPlaybackSettingsView: View {
                 }
             } footer: {
                 Text("Up Next opens the next episode card when the credits start. Skip Button shows only Skip Credits, then Up Next opens at the end. Off waits for the end. Countdown decides autoplay.")
+            }
+
+            Section {
+                Toggle("Chapter Markers", isOn: $showsChapterMarks)
+            } footer: {
+                Text("Splits the player's progress bar into the title's chapters.")
             }
 
             Section {

@@ -152,6 +152,8 @@ final class PlayerProgressBarView: UIView {
     /// one uncut track.
     private var liveFillStart: Double = 0
     private var liveSections: [Double] = []
+    /// Nether: VOD's chapters cut the track the same way.
+    private var chapterSections: [Double] = []
     /// The cut between programme sections.
     private static let sectionGap: CGFloat = 4
 
@@ -368,6 +370,7 @@ final class PlayerProgressBarView: UIView {
         self.labels = labels
         self.lastMarkers = markers
         self.lastChapters = chapters
+        chapterSections = ChapterMarks.cuts(chapters, duration: duration)
         if let scrubThumbnail { thumbnailImageView.image = scrubThumbnail }
         self.scanLevel = isScrubbing ? scanLevel : 0
         if isScrubbing { clearSkipIndicator() }
@@ -538,14 +541,15 @@ final class PlayerProgressBarView: UIView {
         track.layer.mask = trackMask
     }
 
-    /// Live: one rounded section per programme the rewind window reaches into.
+    /// One rounded section per chapter, or live per programme the rewind window reaches into.
     private func updateSectionMask() {
         let bounds = track.bounds
-        guard isLive, !liveSections.isEmpty, bounds.width > 0, bounds.height > 0 else {
+        let sections = isLive ? liveSections : chapterSections
+        guard !sections.isEmpty, bounds.width > 0, bounds.height > 0 else {
             track.layer.mask = nil
             return
         }
-        let edges = [0] + liveSections + [1]
+        let edges = [0] + sections + [1]
         let radius = bounds.height / 2
         let path = UIBezierPath()
         for (from, to) in zip(edges, edges.dropFirst()) {
@@ -704,6 +708,7 @@ final class PlayerProgressBarView: UIView {
     /// previous title's thumbnail or chapter.
     func resetFilmstrip() {
         lastChapters = []
+        chapterSections = []
         thumbnailImageView.image = nil
         isScrubbing = false
         isWheelScrubbing = false

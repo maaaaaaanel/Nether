@@ -22,6 +22,7 @@ final class DetailTagsTests: XCTestCase {
         XCTAssertEqual(DetailTags.range(video(.dolbyVision(profile: 0))), ["Dolby Vision"])
         XCTAssertEqual(DetailTags.range(video(.hdr10)), ["HDR10"])
         XCTAssertEqual(DetailTags.range(video(.sdr)), [])
+        XCTAssertEqual(DetailTags.range(video(.dolbyVision(profile: 7), base: 6), layer: .full), ["Dolby Vision P7 FEL"])
     }
 
     func test_subtitles_followThePlexSelection() {

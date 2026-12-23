@@ -1014,6 +1014,7 @@ private struct IOSPlexPlayerScreen: View {
 
     var body: some View {
         let item = session.request.item
+        let duration = player.duration > 0 ? player.duration : item.durationSeconds
         IOSPlayerChrome(
             title: item.displayTitle,
             subtitle: item.subtitle,
@@ -1022,8 +1023,9 @@ private struct IOSPlexPlayerScreen: View {
                 || player.isBuffering || (player.isStarting && player.state == .playing)),
             timeline: .vod(
                 position: player.pendingSeekTarget ?? player.currentTime,
-                duration: player.duration > 0 ? player.duration : item.durationSeconds
+                duration: duration
             ),
+            chapterCuts: ChapterMarks.cuts(session.chapters, duration: duration).map { $0 * duration },
             // The room owns the speed: every copy has to run at the same one.
             rate: room.isActive ? nil : player.rate,
             // A downloaded file has one quality: the one on disk.

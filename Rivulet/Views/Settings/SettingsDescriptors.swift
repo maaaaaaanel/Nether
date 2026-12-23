@@ -261,6 +261,10 @@ enum SettingsDescriptorStore {
             icon: "waveform",
             description: "The audio track to play when a title has several. Original keeps the file's main track. Picking a track in the player also changes this."
         ),
+        "chapterMarks": SettingDescriptor(
+            icon: "book.pages",
+            description: "Splits the player's progress bar into the title's chapters."
+        ),
         "followPlexSubtitles": SettingDescriptor(
             icon: "captions.bubble.fill",
             description: "Plays the audio and subtitles selected on your Plex server for each title, and saves your picks there. The language settings below only apply without it."

@@ -89,6 +89,8 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     private let isPlaying: Bool
     private let isBusy: Bool
     private let timeline: IOSPlayerTimeline
+    /// Nether: chapter starts in seconds, which cut the bar into sections.
+    private let chapterCuts: [Double]
     private let rate: Float?
     private let quality: IOSPlayerQuality?
     private let audioTracks: [AetherPlayer.Track]
@@ -139,6 +141,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         isPlaying: Bool,
         isBusy: Bool,
         timeline: IOSPlayerTimeline,
+        chapterCuts: [Double] = [],
         rate: Float? = nil,
         quality: IOSPlayerQuality? = nil,
         audioTracks: [AetherPlayer.Track] = [],
@@ -159,6 +162,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         self.isPlaying = isPlaying
         self.isBusy = isBusy
         self.timeline = timeline
+        self.chapterCuts = chapterCuts
         self.rate = rate
         self.quality = quality
         self.audioTracks = audioTracks
@@ -493,6 +497,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                     trailingLabel: "-" + Self.format(max(0, duration - shown)),
                     accessibilityValue: String(localized: "\(Self.format(shown)) of \(Self.format(duration))"),
                     scrubStill: actions.scrubStill,
+                    sections: chapterCuts,
                     onCommit: commitScrub,
                     onStep: stepFromAccessibility
                 )
@@ -1033,7 +1038,7 @@ private struct IOSPlayerScrubber: View {
     /// reachable part is filled the way a buffered range is, the fill runs from
     /// its start, and a drag stays inside it. nil draws the plain bar.
     var seekable: ClosedRange<Double>? = nil
-    /// Programme boundaries on the bar's axis: they cut it into sections.
+    /// Programme or chapter boundaries on the bar's axis: they cut it into sections.
     var sections: [Double] = []
     let onCommit: (Double) -> Void
     let onStep: (Double) -> Void
@@ -1147,8 +1152,10 @@ extension IOSPlayerScrubber {
             let reach = seekable.map { width * fraction($0.upperBound) } ?? width
             ZStack(alignment: .leading) {
                 Rectangle().fill(.white.opacity(0.28))
-                Rectangle().fill(.white.opacity(0.22))
-                    .frame(width: max(0, reach - start)).offset(x: start)
+                if seekable != nil {
+                    Rectangle().fill(.white.opacity(0.22))
+                        .frame(width: max(0, reach - start)).offset(x: start)
+                }
                 Rectangle().fill(.white)
                     .frame(width: max(0, width * fraction - start)).offset(x: start)
             }

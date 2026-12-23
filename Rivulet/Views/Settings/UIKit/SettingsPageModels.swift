@@ -598,6 +598,8 @@ enum SettingsContent {
                                     ? String(localized: "Hidden") : String(localized: "Shown")
                             }, next: { UniversalPlayerViewModel.hidePlaybackControlsOnStart.toggle() })),
             toggle("pauseScreen", "Pause Screen", key: UniversalPlayerViewModel.pauseScreenKey, default: true),
+            .header("Progress Bar"),
+            toggle("chapterMarks", "Chapter Markers", key: ChapterMarks.key, default: true),
             .header("Streaming Quality"),
             SettingsRowItem(id: "homeStreamingQuality", verbatim: String(localized: "streaming.home", defaultValue: "Home"),
                             kind: .navigationValue(.homeQualityPicker, value: {

@@ -2,7 +2,8 @@
 
 import Foundation
 
-/// The tags on a movie's or episode's page: its picture, and the sound and subtitles it will play with.
+/// The tags on a movie's or episode's page and on the player's Info card: its picture, and the sound and subtitles it
+/// plays with.
 struct DetailTags: Equatable {
     /// "4K", "Dolby Vision P7", "HDR10+".
     var picture: [String]
@@ -17,9 +18,24 @@ struct DetailTags: Equatable {
         tracks = [audio?.qualityLabel, Self.subtitles(in: source.subtitleTracks, audio: audio)].compactMap { $0 }
     }
 
+    /// What is playing now. The engine has read the file by then, so it can tell a full from a minimal enhancement layer.
+    init(playing source: MediaSource, layer: DolbyVisionLayerType?, audio: MediaTrack?, subtitles: SubtitlePick,
+         in subtitleTracks: [MediaTrack]) {
+        picture = [source.definitionBadge].compactMap { $0 } + Self.range(source.videoTracks.first, layer: layer)
+        let subtitleTag: String?
+        if let id = subtitles.trackID {
+            subtitleTag = subtitleTracks.first { $0.id == id }.map {
+                Self.subtitleName($0.language ?? $0.name, forced: $0.isForced, hearingImpaired: $0.isHearingImpaired)
+            }
+        } else {
+            subtitleTag = subtitleTracks.isEmpty ? String(localized: "No Subtitles") : String(localized: "Subtitles Off")
+        }
+        tracks = [audio?.audioFormat, subtitleTag].compactMap { $0 }
+    }
+
     /// The Dolby Vision profile is what the server read from the file. It can't tell a full from a minimal enhancement
-    /// layer (FEL or MEL), so that isn't shown.
-    static func range(_ video: VideoTrack?) -> [String] {
+    /// layer (FEL or MEL), so that shows only in the player.
+    static func range(_ video: VideoTrack?, layer: DolbyVisionLayerType? = nil) -> [String] {
         guard let video else { return [] }
         let plus = video.hasHDR10Plus ? ["HDR10+"] : []
         switch video.videoRange {
@@ -27,7 +43,8 @@ struct DetailTags: Equatable {
             guard profile > 0 else { return ["Dolby Vision"] + plus }
             // Profile 8 names its base layer: 8.1 is HDR10, 8.2 SDR, 8.4 HLG.
             let base = profile == 8 ? video.dolbyVisionBase.flatMap { $0 > 0 ? ".\($0)" : nil } ?? "" : ""
-            return ["Dolby Vision P\(profile)\(base)"] + plus
+            let enhancement = profile == 7 ? layer.map { $0 == .full ? " FEL" : " MEL" } ?? "" : ""
+            return ["Dolby Vision P\(profile)\(base)\(enhancement)"] + plus
         case .hdr10Plus: return ["HDR10+"]
         case .hdr10: return plus.isEmpty ? ["HDR10"] : plus
         case .hlg: return ["HLG"]
@@ -54,9 +71,13 @@ struct DetailTags: Equatable {
             playing = id.flatMap { id in tracks.first { Int($0.id) == id } }
         }
         guard let playing else { return String(localized: "Subtitles Off") }
-        let name = [playing.language ?? playing.title ?? String(localized: "Unknown Language"),
-                    playing.isForced ? String(localized: "Forced") : nil,
-                    playing.isHearingImpaired ? "SDH" : nil].compactMap { $0 }.joined(separator: " ")
+        return subtitleName(playing.language ?? playing.title, forced: playing.isForced, hearingImpaired: playing.isHearingImpaired)
+    }
+
+    private static func subtitleName(_ language: String?, forced: Bool, hearingImpaired: Bool) -> String {
+        let name = [language ?? String(localized: "Unknown Language"),
+                    forced ? String(localized: "Forced") : nil,
+                    hearingImpaired ? "SDH" : nil].compactMap { $0 }.joined(separator: " ")
         return String(localized: "Subtitles: \(name)")
     }
 }

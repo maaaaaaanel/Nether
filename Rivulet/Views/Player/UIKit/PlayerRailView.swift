@@ -74,11 +74,12 @@ final class PlayerRailView: UIView {
     let scoresButton = PlayerInfoPillButton(title: String(localized: "Scores"))
     /// "Up Next" on VOD, "Channels" on Live TV.
     let upNextButton = PlayerInfoPillButton(title: String(localized: "Up Next"))
-    let insightsButton = PlayerInfoPillButton(title: String(localized: "Insights"))
-    /// Technical media info and live playback stats.
+    /// Nether: a person, for who is in it. Its trivia came from Rivulet's author's servers and is off.
+    let insightsButton = PlayerInfoPillButton(title: String(localized: "Cast"), symbol: "person.fill")
+    /// Technical media info and live playback stats. Live TV only: VOD shows them under Playback.
     let detailsButton = PlayerInfoPillButton(title: String(localized: "Details"))
-    /// VOD only: the per-item settings pane (Speed, Quality).
-    let playbackOptionsButton = PlayerInfoPillButton(title: String(localized: "Playback Options"))
+    /// VOD only: the per-item settings (Speed, Quality, Picture) and the details beside them.
+    let playbackOptionsButton = PlayerInfoPillButton(title: String(localized: "Playback"))
 
     var onSubtitles: (() -> Void)?
     /// Holding Subtitles turns them on or off (AVKit).
@@ -494,9 +495,11 @@ final class PlayerInfoPillButton: UIControl {
     private let glass = UIVisualEffectView(effect: TransportControlButton.glassEffect())
     private let highlight = UIView()
     private let label = UILabel()
+    /// Shown instead of the title, which VoiceOver still reads.
+    private let icon = UIImageView()
 
     /// `compact` is the smaller pill Insights' sub-tabs use, so they read as a second level.
-    init(title: String, compact: Bool = false) {
+    init(title: String, compact: Bool = false, symbol: String? = nil) {
         height = compact ? 52 : Self.regularHeight
         let padding: CGFloat = compact ? 24 : 30
         super.init(frame: .zero)
@@ -520,19 +523,27 @@ final class PlayerInfoPillButton: UIControl {
         label.font = .systemFont(ofSize: compact ? 25 : 29, weight: .medium)
         label.textColor = .white
 
-        [glass, highlight, label].forEach {
+        if let symbol {
+            icon.image = UIImage(systemName: symbol,
+                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 29, weight: .medium))
+        }
+        icon.tintColor = .white
+        icon.contentMode = .center
+        let content: UIView = symbol == nil ? label : icon
+
+        [glass, highlight, content].forEach {
             addSubview($0)
         }
-        [glass, label].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
+        [glass, content].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
         NSLayoutConstraint.activate([
             heightAnchor.constraint(equalToConstant: height),
             glass.topAnchor.constraint(equalTo: topAnchor),
             glass.bottomAnchor.constraint(equalTo: bottomAnchor),
             glass.leadingAnchor.constraint(equalTo: leadingAnchor),
             glass.trailingAnchor.constraint(equalTo: trailingAnchor),
-            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: padding),
-            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -padding),
-            label.centerYAnchor.constraint(equalTo: centerYAnchor),
+            content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: padding),
+            content.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -padding),
+            content.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
     }
 
@@ -579,9 +590,12 @@ final class PlayerInfoPillButton: UIControl {
         highlight.alpha = focused ? 1 : (isSelectedTab ? 0.35 : 0)
         highlight.layer.shadowOpacity = focused ? 0.3 : 0
         label.textColor = focused ? .black : .white
-        label.transform = focused
+        icon.tintColor = label.textColor
+        let growth = focused
             ? CGAffineTransform(scaleX: (bounds.width + 2 * Metrics.focusGrowth) / max(bounds.width, 1),
                                 y: (bounds.height + 2 * Metrics.focusGrowth) / max(bounds.height, 1))
             : .identity
+        label.transform = growth
+        icon.transform = growth
     }
 }

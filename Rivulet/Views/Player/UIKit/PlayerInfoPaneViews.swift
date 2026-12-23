@@ -47,6 +47,8 @@ final class PlayerInfoCardView: UIView {
         var genre: String?
         var runtimeMinutes: Int?
         var badges: [String]
+        /// The badges drawn solid.
+        var filledBadges = MediaSource.filledBadges
         /// Replaces "Genre • runtime" (Live TV's channel and air time).
         var metaLine: [String]? = nil
         /// Channel logos are fitted, not cropped to the poster frame.
@@ -112,7 +114,7 @@ final class PlayerInfoCardView: UIView {
             meta.setCustomSpacing(15, after: label)
         }
         for badge in content.badges {
-            meta.addArrangedSubview(PlayerInfoBadgeView(text: badge, filled: MediaSource.filledBadges.contains(badge)))
+            meta.addArrangedSubview(PlayerInfoBadgeView(text: badge, filled: content.filledBadges.contains(badge)))
         }
 
         let action = PlayerPaneActionButton(title: String(localized: "From Beginning"), symbol: "play.fill")
@@ -427,7 +429,7 @@ private final class FocusableTextScrollView: UIScrollView {
 
 /// Playback Options: one glass card per setting, each a scrolling list, as wide and as far
 /// apart as the Chapters cards. A pick applies in place, so nothing closes, the chrome stays
-/// put and focus keeps its row.
+/// put and focus keeps its row. Nether: the Details box takes the rest of the row.
 final class PlaybackOptionsPaneView: UIView {
 
     /// The Details pane's 250pt box.
@@ -440,7 +442,7 @@ final class PlaybackOptionsPaneView: UIView {
     private var current: Int
     private weak var pendingFocus: UIView?
 
-    init(lists: [CardTrackListView], current: Int, rebuild: @escaping (Int) -> CardTrackListView?) {
+    init(lists: [CardTrackListView], current: Int, details: UIView? = nil, rebuild: @escaping (Int) -> CardTrackListView?) {
         self.rebuild = rebuild
         self.current = current
         super.init(frame: .zero)
@@ -463,6 +465,10 @@ final class PlaybackOptionsPaneView: UIView {
             stack.addArrangedSubview(card)
             card.widthAnchor.constraint(equalToConstant: PlayerCardRowView.cardSize.width).isActive = true
             install(list, in: card)
+        }
+        if let details {
+            stack.addArrangedSubview(details)
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor).isActive = true
         }
         self.lists = lists
     }
