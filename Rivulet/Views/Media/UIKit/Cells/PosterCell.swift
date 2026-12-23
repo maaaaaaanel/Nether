@@ -22,7 +22,8 @@ final class PosterCell: UICollectionViewCell {
     private let editionBadge = SourceBadgeView(style: .onArtwork)
     /// Top-leading column: the server badge.
     private let topBadges = UIStackView()
-    /// Top-trailing column: unwatched count, then edition badge. Shown on focus; a dot stands in at rest.
+    /// Top-trailing column: unwatched count, then edition badge. Shown on focus; a dot stands in at rest,
+    /// except for an edition, which always shows (Nether).
     private let trailingBadges = UIStackView()
     /// Drawn glass, not a UIVisualEffectView: one per cell is a measured cost (see `bottomInfoBlur`).
     private let trailingDot = UIView()
@@ -706,6 +707,7 @@ final class PosterCell: UICollectionViewCell {
 
     /// The trailing badges show on focus; at rest a dot says the tile has something there.
     private func revealTrailingBadges(_ focused: Bool) {
+        let focused = focused || !editionBadge.isHidden
         let hasBadge = trailingBadges.arrangedSubviews.contains { !$0.isHidden }
         trailingBadges.alpha = focused ? 1 : 0
         trailingBadges.transform = focused ? .identity : Self.shrunk(trailingBadges.bounds.size)
@@ -723,6 +725,8 @@ final class PosterCell: UICollectionViewCell {
 
     /// The unwatched count while it shows (tests).
     var unwatchedBadgeText: String? { unwatchedBadge.isHidden ? nil : unwatchedBadge.text }
+    /// Whether the badges show, focused or not (tests).
+    var showsTrailingBadges: Bool { trailingBadges.alpha > 0 }
     /// Whether the resting dot shows (tests).
     var showsTrailingDot: Bool { trailingDot.alpha > 0 }
 }

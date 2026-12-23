@@ -37,7 +37,33 @@ final class DeepLinkHandler: ObservableObject {
     /// Set by the shell: true once the launch profile gate has passed, false
     /// while a profile picker or PIN prompt withholds content.
     var isShellReady = false {
-        didSet { if isShellReady { deliverHeldLink() } }
+        didSet {
+            guard isShellReady else { return }
+            deliverHeldLink()
+            deliverHeldSearch()
+        }
+    }
+
+    // Nether: a search from the remote's Siri button (`SearchNetherIntent`), held like a link until the shell is ready.
+    private var heldSearch: String?
+    /// Tells the shell to open the Search page.
+    let searchRequests = PassthroughSubject<Void, Never>()
+    /// Tells a Search page that is already open to take the search.
+    let searchPageShown = PassthroughSubject<Void, Never>()
+
+    func search(for term: String) {
+        heldSearch = term.trimmingCharacters(in: .whitespacesAndNewlines)
+        deliverHeldSearch()
+    }
+
+    private func deliverHeldSearch() {
+        if isShellReady, heldSearch != nil { searchRequests.send() }
+    }
+
+    /// The words to search for, once.
+    func takeSearch() -> String? {
+        defer { heldSearch = nil }
+        return heldSearch
     }
 
     // Seams for tests.
@@ -82,7 +108,10 @@ final class DeepLinkHandler: ObservableObject {
     }
 
     /// Sign-out: a link held behind the profile prompt must not fire for the next account.
-    func dropHeldLink() { heldLink = nil }
+    func dropHeldLink() {
+        heldLink = nil
+        heldSearch = nil
+    }
 
     // MARK: - Delivery
 

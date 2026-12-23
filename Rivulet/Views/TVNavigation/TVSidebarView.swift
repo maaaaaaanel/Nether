@@ -376,6 +376,7 @@ struct TVSidebarView: View {
             deepLinkHandler.pendingDetail = nil
             presentDetailForDeepLink(metadata)
         }
+        .onReceive(deepLinkHandler.searchRequests) { openSiriSearch() }
         .onReceive(deepLinkHandler.$pendingProviderLink.compactMap { $0 }.receive(on: DispatchQueue.main)) { link in
             guard deepLinkHandler.pendingProviderLink != nil else { return }  // already delivered
             deepLinkHandler.pendingProviderLink = nil
@@ -855,6 +856,16 @@ struct TVSidebarView: View {
         guard let item = deepLinkItem(metadata) else { return }
         presentReplacingStack { top in
             presentDetail(item, from: top)
+        }
+    }
+
+    /// Nether: opens the Search page over whatever is on screen; a playing video closes.
+    private func openSiriSearch() {
+        guard isSignedInToAnyServer else { return deepLinkHandler.dropHeldLink() }
+        presentReplacingStack { _ in
+            selectedTab = .search
+            sidebarCollapseRequest += 1
+            deepLinkHandler.searchPageShown.send()
         }
     }
 
