@@ -27,7 +27,7 @@ final class WelcomeGlowView: UIView {
         /// (0.55 puts the top of the R's top stroke at the top of the screen).
         static let size: CGFloat = 1.25
         static let centerY: Float = 0.55
-        static let starCount = 28
+        static let starCount = 0 // Nether: a plain sky
         /// `.blurred` draws at 1/8 of the view's size; the blur's sigma is in those pixels.
         static let blurDownscale: CGFloat = 8
         /// `.blurred` scales the R with the view's width (2.4 heights on a 4:1 banner), never below `size`.
@@ -61,7 +61,7 @@ final class WelcomeGlowView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         stars.frame = bounds
-        if style == .welcome, stars.sublayers == nil, bounds.width > 0 { scatterStars() }
+        if style == .welcome, Layout.starCount > 0, stars.sublayers == nil, bounds.width > 0 { scatterStars() }
         if style == .blurred, bounds.width > 0 {
             let size = CGSize(width: (bounds.width / Layout.blurDownscale).rounded(.up),
                               height: (bounds.height / Layout.blurDownscale).rounded(.up))

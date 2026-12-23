@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Draws Nether's artwork over Rivulet's: app icons, Top Shelf, the launch splash's N and its arrival map.
+"""Draws Nether's artwork over Rivulet's: app icons, Top Shelf, the launch splash's N and its arrival map, and the
+setup screen's glow.
 
     pip install pillow numpy && python3 Scripts/nether/brand.py
 
-The N is one thin line of light with round turns: up, across, up. The launch splash draws it along LINE,
+The owner wants it minimal: one thick, flat N, two close colours that fade softly into each other, a quiet background,
+no stars or particles. The N is one round-ended line with round turns: up, across, up. The launch splash draws it along LINE,
 so this script also writes LINE into RivuletCore/Launch/LaunchSplashStroke.swift.
 """
 import functools
@@ -16,8 +18,8 @@ from PIL import Image, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ART = (772, 658)
-LEFT, RIGHT, TOP, BOTTOM, WEIGHT = 118, 654, 44, 614, 78
-TURN = 46  # radius of the turns, along the middle of the line
+LEFT, RIGHT, TOP, BOTTOM, WEIGHT = 98, 674, 44, 614, 142
+TURN = 34  # radius of the turns, along the middle of the line
 
 
 def path(step=4.0):
@@ -46,13 +48,16 @@ def path(step=4.0):
 
 # What the splash interpolates between: close enough together to follow the turns.
 LINE = [tuple(np.round(p).tolist()) for p in path()[0][np.linspace(0, len(path()[0]) - 1, 25).astype(int)]]
-STOPS = [(0.0, (78, 40, 214)), (0.28, (150, 58, 240)), (0.42, (222, 62, 206)), (0.56, (255, 82, 122)),
-         (0.70, (255, 122, 62)), (0.84, (255, 164, 74)), (1.0, (255, 222, 150))]
+LOW, HIGH = np.array([126, 112, 232]), np.array([218, 200, 255])  # the N's colours, bottom left to top right
+BACK_TOP, BACK_BOTTOM = np.array([29, 25, 52]), np.array([20, 17, 38])
+INK = (24, 21, 44)
+GLOW = 0.22
 
 
-def ramp(t):
-    xs = [s[0] for s in STOPS]
-    return np.stack([np.interp(t, xs, [s[1][c] for s in STOPS]) for c in range(3)], -1) / 255
+def ramp(x, y):
+    """The N's colour at a point of ART: one straight, eased fade across the whole letter."""
+    across = 0.45 * (x - LEFT) / (RIGHT - LEFT) + 0.55 * (BOTTOM - y) / (BOTTOM - TOP)
+    return (LOW + (HIGH - LOW) * smooth(-0.1, 1.1, across)[..., None]) / 255
 
 
 def smooth(edge0, edge1, x):
@@ -61,39 +66,31 @@ def smooth(edge0, edge1, x):
 
 
 def nearest(X, Y):
-    """For every pixel: distance to the middle of the line, and how far along it that is."""
-    best, at = np.full(X.shape, 1e9, np.float32), np.zeros(X.shape, np.float32)
-    for (x, y), t in zip(*path()):
+    """For every pixel: distance to the middle of the line."""
+    best = np.full(X.shape, 1e9, np.float32)
+    for x, y in path()[0]:
         reach = np.s_[max(int((y - 90) * len(X) / ART[1]), 0):int((y + 90) * len(X) / ART[1]) + 1,
                       max(int((x - 90) * X.shape[1] / ART[0]), 0):int((x + 90) * X.shape[1] / ART[0]) + 1]
-        distance = np.hypot(X[reach] - x, Y[reach] - y)
-        closer = distance < best[reach]
-        best[reach] = np.where(closer, distance, best[reach])
-        at[reach] = np.where(closer, t, at[reach])
-    return best, at
+        best[reach] = np.minimum(best[reach], np.hypot(X[reach] - x, Y[reach] - y))
+    return best
 
 
 @functools.cache
-def master(flat, white):
+def master(white):
     width, height = ART[0] * 2, ART[1] * 2
     Y, X = np.mgrid[0:height, 0:width].astype(np.float32)
-    distance, at = nearest((X + 0.5) / 2, (Y + 0.5) / 2)
+    X, Y = (X + 0.5) / 2, (Y + 0.5) / 2
+    distance = nearest(X, Y)
     alpha = smooth(WEIGHT / 2 + 0.5, WEIGHT / 2 - 0.5, distance)
-    colour = np.ones(X.shape + (3,)) if white else ramp(at)
-    if not flat and not white:
-        # A hot middle that cools towards the edge, like a lit tube.
-        heat = np.exp(-((distance / (WEIGHT * 0.20)) ** 2))[..., None]
-        rim = smooth(WEIGHT * 0.22, WEIGHT * 0.5, distance)[..., None]
-        colour = colour * (1 - 0.28 * rim)
-        colour = colour + (1 - colour) * 0.62 * heat
+    colour = np.ones(X.shape + (3,)) if white else ramp(X, Y)
     pixels = np.dstack([np.clip(colour, 0, 1), alpha])
     return Image.fromarray((pixels * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
-def mark(width, height=None, flat=False, white=False):
+def mark(width, height=None, white=False):
     """The N `width` px wide, on ART's canvas."""
     height = height or round(width * ART[1] / ART[0])
-    return master(flat, white).convert("RGBa").resize((width, height), Image.LANCZOS).convert("RGBA")
+    return master(white).convert("RGBa").resize((width, height), Image.LANCZOS).convert("RGBA")
 
 
 def glow(image, radius, strength):
@@ -105,26 +102,12 @@ def glow(image, radius, strength):
 
 
 @functools.cache
-def sky(width, height, stars=True):
-    if width > 2400:
-        return sky(width // 2, height // 2).resize((width, height), Image.BICUBIC)
-    Y, X = np.mgrid[0:height, 0:width].astype(np.float32)
-    x, y = (X / width - 0.5) * width / height, Y / height
-    base = np.array([9, 6, 24]) + np.array([20, 12, 44]) * smooth(0.0, 1.0, y)[..., None]
-    ember = np.exp(-(((x) / 0.95) ** 2 + ((y - 1.18) / 0.42) ** 2))[..., None]
-    violet = np.exp(-(((x + 0.25) / 0.7) ** 2 + ((y - 0.42) / 0.5) ** 2))[..., None]
-    rgb = base + ember * np.array([150, 44, 34]) + violet * np.array([30, 12, 62])
-    rng = np.random.default_rng(7)
-    if stars:
-        for _ in range(110):
-            sx, sy = rng.random() * width, (rng.random() ** 1.5) * height * 0.85
-            size, light = (0.6 + 1.1 * rng.random() ** 3) * height / 576, 40 + 130 * rng.random() ** 2
-            r = int(size * 4) + 2
-            x0, x1, y0, y1 = max(int(sx) - r, 0), int(sx) + r, max(int(sy) - r, 0), int(sy) + r
-            d = (X[y0:y1, x0:x1] - sx) ** 2 + (Y[y0:y1, x0:x1] - sy) ** 2
-            rgb[y0:y1, x0:x1] += (light * np.exp(-d / (2 * size * size)))[..., None] * np.array([1, 0.9, 1])
-    rgb += rng.random((height, width, 1)) - 0.5  # hides banding
-    return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB")
+def sky(width, height):
+    """The background: one dark violet, a little lighter at the top."""
+    y = np.linspace(0, 1, height)[:, None, None]
+    rgb = np.broadcast_to(BACK_TOP + (BACK_BOTTOM - BACK_TOP) * smooth(0, 1, y), (height, width, 3))
+    noise = np.random.default_rng(7).random((height, width, 1)) - 0.5  # hides banding
+    return Image.fromarray(np.clip(rgb + noise + 0.5, 0, 255).astype(np.uint8), "RGB")
 
 
 def placed(width, height, share, **style):
@@ -139,13 +122,13 @@ def placed(width, height, share, **style):
 def composed(width, height, share, **style):
     n = placed(width, height, share, **style)
     back = sky(width, height).convert("RGBA")
-    back.alpha_composite(glow(n, height * 0.055, 0.55))
+    back.alpha_composite(glow(n, height * 0.09, GLOW))
     back.alpha_composite(n)
     return back.convert("RGB")
 
 
 def pixelated(width, height, share):
-    small = placed(round(width / height * 30), 30, share, flat=True)
+    small = placed(round(width / height * 30), 30, share)
     data = np.asarray(small).copy()
     data[..., 3] = np.where(data[..., 3] > 110, 255, 0)
     return Image.fromarray(data, "RGBA").resize((width, height), Image.NEAREST)
@@ -179,6 +162,27 @@ def curve():
     points = np.array(points)
     lengths = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(points, axis=0).T))])
     return points, lengths, lengths[anchors]
+
+
+def welcome():
+    """The setup screen's maps, in the format of tools/welcome/flow_map.py: the N in the middle of a canvas twice its
+    size, with a colour phase that runs straight across it, so it has no seams."""
+    width, height = 960, 576
+    shape = Image.new("L", (width, height))
+    n = placed(width // 2, height // 2, 0.60).getchannel("A")
+    shape.paste(n, (width // 4, height // 4))
+
+    def blurred(radius):
+        return np.asarray(shape.filter(ImageFilter.GaussianBlur(radius)), float) / 255
+
+    Y, X = np.mgrid[0:height, 0:width].astype(float)
+    phase = np.clip(0.5 + 0.45 * (X / width - 0.5) + 0.55 * (0.5 - Y / height), 0, 1)
+    coarse = np.floor(phase * 255)
+    flow = np.dstack([coarse, blurred(6) * 235, np.round((phase * 255 - coarse) * 255)])
+    save(Image.fromarray(flow.astype(np.uint8), "RGB"), "Rivulet/Views/Components/WelcomeFlow.png")
+    wide, wash = blurred(40) * 0.6 + blurred(90) * 0.4, blurred(200)
+    spill = np.dstack([wide / wide.max(), wash / wash.max(), phase])
+    save(Image.fromarray((spill * 255).astype(np.uint8), "RGB"), "Rivulet/Views/Components/WelcomeSpill.png")
 
 
 def arrivals():
@@ -238,7 +242,7 @@ def main():
             n = placed(w, h, 0.60)
             layer = lambda name: f"{brand}{stack}.imagestack/{name.capitalize()}.imagestacklayer/Content.imageset/{name}@{scale}x.png"  # noqa: E731
             save(sky(w, h), layer("back"))
-            save(glow(n, h * 0.055, 0.6), layer("middle"))
+            save(glow(n, h * 0.09, GLOW), layer("middle"))
             save(n, layer("front"))
     for name, w, h in (("Top Shelf Image Wide.imageset/topbar.png", 4640, 1440),
                        ("Top Shelf Image Wide.imageset/topbar small.png", 2320, 720),
@@ -247,9 +251,9 @@ def main():
         save(composed(w, h, 0.42), brand + name)
 
     variants = {
-        "AppIconSimpleColor": ((12, 9, 28), lambda w, h, s: placed(w, h, s, flat=True)),
-        "AppIconSimpleWhite": ((12, 9, 28), lambda w, h, s: placed(w, h, s, white=True)),
-        "AppIconPixel": ((24, 14, 52), pixelated),
+        "AppIconSimpleColor": (INK, placed),
+        "AppIconSimpleWhite": (INK, lambda w, h, s: placed(w, h, s, white=True)),
+        "AppIconPixel": (INK, pixelated),
     }
     for name, (colour, draw) in variants.items():
         for scale in (1, 2):
@@ -265,6 +269,7 @@ def main():
 
     save(sky(960, 576), "RivuletCore/Launch/Launch.xcassets/WelcomeStars.imageset/back.png")
     save(mark(*ART), "RivuletCore/Launch/Launch.xcassets/LaunchRiver.imageset/river.png")
+    welcome()
     stroke()
     slices = arrivals()
     if len(slices) < 64:

@@ -11,23 +11,23 @@ enum LaunchSplashStroke {
     static let artSize = CGSize(width: 772, height: 658)
 
     static let line: [CGPoint] = [
-        CGPoint(x: 157, y: 575), CGPoint(x: 157, y: 519), CGPoint(x: 157, y: 459), CGPoint(x: 157, y: 403),
-        CGPoint(x: 157, y: 343), CGPoint(x: 157, y: 287), CGPoint(x: 157, y: 227), CGPoint(x: 168, y: 171),
-        CGPoint(x: 222, y: 164), CGPoint(x: 267, y: 201), CGPoint(x: 305, y: 242), CGPoint(x: 346, y: 286),
-        CGPoint(x: 387, y: 330), CGPoint(x: 425, y: 371), CGPoint(x: 466, y: 415), CGPoint(x: 504, y: 456),
-        CGPoint(x: 549, y: 494), CGPoint(x: 603, y: 487), CGPoint(x: 615, y: 432), CGPoint(x: 615, y: 372),
-        CGPoint(x: 615, y: 316), CGPoint(x: 615, y: 256), CGPoint(x: 615, y: 200), CGPoint(x: 615, y: 140),
-        CGPoint(x: 615, y: 83),
+        CGPoint(x: 169, y: 543), CGPoint(x: 169, y: 491), CGPoint(x: 169, y: 439), CGPoint(x: 169, y: 383),
+        CGPoint(x: 169, y: 331), CGPoint(x: 169, y: 275), CGPoint(x: 169, y: 223), CGPoint(x: 181, y: 173),
+        CGPoint(x: 231, y: 176), CGPoint(x: 271, y: 216), CGPoint(x: 308, y: 252), CGPoint(x: 348, y: 292),
+        CGPoint(x: 385, y: 328), CGPoint(x: 422, y: 365), CGPoint(x: 462, y: 404), CGPoint(x: 499, y: 440),
+        CGPoint(x: 539, y: 480), CGPoint(x: 588, y: 486), CGPoint(x: 603, y: 438), CGPoint(x: 603, y: 386),
+        CGPoint(x: 603, y: 330), CGPoint(x: 603, y: 278), CGPoint(x: 603, y: 222), CGPoint(x: 603, y: 170),
+        CGPoint(x: 603, y: 115),
     ]
     /// How wide the ribbon is along `line`, in art px, from the point each width starts at: the map
     /// gives each stretch the art within half its width.
-    static let widths: [(from: Int, width: CGFloat)] = [(0, 98)]
+    static let widths: [(from: Int, width: CGFloat)] = [(0, 162)]
     /// The down-left fan, reached once the line passes point `fanFrom`.
     static let fan: [CGPoint] = [
-        CGPoint(x: 615, y: 140), CGPoint(x: 615, y: 83),
+        CGPoint(x: 603, y: 170), CGPoint(x: 603, y: 115),
     ]
     static let fanFrom = 23
-    static let fanWidth: CGFloat = 78
+    static let fanWidth: CGFloat = 142
 
     /// A dense polyline with its length so far at each point, so a point along it is a plain distance.
     struct Polyline {
