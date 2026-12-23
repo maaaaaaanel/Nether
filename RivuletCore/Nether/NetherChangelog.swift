@@ -16,7 +16,10 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 3",
-              tv: ["The tags on movie and episode pages have their own line, so the runtime and score show again"]),
+              tv: ["The tags on movie and episode pages have their own line, so the runtime and score show again",
+                   "Every button under the player's timeline has an icon and a name",
+                   "Speed and Quality have their own buttons beside Audio",
+                   "Playback shows everything about what is playing at once"]),
         Entry(version: "Nether 2",
               all: ["Every row of the sidebar can be moved, and all but a few hidden",
                     "The progress bar shows chapters, with a switch in Playback settings",

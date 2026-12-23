@@ -136,6 +136,9 @@ movie pages; editions; search with the remote's Siri button. **On iPad:** subtit
 
 **Built, not yet confirmed on a device**
 - Apple TV: the tags on a line of their own under the runtime and score (`tagRow` in `MediaDetailChromeView`).
+- Apple TV player: icons on the pills, Speed and Quality as tool buttons (`PlayerRailView`), and the taller Playback pane
+  (`showsEverything` in `PlayerDetailsPaneView`), sized by calculation for four columns without scrolling. Rivulet's Picture
+  card, which moves a wide film up or down for projectors, was removed; its code remains in `PicturePosition` and the view model.
 - iPad and iPhone: the microphone in Search, intro and credits colors on the progress bar.
 - iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
   file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.

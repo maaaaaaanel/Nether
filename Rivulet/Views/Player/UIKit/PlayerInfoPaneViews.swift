@@ -429,7 +429,7 @@ private final class FocusableTextScrollView: UIScrollView {
 
 /// Playback Options: one glass card per setting, each a scrolling list, as wide and as far
 /// apart as the Chapters cards. A pick applies in place, so nothing closes, the chrome stays
-/// put and focus keeps its row. Nether: the Details box takes the rest of the row.
+/// put and focus keeps its row. Nether: not shown, Speed and Quality are tool buttons (`PlayerRailView`).
 final class PlaybackOptionsPaneView: UIView {
 
     /// The Details pane's 250pt box.
@@ -442,7 +442,7 @@ final class PlaybackOptionsPaneView: UIView {
     private var current: Int
     private weak var pendingFocus: UIView?
 
-    init(lists: [CardTrackListView], current: Int, details: UIView? = nil, rebuild: @escaping (Int) -> CardTrackListView?) {
+    init(lists: [CardTrackListView], current: Int, rebuild: @escaping (Int) -> CardTrackListView?) {
         self.rebuild = rebuild
         self.current = current
         super.init(frame: .zero)
@@ -465,10 +465,6 @@ final class PlaybackOptionsPaneView: UIView {
             stack.addArrangedSubview(card)
             card.widthAnchor.constraint(equalToConstant: PlayerCardRowView.cardSize.width).isActive = true
             install(list, in: card)
-        }
-        if let details {
-            stack.addArrangedSubview(details)
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor).isActive = true
         }
         self.lists = lists
     }
@@ -751,18 +747,20 @@ final class PlayerDetailsPaneView: UIView {
     typealias Section = PlaybackDetails.Section
 
     private enum Metrics {
-        static let height: CGFloat = 250
         static let radius: CGFloat = 48
         static let sideInset: CGFloat = 40
         static let columnWidth: CGFloat = 380
         static let columnGap: CGFloat = 40
         static let columnTop: CGFloat = 22
-        static let columnHeight: CGFloat = 208
         static let headerGap: CGFloat = 8
         static let rowGap: CGFloat = 1
         static let sectionGap: CGFloat = 18
     }
 
+    /// Nether: tall enough for every section of a usual film in the four columns that fit the screen, so nothing is
+    /// off to the side. Live TV has little to show and keeps AVKit's height.
+    let boxHeight: CGFloat
+    private var columnHeight: CGFloat { boxHeight - 2 * Metrics.columnTop + 2 }
     private let media: [Section]
     private let statsProvider: (() -> AetherAdvancedStats?)?
     private let scrollView = UIScrollView()
@@ -773,7 +771,8 @@ final class PlayerDetailsPaneView: UIView {
     private var focusedColumn = 0
     private var tick: Timer?
 
-    init(media: [Section], statsProvider: (() -> AetherAdvancedStats?)?) {
+    init(media: [Section], statsProvider: (() -> AetherAdvancedStats?)?, showsEverything: Bool = false) {
+        boxHeight = showsEverything ? 460 : 250
         self.media = media
         self.statsProvider = statsProvider
         super.init(frame: .zero)
@@ -786,7 +785,7 @@ final class PlayerDetailsPaneView: UIView {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: Metrics.height),
+            heightAnchor.constraint(equalToConstant: boxHeight),
             glass.topAnchor.constraint(equalTo: topAnchor),
             glass.bottomAnchor.constraint(equalTo: bottomAnchor),
             glass.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -886,7 +885,7 @@ final class PlayerDetailsPaneView: UIView {
             let sectionHeight = headerHeight + Metrics.headerGap + rowHeights.reduce(0, +)
                 + Metrics.rowGap * CGFloat(max(rows.count - 1, 0))
             if y > 0 {
-                if y + Metrics.sectionGap + sectionHeight > Metrics.columnHeight { closeColumn() } else { y += Metrics.sectionGap }
+                if y + Metrics.sectionGap + sectionHeight > columnHeight { closeColumn() } else { y += Metrics.sectionGap }
             }
             let headerColumn = columns.count
             place(header, height: headerHeight)
@@ -894,7 +893,7 @@ final class PlayerDetailsPaneView: UIView {
             let rowTop = y
             for (rowIndex, row) in rows.enumerated() {
                 if rowIndex > 0 {
-                    if y + Metrics.rowGap + rowHeights[rowIndex] > Metrics.columnHeight {
+                    if y + Metrics.rowGap + rowHeights[rowIndex] > columnHeight {
                         closeColumn()
                         y = rowTop
                     } else {
@@ -911,13 +910,13 @@ final class PlayerDetailsPaneView: UIView {
         for (index, column) in columns.enumerated() {
             column.frame = CGRect(
                 x: Metrics.sideInset + CGFloat(index) * (Metrics.columnWidth + Metrics.columnGap),
-                y: Metrics.columnTop, width: Metrics.columnWidth, height: Metrics.columnHeight)
+                y: Metrics.columnTop, width: Metrics.columnWidth, height: columnHeight)
             column.onFocus = { [weak self] in self?.focus(columnAt: index) }
             scrollView.addSubview(column)
         }
         scrollView.contentSize = CGSize(
             width: Metrics.sideInset * 2 + CGFloat(columns.count) * (Metrics.columnWidth + Metrics.columnGap) - Metrics.columnGap,
-            height: Metrics.height)
+            height: boxHeight)
         if hadFocus {
             setNeedsFocusUpdate()
             updateFocusIfNeeded()

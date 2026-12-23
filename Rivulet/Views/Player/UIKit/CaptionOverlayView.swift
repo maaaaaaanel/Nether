@@ -55,6 +55,10 @@ final class CaptionOverlayView: UIView {
         }
     }
 
+    /// Nether: how much taller the open pane is than AVKit's.
+    var paneExtraHeight: CGFloat = 0 {
+        didSet { if paneExtraHeight != oldValue { setNeedsLayout() } }
+    }
     /// True while an info pane is open: captions sit above its risen pills.
     var paneOpen = false {
         didSet {
@@ -368,7 +372,7 @@ final class CaptionOverlayView: UIView {
         var base = letterbox + rect.height * SubtitleAdjustments.bottomMarginFraction
         if controlsVisible || paneOpen {
             base = max(base, SubtitleAdjustments.controlsFloor
-                + (paneOpen ? SubtitleAdjustments.paneLift : 0))
+                + (paneOpen ? SubtitleAdjustments.paneLift + paneExtraHeight : 0))
         }
         return base
     }

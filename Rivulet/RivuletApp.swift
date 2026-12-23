@@ -45,6 +45,8 @@ struct RivuletApp: App {
         UserDefaults.standard.register(defaults: ["showHomeHero": true])
         SkipLengthKeys.migrateLegacyKeys()
         CinemaExtras.migratePreRollPreference()
+        // Nether: the player no longer offers Picture Position, so a choice made before must not stick.
+        UserDefaults.standard.removeObject(forKey: PicturePosition.key)
         OpenSourceLicenses.linksLibTrueHD = AetherPlayer.buildsHeightAudio
         // Every surface is dark artwork, so menus, popups and alerts stay dark in Light mode
         // too; Settings alone follows the system. On the window: SwiftUI's preferredColorScheme
