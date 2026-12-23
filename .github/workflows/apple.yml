@@ -1,7 +1,8 @@
 name: Apple build
 
 # The official build: Xcode 27, Simulator screenshots and the proof that AetherEngine's traits are in.
-# macOS minutes are scarce, so it runs by hand or for pull requests that change what the app is made of.
+# Runs for pull requests that change what the app is made of. On main it also refreshes the caches, which pull
+# requests can only read from their own branch or from main.
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +10,15 @@ on:
         description: Also compile for real devices (no signing)
         type: boolean
         default: false
+  push:
+    branches: [main]
+    paths:
+      - App/**
+      - Config/**
+      - Nether.xcodeproj/**
+      - Packages/**
+      - Scripts/ci/**
+      - .github/workflows/apple.yml
   pull_request:
     paths:
       - App/**

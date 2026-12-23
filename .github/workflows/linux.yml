@@ -1,6 +1,6 @@
 name: Linux tests
 
-# Cheap checks on every push. Linux minutes cost a tenth of macOS minutes.
+# Quick checks on every push.
 on:
   push:
   workflow_dispatch:

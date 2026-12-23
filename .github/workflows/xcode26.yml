@@ -1,8 +1,16 @@
 name: Xcode 26.3 build
 
-# Proves the project builds with the newest Xcode the 2018 MacBook can run. Manual, to save macOS minutes.
+# Proves the project builds with the newest Xcode the 2018 MacBook can run.
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - App/**
+      - Config/**
+      - Nether.xcodeproj/**
+      - Packages/**
+      - Scripts/ci/**
+      - .github/workflows/xcode26.yml
 
 permissions:
   contents: read

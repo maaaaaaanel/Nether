@@ -19,14 +19,14 @@ A native Plex client for Apple TV, iPad and iPhone. Swift 6, SwiftUI, playback b
 
 - Never say something works until CI has passed. Claude runs on Linux and cannot compile SwiftUI.
 - Report what CI tested, what only the owner's devices can confirm, and what is unknown.
-- Small pull requests. macOS minutes are scarce (about 200 a month): batch changes, review before each macOS build,
-  read the whole log and fix every error at once.
+- Small pull requests. The repository is public, so standard macOS runners are free; never use `-large` or `-xlarge`
+  ones. Still review before each build, read the whole log and fix every error at once.
 - Code must compile on Xcode 27 and 26.3. tvOS 27 / iOS 27 APIs need a compile-time guard (`#if compiler(>=6.4)`)
   as well as `#available`.
 - The committed project must open in Xcode with nothing else installed. No XcodeGen.
 - Only capabilities a free Apple account allows. No entitlements file so far.
 - Signing team and bundle ID live in `Config/Local.xcconfig` (ignored by git), never in the project file.
-- The repository is meant to be public: no personal details, addresses or server names in code, docs, logs or
+- The repository is public: no personal details, addresses or server names in code, docs, logs or
   screenshots. Never attach built apps to public releases or artifacts.
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets.
 - Plex sign-in uses the plex.tv PIN/link flow. The token goes in the Keychain and is never logged: use `AccessToken`,
@@ -73,7 +73,7 @@ uses `#if NETHER_NO_ENGINE`).
 
 - Pinned exactly. Traits are set in `Packages/PlayerEngine/Package.swift`: `DualLayerDolbyVision`, `TrueHDObjectAudio`,
   `DTSXObjectAudio`.
-- Officially supports Xcode 27 only. Xcode 26.3 is best effort upstream, so run our own Xcode 26.3 workflow on every bump.
+- Officially supports Xcode 27 only. Xcode 26.3 is best effort upstream, so our own Xcode 26.3 workflow has to pass on every bump.
 - **DTS:X heights are missing from Xcode 26.3 builds.** Swift 6.2 rejects one line of the engine's DTS:X code (seen in
   7.48.0 to 7.85.0), so `PlayerEngine/Package.swift` adds `DTSXObjectAudio` only from Swift 6.4. Check on every bump
   whether that is fixed. Upstream's own 26.3 check builds without traits, so it does not notice.
@@ -90,11 +90,13 @@ uses `#if NETHER_NO_ENGINE`).
 | Workflow | Runs | Runner |
 | --- | --- | --- |
 | `linux.yml` | Every push | `ubuntu-24.04` |
-| `apple.yml` | By hand, or pull requests that change app code | `xcode-27`, Xcode 27.2 |
-| `xcode26.yml` | By hand | `macos-15`, Xcode 26.3 |
+| `apple.yml` | Pull requests and pushes to `main` that change app code, or by hand | `xcode-27`, Xcode 27.2 |
+| `xcode26.yml` | Pull requests that change app code, or by hand | `macos-15`, Xcode 26.3 |
 | `testflight.yml` | Disabled | needs the variable `NETHER_TESTFLIGHT_ENABLED` |
 
 Trait proof: `check-engine.sh` looks for trait-only symbols in the built app, and `check_engine_report.py` reads what
 the running app reports through `AetherEngine.OptionalComponent`.
+
+Claude cannot download artifacts from a cloud session (blocked storage host), so the owner looks at the screenshots.
 
 App switches used by CI: `--sample-data`, `--write-engine-report`, `--tab home|library|settings`.
