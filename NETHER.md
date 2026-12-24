@@ -5,7 +5,7 @@ of handling lossless and spatial audio including receiver passthrough, and setti
 
 **Current milestone: 5 by sideloading. 1 to 3 are built for all three devices.** On Apple TV the owner confirmed FEL, TrueHD
 Atmos and DTS:X height, and Plex's audio and subtitle choices. Passthrough played noise on the one setup tried. The iPhone
-and iPad app is being tested on a device.
+and iPad app works on the owner's devices; HANDOVER.md lists what is confirmed there and what is not.
 
 1. Rivulet imported, engine parts on, both apps compile in CI.
 2. Nether's own name, icon, bundle ID and signing. Drop what needs the original author's servers; keep iCloud sync and the
@@ -22,13 +22,16 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
 - Never say something works until CI has passed. Claude runs on Linux and cannot compile this.
 - Report what CI tested, what only the owner's devices can confirm, and what is unknown.
 - One pull request for work asked for together, so it takes one round of builds. Keep it a draft while work is still
-  being added: drafts start no Mac builds, and marking one ready starts them. Standard macOS runners only, never `-large` or `-xlarge`. Read the whole log, fix every error at once.
+  being added: drafts start no Mac builds, and marking one ready starts them. Standard macOS runners only, never `-large` or
+  `-xlarge`. Read the whole log, fix every error at once. When a passing build has delivered its apps, tell the owner what to
+  test, and merge once they say it works.
 - The repository is public: no personal details, addresses or server names in code, docs, logs or screenshots.
 - Never publish built apps, in releases or artifacts. Two private places may keep one for sideloading: the owner's
   Codemagic account (`Apple TV to install`) and the private repository `nether-builds`, which must never become public.
   No public links. Passing builds of the public repository deliver their app there by themselves (`Scripts/nether/deliver.sh`),
   so start a private build only when that fails. Its Mac minutes are limited and count tenfold: about 200 a month, 10 or so
-  per build. The dual-layer Dolby Vision code is covered by Dolby patents according to the engine's docs, and this app is for the owner's devices only.
+  per build. The dual-layer Dolby Vision code is covered by Dolby patents according to the engine's docs, and this app is for
+  the owner's devices only.
 - Ask the owner before every build in `nether-builds`, and wait for a yes.
 - Keep `HANDOVER.md` current in the same pull request as the change: decisions, what a device has confirmed, open points.
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets. Tokens go in the Keychain, never in logs.
@@ -107,6 +110,10 @@ When the owner asks for the newest engine:
 
 `nether.yml`: the fork and engine option checks on Linux, then `apply.py` and the Apple TV and iPhone/iPad apps, unsigned
 Release builds for devices, with proof from the built app that the engine parts are in. `swiftlint.yml` is Rivulet's.
+
+The last step packs the app (`package.sh`) and puts it in a release of the private `nether-builds` (`deliver.sh`), with the
+secret `NETHER_BUILDS_TOKEN`. Only that step and the token test in the first job may see the token. A failed delivery shows as an
+error but does not fail the build, so read the run's notices, not only its color.
 
 `codemagic.yaml` is the backup for when GitHub has no free Mac: the same steps through `Scripts/nether/build.sh`, started by
 hand only because its free minutes are limited. Use it when GitHub cancels a build for lack of a Mac, one app at a time.

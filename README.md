@@ -6,7 +6,7 @@ A personal, noncommercial fork of [Rivulet](https://github.com/l984-451/Rivulet)
 TV, iPad and iPhone. It is made for one person's own devices and Plex server. It is not affiliated with or supported by
 Rivulet, Plex, Dolby or DTS.
 
-If you want the app, get [Rivulet](https://github.com/l984-451/Rivulet) itself. There are no builds here, and problems
+If you want the app, get [Rivulet](https://github.com/l984-451/Rivulet) itself. No builds are offered here, and problems
 with this fork should not be reported to Rivulet's author.
 
 ## What is different
@@ -19,8 +19,9 @@ with this fork should not be reported to Rivulet's author.
   nearly every other option of the engine, and says when two of them conflict.
 - A player button that zooms past black bars in the picture.
 
-**Plex**
-- Audio and subtitles follow the choice stored in Plex for each title, and picks are saved back to it.
+**Media server**
+- Audio and subtitles follow the choice on the media server for each title, and picks are saved back to it. One setting covers
+  Plex, Jellyfin and Emby. Only Plex has been tried.
 - Videos play in Original quality by default, at home and away.
 - Movie and episode pages show what will play: resolution, HDR format, Dolby Vision profile, audio format and subtitles.
   On Apple TV the player's Info card does too.
@@ -36,7 +37,6 @@ with this fork should not be reported to Rivulet's author.
 - On iPad and iPhone, a page shows its rating at the top, as on Apple TV.
 - On iPad and iPhone, one downloads screen shows progress and sizes, and deletes with a swipe or a menu.
 - On iPad and iPhone, Picture in Picture shows text subtitles.
-- One setting makes audio and subtitles follow the choice on your media server: Plex, Jellyfin or Emby.
 - Automatic skips of intros, recaps and commercials wait for a countdown you can set and stop.
 - On iPad and iPhone, a card with a picture and a countdown offers the next episode, as on Apple TV.
 - Its own name and artwork.
@@ -50,6 +50,7 @@ with this fork should not be reported to Rivulet's author.
 | Compiles | Yes | Yes |
 | Dolby Vision FEL, Atmos and DTS:X height | Work on the owner's device | Being tested |
 | Plex audio and subtitle choices | Work on the owner's device | Work on the owner's devices |
+| Jellyfin and Emby | Not tested | Not tested |
 | Receiver passthrough | Not working yet: noise on the one setup tried | Not tested |
 
 ## For whoever works on it

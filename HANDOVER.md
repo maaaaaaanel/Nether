@@ -38,8 +38,8 @@ git diff $(git merge-base HEAD upstream/main) HEAD -- '*.swift'
 No key, token or certificate is in the repository. Someone taking over needs:
 
 - **GitHub:** this public repository, and the private `nether-builds`. A new owner makes a private repository of their own with
-  the same two small workflows: check out Nether, run `Scripts/nether/build.sh tvos package` (or `ios`), keep the file as an
-  artifact. It must stay private.
+  that name, and the secret `NETHER_BUILDS_TOKEN` here (see [Put it on a device](#put-it-on-a-device)). It must stay private. Its
+  two small workflows are a backup: check out Nether, run `Scripts/nether/build.sh tvos package` (or `ios`), keep the file.
 - **An Apple Account** to sign the app. A free one works for sideloading, with the limits below. TestFlight, iCloud sync and
   the Top Shelf need the paid Developer Program.
 - **Codemagic**, only as a backup for builds. Nothing depends on it.
@@ -65,14 +65,16 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
 
    With a Swift toolchain on Linux, `swiftc -parse <files>` finds typing mistakes. It does not find wrong types or names.
 5. Open a draft pull request, collect everything asked for in it, then mark it ready. That starts the Mac builds.
-6. Merge when both apps are green, with a merge commit.
+6. When both apps are green, give the owner a list of what to test, with the delivered apps.
+7. Merge when the owner says it works, with a merge commit. A change to documents only starts no builds.
 
 ### Read a build
 
 - The Mac runners are often taken. GitHub cancels a job that waited about 15 minutes. Run that job again; it is not a fault.
 - The Apple TV build takes 20 to 25 minutes, iPad and iPhone 14 to 18.
 - A failed build lists its errors at the end of the Build step, all of them at once.
-- The last step proves from the finished app that the engine parts are in it.
+- The step after it proves from the finished app that the engine parts are in it. The last one delivers the app: look for the
+  notice "Delivered", because a failed delivery does not fail the build.
 - **Not covered:** the unit tests in `RivuletTests/` are neither compiled nor run by any build here. They need Xcode on a Mac.
 
 ### Put it on a device
@@ -173,14 +175,12 @@ want a button of our own.
 - iPhone and iPad: white tags for the picture and the edition, outlined for sound and subtitles, as on Apple TV. Apple TV's
   information window shows the page's tags too. Everything uses `DetailTags`.
 - Original quality away from home by default (`StreamingQuality.awayDefault`). Plex's relay still converts: it is too slow.
-- The black bars button works on the iPad with test videos of every shape (confirmed by the owner), but not on the owner's 1.43:1 film, on a slow remote mount.
-  The search read 12 frames and gave up after 25 s. It now settles for six or more after 20 s and gives up after 75 s
-  (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 - iPhone and iPad: the next episode's card (`IOSUpNextCard`), with the rules of the Apple TV player in
   `RivuletCore/Nether/UpNextCard.swift`: it opens at the credits marker, or one countdown before the end without one, or when the
   credits are set to play out. The Countdown and Limit settings are Apple TV's. Tapping X closes it for that episode, and the controls
   keep a Next Episode button. The countdown waits while the video is paused, during a scrub and behind a sheet. In Picture in
-  Picture nobody can close the card, so the credits play out. Leaving an episode in its credits marks it watched, as on Apple TV. On a sideways iPhone with the controls up it shrinks to a button.
+  Picture nobody can close the card, so the credits play out. Leaving an episode in its credits marks it watched, as on Apple TV.
+  On a sideways iPhone with the controls up it shrinks to a button.
 - Plex's audio and subtitle choices on all three devices, with the setting renamed to `Follow Media Server's Tracks`.
 - iPad: the top bar's Library button only opens its menu, and the page changes on a pick. Library stands for its whole section, so
   the tab view asks for the page used last. `tabSelection` in `IOSRootView` refuses that, and `IOSLibraryItemTap` tells a tap on
@@ -199,15 +199,21 @@ want a button of our own.
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
   in every report, because a report without them makes Jellyfin forget. Written from the servers' known behavior, never tried
   against a real Jellyfin or Emby server.
+- iPhone and iPad: the black bars button. It worked on the iPad with test videos of every shape, but failed on a 1.43:1 film on a
+  slow remote mount: the search read 12 frames and gave up after 25 s. It now settles for six or more after 20 s and gives up after
+  75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
+  The owner has not fully tested this yet.
 - Most of the sound settings, one by one.
 
 **Open**
+- iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
+  wants to test it fully first.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - Later: signing through GitHub Secrets and TestFlight; deploying the iCloud schema to production; asking Apple for CarPlay.
 
 ## The tests
 
-`RivuletTests/` has about 4,300 tests in 456 files, nearly all Rivulet's. No build runs them yet; the owner wants to leave that
+`RivuletTests/` has about 4,300 tests in 459 files, nearly all Rivulet's. No build runs them yet; the owner wants to leave that
 for later. The plan then: run them only when a new Rivulet or engine version comes in, and by hand before a build for a device.
 Everything here comes from reading the tests (December 2026), not from running them.
 
