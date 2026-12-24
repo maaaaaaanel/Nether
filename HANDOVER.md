@@ -126,6 +126,7 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
 | Sideloading before the paid Developer Program | Test first, pay later |
 | No Picture card in the player | Rivulet's moves a wide film up or down for projectors. Its code remains in `PicturePosition` and the view model |
+| No microphone button of our own in Search | The owner wants Apple's or none |
 | A dotted build number, like `261223.2048` | tvOS needs a new one to refresh the icon, and Rivulet's own What's New stays closed |
 
 ## What is known
@@ -137,11 +138,18 @@ player's buttons with icons, Speed and Quality as tool buttons (`PlayerRailView`
 
 **Does not work:** receiver passthrough played white noise on the one setup tried. The cause is unknown.
 
+Search has no microphone in its field on the owner's iPad and iPhone, though `searchDictationBehavior` asks for one. Apple staff
+said in January 2025 that `searchable` has no supported way to show it (developer forums, thread 773494). The owner does not
+want a button of our own.
+
 **Built, not yet confirmed on a device**
 - iPhone: the player opens sideways whatever the rotation lock says, with a rotate button, and the screen turns back when it
   closes or goes into Picture in Picture (`IOSPlayerRotation`). iPad is left out on purpose: a film has room either way up.
 - iPad and iPhone: the score beside the age rating at the top of a page, and its Rating setting under Home settings.
-- iPad and iPhone: the microphone in Search, intro and credits colors on the progress bar.
+- iPad and iPhone: intro and credits colors on the progress bar.
+- Apple TV: the owner's Play/Pause button paused but did not resume, while a click did. Likely cause, not proven: tvOS also
+  sends the press as a media command, which arrived after the 0.35 s window and paused again. `PlaybackInputCoordinator` now
+  drops the second copy for 1.2 s, whichever comes first.
 - iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
   file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.
 - Most of the sound settings, one by one.

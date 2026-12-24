@@ -30,7 +30,9 @@ with this fork should not be reported to Rivulet's author.
 - A movie's edition, such as IMAX, is a tag on its page, and Apple TV posters always show it.
 - On Apple TV, the Siri button searches inside the app.
 - Its own changelog in settings.
-- On Apple TV, fewer buttons under the progress bar.
+- On Apple TV, every button under the progress bar has an icon and a name, and Speed and Quality have their own.
+- On iPhone, videos open sideways even with the rotation lock on, and a button turns them upright.
+- On iPad and iPhone, a page shows its rating at the top, as on Apple TV.
 - Its own name and artwork.
 
 **Left out:** Discover, Watch Together, trivia, tips, and anything else that needs the original author's servers.

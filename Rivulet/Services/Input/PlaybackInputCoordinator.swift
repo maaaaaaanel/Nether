@@ -16,6 +16,9 @@ final class PlaybackInputCoordinator {
     private var lastAction: PlaybackInputAction?
     private var lastActionSource: PlaybackInputSource = .unknown
     private var lastActionAt = Date.distantPast
+    /// Nether: when the last Play/Pause had been carried out, from a button press and from the system's command.
+    private var transportPressDoneAt = Date.distantPast
+    private var transportCommandDoneAt = Date.distantPast
 
     private var pendingSeekSeconds: TimeInterval = 0
     private var pendingSeekSource: PlaybackInputSource = .unknown
@@ -58,6 +61,8 @@ final class PlaybackInputCoordinator {
         lastAction = nil
         lastActionSource = .unknown
         lastActionAt = .distantPast
+        transportPressDoneAt = .distantPast
+        transportCommandDoneAt = .distantPast
         target = nil
     }
 
@@ -147,6 +152,11 @@ final class PlaybackInputCoordinator {
 
         recordDispatchedAction(action, source: source)
         target.handleInputAction(action, source: source)
+        // Read after the action: starting playback can hold the main thread, and the echo waits behind it.
+        if isTransportCommand(action) {
+            if source == .irPress { transportPressDoneAt = Date() }
+            if source == .mpRemoteCommand { transportCommandDoneAt = Date() }
+        }
     }
 
     @MainActor
@@ -173,6 +183,16 @@ final class PlaybackInputCoordinator {
 
     @MainActor
     private func isDuplicateTransportCommand(_ action: PlaybackInputAction, source: PlaybackInputSource) -> Bool {
+        // Nether: one press can arrive both ways, in either order.
+        let otherCopyAt: Date? = switch source {
+        case .mpRemoteCommand: transportPressDoneAt
+        case .irPress: transportCommandDoneAt
+        default: nil
+        }
+        if isTransportCommand(action), let otherCopyAt,
+           Date().timeIntervalSince(otherCopyAt) < InputConfig.transportEchoWindow {
+            return true
+        }
         guard isTransportCommand(action), let lastAction, isTransportCommand(lastAction) else {
             return false
         }

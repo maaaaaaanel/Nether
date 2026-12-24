@@ -10,6 +10,9 @@ enum InputConfig {
     static let seekCoalesceInterval: TimeInterval = 0.05
     static let actionDedupeWindow: TimeInterval = 0.08
     static let transportDedupeWindow = MusicQueue.transportDedupeWindow
+    /// Nether: how far apart a Play/Pause press and the system's own copy of it (an MPRemoteCommand) may arrive and
+    /// still be one press. Past the window above the later one counted as a second press and undid a resume.
+    static let transportEchoWindow: TimeInterval = 1.2
     /// Cross-source window that merges two `.scrubNudge`s from one hold (a press plus an
     /// MPRemoteCommand seek) so the shuttle steps once. Same-source re-clicks are never
     /// deduped. Above the async skew, below a fast deliberate double-click.

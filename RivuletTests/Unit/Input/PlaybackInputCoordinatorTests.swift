@@ -99,6 +99,39 @@ final class PlaybackInputCoordinatorTests: XCTestCase {
         XCTAssertEqual(first.1, .keyboard)
     }
 
+    /// Nether: the system's copy of a press can arrive after the ordinary window.
+    func testLateSystemEchoOfAPressIsDropped() async throws {
+        let coordinator = PlaybackInputCoordinator()
+        let target = MockTarget()
+        coordinator.target = target
+
+        coordinator.handle(action: .playPause, source: .irPress)
+        try await Task.sleep(for: .milliseconds(500))
+        coordinator.handle(action: .playPause, source: .mpRemoteCommand)
+        XCTAssertEqual(target.received.count, 1)
+
+        // A second real press still counts.
+        coordinator.handle(action: .playPause, source: .irPress)
+        XCTAssertEqual(target.received.count, 2)
+
+        // So does a command with no press before it, such as the phone's.
+        try await Task.sleep(for: .milliseconds(1300))
+        coordinator.handle(action: .pause, source: .mpRemoteCommand)
+        XCTAssertEqual(target.received.count, 3)
+    }
+
+    /// Nether: the system's copy can also come first.
+    func testLatePressAfterItsSystemCommandIsDropped() async throws {
+        let coordinator = PlaybackInputCoordinator()
+        let target = MockTarget()
+        coordinator.target = target
+
+        coordinator.handle(action: .playPause, source: .mpRemoteCommand)
+        try await Task.sleep(for: .milliseconds(500))
+        coordinator.handle(action: .playPause, source: .irPress)
+        XCTAssertEqual(target.received.count, 1)
+    }
+
     func testSeekWhileScrubbingBypassesCoalescing() throws {
         let coordinator = PlaybackInputCoordinator()
         let target = MockTarget()
