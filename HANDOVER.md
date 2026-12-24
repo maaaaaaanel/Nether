@@ -165,8 +165,11 @@ want a button of our own.
 - iPhone and iPad: white tags for the picture and the edition, outlined for sound and subtitles, as on Apple TV. Apple TV's
   information window shows the page's tags too. Everything uses `DetailTags`.
 - Original quality away from home by default (`StreamingQuality.awayDefault`). Plex's relay still converts: it is too slow.
-- iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
-  file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.
+- iPad: the black bars button works on test videos of every shape, but not on the owner's 1.43:1 film, on a slow remote mount.
+  The search read 12 frames and gave up after 25 s. It now settles for six or more after 20 s and gives up after 75 s
+  (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
+- iPad: the top bar's Library item did nothing once the page used last was also pinned to the top bar: both select the same tab.
+  `IOSLibraryItemTap` tells them apart by where the finger was. Rivulet has the same bug.
 - Most of the sound settings, one by one.
 
 **Open**

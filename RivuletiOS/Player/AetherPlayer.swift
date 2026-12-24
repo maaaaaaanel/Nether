@@ -1106,14 +1106,31 @@ final class AetherPlayer: ObservableObject {
 
     /// The server's own preview images first: they are at hand. Reading frames from the file itself competes with
     /// playback for the connection, and waits for as long as playback is short of data.
-    private nonisolated struct BarStills: StillSource {
-        let server: @MainActor @Sendable (Double) async -> CGImage?
-        let file: FrameExtractor?
+    private actor BarStills: StillSource {
+        private let server: @MainActor @Sendable (Double) async -> CGImage?
+        private let file: FrameExtractor?
+        private var found = 0
+        /// When the first look settles for the stills it has. A slow server rarely gets through all twelve. The look
+        /// ahead of the playhead goes on, for taller scenes that come later.
+        private var settles: ContinuousClock.Instant? = ContinuousClock.now.advanced(by: .seconds(20))
+
+        init(server: @escaping @MainActor @Sendable (Double) async -> CGImage?, file: FrameExtractor?) {
+            self.server = server
+            self.file = file
+        }
+
+        func firstLookDone() { settles = nil }
 
         func thumbnailOutcome(at seconds: Double, maxWidth: Int) async -> StillOutcome {
-            if let image = await server(seconds) { return .image(image) }
+            if let settles, found >= 6, ContinuousClock.now > settles { return .unavailable }
+            if let image = await server(seconds) {
+                found += 1
+                return .image(image)
+            }
             guard let file else { return .unavailable }
-            return await file.thumbnailOutcome(at: seconds, maxWidth: maxWidth)
+            let outcome = await file.thumbnailOutcome(at: seconds, maxWidth: maxWidth)
+            if case .image = outcome { found += 1 }
+            return outcome
         }
     }
 
@@ -1126,20 +1143,23 @@ final class AetherPlayer: ObservableObject {
         barZoom = .searching
         // Its own reader, so scrubbing keeps its previews.
         let frames = engine.makeFrameExtractor()
-        let scanner = PictureAreaScanner(source: BarStills(server: serverStill, file: frames), duration: engine.duration,
+        let stills = BarStills(server: serverStill, file: frames)
+        let scanner = PictureAreaScanner(source: stills, duration: engine.duration,
                                          displayAspect: videoSize.width / videoSize.height, seed: pictureArea)
         // The scanner itself never gives up on a frame that has to wait.
         barTimeout = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(25))
+            try? await Task.sleep(for: .seconds(75))
             guard !Task.isCancelled, let self, barZoom == .searching else { return }
             endBarZoom()
             barsNotFound.send(true)
         }
         barSearch = Task { [weak self] in
             var found = await scanner.firstPass()
+            await stills.firstLookDone()
             if !Task.isCancelled, found?.isFullFrame != false {
                 self?.endBarZoom()
-                self?.barsNotFound.send(false)
+                // Nothing found is no answer: the frames were too few or too dark to tell.
+                self?.barsNotFound.send(found == nil)
             }
             // Then ahead of the playhead: the area only grows, so a taller scene is shown whole.
             while !Task.isCancelled {

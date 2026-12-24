@@ -89,6 +89,7 @@ struct IOSRootView: View {
 
     var body: some View {
         sidebarSync(libraryObservers(launchChrome))
+            .background { if IOSSidebarSettingsView.isPad { IOSLibraryItemTap.Watcher() } }
     }
 
     private var launchChrome: some View {
@@ -498,7 +499,8 @@ struct IOSRootView: View {
                 return
             }
             // A library the user dragged into the top bar is its own item: it selects, no menu.
-            let ownItem = tabCustomization[tab: tab].tabBarVisibility == .visible
+            // Nether: Library selects it as well when it was the page used last there.
+            let ownItem = tabCustomization[tab: tab].tabBarVisibility == .visible && !IOSLibraryItemTap.isCurrent
             if !startup, !ownItem, tab == "library" || Self.isSidebarTab(tab), showsSidebarLibraries, tabBarPlacement == .topBar {
                 showingLibraryMenu = true
             }
