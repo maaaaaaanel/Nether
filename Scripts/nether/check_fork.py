@@ -6,7 +6,7 @@ import re
 import sys
 
 TRAITS = {"DualLayerDolbyVision", "TrueHDObjectAudio", "DTSXObjectAudio"}
-WORKFLOWS = {"nether.yml", "swiftlint.yml"}
+WORKFLOWS = {"nether.yml", "swiftlint.yml", "testflight.yml"}
 
 root = pathlib.Path(__file__).resolve().parents[2]
 problems = []

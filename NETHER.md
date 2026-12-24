@@ -107,7 +107,7 @@ When the owner asks for the newest engine:
   `iCloud.<bundle ID>.sync` with record type `Accounts`, which must be deployed to production before TestFlight builds can
   use it) and the Top Shelf (app group `group.<bundle ID>`). Both need the paid Developer Program.
 - Crash reports come from TestFlight. Nothing is sent to Rivulet's author.
-- CarPlay: the code stays, the entitlement is off until Apple grants it to the owner's account.
+- CarPlay is not planned. Its code stays, with the entitlement off.
 - Not wanted by the owner: Discover and trending (metadata comes from the Plex server only) and Watch Together.
 - Also off: tips, diagnostics upload, trivia, ratings and scores from the author's servers.
 
@@ -119,6 +119,9 @@ Release builds for devices, with proof from the built app that the engine parts 
 The last step packs the app (`package.sh`) and puts it in a release of the private `nether-builds` (`deliver.sh`), with the
 secret `NETHER_BUILDS_TOKEN`. Only that step and the token test in the first job may see the token. A failed delivery shows as an
 error but does not fail the build, so read the run's notices, not only its color.
+
+`testflight.yml` sends the apps to TestFlight, internal testers only, started by hand. Ask the owner before every run. How and with
+which account it is set up is private: never write it into this repository.
 
 `codemagic.yaml` is the backup for when GitHub has no free Mac: the same steps through `Scripts/nether/build.sh`, started by
 hand only because its free minutes are limited. Use it when GitHub cancels a build for lack of a Mac, one app at a time.

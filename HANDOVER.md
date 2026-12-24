@@ -127,6 +127,16 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 - For a new Xcode, change `.xcode-version`, and `runs-on` for a new major version, here, in `nether-builds` and in
   `codemagic.yaml`. Check first that Rivulet and the engine build with it.
 
+## TestFlight
+
+`testflight.yml` ("Send to TestFlight") builds both apps and sends them to TestFlight. It runs only when the owner starts it, and has
+not been used yet.
+
+- Internal testers only: the export option `testFlightInternalTestingOnly` makes Apple hold each build to that.
+- The archive is unsigned, because signing while building needs a development certificate and a registered device.
+  `testflight_sign.py` then gives it a placeholder signature with its capabilities, and the export replaces that with the real one.
+- The workflow keeps no copy of the app. Its logs are public, so it must never print names or account details.
+
 ## Languages
 
 Rivulet comes in German, Greek, French, Russian and two kinds of Chinese. Nether adds European Portuguese (`pt-PT`).
@@ -274,7 +284,7 @@ want a button of our own.
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
   wants to test it fully first.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
-- Later: signing through GitHub Secrets and TestFlight; deploying the iCloud schema to production; asking Apple for CarPlay.
+- TestFlight: the workflow is written, not used yet.
 
 ## The tests
 
