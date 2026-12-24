@@ -3,11 +3,18 @@
 
 import UIKit
 
-/// Only here for background download events; launch stays in `RivuletiOSApp.init`.
+/// Only here for background download events and the player's rotation (Nether); launch stays in `RivuletiOSApp.init`.
 final class IOSAppDelegate: NSObject, UIApplicationDelegate {
     private static var pendingCompletion: (() -> Void)?
     /// The session is created at launch, so its events can finish before the handler arrives.
     private static var finishedEarly = false
+
+    func application(
+        _ application: UIApplication,
+        supportedInterfaceOrientationsFor window: UIWindow?
+    ) -> UIInterfaceOrientationMask {
+        IOSPlayerRotation.shared.allowed
+    }
 
     func application(
         _ application: UIApplication,

@@ -28,7 +28,13 @@ final class IOSPlaybackController: NSObject, ObservableObject {
     /// One for the app: the phone's screens and the CarPlay scene start the same player.
     static let shared = IOSPlaybackController()
 
-    @Published var isPresented = false
+    @Published var isPresented = false {
+        didSet {
+            // Nether: an iPhone turns sideways for the player.
+            guard isPresented != oldValue else { return }
+            if isPresented { IOSPlayerRotation.shared.playerWillShow() } else { IOSPlayerRotation.shared.playerWillHide() }
+        }
+    }
     @Published private(set) var session: (any IOSPlaybackSession)?
     @Published private(set) var isPictureInPicturePossible = false
     @Published private(set) var isPictureInPictureActive = false
@@ -127,6 +133,7 @@ final class IOSPlaybackController: NSObject, ObservableObject {
 
     /// The full-screen cover went away without the close button (PiP start excluded).
     func presentationDismissed() {
+        IOSPlayerRotation.shared.playerDismissed()
         if !isPictureInPictureActive { end() }
     }
 
@@ -303,6 +310,7 @@ private struct IOSPlaybackHost: ViewModifier {
             .fullScreenCover(isPresented: $controller.isPresented, onDismiss: controller.presentationDismissed) {
                 if let session = controller.session {
                     session.screen(controller)
+                        .onAppear { IOSPlayerRotation.shared.playerAppeared() }
                 }
             }
     }

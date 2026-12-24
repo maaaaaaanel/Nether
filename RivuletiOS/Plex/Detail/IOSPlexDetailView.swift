@@ -351,14 +351,31 @@ private struct IOSPlexDetailHeader: View {
         .onScrollVisibilityChange(threshold: 0.3) { inView = $0 }
     }
 
-    private var metadataItems: [String] {
+    private func metadataText(genres count: Int) -> String {
         let date: String? = item.kind == .episode
             ? item.releaseDate.flatMap(IOSPlexInformationSection.formattedDate)
             : item.year.map(String.init)
-        let genres = (detail?.genres.nilIfEmpty ?? item.genres)?.prefix(2).joined(separator: ", ")
+        let genres = (detail?.genres.nilIfEmpty ?? item.genres)?.prefix(count).joined(separator: ", ")
         return [date, item.runtimeText, genres]
             .compactMap { $0 }
             .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+    }
+
+    /// Nether: the age rating and the score come after the text, as on Apple TV.
+    private func metadataRow(genres count: Int) -> some View {
+        HStack(spacing: 8) {
+            let text = metadataText(genres: count)
+            if !text.isEmpty { Text(text) }
+            if let rating = detail?.contentRating ?? item.contentRating, !rating.isEmpty {
+                Text(rating).plexPill()
+            }
+            // An episode has none, as on Apple TV.
+            if item.kind != .episode, let score = MediaRating.detailRating(in: detail?.ratings ?? []) {
+                Text(verbatim: "\(score.emoji ?? score.name) \(score.badgeText)")
+                    .accessibilityLabel(Text(verbatim: "\(score.name) \(score.badgeText)"))
+            }
+        }
     }
 
     private var titleBlock: some View {
@@ -378,11 +395,11 @@ private struct IOSPlexDetailHeader: View {
                     .foregroundStyle(.white)
                     .multilineTextAlignment(isWide ? .leading : .center)
             }
-            HStack(spacing: 8) {
-                Text(metadataItems.joined(separator: " · "))
-                if let rating = detail?.contentRating ?? item.contentRating, !rating.isEmpty {
-                    Text(rating).plexPill()
-                }
+            // Genres give way first, so a narrow iPhone never cuts the score off.
+            ViewThatFits(in: .horizontal) {
+                metadataRow(genres: 2)
+                metadataRow(genres: 1)
+                metadataRow(genres: 0)
             }
             .font(.subheadline)
             .foregroundStyle(.white.opacity(0.8))

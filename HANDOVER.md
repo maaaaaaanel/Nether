@@ -125,20 +125,22 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
 | Sideloading before the paid Developer Program | Test first, pay later |
+| No Picture card in the player | Rivulet's moves a wide film up or down for projectors. Its code remains in `PicturePosition` and the view model |
 | A dotted build number, like `261223.2048` | tvOS needs a new one to refresh the icon, and Rivulet's own What's New stays closed |
 
 ## What is known
 
 **Confirmed by the owner on Apple TV:** full FEL; TrueHD Atmos and DTS:X height; Plex's audio and subtitle choices; the tags on
-movie pages; editions; search with the remote's Siri button. **On iPad:** subtitle size, the sidebar, editions.
+movie pages, on a line of their own (`tagRow` in `MediaDetailChromeView`); editions; search with the remote's Siri button; the
+player's buttons with icons, Speed and Quality as tool buttons (`PlayerRailView`), and the taller Playback pane
+(`showsEverything` in `PlayerDetailsPaneView`). **On iPad:** subtitle size, the sidebar, editions.
 
 **Does not work:** receiver passthrough played white noise on the one setup tried. The cause is unknown.
 
 **Built, not yet confirmed on a device**
-- Apple TV: the tags on a line of their own under the runtime and score (`tagRow` in `MediaDetailChromeView`).
-- Apple TV player: icons on the pills, Speed and Quality as tool buttons (`PlayerRailView`), and the taller Playback pane
-  (`showsEverything` in `PlayerDetailsPaneView`), sized by calculation for four columns without scrolling. Rivulet's Picture
-  card, which moves a wide film up or down for projectors, was removed; its code remains in `PicturePosition` and the view model.
+- iPhone: the player opens sideways whatever the rotation lock says, with a rotate button, and the screen turns back when it
+  closes or goes into Picture in Picture (`IOSPlayerRotation`). iPad is left out on purpose: a film has room either way up.
+- iPad and iPhone: the score beside the age rating at the top of a page, and its Rating setting under Home settings.
 - iPad and iPhone: the microphone in Search, intro and credits colors on the progress bar.
 - iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
   file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.
@@ -146,6 +148,11 @@ movie pages; editions; search with the remote's Siri button. **On iPad:** subtit
 
 **Open**
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
+- iPad and iPhone, downloads: the owner opens Settings > Downloads and expects what is downloading and downloaded there, with a
+  way to delete each one. That page (`IOSDownloadSettingsView`) has only quality, cellular, storage and Delete All. The list
+  exists as a page of its own, `IOSDownloadsView`: Downloads in the Library tab and in the iPad sidebar, with pause, resume,
+  cancel and delete by swiping. The owner does not like the split and wants a new downloads screen. Its design is not
+  decided; the likely start is that list with its settings on one page, opened from both places, and delete visible without a swipe.
 - Later: signing through GitHub Secrets and TestFlight; deploying the iCloud schema to production; asking Apple for CarPlay.
 
 ## The tests
