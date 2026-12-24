@@ -698,7 +698,7 @@ final class AetherPlayer: ObservableObject {
                                   audioSourceStreamIndex: audioStreamIndex.flatMap { Int32(exactly: $0) })
             if userIntendsToPlay, rate != 1 { engine.setRate(rate) }
             // The next episode can load while the window is up.
-            if engine.pictureInPictureActive { engine.setNativeSubtitleRendering(true) }
+            if engine.pictureInPictureActive { updatePictureInPictureSubtitles(track: engine.activeSubtitleTrackIndex) }
             if engine.sourceDVProfile == 7 { probeEnhancementLayer(url: url, headers: headers) }
             seedVideoSize()
         } catch {
@@ -943,6 +943,8 @@ final class AetherPlayer: ObservableObject {
             if let item = nativeMediaItem {
                 ensureNativeLegibleOutput(on: item)
             }
+            // Nether: before the pick, or the engine starts reading a picture track.
+            if engine.pictureInPictureActive { updatePictureInPictureSubtitles(track: id) }
             engine.selectSubtitleTrack(index: id)
         } else {
             engine.clearSubtitle()
@@ -1195,7 +1197,14 @@ final class AetherPlayer: ObservableObject {
         engine.pictureInPictureActive = active
         // Nether: the app's own subtitles cannot reach the window, so the system draws them there.
         nativeLegibleOutput?.suppressesPlayerRendering = !active
-        engine.setNativeSubtitleRendering(active)
+        updatePictureInPictureSubtitles(track: engine.activeSubtitleTrackIndex)
+    }
+
+    /// Nether: text subtitles only. The engine would read picture subtitles (PGS, VobSub) as text for the window, with
+    /// delays and mistakes, so those stay out of it.
+    private func updatePictureInPictureSubtitles(track id: Int?) {
+        let isPicture = engine.subtitleTracks.first { $0.id == id }.map { TrackCodec.isImageSubtitle($0.codec) } ?? false
+        engine.setNativeSubtitleRendering(engine.pictureInPictureActive && !isPicture)
     }
 
     /// The native session's AVPlayerLayer, or the software path's sample

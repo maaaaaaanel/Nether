@@ -381,6 +381,7 @@ enum InfoPopupContent {
             stack.setCustomSpacing(22, after: placeholder)
         }
         stack.addArrangedSubview(metaRow(detail))
+        if let source = detail.primarySource { stack.addArrangedSubview(tagRow(DetailTags(source))) }
         if !detail.ratings.isEmpty {
             let meta = stack.arrangedSubviews.last!
             stack.setCustomSpacing(30, after: meta)
@@ -459,10 +460,22 @@ enum InfoPopupContent {
         if !parts.isEmpty {
             row.addArrangedSubview(label(parts.joined(separator: "  ·  "), size: 20, weight: .semibold, color: .white.withAlphaComponent(0.7), lines: 1))
         }
-        // The detail page's badges, so the two rows match.
-        for text in detail.primarySource?.detailBadges ?? [] {
-            row.addArrangedSubview(badgeLabel(text, filled: MediaSource.filledBadges.contains(text)))
+        if let edition = MediaItem.shortEdition(detail.item.editionTitle) {
+            row.addArrangedSubview(badgeLabel(edition, filled: true))
         }
+        let spacer = UIView()
+        spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        row.addArrangedSubview(spacer)
+        return row
+    }
+
+    /// Nether: the detail page's tags, on a line of their own.
+    private static func tagRow(_ tags: DetailTags) -> UIView {
+        let row = UIStackView()
+        row.axis = .horizontal
+        row.alignment = .center
+        row.spacing = 10
+        for tag in tags.all { row.addArrangedSubview(badgeLabel(tag, filled: tags.picture.contains(tag))) }
         let spacer = UIView()
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
         row.addArrangedSubview(spacer)

@@ -17,8 +17,10 @@ enum NetherChangelog {
     private static let list = [
         Entry(version: "Nether 4",
               all: ["Away from home, videos play in Original quality unless you choose another"],
-              tv: ["The remote's Play/Pause button resumes a paused video again"],
-              mobile: ["Subtitles show in Picture in Picture"]),
+              tv: ["The remote's Play/Pause button resumes a paused video again",
+                   "The information window of a movie or episode shows the same tags as its page"],
+              mobile: ["Text subtitles show in Picture in Picture. Picture subtitles, such as PGS, do not",
+                       "The tags for the picture and the edition are white, as on Apple TV"]),
         Entry(version: "Nether 3",
               tv: ["The tags on movie and episode pages have their own line, so the runtime and score show again",
                    "Every button under the player's timeline has an icon and a name",

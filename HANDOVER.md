@@ -152,8 +152,11 @@ want a button of our own.
   `PlaybackInputCoordinator` now plays when "pause" reaches a video paused in the last 65 s. An earlier fix, a longer window for
   dropping the second copy, did not help on the device.
 - iPhone and iPad: subtitles in Picture in Picture. The app's own subtitles cannot reach that window, so Apple's player draws them
-  there from the engine's copy (`prepareNativeSubtitles`, `setPictureInPictureActive`). Picture subtitles (PGS) are read as text
-  first, so they start later and can have mistakes. Live TV has none there.
+  there from the engine's copy (`prepareNativeSubtitles`, `setPictureInPictureActive`). Only text
+  subtitles: the engine could read picture subtitles (PGS, VobSub) as text, but the owner does not want text recognition. On the
+  engine's software route (dual-layer FEL, AV1) it draws both kinds into the picture itself. Live TV has none there.
+- iPhone and iPad: white tags for the picture and the edition, outlined for sound and subtitles, as on Apple TV. Apple TV's
+  information window shows the page's tags too. Everything uses `DetailTags`.
 - Original quality away from home by default (`StreamingQuality.awayDefault`). Plex's relay still converts: it is too slow.
 - iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
   file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.
