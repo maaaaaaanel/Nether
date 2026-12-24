@@ -71,17 +71,9 @@ struct IOSLibrarySettingsView: View {
 struct IOSPlaybackSettingsView: View {
     @AppStorage(SkipLengthKeys.back) private var skipBackwardSeconds = 10
     @AppStorage(SkipLengthKeys.forward) private var skipForwardSeconds = 30
-    /// Observed so the skip pickers redraw (and Credits); read and written through `MarkerSkipMode`.
-    @AppStorage("autoSkipIntro") private var autoSkipIntro = false
-    @AppStorage("autoSkipRecap") private var autoSkipRecap = false
-    @AppStorage(CreditsBehavior.storageKey) private var atTheCredits = ""
     @AppStorage(SkipCountdown.storageKey) private var skipCountdown = SkipCountdown.fiveSeconds
     @AppStorage(AutoplayCountdown.storageKey) private var autoplayCountdown = AutoplayCountdown.fiveSeconds.rawValue
     @AppStorage(AutoplayLimit.storageKey) private var autoplayLimit = AutoplayLimit.off.rawValue
-    @AppStorage("autoSkipAds") private var autoSkipAds = false
-    @AppStorage("showSkipIntro") private var showSkipIntro = true
-    @AppStorage("showSkipRecap") private var showSkipRecap = true
-    @AppStorage("showSkipAds") private var showSkipAds = true
     @AppStorage("useIntroDB") private var useIntroDB = false
     /// Same keys as the tvOS Home and Away Streaming Quality settings.
     @AppStorage(StreamingQuality.homeKey) private var homeQuality = StreamingQuality.homeDefault
@@ -141,7 +133,7 @@ struct IOSPlaybackSettingsView: View {
             }
 
             Section {
-                Picker("Credits", selection: Binding(
+                Picker("Credits", selection: trackBinding(
                     get: { CreditsBehavior.current() }, set: { CreditsBehavior.set($0) }
                 )) {
                     ForEach(CreditsBehavior.allCases, id: \.self) { Text($0.label).tag($0) }
@@ -241,6 +233,8 @@ struct IOSPlaybackSettingsView: View {
         .onAppear { trackRevision += 1 }
     }
 
+    /// For a choice kept outside this view, which only redraws for state its body reads. An `@AppStorage` nothing
+    /// reads does not count: the skip pickers kept showing Manual after another choice was saved.
     private func trackBinding<Value>(get: @escaping () -> Value, set: @escaping (Value) -> Void) -> Binding<Value> {
         Binding(get: get, set: { set($0); trackRevision += 1 })
     }
@@ -250,7 +244,7 @@ struct IOSPlaybackSettingsView: View {
     }
 
     private func skipPicker(_ title: LocalizedStringKey, marker: String) -> some View {
-        Picker(title, selection: Binding(
+        Picker(title, selection: trackBinding(
             get: { MarkerSkipMode.current(for: marker) },
             set: { MarkerSkipMode.set($0, for: marker) }
         )) {

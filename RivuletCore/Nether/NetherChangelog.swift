@@ -15,6 +15,9 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 5",
+              mobile: ["On iPad, the Library button in the top bar only opens its menu, and stays on the page you are on until you pick one",
+                       "The skip and credits choices in Playback settings show what you picked right away"]),
         Entry(version: "Nether 4",
               all: ["Away from home, videos play in Original quality unless you choose another",
                     "Automatic skips of intros, recaps and commercials count down first, on every device, and Playback settings have the countdown's length",
