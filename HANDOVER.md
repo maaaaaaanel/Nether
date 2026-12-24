@@ -112,8 +112,9 @@ Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, 
 5. If Rivulet moved the engine, compare its version with ours and keep the newest that is at least 7.85.0, with all traits on.
 6. Run both checks above. `check_fork.py` finds lost settings. `apply.py` stops with a message when Rivulet moved something it
    edits; run it only in a throwaway copy.
-7. If Rivulet has added Portuguese itself, follow the end of [Languages](#languages). If not, translate its new texts into `Scripts/nether/pt-PT.json`: `language.py check` lists those in its catalogs, and the build
-   lists the rest. Until then they show in English.
+7. If Rivulet has added Portuguese itself, follow the end of [Languages](#languages). If not, translate its new
+   texts into `Scripts/nether/pt-PT.json`: `language.py check` lists those in its catalogs, and the build lists the rest. Until
+   then they show in English.
 8. Tell the owner what is new and what to try.
 
 ### Take in a new engine version
@@ -129,6 +130,8 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 ## Languages
 
 Rivulet comes in German, Greek, French, Russian and two kinds of Chinese. Nether adds European Portuguese (`pt-PT`).
+
+The owner installed it on 2026-12-24 and said it works. An AI wrote the texts, so odd wording may still turn up.
 
 **Rivulet's way.** Each app has string catalogs, `Localizable.xcstrings` and `InfoPlist.xcstrings`, with every language of a text
 side by side and the English text as the key. The languages are also listed under `knownRegions` in the Xcode project. The app
@@ -265,8 +268,6 @@ want a button of our own.
   slow remote mount: the search read 12 frames and gave up after 25 s. It now settles for six or more after 20 s and gives up after
   75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
   The owner has not fully tested this yet.
-- European Portuguese, written by an AI and not yet read on a screen by the owner, and the language choice on every device. See
-  [Languages](#languages).
 - Most of the sound settings, one by one.
 
 **Open**
