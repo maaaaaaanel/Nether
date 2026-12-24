@@ -14,8 +14,6 @@ on:
         description: Send to Apple. Without this it only tests the build
         type: boolean
         default: true
-  push: # TEMPORARY, for the test before merging
-    branches: [claude/testflight]
 
 permissions:
   contents: read
