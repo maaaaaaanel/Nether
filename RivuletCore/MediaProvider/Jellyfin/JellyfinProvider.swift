@@ -720,13 +720,16 @@ final class JellyfinProvider: MediaProvider, @unchecked Sendable {
             chosen, itemID: itemRef.itemID, playSessionID: response.playSessionId, baseURL: baseURL, token: token,
             transcodeURL: transcodeURL
         )
+        ReportedTracks.opened(ReportedTracks.key(itemRef, source: source.id), audio: audioStreamIndex, subtitle: subtitleStreamIndex,
+                              defaultAudio: chosen.defaultAudioStreamIndex, defaultSubtitle: chosen.defaultSubtitleStreamIndex)
         return StreamInfo(source: source, playSessionID: response.playSessionId, trackInfoAvailable: true)
     }
 
     func progressReporter(for itemRef: MediaItemRef, sourceID: String?, playSessionID: String?) -> any ProgressReporter {
         JellyfinProgressReporter(
             client: client, itemID: itemRef.itemID, mediaSourceID: sourceID, playSessionID: playSessionID,
-            isTranscode: playSessionID.map { id in transcodeSessions.withLock { $0.contains(id) } } ?? false
+            isTranscode: playSessionID.map { id in transcodeSessions.withLock { $0.contains(id) } } ?? false,
+            tracksKey: ReportedTracks.key(itemRef, source: sourceID)
         )
     }
 
@@ -734,8 +737,16 @@ final class JellyfinProvider: MediaProvider, @unchecked Sendable {
 
     /// Jellyfin keeps no per-item track choice. It remembers the user's last
     /// pick from the stream indexes sent in playback reports.
-    func setSelectedAudioTrack(_ trackID: String, source sourceID: String, of itemRef: MediaItemRef) async throws {}
-    func setSelectedSubtitleTrack(_ trackID: String?, source sourceID: String, of itemRef: MediaItemRef) async throws {}
+    /// Nether: the reports carry it from here on.
+    func setSelectedAudioTrack(_ trackID: String, source sourceID: String, of itemRef: MediaItemRef) async throws {
+        guard let index = Int(trackID) else { return }
+        ReportedTracks.picked(ReportedTracks.key(itemRef, source: sourceID), audio: index)
+    }
+
+    func setSelectedSubtitleTrack(_ trackID: String?, source sourceID: String, of itemRef: MediaItemRef) async throws {
+        guard let index = trackID.map({ Int($0) }) ?? -1 else { return }
+        ReportedTracks.picked(ReportedTracks.key(itemRef, source: sourceID), subtitle: index)
+    }
 
     // MARK: - Watch state
 
@@ -832,28 +843,42 @@ struct JellyfinProgressReporter: ProgressReporter {
     let playSessionID: String?
     let isTranscode: Bool
     var reportTimeout = PlaybackReportTimeout.duration
+    /// Nether: where `ReportedTracks` keeps this title's tracks.
+    var tracksKey: String?
 
-    private func report(_ position: TimeInterval, paused: Bool) -> JFPlaybackReport {
+    private func report(_ position: TimeInterval, paused: Bool, tracks: ReportedTracks.Tracks? = nil) -> JFPlaybackReport {
         JFPlaybackReport(
             itemId: itemID, mediaSourceId: mediaSourceID, playSessionId: playSessionID,
             positionTicks: JellyfinTicks.ticks(position), isPaused: paused,
-            canSeek: true, playMethod: isTranscode ? "Transcode" : "DirectPlay"
+            canSeek: true, playMethod: isTranscode ? "Transcode" : "DirectPlay",
+            audioStreamIndex: tracks?.audio, subtitleStreamIndex: tracks?.subtitle
         )
     }
 
     func start(position: TimeInterval) async throws {
-        try await client.post("Sessions/Playing", body: report(position, paused: false))
+        let tracks = ReportedTracks.current(tracksKey)
+        try await client.post("Sessions/Playing", body: report(position, paused: false, tracks: tracks))
     }
 
     func progress(position: TimeInterval) async {
-        try? await client.post("Sessions/Playing/Progress", body: report(position, paused: false))
+        try? await sendProgress(position, paused: false)
     }
 
     func paused(at position: TimeInterval) async {
-        try? await client.post("Sessions/Playing/Progress", body: report(position, paused: true))
+        try? await sendProgress(position, paused: true)
+    }
+
+    private func sendProgress(_ position: TimeInterval, paused: Bool) async throws {
+        let tracks = ReportedTracks.current(tracksKey)
+        try await client.post("Sessions/Playing/Progress", body: report(position, paused: paused, tracks: tracks))
+        ReportedTracks.sent(tracksKey, tracks)
     }
 
     func stopped(at position: TimeInterval) async {
+        // Nether: `Stopped` carries no tracks, so a pick made since the last report goes ahead of it.
+        if ReportedTracks.current(tracksKey)?.isUnsent == true {
+            await PlaybackReportTimeout.cleanup(for: reportTimeout) { try await sendProgress(position, paused: false) }
+        }
         await PlaybackReportTimeout.cleanup(for: reportTimeout) {
             try await client.post("Sessions/Playing/Stopped", body: report(position, paused: false))
         }

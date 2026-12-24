@@ -272,7 +272,7 @@ enum SettingsDescriptorStore {
         ),
         "followPlexSubtitles": SettingDescriptor(
             icon: "captions.bubble.fill",
-            description: "Plays the audio and subtitles selected on your Plex server for each title, and saves your picks there. The language settings below only apply without it."
+            description: "Plays the audio and subtitles your media server selects for each title, and saves your picks there. The language settings below only apply without it."
         ),
         "subtitleMode": SettingDescriptor(
             icon: "captions.bubble",

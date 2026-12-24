@@ -2,22 +2,24 @@
 
 import Foundation
 
-/// Audio and subtitles as Plex has them for each title: the streams selected on the server play, no subtitle selected is
-/// off, and a pick here is saved there. Rivulet instead applies one saved language rule to every title.
-enum PlexSubtitles {
+/// Audio and subtitles as the media server has them for each title: the streams it selects play, no subtitle selected is
+/// off, and a pick here is saved there. Plex keeps a selection for every title. Jellyfin and Emby work theirs out from the
+/// user's settings there and the last pick (`ReportedTracks`). Rivulet instead applies one saved language rule to every title.
+enum ServerTracks {
+    /// The name is from when it covered Plex alone, kept so the choice made then stays.
     nonisolated static let key = "followPlexSubtitles"
 
-    static var follows: Bool {
-        get { SettingsStore.bool(key, default: true) }
-        set { SettingsStore.setBool(key, newValue) }
+    nonisolated static var follows: Bool {
+        get { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
     }
 
-    /// The stream Plex has selected for this title, else off.
+    /// The stream the server has selected for this title, else off.
     static func selection(in streams: [PlexStream]) -> SubtitlePick {
         SubtitlePick(streams.first { $0.isSubtitle && $0.selected == true }?.id)
     }
 
-    /// The player's track for Plex's selection. When the file changed since Plex scanned it and the stream has no exact
+    /// The player's track for the server's selection. When the file changed since the server scanned it and the stream has no exact
     /// counterpart, the nearest track of the same language and kind.
     static func track(for selection: SubtitlePick, streams: [PlexStream], in tracks: [MediaTrack],
                       isPlexList: Bool) -> MediaTrack? {
@@ -55,6 +57,21 @@ enum PlexSubtitles {
             await previous?.value
             await PlexNetworkManager.shared.setSelectedSubtitleStream(
                 serverURL: serverURL, authToken: token, partId: partID, subtitleStreamID: pick.plexStreamID)
+        }
+    }
+
+    /// The same for a title that plays through its provider: Jellyfin, Emby, or another Plex server of the account.
+    static func save(_ picks: TrackPicks, on playback: ProviderPlayback) {
+        let previous = lastSave
+        let provider = playback.provider, item = playback.item.ref, source = playback.stream.source.id
+        lastSave = Task {
+            await previous?.value
+            if let audio = picks.audio {
+                try? await provider.setSelectedAudioTrack(String(audio), source: source, of: item)
+            }
+            if let subtitle = picks.subtitle {
+                try? await provider.setSelectedSubtitleTrack(subtitle.trackID.map(String.init), source: source, of: item)
+            }
         }
     }
 

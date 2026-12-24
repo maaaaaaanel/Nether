@@ -3,7 +3,7 @@
 import XCTest
 @testable import Rivulet
 
-final class PlexSubtitlesTests: XCTestCase {
+final class ServerTracksTests: XCTestCase {
 
     private func streams(_ json: String) throws -> [PlexStream] {
         try JSONDecoder().decode([PlexStream].self, from: Data(json.utf8))
@@ -24,7 +24,7 @@ final class PlexSubtitlesTests: XCTestCase {
         """#
 
     func testTheServersSelectionWinsOverSavedRules() throws {
-        let picks = TrackIntentResolver.startingPlexSelection(streams: try streams(portuguese), followsPlexSubtitles: true)
+        let picks = TrackIntentResolver.startingPlexSelection(streams: try streams(portuguese), followsServerTracks: true)
         XCTAssertEqual(picks.subtitle, .track(13))
     }
 
@@ -37,27 +37,27 @@ final class PlexSubtitlesTests: XCTestCase {
             [{"id":11,"streamType":2,"index":1,"languageCode":"eng","default":true},
              {"id":12,"streamType":2,"index":2,"languageCode":"jpn","selected":true}]
             """#)
-        XCTAssertEqual(TrackIntentResolver.startingPlexSelection(streams: list, followsPlexSubtitles: true).audio, 12)
-        XCTAssertEqual(TrackIntentResolver.startingPlexSelection(streams: list, followsPlexSubtitles: false).audio, 11)
+        XCTAssertEqual(TrackIntentResolver.startingPlexSelection(streams: list, followsServerTracks: true).audio, 12)
+        XCTAssertEqual(TrackIntentResolver.startingPlexSelection(streams: list, followsServerTracks: false).audio, 11)
     }
 
     func testNoneSelectedIsOff() throws {
         let list = try streams(none)
-        XCTAssertEqual(PlexSubtitles.selection(in: list), .off)
-        XCTAssertNil(PlexSubtitles.track(for: .off, streams: list, in: list.map { MediaTrack(from: $0) }, isPlexList: true))
+        XCTAssertEqual(ServerTracks.selection(in: list), .off)
+        XCTAssertNil(ServerTracks.track(for: .off, streams: list, in: list.map { MediaTrack(from: $0) }, isPlexList: true))
     }
 
     func testTheSelectionMapsOntoTheEnginesTrack() throws {
         let engine = [MediaTrack(id: 2, name: "a", languageCode: "eng", codec: "srt", streamIndex: 2),
                       MediaTrack(id: 3, name: "b", languageCode: "por", codec: "srt", streamIndex: 3)]
-        XCTAssertEqual(PlexSubtitles.track(for: .track(13), streams: try streams(portuguese), in: engine, isPlexList: false)?.id, 3)
+        XCTAssertEqual(ServerTracks.track(for: .track(13), streams: try streams(portuguese), in: engine, isPlexList: false)?.id, 3)
     }
 
     func testAFreshReadReplacesTheSelection() throws {
         let old = try media(portuguese)
-        let result = PlexSubtitles.refreshed(old, from: try media(none))
-        XCTAssertEqual(PlexSubtitles.selection(in: result.first?.Part?.first?.Stream ?? []), .off)
-        let unread = PlexSubtitles.refreshed(old, from: [])
-        XCTAssertEqual(PlexSubtitles.selection(in: unread.first?.Part?.first?.Stream ?? []), .track(13))
+        let result = ServerTracks.refreshed(old, from: try media(none))
+        XCTAssertEqual(ServerTracks.selection(in: result.first?.Part?.first?.Stream ?? []), .off)
+        let unread = ServerTracks.refreshed(old, from: [])
+        XCTAssertEqual(ServerTracks.selection(in: unread.first?.Part?.first?.Stream ?? []), .track(13))
     }
 }

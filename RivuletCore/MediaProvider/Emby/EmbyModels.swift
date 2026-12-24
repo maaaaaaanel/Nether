@@ -455,6 +455,9 @@ nonisolated struct EmbyPlaybackReport: Encodable, Sendable {
     let isPaused: Bool
     let canSeek: Bool
     let playMethod: String
+    // Nether: what the server remembers as the last pick.
+    var audioStreamIndex: Int?
+    var subtitleStreamIndex: Int?
 }
 
 /// `POST Items/{id}` rename. `ProviderIds` must be present, even empty.

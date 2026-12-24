@@ -719,16 +719,16 @@ extension TrackIntentResolver {
     /// The stream ids a title starts on, from the stored intents (the server's audio pick only
     /// while no audio language is saved). The subtitle is always the saved choice's (#636).
     /// `audioOverride` is the playing track, carried through a reload of the same title.
-    /// Nether: with `followsPlexSubtitles` the audio and the subtitle are the ones selected on the server.
+    /// Nether: with `followsServerTracks` the audio and the subtitle are the ones selected on the server.
     static func startingPlexSelection(streams: [PlexStream], audioOverride: Int? = nil,
-                                      followsPlexSubtitles: Bool = false) -> TrackPicks {
+                                      followsServerTracks: Bool = false) -> TrackPicks {
         let audio = streams.filter(\.isAudio).map { MediaTrack(from: $0) }
         let subtitles = streams.filter(\.isSubtitle).map { MediaTrack(from: $0) }
         let chosenAudio = audioOverride
-            ?? plexChosenAudioStreamID(in: streams, hasAudioIntent: !followsPlexSubtitles && TrackIntentStore.audioIntent != nil)
+            ?? plexChosenAudioStreamID(in: streams, hasAudioIntent: !followsServerTracks && TrackIntentStore.audioIntent != nil)
         let audioID = chosenAudio.flatMap { id in audio.contains { $0.id == id } ? id : nil }
             ?? resolveAudio(intent: TrackIntentStore.effectiveAudioIntent, in: audio)?.id
-        if followsPlexSubtitles { return TrackPicks(audio: audioID, subtitle: PlexSubtitles.selection(in: streams)) }
+        if followsServerTracks { return TrackPicks(audio: audioID, subtitle: ServerTracks.selection(in: streams)) }
         let playing = audio.first { $0.id == audioID }
         let subtitle = resolveSubtitle(intent: TrackIntentStore.effectiveSubtitleIntent, in: subtitles,
                                        audioLanguage: playing?.languageCode ?? playing?.language)

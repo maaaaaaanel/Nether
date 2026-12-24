@@ -53,7 +53,15 @@ extension EmbyProvider {
         guard let source = EmbyMediaMapper.mediaSource(
             chosen, itemID: itemRef.itemID, playSessionID: response.playSessionId, baseURL: baseURL, token: client.token
         ) else { throw MediaProviderError.notPlayable }
+        noteTracks(chosen, of: itemRef, source: source.id)
         return StreamInfo(source: source, playSessionID: response.playSessionId, trackInfoAvailable: true)
+    }
+
+    /// Nether: what the reports tell the server is playing.
+    private func noteTracks(_ chosen: EmbyMediaSource, of itemRef: MediaItemRef, source: String,
+                            audio: Int? = nil, subtitle: Int? = nil) {
+        ReportedTracks.opened(ReportedTracks.key(itemRef, source: source), audio: audio, subtitle: subtitle,
+                              defaultAudio: chosen.defaultAudioStreamIndex, defaultSubtitle: chosen.defaultSubtitleStreamIndex)
     }
 
     /// H.264 in TS over HLS from `startTime`, a chosen subtitle burned in. A non-H.264 source asks
@@ -81,6 +89,7 @@ extension EmbyProvider {
             chosen, itemID: itemRef.itemID, playSessionID: response.playSessionId, baseURL: baseURL, token: client.token,
             transcodeURL: url
         ) else { throw MediaProviderError.notPlayable }
+        noteTracks(chosen, of: itemRef, source: source.id, audio: audioStreamIndex, subtitle: subtitleStreamIndex)
         return StreamInfo(source: source, playSessionID: response.playSessionId, trackInfoAvailable: true)
     }
 
@@ -130,15 +139,24 @@ extension EmbyProvider {
     func progressReporter(for itemRef: MediaItemRef, sourceID: String?, playSessionID: String?) -> any ProgressReporter {
         EmbyProgressReporter(
             client: client, itemID: itemRef.itemID, mediaSourceID: sourceID, playSessionID: playSessionID,
-            transcodeDeviceID: playSessionID.flatMap { id in transcodeSessions.withLock { $0[id] } }
+            transcodeDeviceID: playSessionID.flatMap { id in transcodeSessions.withLock { $0[id] } },
+            tracksKey: ReportedTracks.key(itemRef, source: sourceID)
         )
     }
 
     // MARK: - Track selection
 
     /// The engine selects tracks; Emby keeps no per-item pick for a client to set.
-    func setSelectedAudioTrack(_ trackID: String, source sourceID: String, of itemRef: MediaItemRef) async throws {}
-    func setSelectedSubtitleTrack(_ trackID: String?, source sourceID: String, of itemRef: MediaItemRef) async throws {}
+    /// Nether: the reports carry it, and the server remembers that.
+    func setSelectedAudioTrack(_ trackID: String, source sourceID: String, of itemRef: MediaItemRef) async throws {
+        guard let index = Int(trackID) else { return }
+        ReportedTracks.picked(ReportedTracks.key(itemRef, source: sourceID), audio: index)
+    }
+
+    func setSelectedSubtitleTrack(_ trackID: String?, source sourceID: String, of itemRef: MediaItemRef) async throws {
+        guard let index = trackID.map({ Int($0) }) ?? -1 else { return }
+        ReportedTracks.picked(ReportedTracks.key(itemRef, source: sourceID), subtitle: index)
+    }
 }
 
 /// `Sessions/Playing*` for one playback. Emby writes the resume point and the played flag from
@@ -153,35 +171,44 @@ struct EmbyProgressReporter: ProgressReporter {
     /// Set for an hls transcode: the device its encode runs under, so `stopped` can end it.
     let transcodeDeviceID: String?
     var reportTimeout = PlaybackReportTimeout.duration
+    /// Nether: where `ReportedTracks` keeps this title's tracks.
+    var tracksKey: String?
 
-    private func report(_ position: TimeInterval, paused: Bool) -> EmbyPlaybackReport? {
+    private func report(_ position: TimeInterval, paused: Bool, tracks: ReportedTracks.Tracks? = nil) -> EmbyPlaybackReport? {
         guard let playSessionID else { return nil }
         return EmbyPlaybackReport(
             itemId: itemID, mediaSourceId: mediaSourceID, playSessionId: playSessionID,
             positionTicks: EmbyTicks.ticks(position), isPaused: paused,
-            canSeek: true, playMethod: transcodeDeviceID == nil ? "DirectPlay" : "Transcode"
+            canSeek: true, playMethod: transcodeDeviceID == nil ? "DirectPlay" : "Transcode",
+            audioStreamIndex: tracks?.audio, subtitleStreamIndex: tracks?.subtitle
         )
     }
 
-    private func send(_ path: String, _ position: TimeInterval, paused: Bool) async {
-        guard let body = report(position, paused: paused) else { return }
-        try? await client.post(path, body: body)
+    private func sendProgress(_ position: TimeInterval, paused: Bool) async throws {
+        let tracks = ReportedTracks.current(tracksKey)
+        guard let body = report(position, paused: paused, tracks: tracks) else { return }
+        try await client.post("Sessions/Playing/Progress", body: body)
+        ReportedTracks.sent(tracksKey, tracks)
     }
 
     func start(position: TimeInterval) async throws {
-        guard let body = report(position, paused: false) else { return }
+        guard let body = report(position, paused: false, tracks: ReportedTracks.current(tracksKey)) else { return }
         try await client.post("Sessions/Playing", body: body)
     }
 
     func progress(position: TimeInterval) async {
-        await send("Sessions/Playing/Progress", position, paused: false)
+        try? await sendProgress(position, paused: false)
     }
 
     func paused(at position: TimeInterval) async {
-        await send("Sessions/Playing/Progress", position, paused: true)
+        try? await sendProgress(position, paused: true)
     }
 
     func stopped(at position: TimeInterval) async {
+        // Nether: `Stopped` carries no tracks, so a pick made since the last report goes ahead of it.
+        if ReportedTracks.current(tracksKey)?.isUnsent == true {
+            await PlaybackReportTimeout.cleanup(for: reportTimeout) { try await sendProgress(position, paused: false) }
+        }
         if let body = report(position, paused: false) {
             await PlaybackReportTimeout.cleanup(for: reportTimeout) {
                 try await client.post("Sessions/Playing/Stopped", body: body)

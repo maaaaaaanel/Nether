@@ -203,11 +203,11 @@ struct IOSPlaybackSettingsView: View {
     /// Same intents as the tvOS Audio & Subtitles settings, saved per Plex profile.
     private var audioAndSubtitles: some View {
         let _ = trackRevision
-        let followsPlex = PlexSubtitles.follows
-        let subtitlesOn = !followsPlex && SubtitleMode.current != .off
+        let followsServer = ServerTracks.follows
+        let subtitlesOn = !followsServer && SubtitleMode.current != .off
         return Section {
-            Toggle("Use Plex Audio & Subtitles", isOn: trackBinding(get: { PlexSubtitles.follows },
-                                                                    set: { PlexSubtitles.follows = $0 }))
+            Toggle("Follow Media Server's Tracks", isOn: trackBinding(get: { ServerTracks.follows },
+                                                                    set: { ServerTracks.follows = $0 }))
             Picker("Audio Language", selection: trackBinding(
                 get: { TrackIntentStore.audioIntent.map { TrackLanguage.normalize($0.language) } ?? "" },
                 set: { TrackIntentStore.audioIntent = $0.isEmpty ? nil : AudioIntent(language: $0) }
@@ -217,12 +217,12 @@ struct IOSPlaybackSettingsView: View {
                     Text(TrackLanguage.audioSettingName($0)).tag($0)
                 }
             }
-            .disabled(followsPlex)
+            .disabled(followsServer)
             Picker("Subtitles", selection: trackBinding(get: { SubtitleMode.current },
                                                         set: { TrackIntentStore.setSubtitles(mode: $0) })) {
                 ForEach(SubtitleMode.choices, id: \.self) { Text($0.title).tag($0) }
             }
-            .disabled(followsPlex)
+            .disabled(followsServer)
             Picker("Subtitle Language", selection: trackBinding(
                 get: { TrackLanguage.normalize(TrackIntentStore.subtitleLanguage) },
                 set: { TrackIntentStore.setSubtitles(language: $0) }
@@ -236,7 +236,7 @@ struct IOSPlaybackSettingsView: View {
         } header: {
             Text("Audio & Subtitles")
         } footer: {
-            Text("Use Plex Audio & Subtitles plays the tracks selected on your Plex server and saves your picks to it. Without it, Foreign Audio shows subtitles when a title's audio is in another language, and only forced subtitles otherwise. Saved for each Plex profile.")
+            Text("Follow Media Server's Tracks plays the audio and subtitles your Plex, Jellyfin or Emby server selects for each title, and saves your picks there. Without it, Foreign Audio shows subtitles when a title's audio is in another language, and only forced subtitles otherwise. Saved for each Plex profile.")
         }
         .onAppear { trackRevision += 1 }
     }
