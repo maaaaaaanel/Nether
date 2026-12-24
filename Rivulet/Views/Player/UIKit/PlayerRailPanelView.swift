@@ -80,6 +80,11 @@ final class PlayerRailPanelView: UIView {
     /// An info pane (opened from a pill below the bar) rather than a popup.
     private(set) var isPane = false
     private weak var paneRail: PlayerRailView?
+    /// Nether: how much taller this pane is than AVKit's; the captions rise by as much.
+    var extraHeight: CGFloat {
+        guard let details = content as? PlayerDetailsPaneView else { return 0 }
+        return max(0, details.boxHeight + Metrics.paneContentTop - Metrics.paneHeight)
+    }
 
     private init(content: UIView, style: Style = .popup) {
         self.content = content
@@ -195,7 +200,8 @@ final class PlayerRailPanelView: UIView {
         } else {
             constraints += [
                 panel.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -PlayerRailView.sideInset),
-                panel.heightAnchor.constraint(equalToConstant: Metrics.paneHeight),
+                // Nether: the Playback pane is taller than AVKit's.
+                panel.heightAnchor.constraint(equalToConstant: Metrics.paneHeight + panel.extraHeight),
             ]
         }
         // The gap between the pills and the pane: Down from any pill enters the
@@ -255,7 +261,8 @@ final class PlayerRailPanelView: UIView {
         rail.setPaneLift(lift, motion: motion)
         if old == nil { panel.transform = CGAffineTransform(translationX: 0, y: lift) }
         // AVKit fades only its Info card in; custom tabs just ride up.
-        if content is PlayerInfoCardView { content.alpha = 0 }
+        // Nether: moving to a pane of another height does too, or it would cover the pills before they rise.
+        if content is PlayerInfoCardView || old != nil { content.alpha = 0 }
         motion.addAnimations {
             panel.transform = .identity
             content.alpha = 1

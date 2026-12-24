@@ -15,6 +15,11 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 3",
+              tv: ["The tags on movie and episode pages have their own line, so the runtime and score show again",
+                   "Every button under the player's timeline has an icon and a name",
+                   "Speed and Quality have their own buttons beside Audio",
+                   "Playback shows everything about what is playing at once"]),
         Entry(version: "Nether 2",
               all: ["Every row of the sidebar can be moved, and all but a few hidden",
                     "The progress bar shows chapters, with a switch in Playback settings",
@@ -42,16 +47,17 @@ enum NetherChangelog {
               mobile: ["A player button zooms past black bars"]),
     ]
 
+    /// An entry with nothing for this device is left out.
     static var entries: [(version: String, lines: [String])] {
         let isTV = PlexAPI.platform == "tvOS"
-        return list.map { ($0.version, $0.all + (isTV ? $0.tv : $0.mobile)) }
+        return list.map { (version: $0.version, lines: $0.all + (isTV ? $0.tv : $0.mobile)) }.filter { !$0.lines.isEmpty }
     }
 
-    static var current: String { list[0].version }
+    static var current: String { entries[0].version }
 
     /// The entries after the last one seen, at most five. Only the newest when none was.
     static func unseen(since lastSeen: String) -> [String] {
-        let versions = list.map(\.version)
+        let versions = entries.map(\.version)
         guard let seen = versions.firstIndex(of: lastSeen) else { return Array(versions.prefix(1)) }
         return Array(versions.prefix(min(seen, WhatsNewRange.limit)))
     }

@@ -44,7 +44,11 @@ final class PlayerRailView: UIView {
     let filterButton = TransportControlButton(
         icon: UIImage(systemName: "hand.raised"), accessibilityLabel: String(localized: "Content Filter"),
         diameter: Metrics.toolDiameter)
-    /// Live TV only: the stream menu. VOD's Quality lives in the Playback Options pane.
+    /// Nether: VOD only, a menu of its own beside Quality. Rivulet has both on cards in its Playback Options pane.
+    let speedButton = TransportControlButton(
+        icon: UIImage(systemName: "gauge.with.dots.needle.67percent"), accessibilityLabel: String(localized: "Speed"),
+        diameter: Metrics.toolDiameter)
+    /// The stream menu on Live TV, the quality menu on VOD.
     let qualityButton = TransportControlButton(
         icon: UIImage(systemName: "dial.medium"), accessibilityLabel: String(localized: "Quality"),
         diameter: Metrics.toolDiameter)
@@ -68,18 +72,20 @@ final class PlayerRailView: UIView {
     // Info pills below the scrub bar, AVKit's place for info tabs: Info and
     // Chapters as in AVKit, then Rivulet's own tabs. Insights goes last so
     // its sub-tabs, right of it, are reached without crossing another pill.
-    let infoButton = PlayerInfoPillButton(title: String(localized: "Info"))
-    let chaptersButton = PlayerInfoPillButton(title: String(localized: "Chapters"))
+    // Nether: every pill has an icon before its title.
+    let infoButton = PlayerInfoPillButton(title: String(localized: "Info"), symbol: "info.circle")
+    let chaptersButton = PlayerInfoPillButton(title: String(localized: "Chapters"), symbol: "list.bullet.rectangle")
     /// Live TV only: shown while the programme on screen is a game.
-    let scoresButton = PlayerInfoPillButton(title: String(localized: "Scores"))
+    let scoresButton = PlayerInfoPillButton(title: String(localized: "Scores"), symbol: "sportscourt")
     /// "Up Next" on VOD, "Channels" on Live TV.
-    let upNextButton = PlayerInfoPillButton(title: String(localized: "Up Next"))
-    /// Nether: a person, for who is in it. Its trivia came from Rivulet's author's servers and is off.
-    let insightsButton = PlayerInfoPillButton(title: String(localized: "Cast"), symbol: "person.fill")
+    let upNextButton = PlayerInfoPillButton(title: String(localized: "Up Next"),
+                                            symbol: "text.line.first.and.arrowtriangle.forward")
+    /// Nether: "Cast", for who is in it. Its trivia came from Rivulet's author's servers and is off.
+    let insightsButton = PlayerInfoPillButton(title: String(localized: "Cast"), symbol: "person.2")
     /// Technical media info and live playback stats. Live TV only: VOD shows them under Playback.
-    let detailsButton = PlayerInfoPillButton(title: String(localized: "Details"))
-    /// VOD only: the per-item settings (Speed, Quality, Picture) and the details beside them.
-    let playbackOptionsButton = PlayerInfoPillButton(title: String(localized: "Playback"))
+    let detailsButton = PlayerInfoPillButton(title: String(localized: "Details"), symbol: "play.rectangle")
+    /// VOD only. Nether: what is playing and how, all at once. Speed and Quality are tool buttons.
+    let playbackOptionsButton = PlayerInfoPillButton(title: String(localized: "Playback"), symbol: "play.rectangle")
 
     var onSubtitles: (() -> Void)?
     /// Holding Subtitles turns them on or off (AVKit).
@@ -101,6 +107,7 @@ final class PlayerRailView: UIView {
     var onInsights: (() -> Void)?
     var onUpNext: (() -> Void)?
     var onFilter: (() -> Void)?
+    var onSpeed: (() -> Void)?
     var onQuality: (() -> Void)?
     var onWatchTogether: (() -> Void)?
     var onGoLive: (() -> Void)?
@@ -123,14 +130,14 @@ final class PlayerRailView: UIView {
         super.init(frame: .zero)
 
         // Up from the video lands on the leftmost tool, so the rarely used ones
-        // (Content Filter, then Quality) sit right of Subtitles/Audio.
+        // sit right of Subtitles/Audio.
         toolRow.axis = .horizontal
         toolRow.spacing = Metrics.toolGap
         toolRow.alignment = .center
         skipPillSlot.isHidden = true
         skipPillSlot.isUserInteractionEnabled = false
-        [skipPillSlot, multiviewButton, recordButton, goLiveButton, subtitlesButton, audioButton, filterButton, qualityButton,
-         watchTogetherButton].forEach {
+        [skipPillSlot, multiviewButton, recordButton, goLiveButton, subtitlesButton, audioButton, speedButton,
+         qualityButton, filterButton, watchTogetherButton].forEach {
             toolRow.addArrangedSubview($0)
         }
 
@@ -186,6 +193,7 @@ final class PlayerRailView: UIView {
         insightsButton.onPress = { [weak self] in self?.onInsights?() }
         upNextButton.onPress = { [weak self] in self?.onUpNext?() }
         filterButton.onPress = { [weak self] in self?.onFilter?() }
+        speedButton.onPress = { [weak self] in self?.onSpeed?() }
         qualityButton.onPress = { [weak self] in self?.onQuality?() }
         watchTogetherButton.onPress = { [weak self] in self?.onWatchTogether?() }
         goLiveButton.onPress = { [weak self] in self?.onGoLive?() }
@@ -200,6 +208,7 @@ final class PlayerRailView: UIView {
         // Hidden until a host shows it — the Live TV rail shares this view but
         // has no content filter.
         filterButton.isHidden = true
+        speedButton.isHidden = true
         qualityButton.isHidden = true
         watchTogetherButton.isHidden = true
         // Live TV only, and only in the states that give them meaning.
@@ -213,9 +222,16 @@ final class PlayerRailView: UIView {
         filterButton.isHidden = !available
     }
 
-    /// Show the stream menu (Live TV only, when the channel has streams to pick).
+    /// Show the stream menu (Live TV, when the channel has streams to pick).
     func setQualityAvailable(_ available: Bool) {
         qualityButton.isHidden = !available
+    }
+
+    /// Nether: Speed and Quality, on VOD.
+    func showSpeedAndQuality() {
+        speedButton.isHidden = false
+        qualityButton.setIcon(UIImage(systemName: "sparkles.tv"))
+        qualityButton.isHidden = false
     }
 
     func setWatchTogetherAvailable(_ available: Bool) {
@@ -282,7 +298,7 @@ final class PlayerRailView: UIView {
     func setChannelListAvailable(_ available: Bool) {
         upNextButton.isHidden = !available
         guard available else { return }
-        upNextButton.setTitle(String(localized: "Channels"))
+        upNextButton.setTitle(String(localized: "Channels"), symbol: "list.bullet")
         defaultFocusButton = upNextButton
     }
 
@@ -495,8 +511,9 @@ final class PlayerInfoPillButton: UIControl {
     private let glass = UIVisualEffectView(effect: TransportControlButton.glassEffect())
     private let highlight = UIView()
     private let label = UILabel()
-    /// Shown instead of the title, which VoiceOver still reads.
+    /// Nether: before the title.
     private let icon = UIImageView()
+    private let content = UIStackView()
 
     /// `compact` is the smaller pill Insights' sub-tabs use, so they read as a second level.
     init(title: String, compact: Bool = false, symbol: String? = nil) {
@@ -523,13 +540,16 @@ final class PlayerInfoPillButton: UIControl {
         label.font = .systemFont(ofSize: compact ? 25 : 29, weight: .medium)
         label.textColor = .white
 
-        if let symbol {
-            icon.image = UIImage(systemName: symbol,
-                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 29, weight: .medium))
-        }
+        setSymbol(symbol)
         icon.tintColor = .white
-        icon.contentMode = .center
-        let content: UIView = symbol == nil ? label : icon
+        icon.setContentHuggingPriority(.required, for: .horizontal)
+        icon.setContentCompressionResistancePriority(.required, for: .horizontal)
+        content.axis = .horizontal
+        content.alignment = .center
+        content.spacing = 12
+        content.isUserInteractionEnabled = false
+        content.addArrangedSubview(icon)
+        content.addArrangedSubview(label)
 
         [glass, highlight, content].forEach {
             addSubview($0)
@@ -549,9 +569,18 @@ final class PlayerInfoPillButton: UIControl {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func setTitle(_ title: String) {
+    /// Without a `symbol` the pill keeps its icon.
+    func setTitle(_ title: String, symbol: String? = nil) {
         label.text = title
         accessibilityLabel = title
+        if let symbol { setSymbol(symbol) }
+    }
+
+    private func setSymbol(_ symbol: String?) {
+        icon.image = symbol.flatMap {
+            UIImage(systemName: $0, withConfiguration: UIImage.SymbolConfiguration(pointSize: 26, weight: .medium))
+        }
+        icon.isHidden = icon.image == nil
     }
 
     override func layoutSubviews() {
@@ -595,7 +624,6 @@ final class PlayerInfoPillButton: UIControl {
             ? CGAffineTransform(scaleX: (bounds.width + 2 * Metrics.focusGrowth) / max(bounds.width, 1),
                                 y: (bounds.height + 2 * Metrics.focusGrowth) / max(bounds.height, 1))
             : .identity
-        label.transform = growth
-        icon.transform = growth
+        content.transform = growth
     }
 }

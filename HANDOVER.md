@@ -130,17 +130,18 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 ## What is known
 
 **Confirmed by the owner on Apple TV:** full FEL; TrueHD Atmos and DTS:X height; Plex's audio and subtitle choices; the tags on
-movie pages. **On iPad:** the app installs and runs.
+movie pages; editions; search with the remote's Siri button. **On iPad:** subtitle size, the sidebar, editions.
 
 **Does not work:** receiver passthrough played white noise on the one setup tried. The cause is unknown.
 
 **Built, not yet confirmed on a device**
-- iPad: the sidebar's own Edit and its settings page following each other, the Settings button, the microphone in Search.
-- iPad and iPhone: subtitle size, corrected from Apple TV measurements (`IOSCaptionOverlay`). Compare it with another app at the
-  same system setting.
-- iPad and iPhone: intro and credits colors on the progress bar, the black bars button on slow files.
-- Apple TV: search with the remote's Siri button, also in a sideloaded build.
-- Editions, such as IMAX, in search results: only if the server sends them there.
+- Apple TV: the tags on a line of their own under the runtime and score (`tagRow` in `MediaDetailChromeView`).
+- Apple TV player: icons on the pills, Speed and Quality as tool buttons (`PlayerRailView`), and the taller Playback pane
+  (`showsEverything` in `PlayerDetailsPaneView`), sized by calculation for four columns without scrolling. Rivulet's Picture
+  card, which moves a wide film up or down for projectors, was removed; its code remains in `PicturePosition` and the view model.
+- iPad and iPhone: the microphone in Search, intro and credits colors on the progress bar.
+- iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
+  file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.
 - Most of the sound settings, one by one.
 
 **Open**

@@ -324,7 +324,8 @@ final class MediaItemDetailPageViewController: UIViewController {
         synopsisLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 860).isActive = true
         textColumn.addArrangedSubview(synopsisLabel)
 
-        // 5. Date · runtime + capability badges.
+        // 5. Date · runtime, and the tags below it. Nether: on one line there was no room for both. The fixed height
+        // keeps the page still when the tags load.
         dateRow.axis = .horizontal
         dateRow.alignment = .center
         dateRow.spacing = 12
@@ -334,11 +335,13 @@ final class MediaItemDetailPageViewController: UIViewController {
         badgeRow.axis = .horizontal
         badgeRow.alignment = .center
         badgeRow.spacing = 12
-        dateRow.addArrangedSubview(badgeRow)
+        badgeRow.heightAnchor.constraint(equalToConstant: 22).isActive = true
         textColumn.addArrangedSubview(dateRow)
+        textColumn.addArrangedSubview(badgeRow)
+        textColumn.setCustomSpacing(14, after: dateRow)
 
         // 6. Actions.
-        textColumn.setCustomSpacing(32, after: dateRow)
+        textColumn.setCustomSpacing(32, after: badgeRow)
         textColumn.addArrangedSubview(makeActionRow())
     }
 
