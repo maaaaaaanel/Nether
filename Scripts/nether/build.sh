@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds one app unsigned and proves the engine parts are in it: build.sh tvos | ios [package]
-# "package" also leaves Nether-<platform>.ipa for sideloading, without extensions: a free Apple ID cannot sign them all.
+# "package" also leaves Nether-<platform>.ipa for sideloading.
 # Used by Codemagic. GitHub's nether.yml runs the same steps. The app must never be made public.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -36,10 +36,5 @@ echo "Checking $app"
 Scripts/nether/check-engine.sh "$app"
 
 if [ "${2:-}" = package ]; then
-  rm -rf package && mkdir -p package/Payload
-  ditto "$app" package/Payload/Nether.app
-  rm -rf package/Payload/Nether.app/PlugIns package/Payload/Nether.app/Extensions
-  (cd package && zip -qry "../Nether-$platform.ipa" Payload)
-  unzip -tq "Nether-$platform.ipa"
-  ls -lh "Nether-$platform.ipa"
+  Scripts/nether/package.sh "$app" "$platform"
 fi

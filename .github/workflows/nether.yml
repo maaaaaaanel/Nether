@@ -21,6 +21,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 Scripts/nether/check_fork.py
       - run: python3 Scripts/nether/engine.py check
+      # Tells early that the token expired, before a Mac is used.
+      - name: Test the delivery token
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.NETHER_BUILDS_TOKEN }}
+          BUILDS_REPO: ${{ github.repository_owner }}/nether-builds
+        run: Scripts/nether/deliver.sh check
 
   # Mac builds wait until a draft is marked ready.
   build:
@@ -59,7 +66,7 @@ jobs:
           git diff -- Rivulet.xcodeproj/project.xcworkspace
           python3 Scripts/nether/check_fork.py
 
-      # Unsigned. The app stays on the runner: it must never be uploaded from this public repository.
+      # Unsigned. The app must never be public: no artifact or release here, only the private delivery below.
       - name: Build
         run: |
           status=0
@@ -77,3 +84,15 @@ jobs:
           app="$(find "build/Build/Products/Release-${{ matrix.sdk }}" -maxdepth 1 -name 'Rivulet*.app' | head -1)"
           echo "Checking $app"
           Scripts/nether/check-engine.sh "$app"
+          Scripts/nether/package.sh "$app" "${{ matrix.platform }}"
+
+      # The token exists in this step alone, after the compile. Pull requests from forks never get it.
+      # A failed delivery shows as an error on the run but does not fail a good build.
+      - name: Deliver to the private repository
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.NETHER_BUILDS_TOKEN }}
+          BUILDS_REPO: ${{ github.repository_owner }}/nether-builds
+          TAG: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref_name }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: Scripts/nether/deliver.sh "${{ matrix.platform }}"

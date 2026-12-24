@@ -77,13 +77,19 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
 
 ### Put it on a device
 
-1. Ask the owner first, every time: Mac minutes in the private repository are limited.
-2. In `nether-builds`: Actions > Apple TV, or iPhone and iPad > Run workflow, with the branch or tag of Nether.
-3. Download the file from the bottom of the finished run and unzip it to get the `.ipa`.
+1. Every passing build here also puts its app in the private `nether-builds`: Releases > `pr-<number>`, or `main` for one
+   started by hand on `main`. The name shows the commit. It costs no private Mac minutes.
+2. Download the `.ipa` from there. Nobody without access to that repository can.
+3. Backup, when delivery does not work: in `nether-builds`, Actions > Apple TV, or iPhone and iPad > Run workflow. Ask the owner
+   first, every time: Mac minutes there are limited.
 4. Apple TV: install it with ATVLoadly, after pairing it with the TV under Settings > Remotes and Devices > Remote App and
    Devices. iPad and iPhone: use Sideloadly on a computer, then allow Developer Mode and trust the account on the device.
 5. With a free Apple Account the app stops opening after 7 days until it is installed again. ATVLoadly and Sideloadly can
    renew it. Installing over the old app keeps its settings.
+
+**The delivery token.** The secret `NETHER_BUILDS_TOKEN` of this repository holds a fine-grained access token of the owner that
+reaches `nether-builds` only, with Contents read and write. It expires. Then builds still pass but show "App not delivered": make a
+new token and replace the secret. `Scripts/nether/deliver.sh` stops when the target is not private.
 
 Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, nor iCloud sync with a free account.
 
