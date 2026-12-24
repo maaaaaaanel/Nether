@@ -301,6 +301,8 @@ private struct IOSPlexDetailHeader: View {
     @State private var versionSubject: MediaItemDetail?
     @State private var otherCopies: [VersionPicker.Copy] = []
     @State private var findingVersions = false
+    /// Nether: the file of a show's Play episode, for the tags. A show has none of its own.
+    @State private var episodeSource: MediaSource?
 
     private var isWide: Bool { size.width > size.height }
 
@@ -406,7 +408,7 @@ private struct IOSPlexDetailHeader: View {
             .lineLimit(1)
 
             let edition = MediaItem.shortEdition(detail?.item.editionTitle ?? item.editionTitle)
-            let source = detail?.primarySource
+            let source = detail?.primarySource ?? episodeSource
             if edition != nil || source != nil {
                 IOSDetailTags(edition: edition, tags: source.map(DetailTags.init), centered: !isWide)
             }
@@ -490,9 +492,19 @@ private struct IOSPlexDetailHeader: View {
         .controlSize(.large)
         .task(id: item.ref) { await loadWatchlistState() }
         .task(id: [detail?.item.ref, playTarget?.ref]) { await loadVersions() }
+        // The whole item: playing it changes its progress, and maybe its tracks.
+        .task(id: playTarget) { await loadEpisodeSource() }
         .onReceive(PlexWatchlistService.shared.$watchlistItems.dropFirst()) { _ in
             Task { await loadWatchlistState() }
         }
+    }
+
+    /// The tags stay while the next ones load, and when that fails, as on Apple TV.
+    private func loadEpisodeSource() async {
+        guard item.kind == .show || item.kind == .season, let target = playTarget,
+              let loaded = try? await browse.provider(for: target.ref).fullDetail(for: target.ref),
+              !Task.isCancelled else { return }
+        episodeSource = loaded.primarySource
     }
 
     /// Versions' files first, then the other libraries' and servers' copies.
