@@ -13,6 +13,12 @@ struct EngineOption: Identifiable {
         let id: String
         let title: String
         let apply: (inout LoadOptions) -> Void
+
+        init(id: String, title: String, apply: @escaping (inout LoadOptions) -> Void) {
+            self.id = id
+            self.title = Nether.text(title)
+            self.apply = apply
+        }
     }
 
     enum Loads { case all, videos, live }
@@ -25,12 +31,25 @@ struct EngineOption: Identifiable {
     var initial: String?
     var experimental = false
     let choices: [Choice]
+
+    /// Takes the English texts and keeps them in the app's language.
+    init(id: String, title: String, detail: String, loads: Loads = .videos, initial: String? = nil, experimental: Bool = false,
+         choices: [Choice]) {
+        self.id = id
+        self.title = Nether.text(title)
+        self.detail = Nether.text(detail)
+        self.loads = loads
+        self.initial = initial
+        self.experimental = experimental
+        self.choices = choices
+    }
 }
 
 enum EngineOptions {
     struct Group: Identifiable {
         let id: String
         let options: [EngineOption]
+        var title: String { Nether.text(id) }
     }
 
     /// Empty, so it can never be one of the engine's own names.
@@ -46,7 +65,7 @@ enum EngineOptions {
     }
 
     static func title(of value: String, in option: EngineOption) -> String {
-        option.choices.first { $0.id == value }?.title ?? "Automatic"
+        option.choices.first { $0.id == value }?.title ?? String(localized: "Automatic")
     }
 
     /// Call right before a load, after the app has set everything it wants.
@@ -83,24 +102,24 @@ enum EngineOptions {
         if passesAudioThrough {
             if StereoWithSubwoofer.isOn() || ["shaping.binaural", "shaping.compressor", "shaping.dialogue", "shaping.loudness", "shaping.channels"]
                 .contains(where: { ![automatic, "Off"].contains(chosen($0)) }) {
-                found.append("A sound adjustment or Stereo with Subwoofer is on. Those need the sound decoded here, so nothing is passed through.")
+                found.append(String(localized: "A sound adjustment or Stereo with Subwoofer is on. Those need the sound decoded here, so nothing is passed through."))
             }
             if chosen("dualLayerRoute") == DualLayerRoute.avPlayerOutput.rawValue {
-                found.append("Dual Layer Route is AVPlayer Output. AVPlayer plays the sound of those films itself, so it is not passed through.")
+                found.append(String(localized: "Dual Layer Route is AVPlayer Output. AVPlayer plays the sound of those films itself, so it is not passed through."))
             }
             if ![automatic, "off"].contains(chosen("objectAudioRendering")) {
-                found.append("Passthrough comes before Height Channels: a format sent to the receiver is not rendered here.")
+                found.append(String(localized: "Passthrough comes before Height Channels: a format sent to the receiver is not rendered here."))
             }
         }
-        if !passesAudioThrough, let notice = AudioSettings.notice { found.append("Height Channels: " + notice) }
+        if !passesAudioThrough, let notice = AudioSettings.notice { found.append(String(localized: "Height Channels: \(notice)")) }
         if chosen("audioBitstreamDTSHDHighBitRate") == "on", chosen("passthrough.dtsHD") != "on" {
-            found.append("DTS-HD High Bit Rate does nothing until DTS-HD passthrough is on.")
+            found.append(String(localized: "DTS-HD High Bit Rate does nothing until DTS-HD passthrough is on."))
         }
         if chosen("rendersDTSXObjectAudio") == "on", [automatic, "off"].contains(chosen("objectAudioRendering")) {
-            found.append("DTS:X Heights does nothing while Height Channels is off.")
+            found.append(String(localized: "DTS:X Heights does nothing while Height Channels is off."))
         }
         if chosen("lineArt.mode") != automatic || chosen("lineArt.size") != automatic, chosen("upscaleScaler") != "lineArt" {
-            found.append("The Line Art settings only apply when Upscaler is Line Art.")
+            found.append(String(localized: "The Line Art settings only apply when Upscaler is Line Art."))
         }
         return found
     }
@@ -191,13 +210,13 @@ enum EngineOptions {
     private static let heightChoices: [EngineOption.Choice] = {
         var choices = [EngineOption.Choice(id: "off", title: "Off") { $0.objectAudioRendering = .off }]
         for layout in SpatialSpeakerLayout.allCases {
-            choices.append(.init(id: "render.\(layout.rawValue)", title: "\(layout.rawValue), Best Fit") { $0.objectAudioRendering = .render(layout) })
+            choices.append(.init(id: "render.\(layout.rawValue)", title: String(localized: "\(layout.rawValue), Best Fit")) { $0.objectAudioRendering = .render(layout) })
         }
         for layout in SpatialSpeakerLayout.allCases {
-            choices.append(.init(id: "lpcm.\(layout.rawValue)", title: "\(layout.rawValue), Lossless PCM") { $0.objectAudioRendering = .lpcm(layout) })
+            choices.append(.init(id: "lpcm.\(layout.rawValue)", title: String(localized: "\(layout.rawValue), Lossless PCM")) { $0.objectAudioRendering = .lpcm(layout) })
         }
         for layout in SpatialSpeakerLayout.allCases {
-            choices.append(.init(id: "apac.\(layout.rawValue)", title: "\(layout.rawValue), APAC") { $0.objectAudioRendering = .apac(layout) })
+            choices.append(.init(id: "apac.\(layout.rawValue)", title: String(localized: "\(layout.rawValue), APAC")) { $0.objectAudioRendering = .apac(layout) })
         }
         return choices
     }()
@@ -230,8 +249,8 @@ enum EngineOptions {
             "trueHD": ("TrueHD", "Sends TrueHD, with its Atmos, whole. Needs eight channels at 192 kHz all the way to the receiver, which many TVs do not pass on."),
         ]
         let (title, detail) = names[codec.rawValue] ?? (codec.rawValue, "Sends this format to the receiver undecoded.")
-        return EngineOption(id: "passthrough.\(codec.rawValue)", title: title, detail: detail
-                                + " Turn the volume down first: a receiver that does not recognise it plays loud white noise or nothing. Needs HDMI, normal speed, and Continuous Audio Connection off in the Apple TV's audio settings.",
+        return EngineOption(id: "passthrough.\(codec.rawValue)", title: title, detail: Nether.text(detail) + " "
+                                + String(localized: "Turn the volume down first: a receiver that does not recognise it plays loud white noise or nothing. Needs HDMI, normal speed, and Continuous Audio Connection off in the Apple TV's audio settings."),
                             experimental: true, choices: [
             .init(id: "on", title: "On") { $0.audioBitstreamPassthroughCodecs.insert(codec) },
             .init(id: "off", title: "Off") { $0.audioBitstreamPassthroughCodecs.remove(codec) },

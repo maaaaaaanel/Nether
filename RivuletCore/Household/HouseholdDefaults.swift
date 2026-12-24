@@ -25,7 +25,9 @@ nonisolated enum HouseholdDefaults {
     static let thisUserKeys: Set<String> = [
         SyncCatalog.enabledKey, SyncCatalog.stateKey, SyncCatalog.accountStateKey,
         SyncCatalog.accountPrintKey, SyncCatalog.heldKey, joinedKey,
-        AppIcon.storageKey
+        AppIcon.storageKey,
+        // Nether: set in the Apple TV's Settings while the app is closed, so an older shared copy must not undo it.
+        "nether.language", "nether.language.applied"
     ]
     private static let systemPrefixes = ["Apple", "NS", "com.apple.", "SK"]
     /// Any of these means a sign-in or source was set up here. Persisted keys, so they never change.

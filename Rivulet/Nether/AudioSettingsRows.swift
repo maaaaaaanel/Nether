@@ -18,7 +18,7 @@ extension AudioSettings {
         ]
         return output + adjustments.map { id in
             SettingsRowItem(id: "audio_option_\(id)", verbatim: title(id),
-                            kind: .cycle(value: { strength(id) }, next: { nextStrength(id) }))
+                            kind: .cycle(value: { strengthTitle(strength(id), id) }, next: { nextStrength(id) }))
         }
     }
 

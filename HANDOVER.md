@@ -63,6 +63,10 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
    python3 Scripts/nether/engine.py check
    ```
 
+   ```bash
+   python3 Scripts/nether/language.py check
+   ```
+
    With a Swift toolchain on Linux, `swiftc -parse <files>` finds typing mistakes. It does not find wrong types or names.
 5. Open a draft pull request, collect everything asked for in it, then mark it ready. That starts the Mac builds.
 6. When both apps are green, give the owner a list of what to test, with the delivered apps.
@@ -108,7 +112,9 @@ Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, 
 5. If Rivulet moved the engine, compare its version with ours and keep the newest that is at least 7.85.0, with all traits on.
 6. Run both checks above. `check_fork.py` finds lost settings. `apply.py` stops with a message when Rivulet moved something it
    edits; run it only in a throwaway copy.
-7. Tell the owner what is new and what to try.
+7. Translate Rivulet's new texts into `Scripts/nether/pt-PT.json`: `language.py check` lists those in its catalogs, and the build
+   lists the rest. Until then they show in English.
+8. Tell the owner what is new and what to try.
 
 ### Take in a new engine version
 
@@ -130,6 +136,7 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 | Audio and subtitles follow the media server, with one setting for every server | The owner uses several Plex apps and wants the same choice in all of them. Per-server settings make no sense to them |
 | Jellyfin and Emby support stays | The owner may change media server one day |
 | Original quality at home and away | The owner does not want Auto to convert a video unasked |
+| The language is chosen in Apple's own Settings, on every device | The owner wants it there, not in the app |
 | Subtitle size and style come from the system settings | That is how native apps do it |
 | Movie credits get a Skip button and never skip on their own | Nothing follows a movie, and a wrong marker would cut off its ending |
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
@@ -203,6 +210,14 @@ want a button of our own.
   slow remote mount: the search read 12 frames and gave up after 25 s. It now settles for six or more after 20 s and gives up after
   75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
   The owner has not fully tested this yet.
+- European Portuguese, written by an AI and not yet read on a screen by the owner. `apply.py` puts the texts from `pt-PT.json` in
+  the catalogs of a build. Texts kept as plain strings, such as the engine options, go through `Nether.text`.
+- The language choice. iPhone and iPad have it from the system, in Settings > Apps > Nether; `UIPrefersShowingLanguageSettings`
+  asks to show it even on a device with one language. tvOS has no such choice as far as Apple's guides and the owner's other apps
+  show, so `Settings.bundle` gives Nether its own page in the Apple TV's Settings > Apps, and `AppLanguage` passes the choice to
+  `AppleLanguages` at launch. Apple calls that key an implementation detail. A running app gets an alert that closes it; tvOS cannot
+  start it again. Developers reported since tvOS 15 that such a page can show the default although another choice is
+  in use (developer forums, thread 693815). Only if the page does not work should the choice move into the app's settings.
 - Most of the sound settings, one by one.
 
 **Open**

@@ -26,7 +26,7 @@ struct IOSAudioSettings: View {
         ForEach(AudioSettings.adjustments, id: \.self) { id in
             Section {
                 Picker(AudioSettings.title(id), selection: binding({ AudioSettings.strength(id) }, { AudioSettings.setStrength($0, id) })) {
-                    ForEach(AudioSettings.strengths(id), id: \.self) { Text($0).tag($0) }
+                    ForEach(AudioSettings.strengths(id), id: \.self) { Text(AudioSettings.strengthTitle($0, id)).tag($0) }
                 }
             } footer: {
                 Text(AudioSettings.option(id)?.detail ?? "")
