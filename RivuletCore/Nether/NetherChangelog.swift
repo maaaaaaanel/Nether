@@ -15,12 +15,15 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 4",
+              all: ["Away from home, videos play in Original quality unless you choose another"],
+              tv: ["The remote's Play/Pause button resumes a paused video again"],
+              mobile: ["Subtitles show in Picture in Picture"]),
         Entry(version: "Nether 3",
               tv: ["The tags on movie and episode pages have their own line, so the runtime and score show again",
                    "Every button under the player's timeline has an icon and a name",
                    "Speed and Quality have their own buttons beside Audio",
-                   "Playback shows everything about what is playing at once",
-                   "The remote's Play/Pause button resumes a paused video again"],
+                   "Playback shows everything about what is playing at once"],
               mobile: ["Movie and show pages have their rating at the top, with a choice of source in Home settings",
                        "On iPhone, videos open sideways even with the rotation lock on, and a button turns them upright"]),
         Entry(version: "Nether 2",

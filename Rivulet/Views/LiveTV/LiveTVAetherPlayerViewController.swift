@@ -2719,6 +2719,7 @@ final class LiveTVAetherPlayerViewController: UIViewController {
 extension LiveTVAetherPlayerViewController: PlaybackInputTarget {
     /// While a scrub is up every seek moves its preview; otherwise each is a discrete skip.
     var isScrubbingForInput: Bool { scrub.isScrubbing }
+    var isPausedForInput: Bool { isUserPaused }
 
     /// Follows VOD's target action by action; Live differs in how it seeks and in what it has to scrub.
     func handleInputAction(_ action: PlaybackInputAction, source: PlaybackInputSource) {

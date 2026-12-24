@@ -61,7 +61,7 @@
   "nativeRemoteHLSReadinessBudgetSeconds": "skip: a timeout, no evidence yet that changing it helps",
   "timelineOrigin": "skip: for a server Nether does not support",
   "preserveASSMarkup": "app: the subtitle renderer needs it",
-  "prepareNativeSubtitles": "skip: subtitles are drawn by the app",
+  "prepareNativeSubtitles": "app: on for iPhone and iPad, subtitles in Picture in Picture",
   "recognizesBitmapSubtitleText": "screen",
   "eagerNativeSubtitleReaders": "skip: only for native subtitles",
   "nativeAudioTrackMenu": "skip: for Apple's own player screen",

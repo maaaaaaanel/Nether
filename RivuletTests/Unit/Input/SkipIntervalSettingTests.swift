@@ -100,6 +100,7 @@ final class SkipIntervalSettingTests: XCTestCase {
     // MARK: Helpers
 
     private final class MockTarget: PlaybackInputTarget {
+        let isPausedForInput = false
         var isScrubbingForInput = false
         private(set) var received: [(PlaybackInputAction, PlaybackInputSource)] = []
 

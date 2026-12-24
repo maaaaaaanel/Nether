@@ -120,6 +120,7 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 | Public repository, no published app | Free Mac builds. Dolby patents may cover the dual-layer code, and the licence is noncommercial |
 | Rivulet's name stays in its files; `apply.py` renames at build time | Updates merge without conflicts |
 | Audio and subtitles follow Plex | The owner uses several Plex apps and wants the same choice in all of them |
+| Original quality at home and away | The owner does not want Auto to convert a video unasked |
 | Subtitle size and style come from the system settings | That is how native apps do it |
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
@@ -134,7 +135,9 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 **Confirmed by the owner on Apple TV:** full FEL; TrueHD Atmos and DTS:X height; Plex's audio and subtitle choices; the tags on
 movie pages, on a line of their own (`tagRow` in `MediaDetailChromeView`); editions; search with the remote's Siri button; the
 player's buttons with icons, Speed and Quality as tool buttons (`PlayerRailView`), and the taller Playback pane
-(`showsEverything` in `PlayerDetailsPaneView`). **On iPad:** subtitle size, the sidebar, editions.
+(`showsEverything` in `PlayerDetailsPaneView`). **On iPad and iPhone:** subtitle size, the sidebar,
+editions, the score at the top of a page, intro and credits colors. **On iPhone:** videos open sideways whatever the rotation lock
+says, with a rotate button, and the screen turns back afterwards (`IOSPlayerRotation`; iPad is left out on purpose).
 
 **Does not work:** receiver passthrough played white noise on the one setup tried. The cause is unknown.
 
@@ -143,13 +146,15 @@ said in January 2025 that `searchable` has no supported way to show it (develope
 want a button of our own.
 
 **Built, not yet confirmed on a device**
-- iPhone: the player opens sideways whatever the rotation lock says, with a rotate button, and the screen turns back when it
-  closes or goes into Picture in Picture (`IOSPlayerRotation`). iPad is left out on purpose: a film has room either way up.
-- iPad and iPhone: the score beside the age rating at the top of a page, and its Rating setting under Home settings.
-- iPad and iPhone: intro and credits colors on the progress bar.
-- Apple TV: the owner's Play/Pause button paused but did not resume, while a click did. Likely cause, not proven: tvOS also
-  sends the press as a media command, which arrived after the 0.35 s window and paused again. `PlaybackInputCoordinator` now
-  drops the second copy for 1.2 s, whichever comes first.
+- Apple TV: the remote's Play/Pause button did not resume a paused video, while a click did. Very likely cause, from the engine's docs
+  (AE#1284): with TrueHD Atmos or DTS:X height sound, the engine keeps a silent Atmos stream running for 60 s after a pause. tvOS
+  takes that for playback and sends the button as "pause", which did nothing, and the press itself was dropped as its copy.
+  `PlaybackInputCoordinator` now plays when "pause" reaches a video paused in the last 65 s. An earlier fix, a longer window for
+  dropping the second copy, did not help on the device.
+- iPhone and iPad: subtitles in Picture in Picture. The app's own subtitles cannot reach that window, so Apple's player draws them
+  there from the engine's copy (`prepareNativeSubtitles`, `setPictureInPictureActive`). Picture subtitles (PGS) are read as text
+  first, so they start later and can have mistakes. Live TV has none there.
+- Original quality away from home by default (`StreamingQuality.awayDefault`). Plex's relay still converts: it is too slow.
 - iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
   file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.
 - Most of the sound settings, one by one.

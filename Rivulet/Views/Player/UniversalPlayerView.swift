@@ -419,6 +419,8 @@ private final class UniversalPlaybackInputTarget: PlaybackInputTarget {
         viewModel?.isScrubbing ?? false
     }
 
+    var isPausedForInput: Bool { viewModel?.playbackState == .paused }
+
     private func transitionForScrubNudge(
         wasScrubbing: Bool,
         speedBefore: Int,

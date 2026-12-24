@@ -19,6 +19,8 @@ final class PlaybackInputCoordinator {
     /// Nether: when the last Play/Pause had been carried out, from a button press and from the system's command.
     private var transportPressDoneAt = Date.distantPast
     private var transportCommandDoneAt = Date.distantPast
+    /// The same, from anywhere.
+    private var transportDoneAt = Date.distantPast
 
     private var pendingSeekSeconds: TimeInterval = 0
     private var pendingSeekSource: PlaybackInputSource = .unknown
@@ -29,8 +31,9 @@ final class PlaybackInputCoordinator {
     }
 
     @MainActor
-    func handle(action: PlaybackInputAction, source: PlaybackInputSource) {
+    func handle(action received: PlaybackInputAction, source: PlaybackInputSource) {
         guard let target else { return }
+        let action = pauseMeansPlay(received, source: source, target: target) ? .play : received
         PlaybackInputTelemetry.shared.recordReceived(
             action: action,
             source: source,
@@ -63,6 +66,7 @@ final class PlaybackInputCoordinator {
         lastActionAt = .distantPast
         transportPressDoneAt = .distantPast
         transportCommandDoneAt = .distantPast
+        transportDoneAt = .distantPast
         target = nil
     }
 
@@ -154,6 +158,7 @@ final class PlaybackInputCoordinator {
         target.handleInputAction(action, source: source)
         // Read after the action: starting playback can hold the main thread, and the echo waits behind it.
         if isTransportCommand(action) {
+            transportDoneAt = Date()
             if source == .irPress { transportPressDoneAt = Date() }
             if source == .mpRemoteCommand { transportCommandDoneAt = Date() }
         }
@@ -199,6 +204,14 @@ final class PlaybackInputCoordinator {
 
         let elapsed = Date().timeIntervalSince(lastActionAt)
         return elapsed < InputConfig.transportDedupeWindow
+    }
+
+    /// Nether: see `InputConfig.pauseMeansPlayWindow`. Outside it a pause stays a pause: the system also sends one by
+    /// itself, for example when headphones disconnect.
+    @MainActor
+    private func pauseMeansPlay(_ action: PlaybackInputAction, source: PlaybackInputSource, target: PlaybackInputTarget) -> Bool {
+        guard action == .pause, source == .mpRemoteCommand, target.isPausedForInput else { return false }
+        return Date().timeIntervalSince(transportDoneAt) < InputConfig.pauseMeansPlayWindow
     }
 
     private func isTransportCommand(_ action: PlaybackInputAction) -> Bool {

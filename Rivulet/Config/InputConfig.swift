@@ -13,6 +13,9 @@ enum InputConfig {
     /// Nether: how far apart a Play/Pause press and the system's own copy of it (an MPRemoteCommand) may arrive and
     /// still be one press. Past the window above the later one counted as a second press and undid a resume.
     static let transportEchoWindow: TimeInterval = 1.2
+    /// Nether: the engine keeps a silent Atmos stream running for 60 s after a pause. tvOS takes that for playback, so
+    /// the remote's Play/Pause button sends "pause" to a paused video (AE#1284). Slightly longer than those 60 s.
+    static let pauseMeansPlayWindow: TimeInterval = 65
     /// Cross-source window that merges two `.scrubNudge`s from one hold (a press plus an
     /// MPRemoteCommand seek) so the shuttle steps once. Same-source re-clicks are never
     /// deduped. Above the async skew, below a fast deliberate double-click.

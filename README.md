@@ -21,6 +21,7 @@ with this fork should not be reported to Rivulet's author.
 
 **Plex**
 - Audio and subtitles follow the choice stored in Plex for each title, and picks are saved back to it.
+- Videos play in Original quality by default, at home and away.
 - Movie and episode pages show what will play: resolution, HDR format, Dolby Vision profile, audio format and subtitles.
   On Apple TV the player's Info card does too.
 
@@ -33,6 +34,7 @@ with this fork should not be reported to Rivulet's author.
 - On Apple TV, every button under the progress bar has an icon and a name, and Speed and Quality have their own.
 - On iPhone, videos open sideways even with the rotation lock on, and a button turns them upright.
 - On iPad and iPhone, a page shows its rating at the top, as on Apple TV.
+- On iPad and iPhone, Picture in Picture shows subtitles.
 - Its own name and artwork.
 
 **Left out:** Discover, Watch Together, trivia, tips, and anything else that needs the original author's servers.

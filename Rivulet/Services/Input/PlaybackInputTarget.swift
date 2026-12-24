@@ -13,5 +13,7 @@ import Foundation
 @MainActor
 protocol PlaybackInputTarget: AnyObject {
     var isScrubbingForInput: Bool { get }
+    /// Nether: paused, so a pause command would change nothing.
+    var isPausedForInput: Bool { get }
     func handleInputAction(_ action: PlaybackInputAction, source: PlaybackInputSource)
 }

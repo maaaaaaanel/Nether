@@ -667,6 +667,8 @@ final class AetherPlayer: ObservableObject {
             teletextPage: Self.regionTeletextPage()
         )
         options.sourceOpenPolicy = SourceOpenBudget.policy
+        // Nether: subtitles in the Picture in Picture window (`setPictureInPictureActive`).
+        options.prepareNativeSubtitles = true
         options.autoplay = userIntendsToPlay
         options.audioDelaySeconds = AudioSync.seconds()
         options.audioShaping = Self.audioShaping()
@@ -695,6 +697,8 @@ final class AetherPlayer: ObservableObject {
             try await engine.load(url: url, startPosition: startTime, options: options,
                                   audioSourceStreamIndex: audioStreamIndex.flatMap { Int32(exactly: $0) })
             if userIntendsToPlay, rate != 1 { engine.setRate(rate) }
+            // The next episode can load while the window is up.
+            if engine.pictureInPictureActive { engine.setNativeSubtitleRendering(true) }
             if engine.sourceDVProfile == 7 { probeEnhancementLayer(url: url, headers: headers) }
             seedVideoSize()
         } catch {
@@ -1189,6 +1193,9 @@ final class AetherPlayer: ObservableObject {
     /// handover while the PiP window is up.
     func setPictureInPictureActive(_ active: Bool) {
         engine.pictureInPictureActive = active
+        // Nether: the app's own subtitles cannot reach the window, so the system draws them there.
+        nativeLegibleOutput?.suppressesPlayerRendering = !active
+        engine.setNativeSubtitleRendering(active)
     }
 
     /// The native session's AVPlayerLayer, or the software path's sample
@@ -1456,7 +1463,7 @@ final class AetherPlayer: ObservableObject {
             self?.handleNativeLegible(strings)
         }
         let output = AVPlayerItemLegibleOutput()
-        output.suppressesPlayerRendering = true
+        output.suppressesPlayerRendering = !engine.pictureInPictureActive
         output.textStylingResolution = .sourceAndRulesOnly
         output.setDelegate(bridge, queue: .main)
         item.add(output)
