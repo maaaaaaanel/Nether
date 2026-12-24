@@ -122,6 +122,7 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 | Audio and subtitles follow Plex | The owner uses several Plex apps and wants the same choice in all of them |
 | Original quality at home and away | The owner does not want Auto to convert a video unasked |
 | Subtitle size and style come from the system settings | That is how native apps do it |
+| Movie credits get a Skip button and never skip on their own | Nothing follows a movie, and a wrong marker would cut off its ending |
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
@@ -165,7 +166,7 @@ want a button of our own.
 - iPhone and iPad: white tags for the picture and the edition, outlined for sound and subtitles, as on Apple TV. Apple TV's
   information window shows the page's tags too. Everything uses `DetailTags`.
 - Original quality away from home by default (`StreamingQuality.awayDefault`). Plex's relay still converts: it is too slow.
-- iPad: the black bars button works on test videos of every shape, but not on the owner's 1.43:1 film, on a slow remote mount.
+- The black bars button works on the iPad with test videos of every shape (confirmed by the owner), but not on the owner's 1.43:1 film, on a slow remote mount.
   The search read 12 frames and gave up after 25 s. It now settles for six or more after 20 s and gives up after 75 s
   (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 - iPad: the top bar's Library item did nothing once the page used last was also pinned to the top bar: both select the same tab.
@@ -174,7 +175,7 @@ want a button of our own.
   `RivuletCore/Nether/UpNextCard.swift`: it opens at the credits marker, or one countdown before the end without one, or when the
   credits are set to play out. The Countdown and Limit settings are Apple TV's. Tapping X closes it for that episode, and the controls
   keep a Next Episode button. The countdown waits while the video is paused, during a scrub and behind a sheet. In Picture in
-  Picture nobody can close the card, so the credits play out. On a sideways iPhone with the controls up it shrinks to a button.
+  Picture nobody can close the card, so the credits play out. Leaving an episode in its credits marks it watched, as on Apple TV. On a sideways iPhone with the controls up it shrinks to a button.
 - Automatic skips count down on every device (`SkipCountdown`, 5 seconds by default). Apple TV always had 5; iPhone and iPad skipped at
   once. Stopping it leaves the Skip button. Credits have no automatic skip: for episodes the next episode's countdown does that.
 - Most of the sound settings, one by one.
