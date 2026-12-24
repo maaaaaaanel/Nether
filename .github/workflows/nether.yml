@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 Scripts/nether/check_fork.py
       - run: python3 Scripts/nether/engine.py check
+      - run: python3 Scripts/nether/language.py check
       # Tells early that the token expired, before a Mac is used.
       - name: Test the delivery token
         continue-on-error: true
@@ -84,6 +85,7 @@ jobs:
           app="$(find "build/Build/Products/Release-${{ matrix.sdk }}" -maxdepth 1 -name 'Rivulet*.app' | head -1)"
           echo "Checking $app"
           Scripts/nether/check-engine.sh "$app"
+          python3 Scripts/nether/language.py missing build
           Scripts/nether/package.sh "$app" "${{ matrix.platform }}"
 
       # The token exists in this step alone, after the compile. Pull requests from forks never get it.

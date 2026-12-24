@@ -63,6 +63,10 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
    python3 Scripts/nether/engine.py check
    ```
 
+   ```bash
+   python3 Scripts/nether/language.py check
+   ```
+
    With a Swift toolchain on Linux, `swiftc -parse <files>` finds typing mistakes. It does not find wrong types or names.
 5. Open a draft pull request, collect everything asked for in it, then mark it ready. That starts the Mac builds.
 6. When both apps are green, give the owner a list of what to test, with the delivered apps.
@@ -108,7 +112,10 @@ Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, 
 5. If Rivulet moved the engine, compare its version with ours and keep the newest that is at least 7.85.0, with all traits on.
 6. Run both checks above. `check_fork.py` finds lost settings. `apply.py` stops with a message when Rivulet moved something it
    edits; run it only in a throwaway copy.
-7. Tell the owner what is new and what to try.
+7. If Rivulet has added Portuguese itself, follow the end of [Languages](#languages). If not, translate its new
+   texts into `Scripts/nether/pt-PT.json`: `language.py check` lists those in its catalogs, and the build lists the rest. Until
+   then they show in English.
+8. Tell the owner what is new and what to try.
 
 ### Take in a new engine version
 
@@ -120,6 +127,62 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 - For a new Xcode, change `.xcode-version`, and `runs-on` for a new major version, here, in `nether-builds` and in
   `codemagic.yaml`. Check first that Rivulet and the engine build with it.
 
+## Languages
+
+Rivulet comes in German, Greek, French, Russian and two kinds of Chinese. Nether adds European Portuguese (`pt-PT`).
+
+The owner installed it on 2026-12-24 and said it works. An AI wrote the texts, so odd wording may still turn up.
+
+**Rivulet's way.** Each app has string catalogs, `Localizable.xcstrings` and `InfoPlist.xcstrings`, with every language of a text
+side by side and the English text as the key. The languages are also listed under `knownRegions` in the Xcode project. The app
+follows the system's language.
+
+**Nether's way.** Portuguese is in one file, `Scripts/nether/pt-PT.json`. For a build, `apply.py` calls `language.py`, which puts
+it into the catalogs of a throwaway checkout, and adds the region to the project. The built app is the same as with Rivulet's way.
+
+- Why: Rivulet changes its catalogs with almost every new text. Some 1,600 entries of ours in there would conflict on updates.
+- The price: Xcode does not show Portuguese when the project is opened without `apply.py`.
+- Nether's own texts have Portuguese only. In Rivulet's other languages they show in English.
+- The compiler finds texts in `String(localized:)` and `Text("...")`. Texts kept as plain strings, such as the engine options, go
+  through `Nether.text` and have to be added to the file by hand: no check reports a missing one.
+
+In `pt-PT.json` a value is a text, `{"one", "other"}` for a singular and plural, or a whole catalog entry when two numbers each
+need a plural. Write `%1$@`, `%2$lld` where a text takes more than one value. `language.py check` fails when the values differ.
+Texts that name Rivulet keep that name there; `apply.py` changes it to Nether as in every other language.
+
+**The choice on iPhone and iPad.** The system offers it in Settings > Apps > Nether > Language, and restarts the app itself.
+`UIPrefersShowingLanguageSettings`, set by `apply.py`, asks to show the row even when the device has a single language.
+
+**The choice on Apple TV.** Neither Apple's guides nor the owner's other apps show a language row for each app on tvOS, so:
+
+1. `Rivulet/Nether/Settings.bundle` gives Nether a page in Settings > Apps, with Same as Apple TV and the languages. The system
+   stores the choice under `nether.language`.
+2. `AppLanguage.start()` is the first line of `RivuletApp.init`, before anything reads a text. It passes the choice to
+   `AppleLanguages`, the key the system reads an app's language from, or removes that key for Same as Apple TV. Apple calls the
+   key an implementation detail, so look here first if a new tvOS breaks this.
+3. A running app cannot change its language. When it comes back to the front after a change, an alert in the new language closes
+   it. tvOS gives an app no way to open itself again.
+4. `HouseholdDefaults` leaves both keys out of the copy that all Apple TV users share. That copy is put back at launch and would
+   undo a choice made while Nether was closed.
+
+A new language needs its code in `Values` and its own name in `Titles` of `Root.plist`, in the same place in both lists. Developers
+reported since tvOS 15 that such a page can show the default although another choice is in use
+([forum thread](https://developer.apple.com/forums/thread/693815)). Only if the page does not work at all should the choice move
+into the app's settings.
+
+**Giving Portuguese to Rivulet.** The owner would like this one day. Rivulet has taken languages from others the same way: German,
+Greek and Russian, the last in [its pull request 1007](https://github.com/l984-451/Rivulet/pull/1007). Only when the owner asks:
+
+1. The owner reads the texts in the app first. It would be the owner's contribution, and an AI wrote them.
+2. Start from Rivulet's `main`, not from Nether. Add only the texts that are in Rivulet's catalogs, about 1,590, to the catalogs
+   of the Apple TV, iOS, Mac and Top Shelf apps, and `"pt-PT"` to `knownRegions`. About 90 texts of the Mac app are not translated yet.
+   `InfoPlist` must say Rivulet, not Nether.
+3. Run Rivulet's `SettingsDescriptorLengthTests`: descriptions on Apple TV must fit three lines.
+4. Leave out the Apple TV language page. It is a feature of its own, and Rivulet's author may not want it.
+
+Once Rivulet has Portuguese and Nether has merged it, delete those texts from `pt-PT.json`, or ours will replace theirs. Remove the
+`knownRegions` line from `apply.py` too. Keep the file for Nether's own texts, and keep the language page.
+
 ## Decided, do not reopen without the owner
 
 | Decision | Why |
@@ -130,6 +193,8 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 | Audio and subtitles follow the media server, with one setting for every server | The owner uses several Plex apps and wants the same choice in all of them. Per-server settings make no sense to them |
 | Jellyfin and Emby support stays | The owner may change media server one day |
 | Original quality at home and away | The owner does not want Auto to convert a video unasked |
+| The language is chosen in Apple's own Settings, on every device | The owner wants it there, not in the app |
+| Portuguese is kept outside Rivulet's string catalogs, for now | Updates merge without conflicts. See [Languages](#languages) |
 | Subtitle size and style come from the system settings | That is how native apps do it |
 | Movie credits get a Skip button and never skip on their own | Nothing follows a movie, and a wrong marker would cut off its ending |
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |

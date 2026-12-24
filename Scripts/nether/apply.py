@@ -15,6 +15,8 @@ import plistlib
 import re
 import sys
 
+import language
+
 root = pathlib.Path(__file__).resolve().parents[2]
 local = root / "Nether.local.json"
 settings = json.loads(local.read_text()) if local.exists() else {}
@@ -87,6 +89,8 @@ def tv(data):
 def phone(data):
     del data["UIApplicationSceneManifest"]["UISceneConfigurations"]["CPTemplateApplicationSceneSessionRoleApplication"]
     data["CFBundleDisplayName"] = "Nether"
+    # Settings > Apps > Nether > Language, also on a device with a single language.
+    data["UIPrefersShowingLanguageSettings"] = True
     data["NSLocalNetworkUsageDescription"] = data["NSLocalNetworkUsageDescription"].replace("Rivulet", "Nether")
     data["BGTaskSchedulerPermittedIdentifiers"] = [f"{bundle_id}.downloads.activity.*"]
 
@@ -94,6 +98,10 @@ def phone(data):
 plist("Rivulet/Info.plist", tv)
 plist("RivuletiOS/Info.plist", phone)
 replace("RivuletiOS/Downloads/IOSDownloadActivity.swift", r'"com\.gstudios\.rivulet\.downloads\.activity"', f'"{bundle_id}.downloads.activity"', 1)
+
+# European Portuguese, before the wording so that it says Nether too.
+replace(project, r'^(\t+)ru,$', rf'\1"{language.LANGUAGE}",\n\1ru,', 1)
+language.merge()
 
 # Wording. The code keeps Rivulet's English text as the key; the catalogs say what is shown. These stay about Rivulet.
 KEEP = ("Rivulet is free and open source", "Your tip helps", "Release notes for every version", "Rivulet's license")

@@ -17,6 +17,7 @@ import Sentry
 @main
 struct RivuletApp: App {
     init() {
+        AppLanguage.start()  // Nether: before anything reads a text
         AppleTVUsers.install()
         HostPlatform.installUIKit()
         AudioRouteCache.start()

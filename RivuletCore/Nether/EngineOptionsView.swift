@@ -16,7 +16,7 @@ struct EngineOptionsView: View {
                 }
             }
             ForEach(EngineOptions.groups) { group in
-                Section(group.id) {
+                Section(group.title) {
                     ForEach(group.options) { option in
                         NavigationLink {
                             EngineOptionPage(option: option) { revision += 1 }
@@ -53,7 +53,7 @@ private struct EngineOptionPage: View {
     var body: some View {
         List {
             Section {
-                row(EngineOptions.automatic, "Automatic")
+                row(EngineOptions.automatic, String(localized: "Automatic"))
                 ForEach(option.choices) { row($0.id, $0.title) }
             } header: {
                 VStack(alignment: .leading, spacing: 8) {

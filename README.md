@@ -27,6 +27,7 @@ with this fork should not be reported to Rivulet's author.
   On Apple TV the player's Info card does too.
 
 **Interface**
+- In European Portuguese as well as Rivulet's languages. The choice is in the system's own Settings, on Apple TV too.
 - Any row of the sidebar can be moved, and all but a few hidden. On iPhone the same goes for the tabs.
 - The progress bar shows chapters.
 - A movie's edition, such as IMAX, is a tag on its page, and Apple TV posters always show it.

@@ -118,6 +118,11 @@ enum AudioSettings {
         return value == EngineOptions.automatic ? "Off" : value
     }
 
+    /// A strength in the app's language.
+    static func strengthTitle(_ strength: String, _ id: String) -> String {
+        option(id)?.choices.first { $0.id == strength }?.title ?? Nether.text(strength)
+    }
+
     /// Off clears the choice instead of forcing it, so Stereo with Subwoofer can still set its own channel limit.
     static func setStrength(_ value: String, _ id: String) { store(value == "Off" ? nil : value, id) }
 

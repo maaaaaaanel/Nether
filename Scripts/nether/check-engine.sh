@@ -1,5 +1,5 @@
 #!/bin/bash
-# Proves from the built app that AetherEngine's optional parts are compiled in: check-engine.sh <app>
+# Proves from the built app that AetherEngine's optional parts are compiled in, and that Nether's language files are: check-engine.sh <app>
 set -uo pipefail
 app="$1"
 symbols="$(mktemp)"
@@ -21,4 +21,13 @@ check() {
 check DualLayerDolbyVision DoviFelComposer
 check TrueHDObjectAudio TrueHDObjectAudioDecoder
 check DTSXObjectAudio DTSXObjectAudioDecoder
+# The Portuguese texts and, on Apple TV, Nether's page in the system's Settings.
+has() {
+    if [ -s "$app/$1" ]; then echo "OK       $1"; else echo "MISSING  $1"; status=1; fi
+}
+has pt-PT.lproj/Localizable.strings
+if /usr/libexec/PlistBuddy -c "Print :CFBundleSupportedPlatforms" "$app/Info.plist" | grep -q AppleTV; then
+    has Settings.bundle/Root.plist
+    has Settings.bundle/pt-PT.lproj/Root.strings
+fi
 exit $status
