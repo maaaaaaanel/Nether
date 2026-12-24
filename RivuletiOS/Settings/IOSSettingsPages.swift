@@ -75,6 +75,8 @@ struct IOSPlaybackSettingsView: View {
     @AppStorage("autoSkipIntro") private var autoSkipIntro = false
     @AppStorage("autoSkipRecap") private var autoSkipRecap = false
     @AppStorage(CreditsBehavior.storageKey) private var atTheCredits = ""
+    @AppStorage(AutoplayCountdown.storageKey) private var autoplayCountdown = AutoplayCountdown.fiveSeconds.rawValue
+    @AppStorage(AutoplayLimit.storageKey) private var autoplayLimit = AutoplayLimit.off.rawValue
     @AppStorage("autoSkipAds") private var autoSkipAds = false
     @AppStorage("showSkipIntro") private var showSkipIntro = true
     @AppStorage("showSkipRecap") private var showSkipRecap = true
@@ -142,6 +144,19 @@ struct IOSPlaybackSettingsView: View {
                 }
             } footer: {
                 Text("Up Next opens the next episode card when the credits start. Skip Button shows only Skip Credits, then Up Next opens at the end. Off waits for the end. Countdown decides autoplay.")
+            }
+
+            Section {
+                Picker("Countdown", selection: $autoplayCountdown) {
+                    ForEach(AutoplayCountdown.allCases, id: \.rawValue) { Text($0.description).tag($0.rawValue) }
+                }
+                Picker("Limit", selection: $autoplayLimit) {
+                    ForEach(AutoplayLimit.allCases, id: \.rawValue) { Text($0.description).tag($0.rawValue) }
+                }
+            } header: {
+                Text("Autoplay")
+            } footer: {
+                Text("Countdown is how long the next episode's card waits before it plays. Without a credits marker, the card opens that long before the end. Limit stops autoplay after that many episodes in a row.")
             }
 
             Section {
