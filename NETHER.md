@@ -26,9 +26,9 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
 - The repository is public: no personal details, addresses or server names in code, docs, logs or screenshots.
 - Never publish built apps, in releases or artifacts. Two private places may keep one for sideloading: the owner's
   Codemagic account (`Apple TV to install`) and the private repository `nether-builds`, which must never become public.
-  No public links. Its Mac minutes are limited and count tenfold: about 200 a month, 10 or so per build. Compile in the
-  public repository first, and start a private build only for an app the owner will install. The dual-layer Dolby Vision
-  code is covered by Dolby patents according to the engine's docs, and this app is for the owner's devices only.
+  No public links. Passing builds of the public repository deliver their app there by themselves (`Scripts/nether/deliver.sh`),
+  so start a private build only when that fails. Its Mac minutes are limited and count tenfold: about 200 a month, 10 or so
+  per build. The dual-layer Dolby Vision code is covered by Dolby patents according to the engine's docs, and this app is for the owner's devices only.
 - Ask the owner before every build in `nether-builds`, and wait for a yes.
 - Keep `HANDOVER.md` current in the same pull request as the change: decisions, what a device has confirmed, open points.
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets. Tokens go in the Keychain, never in logs.
