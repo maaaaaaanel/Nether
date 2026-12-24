@@ -48,7 +48,8 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
   (`RivuletCore/Nether/ServerTracks.swift`). One setting for all servers, never one per server.
 - Read AetherEngine's docs (`api`, `formats`, `dolby-vision-fel`, `licensing`) at the pinned tag before using an option.
 - Every text Nether adds gets a European Portuguese translation in `Scripts/nether/pt-PT.json`, in formal Portuguese with Apple's
-  words for the system's things. Never edit Rivulet's string catalogs. `language.py check` finds mistakes; the last build step
+  words for the system's things. Never edit Rivulet's string catalogs: HANDOVER.md, Languages, says why and how it all works.
+  `language.py check` finds mistakes; the last build step
   before delivery lists texts without a translation. Descriptions in Apple TV settings fit about 175 characters.
 - A setting that Apple's own Settings can hold goes there, not in the app.
 - Every engine setting gets a short explanation. Explain conflicts in the interface. Passthrough is marked experimental.
