@@ -148,7 +148,7 @@ want a button of our own.
 - iPad and iPhone: intro and credits colors on the progress bar.
 - Apple TV: the owner's Play/Pause button paused but did not resume, while a click did. Likely cause, not proven: tvOS also
   sends the press as a media command, which arrived after the 0.35 s window and paused again. `PlaybackInputCoordinator` now
-  drops that copy for 1.2 s after a press.
+  drops the second copy for 1.2 s, whichever comes first.
 - iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
   file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.
 - Most of the sound settings, one by one.

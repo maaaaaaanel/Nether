@@ -120,6 +120,18 @@ final class PlaybackInputCoordinatorTests: XCTestCase {
         XCTAssertEqual(target.received.count, 3)
     }
 
+    /// Nether: the system's copy can also come first.
+    func testLatePressAfterItsSystemCommandIsDropped() async throws {
+        let coordinator = PlaybackInputCoordinator()
+        let target = MockTarget()
+        coordinator.target = target
+
+        coordinator.handle(action: .playPause, source: .mpRemoteCommand)
+        try await Task.sleep(for: .milliseconds(500))
+        coordinator.handle(action: .playPause, source: .irPress)
+        XCTAssertEqual(target.received.count, 1)
+    }
+
     func testSeekWhileScrubbingBypassesCoalescing() throws {
         let coordinator = PlaybackInputCoordinator()
         let target = MockTarget()
