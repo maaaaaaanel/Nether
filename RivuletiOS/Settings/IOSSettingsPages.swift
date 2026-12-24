@@ -71,17 +71,9 @@ struct IOSLibrarySettingsView: View {
 struct IOSPlaybackSettingsView: View {
     @AppStorage(SkipLengthKeys.back) private var skipBackwardSeconds = 10
     @AppStorage(SkipLengthKeys.forward) private var skipForwardSeconds = 30
-    /// Observed so the skip pickers redraw (and Credits); read and written through `MarkerSkipMode`.
-    @AppStorage("autoSkipIntro") private var autoSkipIntro = false
-    @AppStorage("autoSkipRecap") private var autoSkipRecap = false
-    @AppStorage(CreditsBehavior.storageKey) private var atTheCredits = ""
     @AppStorage(SkipCountdown.storageKey) private var skipCountdown = SkipCountdown.fiveSeconds
     @AppStorage(AutoplayCountdown.storageKey) private var autoplayCountdown = AutoplayCountdown.fiveSeconds.rawValue
     @AppStorage(AutoplayLimit.storageKey) private var autoplayLimit = AutoplayLimit.off.rawValue
-    @AppStorage("autoSkipAds") private var autoSkipAds = false
-    @AppStorage("showSkipIntro") private var showSkipIntro = true
-    @AppStorage("showSkipRecap") private var showSkipRecap = true
-    @AppStorage("showSkipAds") private var showSkipAds = true
     @AppStorage("useIntroDB") private var useIntroDB = false
     /// Same keys as the tvOS Home and Away Streaming Quality settings.
     @AppStorage(StreamingQuality.homeKey) private var homeQuality = StreamingQuality.homeDefault
@@ -131,23 +123,24 @@ struct IOSPlaybackSettingsView: View {
                 skipPicker("Intros", marker: "intro")
                 skipPicker("Recaps", marker: "recap")
                 skipPicker("Commercials", marker: "commercial")
-                Picker("Skip Countdown", selection: $skipCountdown) {
-                    ForEach(SkipCountdown.allCases, id: \.self) { Text($0.description).tag($0) }
-                }
-            } header: {
-                Text("Skip Markers")
-            } footer: {
-                Text("Manual shows a skip button, Automatic skips on its own after the countdown, and Off shows nothing. The X beside the button stops the countdown.")
-            }
-
-            Section {
-                Picker("Credits", selection: Binding(
+                Picker("Credits", selection: trackBinding(
                     get: { CreditsBehavior.current() }, set: { CreditsBehavior.set($0) }
                 )) {
                     ForEach(CreditsBehavior.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
+                Picker("Skip Countdown", selection: $skipCountdown) {
+                    ForEach(SkipCountdown.allCases, id: \.self) { Text($0.description).tag($0) }
+                }
+            } header: {
+                Text("Intros & Credits")
             } footer: {
-                Text("Up Next opens the next episode card when the credits start. Skip Button shows only Skip Credits, then Up Next opens at the end. Off waits for the end. Countdown decides autoplay.")
+                Text("Manual shows a skip button, Automatic skips on its own after the countdown, and Off shows nothing. The X beside the button stops the countdown. For Credits, Up Next opens the next episode card when they start, Skip Button shows only Skip Credits, and Off waits for the end.")
+            }
+
+            Section {
+                Toggle("Community Markers", isOn: $useIntroDB)
+            } footer: {
+                Text("Fills in intro and credits markers that Plex is missing, from introdb.app and TheIntroDB. Only the show’s IMDb ID and episode number are sent.")
             }
 
             Section {
@@ -183,12 +176,6 @@ struct IOSPlaybackSettingsView: View {
                 } footer: {
                     Text("Dual Layer combines both layers of Profile 7. FEL Curves adds the enhancement layer's brightness to Profile 7, Standard plays it as Profile 8.1, and HDR10 plays its HDR10 base layer.")
                 }
-            }
-
-            Section {
-                Toggle("Community Markers", isOn: $useIntroDB)
-            } footer: {
-                Text("Fills in intro and credits markers that Plex is missing, from introdb.app and TheIntroDB. Only the show’s IMDb ID and episode number are sent.")
             }
 
             Section {
@@ -241,6 +228,8 @@ struct IOSPlaybackSettingsView: View {
         .onAppear { trackRevision += 1 }
     }
 
+    /// For a choice kept outside this view, which only redraws for state its body reads. An `@AppStorage` nothing
+    /// reads does not count: the skip pickers kept showing Manual after another choice was saved.
     private func trackBinding<Value>(get: @escaping () -> Value, set: @escaping (Value) -> Void) -> Binding<Value> {
         Binding(get: get, set: { set($0); trackRevision += 1 })
     }
@@ -250,7 +239,7 @@ struct IOSPlaybackSettingsView: View {
     }
 
     private func skipPicker(_ title: LocalizedStringKey, marker: String) -> some View {
-        Picker(title, selection: Binding(
+        Picker(title, selection: trackBinding(
             get: { MarkerSkipMode.current(for: marker) },
             set: { MarkerSkipMode.set($0, for: marker) }
         )) {

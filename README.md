@@ -49,7 +49,7 @@ with this fork should not be reported to Rivulet's author.
 |---|---|---|
 | Compiles | Yes | Yes |
 | Dolby Vision FEL, Atmos and DTS:X height | Work on the owner's device | Being tested |
-| Plex audio and subtitle choices | Work on the owner's device | Being tested |
+| Plex audio and subtitle choices | Work on the owner's device | Work on the owner's devices |
 | Receiver passthrough | Not working yet: noise on the one setup tried | Not tested |
 
 ## For whoever works on it
@@ -58,8 +58,8 @@ with this fork should not be reported to Rivulet's author.
   [AGENTS.md](AGENTS.md).
 - [NETHER.md](NETHER.md) has the rules, the current milestone, and how to update the engine and merge Rivulet's changes.
 - Rivulet's files keep Rivulet's name here. `Scripts/nether/apply.py` turns a throwaway copy into Nether for a build.
-- GitHub Actions compiles both apps for every pull request and checks that the engine parts are in them. The apps are not
-  kept or published.
+- GitHub Actions compiles both apps for every pull request and checks that the engine parts are in them. The apps go to a
+  private repository of the owner and are never published.
 
 ## Licence
 

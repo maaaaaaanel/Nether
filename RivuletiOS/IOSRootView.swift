@@ -342,7 +342,7 @@ struct IOSRootView: View {
         .customizationID(Self.librarySection)
         // The top bar shows the whole section as one Library item, so the menu hangs from it.
         .popover(isPresented: $showingLibraryMenu) {
-            IOSLibraryMenu(selection: librarySelection(forTab: selectedTab) ?? librarySelection, pick: pickLibrary)
+            IOSLibraryMenu(selection: librarySelection(forTab: selectedTab), pick: pickLibrary)
                 .iosSessionObjects(plex)
         }
     }
@@ -485,7 +485,7 @@ struct IOSRootView: View {
 
     /// The tab view's selection. Only a tap in the tab bar or sidebar writes through it; the
     /// root's own switches set `selectedTab`. Under the top bar, a tap on Library, from another
-    /// tab or on Library itself, also opens the library menu. That item is the whole section and
+    /// tab or on Library itself, only opens the library menu (Nether: Rivulet also went to the page used last). That item is the whole section and
     /// selects whichever of its tabs was picked last, so any of them counts.
     private var tabSelection: Binding<String> {
         Binding(get: { selectedTab }, set: { tab in
@@ -503,6 +503,8 @@ struct IOSRootView: View {
             let ownItem = tabCustomization[tab: tab].tabBarVisibility == .visible && !IOSLibraryItemTap.isCurrent
             if !startup, !ownItem, tab == "library" || Self.isSidebarTab(tab), showsSidebarLibraries, tabBarPlacement == .topBar {
                 showingLibraryMenu = true
+                IOSLibraryItemTap.keepOpenTab()
+                return
             }
             selectedTab = tab
         })
@@ -622,8 +624,7 @@ struct IOSRootView: View {
     }
 
     /// On iPad at full width each library has its own tab, under the sidebar and the top bar
-    /// alike: the sidebar selects it, and the top bar's Library reopens the one picked last and
-    /// its menu picks another. So the Library tab's library carries on in its own tab, and
+    /// alike: the sidebar selects it, and so does the menu of the top bar's Library. So the Library tab's library carries on in its own tab, and
     /// showing or hiding the sidebar changes no page. Compact width is `foldSidebarTab`'s.
     private func placeLibraryTab() {
         if showsSidebarLibraries { unfoldLibraryTab() }
