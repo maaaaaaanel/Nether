@@ -1,5 +1,6 @@
 #!/bin/bash
 # Puts Nether-<platform>.ipa in a release of the owner's private repository: deliver.sh tvOS | iOS
+# "deliver.sh check" only tests that the token reaches it.
 # Needs GH_TOKEN (may write to that repository only), BUILDS_REPO, TAG and COMMIT.
 set -euo pipefail
 
@@ -12,6 +13,11 @@ private="$(gh api "repos/$BUILDS_REPO" --jq .private)" || private=""
 if [ "$private" != true ]; then
   echo "::error::App not delivered: $BUILDS_REPO is not private, or the token expired or cannot reach it"
   exit 1
+fi
+
+if [ "$1" = check ]; then
+  echo "::notice::The delivery token reaches the private repository"
+  exit 0
 fi
 
 TAG="${TAG//\//-}"

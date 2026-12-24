@@ -21,6 +21,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 Scripts/nether/check_fork.py
       - run: python3 Scripts/nether/engine.py check
+      # Tells early that the token expired, before a Mac is used.
+      - name: Test the delivery token
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.NETHER_BUILDS_TOKEN }}
+          BUILDS_REPO: ${{ github.repository_owner }}/nether-builds
+        run: Scripts/nether/deliver.sh check
 
   # Mac builds wait until a draft is marked ready.
   build:
