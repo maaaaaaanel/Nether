@@ -182,17 +182,18 @@ want a button of our own.
   keep a Next Episode button. The countdown waits while the video is paused, during a scrub and behind a sheet. In Picture in
   Picture nobody can close the card, so the credits play out. Leaving an episode in its credits marks it watched, as on Apple TV. On a sideways iPhone with the controls up it shrinks to a button.
 - Plex's audio and subtitle choices on all three devices, with the setting renamed to `Follow Media Server's Tracks`.
-
-**Built, not yet confirmed on a device**
 - iPad: the top bar's Library button only opens its menu, and the page changes on a pick. Library stands for its whole section, so
   the tab view asks for the page used last. `tabSelection` in `IOSRootView` refuses that, and `IOSLibraryItemTap` tells a tap on
   Library from one on a pinned page by where the finger was, and takes the tab bar back should it have moved. Rivulet opens the page.
+  Known: the highlight in the bar jumps to Library and back on a tap. UIKit moves it before the refusal arrives. The owner is fine with it.
 - iPhone and iPad: the skip and credits pickers kept showing the old choice, although the new one was saved and used. SwiftUI redraws
   only for state a view reads, and the observed keys were never read. They now use `trackBinding`. Rivulet has the same bug, on the Mac too.
 - One Intros & Credits group in Playback settings, in the same order in both apps: intros, recaps, commercials, credits, the
   countdown, community markers. Autoplay follows it. Rivulet had Credits under Autoplay on Apple TV.
 - Automatic skips count down on every device (`SkipCountdown`, 5 seconds by default). Apple TV always had 5; iPhone and iPad skipped at
   once. Stopping it leaves the Skip button. Credits have no automatic skip: for episodes the next episode's countdown does that.
+
+**Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
