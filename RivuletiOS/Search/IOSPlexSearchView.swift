@@ -34,13 +34,20 @@ struct IOSPlexSearchView: View {
     @State private var results = SearchHits()
     @State private var isSearching = false
     @State private var error: String?
+    /// Nether: search by voice. Not while a video runs in Picture in Picture: it would be heard as words, and
+    /// nothing may touch the audio session then.
+    @StateObject private var dictation = IOSSearchDictation()
+    @EnvironmentObject private var playback: IOSPlaybackController
 
     var body: some View {
         content
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if browse.hasServers, playback.session == nil, trimmedQuery.isEmpty || dictation.isListening {
+                    IOSSearchDictationButton(dictation: dictation) { query = $0 }
+                }
+            }
             .navigationTitle("Search")
             .searchable(text: $query, prompt: "Search")
-            // The microphone in the field.
-            .searchDictationBehavior(.inline(activation: .onSelect))
             .searchScopes($scope) {
                 ForEach(Scope.allCases) { Text($0.title).tag($0) }
             }

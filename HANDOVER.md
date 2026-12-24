@@ -141,7 +141,9 @@ player's buttons with icons, Speed and Quality as tool buttons (`PlayerRailView`
 - iPhone: the player opens sideways whatever the rotation lock says, with a rotate button, and the screen turns back when it
   closes or goes into Picture in Picture (`IOSPlayerRotation`). iPad is left out on purpose: a film has room either way up.
 - iPad and iPhone: the score beside the age rating at the top of a page, and its Rating setting under Home settings.
-- iPad and iPhone: the microphone in Search, intro and credits colors on the progress bar.
+- iPad and iPhone: search by voice with a button of our own (`IOSSearchDictation`). Apple's `searchDictationBehavior` was tried
+  first: its microphone never showed on the owner's iPad or iPhone, with Dictation on. The cause is unknown.
+- iPad and iPhone: intro and credits colors on the progress bar.
 - iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
   file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.
 - Most of the sound settings, one by one.
