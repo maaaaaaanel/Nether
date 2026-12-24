@@ -111,6 +111,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     @AppStorage(SkipLengthKeys.back) private var skipBackwardSeconds = 10
     @AppStorage(SkipLengthKeys.forward) private var skipForwardSeconds = 30
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+    @ObservedObject private var rotation = IOSPlayerRotation.shared
     @State private var chromeVisible = true
     /// The capsule its close button hid; it still shows with the controls (#556).
     @State private var hiddenAction: String?
@@ -323,6 +324,12 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                     glassButton("Close", systemImage: "xmark", action: actions.close)
                     if canPictureInPicture {
                         glassButton("Picture in Picture", systemImage: "pip.enter", action: actions.pictureInPicture)
+                    }
+                    // Nether: watch upright and back, since the rotation lock has no say here.
+                    if IOSPlayerRotation.turnsPlayer {
+                        glassButton(rotation.isUpright ? "Watch Sideways" : "Watch Upright",
+                                    systemImage: rotation.isUpright ? "rectangle.landscape.rotate" : "rectangle.portrait.rotate",
+                                    action: rotation.toggleUpright)
                     }
                 }
             }

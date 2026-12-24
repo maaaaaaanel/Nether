@@ -1137,14 +1137,7 @@ final class MediaDetailChromeView: UIView {
         if let rating = MediaRating.detailRating(in: ratings) {
             let label = makeCaptionLabel(rating.badgeText, alpha: alpha)
             let ratingStack: UIStackView
-            let emoji: String? = switch rating.source {
-            case .rottenTomatoes: rating.value >= 6 ? "🍅" : "🤢"
-            case .rottenTomatoesAudience: "🍿"
-            // Jellyfin and Emby's community rating: a star, as their own apps draw it.
-            case .unknown: "⭐"
-            default: nil
-            }
-            if let emoji {
+            if let emoji = rating.emoji {
                 let glyph = UIImageView(image: emojiGlyph(emoji))
                 glyph.translatesAutoresizingMaskIntoConstraints = false
                 NSLayoutConstraint.activate([

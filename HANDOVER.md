@@ -139,6 +139,9 @@ movie pages; editions; search with the remote's Siri button. **On iPad:** subtit
 - Apple TV player: icons on the pills, Speed and Quality as tool buttons (`PlayerRailView`), and the taller Playback pane
   (`showsEverything` in `PlayerDetailsPaneView`), sized by calculation for four columns without scrolling. Rivulet's Picture
   card, which moves a wide film up or down for projectors, was removed; its code remains in `PicturePosition` and the view model.
+- iPhone: the player opens sideways whatever the rotation lock says, with a rotate button, and the screen turns back when it
+  closes or goes into Picture in Picture (`IOSPlayerRotation`). iPad is left out on purpose: a film has room either way up.
+- iPad and iPhone: the score beside the age rating at the top of a page, and its Rating setting under Home settings.
 - iPad and iPhone: the microphone in Search, intro and credits colors on the progress bar.
 - iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
   file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.
@@ -151,9 +154,6 @@ movie pages; editions; search with the remote's Siri button. **On iPad:** subtit
   exists as a page of its own, `IOSDownloadsView`: Downloads in the Library tab and in the iPad sidebar, with pause, resume,
   cancel and delete by swiping. The owner does not like the split and wants a new downloads screen. Its design is not
   decided; the likely start is that list with its settings on one page, opened from both places, and delete visible without a swipe.
-- iPad and iPhone, scores: Apple TV shows one score beside the year and runtime, and a setting picks its source. The iPad and
-  iPhone page has scores only in its Ratings section, far down. The owner wants to leave that for later. `MediaRating.detailRating`
-  is the shared rule; the setting (`detailRatingSource`) has no row there.
 - Later: signing through GitHub Secrets and TestFlight; deploying the iCloud schema to production; asking Apple for CarPlay.
 
 ## The tests

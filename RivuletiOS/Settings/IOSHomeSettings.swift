@@ -9,6 +9,8 @@ struct IOSHomeSettingsView: View {
     @State private var confirmingReset = false
     @AppStorage(EasterEggs.key) private var easterEggs = true
     @AppStorage(ThemeMusic.key) private var themeMusic = false
+    /// Nether: `MediaRating.detailSource`, the same choice as on Apple TV.
+    @AppStorage(MediaRating.detailSourceKey) private var scoreSource = MediaRating.Source.rottenTomatoes.rawValue
 
     private func title(_ source: HeroSources.Source) -> LocalizedStringKey {
         switch source {
@@ -46,6 +48,16 @@ struct IOSHomeSettingsView: View {
 
             Section {
                 NavigationLink("Rows") { IOSHomeRowsSettingsView() }
+            }
+
+            Section {
+                Picker("Rating", selection: $scoreSource) {
+                    ForEach(MediaRating.Source.allCases.filter { $0 != .unknown }, id: \.rawValue) {
+                        Text(verbatim: $0.name).tag($0.rawValue)
+                    }
+                }
+            } footer: {
+                Text("The rating at the top of a movie or show's page. Rotten Tomatoes is shown when a title doesn't have the one you choose.")
             }
 
             Section {
