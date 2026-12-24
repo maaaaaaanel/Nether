@@ -155,6 +155,9 @@ want a button of our own.
   there from the engine's copy (`prepareNativeSubtitles`, `setPictureInPictureActive`). Only text
   subtitles: the engine could read picture subtitles (PGS, VobSub) as text, but the owner does not want text recognition. On the
   engine's software route (dual-layer FEL, AV1) it draws both kinds into the picture itself. Live TV has none there.
+  The owner's test of the version before this, SRT in two Profile 7 remuxes: FEL showed them, MEL (Apple's player) did not.
+- iPhone: the player's top buttons sit closer to the edge when it is sideways, where there is no status bar to leave room for
+  (`controlMargins` in `IOSPlayerChrome`).
 - iPhone and iPad: one downloads screen (`IOSDownloadsView`) in Settings > Downloads and in the library: what is downloading with a
   bar, then what is saved with its size, music as one row per album. Swipe or the three dots to delete. Quality, cellular and
   Delete All are a page behind it. `DownloadList` in `RivuletCore/Nether` makes the rows. A title played from Settings closes

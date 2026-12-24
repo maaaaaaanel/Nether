@@ -125,6 +125,9 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     /// until the screen size changes; otherwise the controls slide as they fade.
     @State private var controlInsets = EdgeInsets()
     @State private var controlInsetsSize: CGSize = .zero
+    /// Nether: the margins as they are now, for a sideways iPhone.
+    @State private var currentInsets = EdgeInsets()
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var pointerLocation: CGPoint?
     @State private var showsSpeedSheet = false
     @State private var showsQualitySheet = false
@@ -300,7 +303,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                     .frame(width: proxy.size.width, height: proxy.size.height)
             }
         }
-        .padding(controlInsets)
+        .padding(controlMargins)
         .background {
             LinearGradient(
                 stops: [
@@ -386,7 +389,17 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         }
     }
 
+    /// Nether: a sideways iPhone never has a status bar, so its top buttons sit as far from the top as the bars are
+    /// from the sides. Nothing slides there, so it needs no kept margins, which could still be the upright ones.
+    private var controlMargins: EdgeInsets {
+        guard verticalSizeClass == .compact else { return controlInsets }
+        var margins = currentInsets
+        margins.top = min(margins.top, 8)
+        return margins
+    }
+
     private func keepControlInsets(_ screen: ScreenInsets) {
+        currentInsets = screen.insets
         guard screen.size == controlInsetsSize else {
             controlInsetsSize = screen.size
             controlInsets = screen.insets
