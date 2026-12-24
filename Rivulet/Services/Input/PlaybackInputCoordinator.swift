@@ -16,6 +16,8 @@ final class PlaybackInputCoordinator {
     private var lastAction: PlaybackInputAction?
     private var lastActionSource: PlaybackInputSource = .unknown
     private var lastActionAt = Date.distantPast
+    /// Nether: when the last Play/Pause from a button press had been carried out.
+    private var transportPressDoneAt = Date.distantPast
 
     private var pendingSeekSeconds: TimeInterval = 0
     private var pendingSeekSource: PlaybackInputSource = .unknown
@@ -58,6 +60,7 @@ final class PlaybackInputCoordinator {
         lastAction = nil
         lastActionSource = .unknown
         lastActionAt = .distantPast
+        transportPressDoneAt = .distantPast
         target = nil
     }
 
@@ -147,6 +150,8 @@ final class PlaybackInputCoordinator {
 
         recordDispatchedAction(action, source: source)
         target.handleInputAction(action, source: source)
+        // Read after the action: starting playback can hold the main thread, and the echo waits behind it.
+        if isTransportCommand(action), source == .irPress { transportPressDoneAt = Date() }
     }
 
     @MainActor
@@ -173,6 +178,10 @@ final class PlaybackInputCoordinator {
 
     @MainActor
     private func isDuplicateTransportCommand(_ action: PlaybackInputAction, source: PlaybackInputSource) -> Bool {
+        if isTransportCommand(action), source == .mpRemoteCommand,
+           Date().timeIntervalSince(transportPressDoneAt) < InputConfig.transportEchoWindow {
+            return true
+        }
         guard isTransportCommand(action), let lastAction, isTransportCommand(lastAction) else {
             return false
         }
