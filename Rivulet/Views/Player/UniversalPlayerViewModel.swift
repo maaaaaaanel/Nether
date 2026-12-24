@@ -2886,8 +2886,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             break
         }
 
-        if followsPlexSubtitles {
-            if let id = PlexSubtitles.selection(in: plexStreams).trackID,
+        if followsServerTracks {
+            if let id = ServerTracks.selection(in: plexStreams).trackID,
                let track = plexSubtitleTracksFromMetadata().first(where: { $0.id == id }) {
                 languages.append(contentsOf: languageCandidates(for: track))
             }
@@ -4195,7 +4195,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     private var startingTrackSelection: TrackPicks {
         let override = carriedAudioTrackId.flatMap { id in plexAudioTracksFromMetadata().contains { $0.id == id } ? id : nil }
         let start = TrackIntentResolver.startingPlexSelection(streams: plexStreams, audioOverride: override,
-                                                              followsPlexSubtitles: followsPlexSubtitles)
+                                                              followsServerTracks: followsServerTracks)
         switch carriedSubtitleSelection {
         case .off:
             return TrackPicks(audio: start.audio, subtitle: .off)
@@ -5190,18 +5190,20 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         selectAudioTrackWithoutSaving(id: id)
 
         // Cinema clip picks belong to the clip. Picking the existing intent also leaves it alone.
-        // Nether: while following Plex the pick is saved there (a transcode's reload does it).
-        if followsPlexSubtitles {
-            if !isPlayingCinemaExtra, aetherPlayer != nil, let stream = currentPlexTrackIDs().audio,
+        // Nether: while following the server the pick is saved there (a Plex transcode's reload does it).
+        if followsServerTracks {
+            if !isPlayingCinemaExtra, case .provider(let playback) = source {
+                ServerTracks.save(TrackPicks(audio: currentPlexTrackIDs().audio), on: playback)
+            } else if !isPlayingCinemaExtra, aetherPlayer != nil, let stream = currentPlexTrackIDs().audio,
                let partID = metadata.Media?.first?.Part?.first?.id {
-                PlexSubtitles.saveAudio(stream, partID: partID, serverURL: serverURL, token: authToken)
+                ServerTracks.saveAudio(stream, partID: partID, serverURL: serverURL, token: authToken)
             }
         } else if !isPlayingCinemaExtra, let track = audioTracks.first(where: { $0.id == id }),
            TrackIntentResolver.resolveAudio(intent: TrackIntentStore.effectiveAudioIntent, in: audioTracks)?.id != id {
             TrackIntentStore.audioIntent = AudioIntent(from: track)
         }
         // Foreign Audio follows the new language, unless subtitles were turned off for this title.
-        if !followsPlexSubtitles, case .foreignAudio = TrackIntentStore.effectiveSubtitleIntent, !subtitlesPickedOff {
+        if !followsServerTracks, case .foreignAudio = TrackIntentStore.effectiveSubtitleIntent, !subtitlesPickedOff {
             applyGlobalSubtitleIntent()
         }
     }
@@ -5238,9 +5240,9 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             return
         }
         guard !isPlayingCinemaExtra else { return }
-        if followsPlexSubtitles {
-            // On a transcode the reload saves the pick.
-            if aetherPlayer != nil, let pick = currentPlexTrackIDs().subtitle { savePlexSubtitle(pick) }
+        if followsServerTracks {
+            // On a Plex transcode the reload saves the pick.
+            if aetherPlayer != nil || isProviderItem, let pick = currentPlexTrackIDs().subtitle { saveServerSubtitle(pick) }
             return
         }
         TrackIntentStore.savePick(
@@ -5298,8 +5300,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             guard let arrived else {
                 return showCompatibilityNotice(PlaybackNotice(title: String(localized: "Subtitles Didn't Arrive"), symbol: "captions.bubble"))
             }
-            if followsPlexSubtitles {
-                savePlexSubtitle(.track(arrived.id))
+            if followsServerTracks {
+                saveServerSubtitle(.track(arrived.id))
             } else {
                 TrackIntentStore.savePick(arrived, audioLanguage: playingAudioLanguage)
             }
@@ -5444,7 +5446,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// The server's audio pick from the account's language, while no audio language is saved (#382).
     private var plexChosenAudioStreamId: Int? {
         TrackIntentResolver.plexChosenAudioStreamID(in: metadata.Media?.first?.Part?.first?.Stream ?? [],
-                                                    hasAudioIntent: !followsPlexSubtitles && TrackIntentStore.audioIntent != nil)
+                                                    hasAudioIntent: !followsServerTracks && TrackIntentStore.audioIntent != nil)
     }
 
     /// Select the audio the load opened on (`startingTrackSelection`), mapped onto the merged list
@@ -5455,7 +5457,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         let opened = startingTrackSelection.audio.flatMap(audioTrackMatchingPlexStreamId)
         carriedAudioTrackId = nil
         if let track = TrackIntentResolver.engineAudio(opened: opened, in: audioTracks,
-                                                             carried: carried || followsPlexSubtitles) {
+                                                             carried: carried || followsServerTracks) {
             selectAudioTrackWithoutSaving(id: track.id)
         } else if let id = currentAudioTrackId, audioTracks.contains(where: { $0.id == id }) {
             selectAudioTrackWithoutSaving(id: id)
@@ -5496,25 +5498,28 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         return audio?.languageCode ?? audio?.language
     }
 
-    // MARK: - Plex's own audio and subtitle choice (Nether)
+    // MARK: - The server's own audio and subtitle choice (Nether)
 
-    private var followsPlexSubtitles: Bool {
-        if case .plex = source { PlexSubtitles.follows } else { false }
+    private var followsServerTracks: Bool { ServerTracks.follows }
+
+    private var isProviderItem: Bool {
+        if case .provider = source { true } else { false }
     }
 
     private var plexStreams: [PlexStream] { metadata.Media?.first?.Part?.first?.Stream ?? [] }
 
-    private func savePlexSubtitle(_ pick: SubtitlePick) {
+    private func saveServerSubtitle(_ pick: SubtitlePick) {
+        if case .provider(let playback) = source { return ServerTracks.save(TrackPicks(subtitle: pick), on: playback) }
         guard let partID = metadata.Media?.first?.Part?.first?.id else { return }
-        PlexSubtitles.save(pick, partID: partID, serverURL: serverURL, token: authToken)
+        ServerTracks.save(pick, partID: partID, serverURL: serverURL, token: authToken)
     }
 
     private func applyGlobalSubtitleIntent() {
-        if followsPlexSubtitles {
-            let selected = PlexSubtitles.selection(in: plexStreams)
-            let track = PlexSubtitles.track(for: selected, streams: plexStreams, in: subtitleTracks,
+        if followsServerTracks {
+            let selected = ServerTracks.selection(in: plexStreams)
+            let track = ServerTracks.track(for: selected, streams: plexStreams, in: subtitleTracks,
                                             isPlexList: aetherPlayer == nil)
-            noteCaptions("Plex's choice \(selected): " + (track.map { describeSubtitle($0.id) } ?? "off"))
+            noteCaptions("the server's choice \(selected): " + (track.map { describeSubtitle($0.id) } ?? "off"))
             selectSubtitleTrackWithoutSaving(id: track?.id)
             return
         }
@@ -6460,14 +6465,16 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
 
     /// Nether: the subtitle selected on the server right now, which another Plex app or a script may have changed.
     private func refreshPlexSubtitleSelection() async {
-        guard followsPlexSubtitles, let ratingKey = metadata.ratingKey, metadata.Media?.isEmpty == false else { return }
+        // Another provider's stream was opened just now, with the selection of that moment.
+        guard followsServerTracks, !isProviderItem, let ratingKey = metadata.ratingKey,
+              metadata.Media?.isEmpty == false else { return }
         let lookup = plexMetadataLookup, serverURL = serverURL, authToken = authToken
         let fresh = try? await PlaybackReportTimeout.run { @MainActor in
-            await PlexSubtitles.finishSaving()
+            await ServerTracks.finishSaving()
             return try await lookup(serverURL, authToken, ratingKey)
         }
         guard let fresh, metadata.ratingKey == ratingKey, let media = metadata.Media else { return }
-        metadata.Media = PlexSubtitles.refreshed(media, from: fresh.Media ?? [])
+        metadata.Media = ServerTracks.refreshed(media, from: fresh.Media ?? [])
     }
 
     /// Fetch full metadata if parent keys or Media info are missing (e.g., from Continue Watching)

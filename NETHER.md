@@ -40,8 +40,9 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
   same lists (`sidebarSync` in `IOSRootView`). Each device kind keeps its own arrangement.
 - Every change a user can notice gets a line in `RivuletCore/Nether/NetherChangelog.swift`. Add to the top entry until it has
   been installed on a device, then start the next number. Never write into Rivulet's lists.
-- Audio and subtitles follow Plex: play the streams selected on the server for that title, subtitles off when none is, and
-  save picks back to it. Never choose with rules of our own while `Use Plex Audio & Subtitles` is on (`RivuletCore/Nether/PlexSubtitles.swift`).
+- Audio and subtitles follow the media server, whichever it is: play the streams it selects for that title, subtitles off when
+  none is, and save picks back to it. Never choose with rules of our own while `Follow Media Server's Tracks` is on
+  (`RivuletCore/Nether/ServerTracks.swift`). One setting for all servers, never one per server.
 - Read AetherEngine's docs (`api`, `formats`, `dolby-vision-fel`, `licensing`) at the pinned tag before using an option.
 - Every engine setting gets a short explanation. Explain conflicts in the interface. Passthrough is marked experimental.
 - The owner is new to Xcode: give exact steps for anything done there.

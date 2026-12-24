@@ -54,7 +54,7 @@ struct DetailTags: Equatable {
 
     /// The track the player starts on, by the same rule as `TrackIntentResolver.startingPlexSelection`.
     static func audio(in tracks: [AudioTrack]) -> AudioTrack? {
-        if PlexSubtitles.follows || TrackIntentStore.audioIntent == nil, let selected = tracks.first(where: \.isSelected) { return selected }
+        if ServerTracks.follows || TrackIntentStore.audioIntent == nil, let selected = tracks.first(where: \.isSelected) { return selected }
         let id = TrackIntentResolver.resolveAudio(intent: TrackIntentStore.effectiveAudioIntent,
                                                   in: tracks.map { MediaTrack(from: $0) })?.id
         return tracks.first { Int($0.id) == id } ?? tracks.first
@@ -63,7 +63,7 @@ struct DetailTags: Equatable {
     static func subtitles(in tracks: [SubtitleTrack], audio: AudioTrack?) -> String? {
         guard !tracks.isEmpty else { return String(localized: "No Subtitles") }
         let playing: SubtitleTrack?
-        if PlexSubtitles.follows {
+        if ServerTracks.follows {
             playing = tracks.first(where: \.isSelected)
         } else {
             let id = TrackIntentResolver.resolveSubtitle(intent: TrackIntentStore.effectiveSubtitleIntent,

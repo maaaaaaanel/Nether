@@ -119,7 +119,8 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 | A fork, not an app of our own | Rivulet's interface is what the owner wants, and updates keep coming |
 | Public repository, no published app | Free Mac builds. Dolby patents may cover the dual-layer code, and the licence is noncommercial |
 | Rivulet's name stays in its files; `apply.py` renames at build time | Updates merge without conflicts |
-| Audio and subtitles follow Plex | The owner uses several Plex apps and wants the same choice in all of them |
+| Audio and subtitles follow the media server, with one setting for every server | The owner uses several Plex apps and wants the same choice in all of them. Per-server settings make no sense to them |
+| Jellyfin and Emby support stays | The owner may change media server one day |
 | Original quality at home and away | The owner does not want Auto to convert a video unasked |
 | Subtitle size and style come from the system settings | That is how native apps do it |
 | Movie credits get a Skip button and never skip on their own | Nothing follows a movie, and a wrong marker would cut off its ending |
@@ -178,6 +179,11 @@ want a button of our own.
   Picture nobody can close the card, so the credits play out. Leaving an episode in its credits marks it watched, as on Apple TV. On a sideways iPhone with the controls up it shrinks to a button.
 - Automatic skips count down on every device (`SkipCountdown`, 5 seconds by default). Apple TV always had 5; iPhone and iPad skipped at
   once. Stopping it leaves the Skip button. Credits have no automatic skip: for episodes the next episode's countdown does that.
+- `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
+  stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
+  default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
+  in every report, because a report without them makes Jellyfin forget. Written from the servers' known behavior, never tried
+  against a real Jellyfin or Emby server.
 - Most of the sound settings, one by one.
 
 **Open**

@@ -558,13 +558,13 @@ enum SettingsContent {
     // MARK: Playback
 
     private static var playback: [SettingsRowItem] {
-        let ownTrackRules = { !PlexSubtitles.follows }
+        let ownTrackRules = { !ServerTracks.follows }
         let subtitlesOn = { ownTrackRules() && SubtitleMode.current != .off }
         // Grouped under headers whose titles the rows then drop ("Intro" under AUTO-SKIP).
         var rows: [SettingsRowItem] = [
             .header("Audio & Subtitles"),
-            SettingsRowItem(id: "followPlexSubtitles", title: "Use Plex Audio & Subtitles",
-                            kind: .toggle(get: { PlexSubtitles.follows }, set: { PlexSubtitles.follows = $0 })),
+            SettingsRowItem(id: "followPlexSubtitles", title: "Follow Media Server's Tracks",
+                            kind: .toggle(get: { ServerTracks.follows }, set: { ServerTracks.follows = $0 })),
             SettingsRowItem(id: "audioLanguage", title: "Audio Language",
                             kind: .navigationValue(.audioLanguagePicker, value: {
                                 TrackLanguage.audioSettingName(TrackIntentStore.audioIntent.map { TrackLanguage.normalize($0.language) })

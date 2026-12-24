@@ -26,9 +26,9 @@ final class DetailTagsTests: XCTestCase {
     }
 
     func test_subtitles_followThePlexSelection() {
-        let follows = PlexSubtitles.follows
-        defer { PlexSubtitles.follows = follows }
-        PlexSubtitles.follows = true
+        let follows = ServerTracks.follows
+        defer { ServerTracks.follows = follows }
+        ServerTracks.follows = true
         let english = subtitle("1", "English", sdh: true)
         XCTAssertEqual(DetailTags.subtitles(in: [english, subtitle("2", "Dutch", selected: true)], audio: nil), "Subtitles: Dutch")
         XCTAssertEqual(DetailTags.subtitles(in: [subtitle("1", "English", sdh: true, selected: true)], audio: nil), "Subtitles: English SDH")
