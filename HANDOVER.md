@@ -175,6 +175,8 @@ want a button of our own.
   credits are set to play out. The Countdown and Limit settings are Apple TV's. Tapping X closes it for that episode, and the controls
   keep a Next Episode button. The countdown waits while the video is paused, during a scrub and behind a sheet. In Picture in
   Picture nobody can close the card, so the credits play out. On a sideways iPhone with the controls up it shrinks to a button.
+- Automatic skips count down on every device (`SkipCountdown`, 5 seconds by default). Apple TV always had 5; iPhone and iPad skipped at
+  once. Stopping it leaves the Skip button. Credits have no automatic skip: for episodes the next episode's countdown does that.
 - Most of the sound settings, one by one.
 
 **Open**

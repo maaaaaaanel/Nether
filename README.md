@@ -36,6 +36,7 @@ with this fork should not be reported to Rivulet's author.
 - On iPad and iPhone, a page shows its rating at the top, as on Apple TV.
 - On iPad and iPhone, one downloads screen shows progress and sizes, and deletes with a swipe or a menu.
 - On iPad and iPhone, Picture in Picture shows text subtitles.
+- Automatic skips of intros, recaps and commercials wait for a countdown you can set and stop.
 - On iPad and iPhone, a card with a picture and a countdown offers the next episode, as on Apple TV.
 - Its own name and artwork.
 

@@ -40,7 +40,7 @@ nonisolated enum SyncCatalog {
         "continueWatchingInstantResume", "pauseScreen", "hidePlaybackControlsOnStart", ChapterMarks.key, "themeMusic", "skipPreviewCarousel", "showPosterTitles", "useIntroDB", "cinemaTrailersCount", "playMoviePreRolls",
         "detailRatingSource", "generatedSubtitlesFallback",
         "showSkipIntro", "showSkipRecap", "showSkipAds",
-        "autoSkipIntro", "autoSkipRecap", "autoSkipAds",
+        "autoSkipIntro", "autoSkipRecap", "autoSkipAds", SkipCountdown.storageKey,
         SkipLengthKeys.forward, SkipLengthKeys.back,
         // Content filter (not its list source URL, which can embed access)
         "contentFilter.enabled", "contentFilter.profanityStrength", "contentFilter.customWords",

@@ -51,6 +51,7 @@ enum SettingsDescriptorStore {
         if id.hasPrefix("hh_") { return descriptors["homeHero"] }
         if id.hasPrefix("dr_") { return descriptors["detailRating"] }
         if id.hasPrefix("alim_") { return descriptors["autoplayLimit"] }
+        if id.hasPrefix("skc_") { return descriptors["skipCountdown"] }
         if id.hasPrefix("plexServer_") { return descriptors["plexServerOption"] }
         if id.hasPrefix("lib_") { return descriptors["libraryRow"] }
         if id == "sb_#home" { return descriptors["sidebarHomeRow"] }
@@ -228,6 +229,10 @@ enum SettingsDescriptorStore {
         "autoSkipRecap": SettingDescriptor(
             icon: "backward.end.circle",
             description: "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button. Markers come from the community database below."
+        ),
+        "skipCountdown": SettingDescriptor(
+            icon: "timer",
+            description: "How long the Skip button counts down before an automatic skip. Menu stops it. Only for the kinds above set to Automatic."
         ),
         "useIntroDB": SettingDescriptor(
             icon: "magnifyingglass",
@@ -788,6 +793,7 @@ enum SettingsDescriptorStore {
         case .dolbyVisionPicker: return ("4k.tv", .systemIndigo)
         case .subtitleModePicker: return ("captions.bubble", .systemYellow)
         case .autoplayLimitPicker: return ("moon.zzz", .systemPurple)
+        case .skipCountdownPicker: return ("timer", .systemBlue)
         case .homeQualityPicker: return ("house.fill", .systemBlue)
         case .awayQualityPicker: return ("antenna.radiowaves.left.and.right", .systemBlue)
         case .audioLanguagePicker: return ("waveform", .systemCyan)

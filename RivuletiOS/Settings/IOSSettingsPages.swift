@@ -75,6 +75,7 @@ struct IOSPlaybackSettingsView: View {
     @AppStorage("autoSkipIntro") private var autoSkipIntro = false
     @AppStorage("autoSkipRecap") private var autoSkipRecap = false
     @AppStorage(CreditsBehavior.storageKey) private var atTheCredits = ""
+    @AppStorage(SkipCountdown.storageKey) private var skipCountdown = SkipCountdown.fiveSeconds
     @AppStorage(AutoplayCountdown.storageKey) private var autoplayCountdown = AutoplayCountdown.fiveSeconds.rawValue
     @AppStorage(AutoplayLimit.storageKey) private var autoplayLimit = AutoplayLimit.off.rawValue
     @AppStorage("autoSkipAds") private var autoSkipAds = false
@@ -130,10 +131,13 @@ struct IOSPlaybackSettingsView: View {
                 skipPicker("Intros", marker: "intro")
                 skipPicker("Recaps", marker: "recap")
                 skipPicker("Commercials", marker: "commercial")
+                Picker("Skip Countdown", selection: $skipCountdown) {
+                    ForEach(SkipCountdown.allCases, id: \.self) { Text($0.description).tag($0) }
+                }
             } header: {
                 Text("Skip Markers")
             } footer: {
-                Text("Manual shows a skip button, Automatic skips on its own, and Off shows nothing.")
+                Text("Manual shows a skip button, Automatic skips on its own after the countdown, and Off shows nothing. The X beside the button stops the countdown.")
             }
 
             Section {

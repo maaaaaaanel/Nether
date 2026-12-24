@@ -16,7 +16,8 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 4",
-              all: ["Away from home, videos play in Original quality unless you choose another"],
+              all: ["Away from home, videos play in Original quality unless you choose another",
+                    "Automatic skips of intros, recaps and commercials count down first, on every device, and Playback settings have the countdown's length"],
               tv: ["The remote's Play/Pause button resumes a paused video again",
                    "The information window of a movie or episode shows the same tags as its page"],
               mobile: ["Downloads in Settings lists what is downloading, with its progress, and what is saved, with its size",
