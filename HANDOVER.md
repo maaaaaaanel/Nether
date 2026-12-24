@@ -126,6 +126,7 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
 | Sideloading before the paid Developer Program | Test first, pay later |
 | No Picture card in the player | Rivulet's moves a wide film up or down for projectors. Its code remains in `PicturePosition` and the view model |
+| No microphone button of our own in Search | The owner wants Apple's or none |
 | A dotted build number, like `261223.2048` | tvOS needs a new one to refresh the icon, and Rivulet's own What's New stays closed |
 
 ## What is known
