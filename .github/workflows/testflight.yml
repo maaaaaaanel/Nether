@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Builds, signs and sends Nether to TestFlight, for internal testers only. Started by hand.
+name: Send to TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: Which app
+        type: choice
+        options: [Both, Apple TV, iPhone and iPad]
+        default: Both
+      upload:
+        description: Send to Apple. Without this it only tests the build
+        type: boolean
+        default: true
+  push: # TEMPORARY, for the test before merging
+    branches: [claude/testflight]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight-${{ github.ref }}
+
+jobs:
+  # Finds a wrong key or a missing step on Apple's website in seconds, before a Mac works for half an hour.
+  check:
+    environment: ${{ inputs.upload && 'testflight' || '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 Scripts/nether/check_fork.py
+      - name: Check the secrets with Apple
+        if: ${{ inputs.upload }}
+        env:
+          NETHER_BUNDLE_ID: ${{ secrets.NETHER_BUNDLE_ID }}
+          NETHER_TEAM_ID: ${{ secrets.NETHER_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: python3 Scripts/nether/testflight_check.py
+
+  build:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.apps == 'Apple TV' && '[{"name":"Apple TV","scheme":"Rivulet","platform":"tvOS"}]' || inputs.apps == 'iPhone and iPad' && '[{"name":"iPhone and iPad","scheme":"Rivulet iOS","platform":"iOS"}]' || '[{"name":"Apple TV","scheme":"Rivulet","platform":"tvOS"},{"name":"iPhone and iPad","scheme":"Rivulet iOS","platform":"iOS"}]') }}
+    name: ${{ matrix.name }}
+    environment: ${{ inputs.upload && 'testflight' || '' }}
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The app is never kept here: no artifact, no release. It only goes to Apple.
+      - name: Build
+        env:
+          NETHER_BUNDLE_ID: ${{ secrets.NETHER_BUNDLE_ID }}
+          NETHER_TEAM_ID: ${{ secrets.NETHER_TEAM_ID }}
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app/Contents/Developer"
+          Scripts/nether/testflight.sh build "${{ matrix.scheme }}" "${{ matrix.platform }}"
+
+      # The key exists in this step alone.
+      - name: Sign and send to Apple
+        if: ${{ inputs.upload }}
+        env:
+          NETHER_TEAM_ID: ${{ secrets.NETHER_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: Scripts/nether/testflight.sh upload "${{ matrix.platform }}"
