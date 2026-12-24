@@ -16,6 +16,7 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 5",
+              all: ["In Playback settings, Credits sits with intros, recaps and commercials"],
               mobile: ["On iPad, the Library button in the top bar only opens its menu, and stays on the page you are on until you pick one",
                        "The skip and credits choices in Playback settings show what you picked right away"]),
         Entry(version: "Nether 4",

@@ -232,7 +232,7 @@ enum SettingsDescriptorStore {
         ),
         "skipCountdown": SettingDescriptor(
             icon: "timer",
-            description: "How long the Skip button counts down before an automatic skip. Menu stops it. Only for the kinds above set to Automatic."
+            description: "How long the Skip button counts down before an automatic skip. Menu stops it. Only for intros, recaps and ads set to Automatic."
         ),
         "useIntroDB": SettingDescriptor(
             icon: "magnifyingglass",
@@ -344,7 +344,7 @@ enum SettingsDescriptorStore {
         ),
         "atTheCredits": SettingDescriptor(
             icon: "rectangle.stack",
-            description: "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. Countdown decides whether the next episode autoplays."
+            description: "When the credits start, Up Next opens the next episode card, Skip Button shows only Skip Credits, and Off waits for the end. The countdown under Autoplay decides whether the next episode plays."
         ),
 
         // MARK: Live TV

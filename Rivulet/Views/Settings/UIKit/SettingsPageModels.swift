@@ -627,10 +627,13 @@ enum SettingsContent {
                             kind: .navigationValue(.skipBackIntervalPicker, value: {
                                 SkipInterval(rawValue: Int(InputConfig.tapSeekBackSeconds))?.description ?? ""
                             })),
-            .header("Skip Buttons"),
+            // Nether: Credits sits with the other markers, in the order the iPhone and iPad app has them.
+            .header("Intros & Credits"),
             skipModeRow("autoSkipIntro", "Intro", marker: "intro"),
-            skipModeRow("autoSkipAds", "Ads", marker: "commercial"),
             skipModeRow("autoSkipRecap", "Recap", marker: "recap"),
+            skipModeRow("autoSkipAds", "Ads", marker: "commercial"),
+            SettingsRowItem(id: "atTheCredits", title: "Credits",
+                            kind: .navigationValue(.creditsPicker, value: { CreditsBehavior.current().label })),
             SettingsRowItem(id: "skipCountdown", title: "Skip Countdown",
                             kind: .navigationValue(.skipCountdownPicker, value: { SkipCountdown.current.description })),
             toggle("useIntroDB", "Community Marker Database", key: "useIntroDB", default: false),
@@ -641,8 +644,6 @@ enum SettingsContent {
                             })),
             SettingsRowItem(id: "autoplayLimit", title: "Limit",
                             kind: .navigationValue(.autoplayLimitPicker, value: { AutoplayLimit.current.description })),
-            SettingsRowItem(id: "atTheCredits", title: "Credits",
-                            kind: .navigationValue(.creditsPicker, value: { CreditsBehavior.current().label })),
             SettingsRowItem(id: "beforeMovies", title: "Before Movies", kind: .navigation(.beforeMovies)),
             .header("Home Theater"),
         ]

@@ -189,6 +189,8 @@ want a button of our own.
   Library from one on a pinned page by where the finger was, and takes the tab bar back should it have moved. Rivulet opens the page.
 - iPhone and iPad: the skip and credits pickers kept showing the old choice, although the new one was saved and used. SwiftUI redraws
   only for state a view reads, and the observed keys were never read. They now use `trackBinding`. Rivulet has the same bug, on the Mac too.
+- One Intros & Credits group in Playback settings, in the same order in both apps: intros, recaps, commercials, credits, the
+  countdown, community markers. Autoplay follows it. Rivulet had Credits under Autoplay on Apple TV.
 - Automatic skips count down on every device (`SkipCountdown`, 5 seconds by default). Apple TV always had 5; iPhone and iPad skipped at
   once. Stopping it leaves the Skip button. Credits have no automatic skip: for episodes the next episode's countdown does that.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
