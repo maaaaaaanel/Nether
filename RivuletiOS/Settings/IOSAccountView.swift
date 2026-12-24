@@ -72,7 +72,7 @@ struct IOSAccountView: View {
                         Label("Photos", systemImage: "photo.on.rectangle")
                     }
                     NavigationLink {
-                        IOSDownloadSettingsView()
+                        IOSDownloadsView()
                     } label: {
                         Label("Downloads", systemImage: "arrow.down.circle")
                     }

@@ -13,8 +13,12 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
     let player = AetherPlayer()
     @Published private(set) var request: PlexPlaybackRequest
     @Published private(set) var nextEpisode: PlexMetadata?
-    @Published private(set) var upNextCountdown: Int?
-    @Published private(set) var upNextDismissed = false
+    /// Nether: when the next title is offered, and its countdown.
+    @Published private(set) var upNext = UpNextCard()
+    /// Titles played in a row by the countdown; the Autoplay Limit stops the chain.
+    private var episodesInARow = 1
+    /// What keeps the countdowns waiting: a scrub or an open sheet.
+    private var countdownHolds: Set<CountdownHold> = []
     /// Server stream ids picked on a transcode.
     @Published private(set) var chosenAudioID: Int?
     @Published private(set) var chosenSubtitle: SubtitlePick?
@@ -35,6 +39,15 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
 
     private let plex: any PlayerBackend
     private var skippedMarkerIDs: Set<String> = []
+    /// Nether: an automatic skip on its way.
+    struct SkipOnItsWay: Equatable {
+        let markerID: String
+        var seconds: Int
+    }
+    @Published private(set) var skipOnItsWay: SkipOnItsWay?
+    private var skipCountdownTask: Task<Void, Never>?
+    /// Markers whose automatic skip was stopped; their button stays.
+    private var stoppedSkipIDs: Set<String> = []
     private var reportedStopped: Bool { timeline.isStopped }
     private var ended = false
     private let playbackReports = PlaybackReportQueue()
@@ -112,6 +125,7 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         ended = true
         WatchTogetherClient.shared.playbackClosed(self)
         countdownTask?.cancel()
+        stopSkipCountdown()
         nextLookupTask?.cancel()
         nextTask?.cancel()
         reloadTask?.cancel()
@@ -768,7 +782,7 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
             timeline.transportChanged(.other)
             finishItem(at: max(player.duration, player.currentTime))
             // A guest waits on the last frame: the host decides what follows.
-            if !WatchTogetherClient.shared.blocksLocalAdvance(self) { startUpNextCountdown() }
+            followUpNext()
         case .failed:
             timeline.transportChanged(.other)
             fallBackToTranscode()
@@ -788,7 +802,10 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         guard playbackStart.streamHasPlayed else { return }
         if time > 0, player.state == .playing { lastPlayhead = time }
         // A load's clock reads 0 until it starts; an intro at 0 must not fire mid-reload.
-        if !player.isStarting { evaluateAutoSkip(at: time) }
+        if !player.isStarting {
+            evaluateAutoSkip()
+            followUpNext()
+        }
         guard player.state == .playing, !player.isStalled else { return }
         timeline.tick(time)
     }
@@ -811,7 +828,8 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         nextTask?.cancel()
         nextLookupTask?.cancel()
         longStallTask?.cancel()
-        upNextCountdown = nil
+        upNext = UpNextCard()
+        stopSkipCountdown()
         serverStopReason = reason
         player.stop()
     }
@@ -827,6 +845,8 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         let runtime = player.duration > 0 ? player.duration : request.item.durationSeconds
         let watched = (WatchProgressPolicy.progress(offsetSeconds: time, runtimeSeconds: runtime) ?? 0)
             >= WatchProgressPolicy.completionThreshold
+            // Nether: the credits count as finished, as on Apple TV, now that Up Next can leave from there.
+            || (request.item.type == "episode" && creditsStart.map { time >= $0 } == true)
         guard timeline.stop(at: time) != nil else { return playbackReports.tail }
         return playbackReports.enqueue {
             if watched { await plex.markWatched(request) }
@@ -842,13 +862,44 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         }
     }
 
-    private func evaluateAutoSkip(at time: TimeInterval) {
-        guard let marker = activeMarker,
-              MarkerSkipMode.current(for: marker.type ?? "") == .automatic else { return }
-        skip(marker)
+    /// Counts down before an automatic skip, as on Apple TV, so there is time to stop it.
+    private func evaluateAutoSkip() {
+        guard !switchingItem, let marker = activeMarker, !stoppedSkipIDs.contains(marker.stableID),
+              MarkerSkipMode.current(for: marker.type ?? "") == .automatic else { return stopSkipCountdown() }
+        guard skipOnItsWay?.markerID != marker.stableID else { return }
+        skipCountdownTask?.cancel()
+        let countdown = SkipCountdown.current
+        guard countdown != .none else { return skip(marker) }
+        skipOnItsWay = SkipOnItsWay(markerID: marker.stableID, seconds: countdown.rawValue)
+        skipCountdownTask = Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, let self, let left = self.skipOnItsWay?.seconds else { return }
+                guard !self.countdownsWait else { continue }
+                guard left > 1 else { return self.skip(marker) }
+                self.skipOnItsWay?.seconds = left - 1
+            }
+        }
+    }
+
+    private func stopSkipCountdown() {
+        skipCountdownTask?.cancel()
+        if skipOnItsWay != nil { skipOnItsWay = nil }
+    }
+
+    /// The X beside a skip that is counting down: the button stays, for a tap.
+    func declineSkip(_ marker: PlexMarker) {
+        stoppedSkipIDs.insert(marker.stableID)
+        stopSkipCountdown()
+    }
+
+    /// Countdowns wait while the video is paused or seeking, and while the viewer is busy with a control.
+    private var countdownsWait: Bool {
+        !countdownHolds.isEmpty || player.state == .paused || player.isStarting || player.pendingSeekTarget != nil
     }
 
     func skip(_ marker: PlexMarker) {
+        stopSkipCountdown()
         skippedMarkerIDs.insert(marker.stableID)
         objectWillChange.send()
         // In a room the skip goes to everyone.
@@ -882,14 +933,48 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
 
     // MARK: - Up Next
 
-    /// Near the end: inside the credits marker, or the last 30 s. Only "Up Next" opens it early;
-    /// the other choices wait for the end of the file.
-    var isNearEnd: Bool {
-        if player.state == .ended { return true }
-        guard CreditsBehavior.current().showsUpNextAtCredits else { return false }
-        if activeMarker?.type == "credits" { return true }
-        let duration = player.duration
-        return duration > 60 && player.currentTime >= duration - 30
+    enum CountdownHold { case controls, sheet }
+
+    /// Where the end credits start, by the rule of the Apple TV player.
+    private var creditsStart: TimeInterval? {
+        PlexPlaybackMarkers.upNextCredits(request.markers, duration: player.duration)?.start
+    }
+
+    /// Nether: opens and closes the card with the playhead, by the rules of the Apple TV player.
+    private func followUpNext() {
+        // Until the new title has played, the player still reports the end of the last one.
+        guard nextEpisode != nil, playbackStart.streamHasPlayed, !switchingItem, !ended, serverStopReason == nil,
+              !WatchTogetherClient.shared.blocksLocalAdvance(self) else { return }
+        // In Picture in Picture or the background nobody sees the card, so the credits play out.
+        let isWatched = IOSPlaybackController.shared.isPresented && UIApplication.shared.applicationState != .background
+        let countdown = AutoplayCountdown.current.rawValue
+        let opening = UpNextCard.opening(
+            duration: player.duration, creditsStart: creditsStart,
+            opensAtCredits: isWatched && (queue != nil || CreditsBehavior.current().showsUpNextAtCredits),
+            countdown: countdown)
+        var card = upNext
+        card.follow(player.currentTime, opening: opening, ended: player.state == .ended,
+                    countdown: AutoplayLimit.current.allowsAutoplay(afterEpisodesInARow: episodesInARow) ? countdown : 0)
+        guard card != upNext else { return }
+        upNext = card
+        runUpNextCountdown()
+    }
+
+    private func runUpNextCountdown() {
+        countdownTask?.cancel()
+        guard upNext.remaining != nil else { return }
+        countdownTask = Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, let self, self.upNext.remaining != nil else { return }
+                guard !self.countdownsWait else { continue }
+                if self.upNext.countDown() { return self.playNext(autoplayed: true) }
+            }
+        }
+    }
+
+    func holdCountdowns(_ hold: CountdownHold, _ holds: Bool) {
+        if holds { countdownHolds.insert(hold) } else { countdownHolds.remove(hold) }
     }
 
     private func lookUpNextEpisode() {
@@ -905,33 +990,24 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
             let next = await plex.nextEpisode(after: episode, in: request)
             guard !Task.isCancelled else { return }
             self?.nextEpisode = next
+            // The title may have ended meanwhile, with no more ticks to come.
+            if self?.player.state == .ended { self?.followUpNext() }
         }
     }
 
-    private func startUpNextCountdown() {
-        guard nextEpisode != nil, !upNextDismissed else { return }
+    func dismissUpNext() {
         countdownTask?.cancel()
-        upNextCountdown = 5
-        countdownTask = Task { [weak self] in
-            while let remaining = self?.upNextCountdown, remaining > 0 {
-                try? await Task.sleep(for: .seconds(1))
-                guard !Task.isCancelled else { return }
-                self?.upNextCountdown = remaining - 1
-            }
-            guard !Task.isCancelled else { return }
-            self?.playNext()
-        }
+        upNext.dismiss()
     }
 
-    func cancelUpNext() {
-        countdownTask?.cancel()
-        upNextCountdown = nil
-        upNextDismissed = true
+    /// The next title's own picture, or a movie's wide art in a playlist.
+    func upNextImageURL(for item: PlexMetadata) -> URL? {
+        plex.artworkURL(for: item, kind: item.type == "episode" ? .thumb : .backdrop, width: 720, height: 405)
     }
 
-    func playNext() {
+    func playNext(autoplayed: Bool = false) {
         guard let next = nextEpisode, !WatchTogetherClient.shared.blocksLocalAdvance(self) else { return }
-        switchItem(to: next, queueIndex: queue.map { $0.index + 1 })
+        switchItem(to: next, queueIndex: queue.map { $0.index + 1 }, autoplayed: autoplayed)
     }
 
     /// The Playlist pane's pick, by position: a title can be in the list twice.
@@ -941,9 +1017,11 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         switchItem(to: queue.entries[index], queueIndex: index)
     }
 
-    private func switchItem(to next: PlexMetadata, queueIndex: Int?) {
+    private func switchItem(to next: PlexMetadata, queueIndex: Int?, autoplayed: Bool = false) {
         countdownTask?.cancel()
-        upNextCountdown = nil
+        stopSkipCountdown()
+        // Dismissed, so a title that cannot be opened is not tried again and again.
+        upNext.dismiss()
         timeline.transportChanged(.other)
         finishItem(at: player.currentTime)
         nextTask?.cancel()
@@ -972,8 +1050,10 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
             didFallBack = false
             stallTracker = StallTracker()
             nextEpisode = nil
-            upNextDismissed = false
+            episodesInARow = autoplayed ? episodesInARow + 1 : 1
+            upNext = UpNextCard()
             skippedMarkerIDs = []
+            stoppedSkipIDs = []
             serverStopReason = nil
             serverRefusal = nil
             onItemChange?()
@@ -1050,6 +1130,7 @@ private struct IOSPlexPlayerScreen: View {
             subtitleTracks: session.subtitleTracks,
             selectedSubtitleID: session.selectedSubtitleID,
             contextualAction: contextualAction,
+            upNext: upNext,
             failure: failure,
             isMuted: player.isMuted,
             canPictureInPicture: controller.isPictureInPicturePossible,
@@ -1069,6 +1150,7 @@ private struct IOSPlexPlayerScreen: View {
                 pictureInPicture: controller.startPictureInPicture,
                 toggleMute: { player.setMuted(!player.isMuted) },
                 setFillsScreen: { player.fillsScreen = $0 },
+                adjusting: { session.holdCountdowns(.controls, $0) },
                 retry: session.retry,
                 swipeDown: controller.dismissGesture
             )
@@ -1122,6 +1204,9 @@ private struct IOSPlexPlayerScreen: View {
         }
         .sheet(isPresented: $showsDetails) {
             IOSPlayerDetailsPane { PlaybackDetails.sections(for: session.request, host: player.detailsHost, stats: player.advancedStats()) }
+        }
+        .onChange(of: showsChapters || showsPlaylist || showsDetails || showsWatchTogether || subtitleSearch != nil) { _, open in
+            session.holdCountdowns(.sheet, open)
         }
         .task(id: session.request.id) { await session.refreshSubtitleSearch() }
         .sheet(isPresented: $showsWatchTogether) {
@@ -1187,21 +1272,28 @@ private struct IOSPlexPlayerScreen: View {
         return IOSPlayerFailure(message: failed, canRetry: player.canRetry)
     }
 
+    /// Nether: the card with the next episode, or a playlist's next title.
+    private var upNext: IOSPlayerUpNext? {
+        guard session.upNext.isShown, let next = session.nextEpisode else { return nil }
+        return IOSPlayerUpNext(
+            item: next, imageURL: session.upNextImageURL(for: next),
+            remaining: session.upNext.remaining, total: session.upNext.total,
+            play: { session.playNext() }, dismiss: session.dismissUpNext
+        )
+    }
+
     private var contextualAction: IOSPlayerContextualAction? {
-        let isEpisode = session.queue == nil
-        let next = isEpisode ? String(localized: "Next Episode") : String(localized: "Next")
-        if let countdown = session.upNextCountdown {
-            return IOSPlayerContextualAction(
-                title: isEpisode ? String(localized: "Next Episode in \(countdown)") : String(localized: "Next in \(countdown)"),
-                systemImage: "forward.end.fill",
-                action: session.playNext,
-                cancel: session.cancelUpNext
-            )
-        }
-        if session.nextEpisode != nil, !session.upNextDismissed, session.isNearEnd {
-            return IOSPlayerContextualAction(title: next, systemImage: "forward.end.fill", action: session.playNext)
+        // Once dismissed, the next title stays one tap away with the controls up.
+        if session.upNext.isOpen, let next = session.nextEpisode {
+            return IOSPlayerContextualAction(title: IOSPlayerUpNext.title(for: next), systemImage: "forward.end.fill",
+                                             action: { session.playNext() }, onlyWithControls: true)
         }
         if let marker = session.activeMarker, MarkerSkipMode.current(for: marker.type ?? "") != .off {
+            if let skip = session.skipOnItsWay, skip.markerID == marker.stableID {
+                return IOSPlayerContextualAction(
+                    title: String(localized: "Skip \(marker.displayName) in \(skip.seconds)"),
+                    action: { session.skip(marker) }, cancel: { session.declineSkip(marker) })
+            }
             return IOSPlayerContextualAction(
                 title: String(localized: "Skip \(marker.displayName)"),
                 systemImage: marker.isCommunity ? "person.3.fill" : nil,

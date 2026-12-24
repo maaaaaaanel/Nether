@@ -667,6 +667,8 @@ final class AetherPlayer: ObservableObject {
             teletextPage: Self.regionTeletextPage()
         )
         options.sourceOpenPolicy = SourceOpenBudget.policy
+        // Nether: subtitles in the Picture in Picture window (`setPictureInPictureActive`).
+        options.prepareNativeSubtitles = true
         options.autoplay = userIntendsToPlay
         options.audioDelaySeconds = AudioSync.seconds()
         options.audioShaping = Self.audioShaping()
@@ -695,6 +697,8 @@ final class AetherPlayer: ObservableObject {
             try await engine.load(url: url, startPosition: startTime, options: options,
                                   audioSourceStreamIndex: audioStreamIndex.flatMap { Int32(exactly: $0) })
             if userIntendsToPlay, rate != 1 { engine.setRate(rate) }
+            // The next episode can load while the window is up.
+            if engine.pictureInPictureActive { updatePictureInPictureSubtitles(track: engine.activeSubtitleTrackIndex) }
             if engine.sourceDVProfile == 7 { probeEnhancementLayer(url: url, headers: headers) }
             seedVideoSize()
         } catch {
@@ -939,6 +943,8 @@ final class AetherPlayer: ObservableObject {
             if let item = nativeMediaItem {
                 ensureNativeLegibleOutput(on: item)
             }
+            // Nether: before the pick, or the engine starts reading a picture track.
+            if engine.pictureInPictureActive { updatePictureInPictureSubtitles(track: id) }
             engine.selectSubtitleTrack(index: id)
         } else {
             engine.clearSubtitle()
@@ -1100,14 +1106,31 @@ final class AetherPlayer: ObservableObject {
 
     /// The server's own preview images first: they are at hand. Reading frames from the file itself competes with
     /// playback for the connection, and waits for as long as playback is short of data.
-    private nonisolated struct BarStills: StillSource {
-        let server: @MainActor @Sendable (Double) async -> CGImage?
-        let file: FrameExtractor?
+    private actor BarStills: StillSource {
+        private let server: @MainActor @Sendable (Double) async -> CGImage?
+        private let file: FrameExtractor?
+        private var found = 0
+        /// When the first look settles for the stills it has. A slow server rarely gets through all twelve. The look
+        /// ahead of the playhead goes on, for taller scenes that come later.
+        private var settles: ContinuousClock.Instant? = ContinuousClock.now.advanced(by: .seconds(20))
+
+        init(server: @escaping @MainActor @Sendable (Double) async -> CGImage?, file: FrameExtractor?) {
+            self.server = server
+            self.file = file
+        }
+
+        func firstLookDone() { settles = nil }
 
         func thumbnailOutcome(at seconds: Double, maxWidth: Int) async -> StillOutcome {
-            if let image = await server(seconds) { return .image(image) }
+            if let settles, found >= 6, ContinuousClock.now > settles { return .unavailable }
+            if let image = await server(seconds) {
+                found += 1
+                return .image(image)
+            }
             guard let file else { return .unavailable }
-            return await file.thumbnailOutcome(at: seconds, maxWidth: maxWidth)
+            let outcome = await file.thumbnailOutcome(at: seconds, maxWidth: maxWidth)
+            if case .image = outcome { found += 1 }
+            return outcome
         }
     }
 
@@ -1120,20 +1143,23 @@ final class AetherPlayer: ObservableObject {
         barZoom = .searching
         // Its own reader, so scrubbing keeps its previews.
         let frames = engine.makeFrameExtractor()
-        let scanner = PictureAreaScanner(source: BarStills(server: serverStill, file: frames), duration: engine.duration,
+        let stills = BarStills(server: serverStill, file: frames)
+        let scanner = PictureAreaScanner(source: stills, duration: engine.duration,
                                          displayAspect: videoSize.width / videoSize.height, seed: pictureArea)
         // The scanner itself never gives up on a frame that has to wait.
         barTimeout = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(25))
+            try? await Task.sleep(for: .seconds(75))
             guard !Task.isCancelled, let self, barZoom == .searching else { return }
             endBarZoom()
             barsNotFound.send(true)
         }
         barSearch = Task { [weak self] in
             var found = await scanner.firstPass()
+            await stills.firstLookDone()
             if !Task.isCancelled, found?.isFullFrame != false {
                 self?.endBarZoom()
-                self?.barsNotFound.send(false)
+                // Nothing found is no answer: the frames were too few or too dark to tell.
+                self?.barsNotFound.send(found == nil)
             }
             // Then ahead of the playhead: the area only grows, so a taller scene is shown whole.
             while !Task.isCancelled {
@@ -1189,6 +1215,16 @@ final class AetherPlayer: ObservableObject {
     /// handover while the PiP window is up.
     func setPictureInPictureActive(_ active: Bool) {
         engine.pictureInPictureActive = active
+        // Nether: the app's own subtitles cannot reach the window, so the system draws them there.
+        nativeLegibleOutput?.suppressesPlayerRendering = !active
+        updatePictureInPictureSubtitles(track: engine.activeSubtitleTrackIndex)
+    }
+
+    /// Nether: text subtitles only. The engine would read picture subtitles (PGS, VobSub) as text for the window, with
+    /// delays and mistakes, so those stay out of it.
+    private func updatePictureInPictureSubtitles(track id: Int?) {
+        let isPicture = engine.subtitleTracks.first { $0.id == id }.map { TrackCodec.isImageSubtitle($0.codec) } ?? false
+        engine.setNativeSubtitleRendering(engine.pictureInPictureActive && !isPicture)
     }
 
     /// The native session's AVPlayerLayer, or the software path's sample
@@ -1456,7 +1492,7 @@ final class AetherPlayer: ObservableObject {
             self?.handleNativeLegible(strings)
         }
         let output = AVPlayerItemLegibleOutput()
-        output.suppressesPlayerRendering = true
+        output.suppressesPlayerRendering = !engine.pictureInPictureActive
         output.textStylingResolution = .sourceAndRulesOnly
         output.setDelegate(bridge, queue: .main)
         item.add(output)

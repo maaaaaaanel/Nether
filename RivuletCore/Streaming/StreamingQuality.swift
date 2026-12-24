@@ -45,7 +45,8 @@ nonisolated enum StreamingQuality: Hashable, Sendable, RawRepresentable {
     static let homeKey = "homeStreamingQuality"
     static let awayKey = "awayStreamingQuality"
     static let homeDefault: StreamingQuality = .original
-    static let awayDefault: StreamingQuality = .auto
+    /// Nether: Original here too, where Rivulet has Auto.
+    static let awayDefault: StreamingQuality = .original
 
     /// Every choice a picker offers, in display order.
     static let allChoices: [StreamingQuality] = [.original, .auto] + QualityStep.ladder.map { .step($0) }

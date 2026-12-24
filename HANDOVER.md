@@ -120,7 +120,9 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 | Public repository, no published app | Free Mac builds. Dolby patents may cover the dual-layer code, and the licence is noncommercial |
 | Rivulet's name stays in its files; `apply.py` renames at build time | Updates merge without conflicts |
 | Audio and subtitles follow Plex | The owner uses several Plex apps and wants the same choice in all of them |
+| Original quality at home and away | The owner does not want Auto to convert a video unasked |
 | Subtitle size and style come from the system settings | That is how native apps do it |
+| Movie credits get a Skip button and never skip on their own | Nothing follows a movie, and a wrong marker would cut off its ending |
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
@@ -134,7 +136,9 @@ Follow "Updating the engine" in NETHER.md. The checks fail while a new option is
 **Confirmed by the owner on Apple TV:** full FEL; TrueHD Atmos and DTS:X height; Plex's audio and subtitle choices; the tags on
 movie pages, on a line of their own (`tagRow` in `MediaDetailChromeView`); editions; search with the remote's Siri button; the
 player's buttons with icons, Speed and Quality as tool buttons (`PlayerRailView`), and the taller Playback pane
-(`showsEverything` in `PlayerDetailsPaneView`). **On iPad:** subtitle size, the sidebar, editions.
+(`showsEverything` in `PlayerDetailsPaneView`). **On iPad and iPhone:** subtitle size, the sidebar,
+editions, the score at the top of a page, intro and credits colors. **On iPhone:** videos open sideways whatever the rotation lock
+says, with a rotate button, and the screen turns back afterwards (`IOSPlayerRotation`; iPad is left out on purpose).
 
 **Does not work:** receiver passthrough played white noise on the one setup tried. The cause is unknown.
 
@@ -143,24 +147,41 @@ said in January 2025 that `searchable` has no supported way to show it (develope
 want a button of our own.
 
 **Built, not yet confirmed on a device**
-- iPhone: the player opens sideways whatever the rotation lock says, with a rotate button, and the screen turns back when it
-  closes or goes into Picture in Picture (`IOSPlayerRotation`). iPad is left out on purpose: a film has room either way up.
-- iPad and iPhone: the score beside the age rating at the top of a page, and its Rating setting under Home settings.
-- iPad and iPhone: intro and credits colors on the progress bar.
-- Apple TV: the owner's Play/Pause button paused but did not resume, while a click did. Likely cause, not proven: tvOS also
-  sends the press as a media command, which arrived after the 0.35 s window and paused again. `PlaybackInputCoordinator` now
-  drops the second copy for 1.2 s, whichever comes first.
-- iPad: the black bars button did not zoom on the owner's 1.43:1 film. Not explained yet, the owner is testing more files. A
-  file with no bars in its picture has nothing to find: bars around it come from the screen's shape, and pinching fills those.
+- Apple TV: the remote's Play/Pause button did not resume a paused video, while a click did. Very likely cause, from the engine's docs
+  (AE#1284): with TrueHD Atmos or DTS:X height sound, the engine keeps a silent Atmos stream running for 60 s after a pause. tvOS
+  takes that for playback and sends the button as "pause", which did nothing, and the press itself was dropped as its copy.
+  `PlaybackInputCoordinator` now plays when "pause" reaches a video paused in the last 65 s. An earlier fix, a longer window for
+  dropping the second copy, did not help on the device.
+- iPhone and iPad: subtitles in Picture in Picture. The app's own subtitles cannot reach that window, so Apple's player draws them
+  there from the engine's copy (`prepareNativeSubtitles`, `setPictureInPictureActive`). Only text
+  subtitles: the engine could read picture subtitles (PGS, VobSub) as text, but the owner does not want text recognition. On the
+  engine's software route (dual-layer FEL, AV1) it draws both kinds into the picture itself. Live TV has none there.
+  The owner's test of the version before this, SRT in two Profile 7 remuxes: FEL showed them, MEL (Apple's player) did not.
+- iPhone: the player's top buttons sit closer to the edge when it is sideways, where there is no status bar to leave room for
+  (`controlMargins` in `IOSPlayerChrome`).
+- iPhone and iPad: one downloads screen (`IOSDownloadsView`) in Settings > Downloads and in the library: what is downloading with a
+  bar, then what is saved with its size, music as one row per album. Swipe or the three dots to delete. Quality, cellular and
+  Delete All are a page behind it. `DownloadList` in `RivuletCore/Nether` makes the rows. A title played from Settings closes
+  that sheet first, because the player opens from the root.
+- iPhone and iPad: white tags for the picture and the edition, outlined for sound and subtitles, as on Apple TV. Apple TV's
+  information window shows the page's tags too. Everything uses `DetailTags`.
+- Original quality away from home by default (`StreamingQuality.awayDefault`). Plex's relay still converts: it is too slow.
+- The black bars button works on the iPad with test videos of every shape (confirmed by the owner), but not on the owner's 1.43:1 film, on a slow remote mount.
+  The search read 12 frames and gave up after 25 s. It now settles for six or more after 20 s and gives up after 75 s
+  (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
+- iPad: the top bar's Library item did nothing once the page used last was also pinned to the top bar: both select the same tab.
+  `IOSLibraryItemTap` tells them apart by where the finger was. Rivulet has the same bug.
+- iPhone and iPad: the next episode's card (`IOSUpNextCard`), with the rules of the Apple TV player in
+  `RivuletCore/Nether/UpNextCard.swift`: it opens at the credits marker, or one countdown before the end without one, or when the
+  credits are set to play out. The Countdown and Limit settings are Apple TV's. Tapping X closes it for that episode, and the controls
+  keep a Next Episode button. The countdown waits while the video is paused, during a scrub and behind a sheet. In Picture in
+  Picture nobody can close the card, so the credits play out. Leaving an episode in its credits marks it watched, as on Apple TV. On a sideways iPhone with the controls up it shrinks to a button.
+- Automatic skips count down on every device (`SkipCountdown`, 5 seconds by default). Apple TV always had 5; iPhone and iPad skipped at
+  once. Stopping it leaves the Skip button. Credits have no automatic skip: for episodes the next episode's countdown does that.
 - Most of the sound settings, one by one.
 
 **Open**
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
-- iPad and iPhone, downloads: the owner opens Settings > Downloads and expects what is downloading and downloaded there, with a
-  way to delete each one. That page (`IOSDownloadSettingsView`) has only quality, cellular, storage and Delete All. The list
-  exists as a page of its own, `IOSDownloadsView`: Downloads in the Library tab and in the iPad sidebar, with pause, resume,
-  cancel and delete by swiping. The owner does not like the split and wants a new downloads screen. Its design is not
-  decided; the likely start is that list with its settings on one page, opened from both places, and delete visible without a swipe.
 - Later: signing through GitHub Secrets and TestFlight; deploying the iCloud schema to production; asking Apple for CarPlay.
 
 ## The tests

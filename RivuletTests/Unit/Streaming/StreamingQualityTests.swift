@@ -36,7 +36,7 @@ final class StreamingQualityTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "StreamingQualityTests")!
         defaults.removePersistentDomain(forName: "StreamingQualityTests")
         XCTAssertEqual(StreamingQuality.setting(home: true, defaults: defaults), .original)
-        XCTAssertEqual(StreamingQuality.setting(home: false, defaults: defaults), .auto)
+        XCTAssertEqual(StreamingQuality.setting(home: false, defaults: defaults), .original)
         defaults.set("4000", forKey: StreamingQuality.awayKey)
         XCTAssertEqual(StreamingQuality.setting(home: false, defaults: defaults), .step(QualityStep.step(kbps: 4000)!))
         defaults.set("garbage", forKey: StreamingQuality.homeKey)

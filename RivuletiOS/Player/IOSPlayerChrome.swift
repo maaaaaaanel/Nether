@@ -33,6 +33,8 @@ struct IOSPlayerContextualAction {
     var cancel: (() -> Void)?
     /// A Skip leaves the picture after a while; the controls still offer it (#768).
     var fades = false
+    /// Nether: shows only while the controls are up.
+    var onlyWithControls = false
 }
 
 struct IOSPlayerFailure: Equatable {
@@ -66,6 +68,8 @@ struct IOSPlayerChromeActions {
     var pictureInPicture: () -> Void = {}
     var toggleMute: () -> Void = {}
     var setFillsScreen: (Bool) -> Void = { _ in }
+    /// Nether: the viewer is scrubbing or has one of the player's sheets open.
+    var adjusting: (Bool) -> Void = { _ in }
     var retry: () -> Void = {}
     /// Swipe down: into PiP when that is possible, otherwise close.
     var swipeDown: (() -> Void)?
@@ -100,6 +104,8 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     private let subtitleTracks: [AetherPlayer.Track]
     private let selectedSubtitleID: Int?
     private let contextualAction: IOSPlayerContextualAction?
+    /// Nether: the card with the next episode. It takes the capsule's place.
+    private let upNext: IOSPlayerUpNext?
     private let failure: IOSPlayerFailure?
     private let isMuted: Bool
     private let canPictureInPicture: Bool
@@ -125,6 +131,9 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     /// until the screen size changes; otherwise the controls slide as they fade.
     @State private var controlInsets = EdgeInsets()
     @State private var controlInsetsSize: CGSize = .zero
+    /// Nether: the margins as they are now, for a sideways iPhone.
+    @State private var currentInsets = EdgeInsets()
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var pointerLocation: CGPoint?
     @State private var showsSpeedSheet = false
     @State private var showsQualitySheet = false
@@ -153,6 +162,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         subtitleTracks: [AetherPlayer.Track] = [],
         selectedSubtitleID: Int? = nil,
         contextualAction: IOSPlayerContextualAction? = nil,
+        upNext: IOSPlayerUpNext? = nil,
         failure: IOSPlayerFailure? = nil,
         isMuted: Bool = false,
         canPictureInPicture: Bool = false,
@@ -175,6 +185,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         self.subtitleTracks = subtitleTracks
         self.selectedSubtitleID = selectedSubtitleID
         self.contextualAction = contextualAction
+        self.upNext = upNext
         self.failure = failure
         self.isMuted = isMuted
         self.canPictureInPicture = canPictureInPicture
@@ -216,7 +227,10 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                 ProgressView().controlSize(.large)
             }
 
-            if let contextualAction, failure == nil, chromeVisible || hiddenAction != contextualAction.title {
+            if let upNext {
+                if failure == nil { upNextCard(upNext) }
+            } else if let contextualAction, failure == nil,
+                      chromeVisible || !contextualAction.onlyWithControls && hiddenAction != contextualAction.title {
                 contextualCapsule(contextualAction)
             }
 
@@ -244,6 +258,10 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         }
         .onChange(of: failure) { _, failure in
             if failure != nil { chromeVisible = true }
+        }
+        .animation(.spring(response: 0.45, dampingFraction: 0.9), value: upNext == nil)
+        .onChange(of: scrubValue != nil || showsTracksSheet || showsSpeedSheet || showsQualitySheet) { _, adjusting in
+            actions.adjusting(adjusting)
         }
         .onChange(of: contextualAction?.title) { _, title in
             if title == nil { hiddenAction = nil }
@@ -300,7 +318,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                     .frame(width: proxy.size.width, height: proxy.size.height)
             }
         }
-        .padding(controlInsets)
+        .padding(controlMargins)
         .background {
             LinearGradient(
                 stops: [
@@ -386,7 +404,17 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         }
     }
 
+    /// Nether: a sideways iPhone never has a status bar, so its top buttons sit as far from the top as the bars are
+    /// from the sides. Nothing slides there, so it needs no kept margins, which could still be the upright ones.
+    private var controlMargins: EdgeInsets {
+        guard verticalSizeClass == .compact else { return controlInsets }
+        var margins = currentInsets
+        margins.top = min(margins.top, 8)
+        return margins
+    }
+
     private func keepControlInsets(_ screen: ScreenInsets) {
+        currentInsets = screen.insets
         guard screen.size == controlInsetsSize else {
             controlInsetsSize = screen.size
             controlInsets = screen.insets
@@ -615,6 +643,24 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                 stepAudioDelay: actions.stepAudioDelay
             )
         }
+    }
+
+    /// Above the bottom bar while the controls are up. A sideways iPhone has no room for both, so the card
+    /// shrinks to the capsule there.
+    private func upNextCard(_ upNext: IOSPlayerUpNext) -> some View {
+        GeometryReader { proxy in
+            if chromeVisible, proxy.size.height < 500 {
+                contextualCapsule(IOSPlayerContextualAction(title: upNext.shortTitle, systemImage: "forward.end.fill",
+                                                            action: upNext.play, cancel: upNext.dismiss))
+            } else {
+                let covered = chromeVisible ? bottomBarTop.map { proxy.frame(in: .named(Self.space)).maxY - $0 } ?? 0 : 0
+                IOSUpNextCard(upNext: upNext, isLarge: proxy.size.width >= 700 && proxy.size.height >= 500)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, max(0, covered) + 12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            }
+        }
+        .transition(.move(edge: .trailing).combined(with: .opacity))
     }
 
     private func contextualCapsule(_ item: IOSPlayerContextualAction) -> some View {

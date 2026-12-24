@@ -75,6 +75,9 @@ struct IOSPlaybackSettingsView: View {
     @AppStorage("autoSkipIntro") private var autoSkipIntro = false
     @AppStorage("autoSkipRecap") private var autoSkipRecap = false
     @AppStorage(CreditsBehavior.storageKey) private var atTheCredits = ""
+    @AppStorage(SkipCountdown.storageKey) private var skipCountdown = SkipCountdown.fiveSeconds
+    @AppStorage(AutoplayCountdown.storageKey) private var autoplayCountdown = AutoplayCountdown.fiveSeconds.rawValue
+    @AppStorage(AutoplayLimit.storageKey) private var autoplayLimit = AutoplayLimit.off.rawValue
     @AppStorage("autoSkipAds") private var autoSkipAds = false
     @AppStorage("showSkipIntro") private var showSkipIntro = true
     @AppStorage("showSkipRecap") private var showSkipRecap = true
@@ -128,10 +131,13 @@ struct IOSPlaybackSettingsView: View {
                 skipPicker("Intros", marker: "intro")
                 skipPicker("Recaps", marker: "recap")
                 skipPicker("Commercials", marker: "commercial")
+                Picker("Skip Countdown", selection: $skipCountdown) {
+                    ForEach(SkipCountdown.allCases, id: \.self) { Text($0.description).tag($0) }
+                }
             } header: {
                 Text("Skip Markers")
             } footer: {
-                Text("Manual shows a skip button, Automatic skips on its own, and Off shows nothing.")
+                Text("Manual shows a skip button, Automatic skips on its own after the countdown, and Off shows nothing. The X beside the button stops the countdown.")
             }
 
             Section {
@@ -142,6 +148,19 @@ struct IOSPlaybackSettingsView: View {
                 }
             } footer: {
                 Text("Up Next opens the next episode card when the credits start. Skip Button shows only Skip Credits, then Up Next opens at the end. Off waits for the end. Countdown decides autoplay.")
+            }
+
+            Section {
+                Picker("Countdown", selection: $autoplayCountdown) {
+                    ForEach(AutoplayCountdown.allCases, id: \.rawValue) { Text($0.description).tag($0.rawValue) }
+                }
+                Picker("Limit", selection: $autoplayLimit) {
+                    ForEach(AutoplayLimit.allCases, id: \.rawValue) { Text($0.description).tag($0.rawValue) }
+                }
+            } header: {
+                Text("Autoplay")
+            } footer: {
+                Text("Countdown is how long the next episode's card waits before it plays. Without a credits marker, the card opens that long before the end. Limit stops autoplay after that many episodes in a row.")
             }
 
             Section {
@@ -240,7 +259,7 @@ struct IOSPlaybackSettingsView: View {
     }
 }
 
-/// Account > Downloads: quality, cellular, storage and Delete All.
+/// Downloads > Quality and Storage: quality, cellular, storage and Delete All.
 struct IOSDownloadSettingsView: View {
     @AppStorage(DownloadCenter.qualityKey) private var quality = StreamingQuality.original
     @AppStorage(DownloadTransfer.cellularKey) private var overCellular = false
@@ -280,6 +299,6 @@ struct IOSDownloadSettingsView: View {
                     }
             }
         }
-        .navigationTitle("Downloads")
+        .navigationTitle("Quality and Storage")
     }
 }

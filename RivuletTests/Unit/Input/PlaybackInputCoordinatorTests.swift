@@ -16,6 +16,7 @@ final class PlaybackInputCoordinatorTests: XCTestCase {
 
     private final class MockTarget: PlaybackInputTarget {
         var isScrubbingForInput = false
+        var isPausedForInput = false
         private(set) var received: [(PlaybackInputAction, PlaybackInputSource)] = []
         /// Fulfilled when the first action arrives.
         var firstArrival: XCTestExpectation?
@@ -130,6 +131,35 @@ final class PlaybackInputCoordinatorTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(500))
         coordinator.handle(action: .playPause, source: .irPress)
         XCTAssertEqual(target.received.count, 1)
+    }
+
+    /// Nether: soon after a pause tvOS sends the button as another pause (AE#1284). Here it comes before the press.
+    func testPauseCommandResumesAFreshlyPausedVideo() async throws {
+        let coordinator = PlaybackInputCoordinator()
+        let target = MockTarget()
+        coordinator.target = target
+
+        coordinator.handle(action: .playPause, source: .irPress)
+        target.isPausedForInput = true
+        // The first press's own copy still does nothing.
+        coordinator.handle(action: .pause, source: .mpRemoteCommand)
+        XCTAssertEqual(target.received.map(\.0), [.playPause])
+
+        try await Task.sleep(for: .milliseconds(1300))
+        coordinator.handle(action: .pause, source: .mpRemoteCommand)
+        coordinator.handle(action: .playPause, source: .irPress)
+        XCTAssertEqual(target.received.map(\.0), [.playPause, .play])
+    }
+
+    /// Nether: a pause the system sends on its own must not start a video.
+    func testPauseCommandWithoutARecentPauseStaysAPause() {
+        let coordinator = PlaybackInputCoordinator()
+        let target = MockTarget()
+        target.isPausedForInput = true
+        coordinator.target = target
+
+        coordinator.handle(action: .pause, source: .mpRemoteCommand)
+        XCTAssertEqual(target.received.map(\.0), [.pause])
     }
 
     func testSeekWhileScrubbingBypassesCoalescing() throws {

@@ -239,7 +239,6 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// drives the pill's "· N" suffix and auto-skips the active marker at 0.
     @Published var skipCountdownSeconds: Int = 0
     private var skipCountdownTimer: Timer?
-    private let skipCountdownDelaySeconds: Int = 5
     /// Tracks if the user cancelled the auto-skip countdown for the CURRENT
     /// marker (Menu press): keeps the manual pill up without restarting the
     /// countdown. Reset when the active marker clears or the user seeks back.
@@ -5939,9 +5938,11 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// at 0 it funnels through `skipMarker` (which marks the right skipped set
     /// per type). The pill shows a live "· N" suffix while this runs.
     private func startSkipCountdown(for marker: PlexMarker) {
-        skipCountdownSeconds = skipCountdownDelaySeconds
+        skipCountdownSeconds = SkipCountdown.current.rawValue
+        // Nether: with no countdown the first tick skips, at once.
+        let interval: TimeInterval = skipCountdownSeconds > 0 ? 1 : 0.05
 
-        skipCountdownTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] timer in
+        skipCountdownTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: interval == 1) { [weak self] timer in
             Task { @MainActor in
                 guard let self = self else {
                     timer.invalidate()

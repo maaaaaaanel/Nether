@@ -237,6 +237,7 @@ enum SettingsContent {
         case .dolbyVisionPicker:      return dolbyVisionPicker
         case .subtitleModePicker:     return subtitleModePicker
         case .autoplayLimitPicker:    return autoplayLimitPicker
+        case .skipCountdownPicker:    return skipCountdownPicker
         case .homeQualityPicker:      return qualityPicker(home: true)
         case .awayQualityPicker:      return qualityPicker(home: false)
         case .audioLanguagePicker:    return audioLanguagePicker
@@ -387,6 +388,14 @@ enum SettingsContent {
             SettingsRowItem(id: "alim_\(opt.rawValue)", verbatim: opt.description, kind: .option(
                 isSelected: { AutoplayLimit.current == opt },
                 select: { SettingsStore.setInt(AutoplayLimit.storageKey, opt.rawValue) }))
+        }
+    }
+
+    private static var skipCountdownPicker: [SettingsRowItem] {
+        SkipCountdown.allCases.map { opt in
+            SettingsRowItem(id: "skc_\(opt.rawValue)", verbatim: opt.description, kind: .option(
+                isSelected: { SkipCountdown.current == opt },
+                select: { SettingsStore.setInt(SkipCountdown.storageKey, opt.rawValue) }))
         }
     }
 
@@ -622,6 +631,8 @@ enum SettingsContent {
             skipModeRow("autoSkipIntro", "Intro", marker: "intro"),
             skipModeRow("autoSkipAds", "Ads", marker: "commercial"),
             skipModeRow("autoSkipRecap", "Recap", marker: "recap"),
+            SettingsRowItem(id: "skipCountdown", title: "Skip Countdown",
+                            kind: .navigationValue(.skipCountdownPicker, value: { SkipCountdown.current.description })),
             toggle("useIntroDB", "Community Marker Database", key: "useIntroDB", default: false),
             .header("Autoplay"),
             SettingsRowItem(id: "autoplayCountdown", title: "Countdown",
@@ -1806,7 +1817,8 @@ enum SettingsContent {
     private static var skipModePicker: [SettingsRowItem] {
         let marker = skipModeTarget.marker
         return MarkerSkipMode.allCases.map { mode in
-            SettingsRowItem(id: "sm_\(mode.rawValue)", verbatim: mode.label, kind: .option(
+            // Nether: not "sm_", which brings up the description of the subtitle modes.
+            SettingsRowItem(id: "skm_\(mode.rawValue)", verbatim: mode.label, kind: .option(
                 isSelected: { MarkerSkipMode.current(for: marker) == mode },
                 select: { MarkerSkipMode.set(mode, for: marker) }))
         }

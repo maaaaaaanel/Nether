@@ -38,6 +38,8 @@ struct IOSRootView: View {
     @Namespace private var musicZoom
     @State private var showingNowPlaying = false
     @State private var showingAccount = false
+    /// Nether: picked in Settings > Downloads, played once that sheet is gone.
+    @State private var pickedDownload: DownloadRecord?
     @State private var showingWhatsNew = false
     @State private var whatsNewVersions: [String] = []
     @ObservedObject private var profiles = PlexUserProfileManager.shared
@@ -87,6 +89,7 @@ struct IOSRootView: View {
 
     var body: some View {
         sidebarSync(libraryObservers(launchChrome))
+            .background { if IOSSidebarSettingsView.isPad { IOSLibraryItemTap.Watcher() } }
     }
 
     private var launchChrome: some View {
@@ -125,7 +128,14 @@ struct IOSRootView: View {
         .musicHost(showingNowPlaying: $showingNowPlaying)
         .environment(\.openAccount) { showingAccount = true }
         .environment(\.openDownloads, openDownloads)
-        .sheet(isPresented: $showingAccount, onDismiss: { applyRowOrder() }) { IOSAccountView().iosSessionObjects(plex) }
+        .sheet(isPresented: $showingAccount, onDismiss: accountClosed) {
+            IOSAccountView()
+                .iosSessionObjects(plex)
+                .environment(\.playDownload) {
+                    pickedDownload = $0
+                    showingAccount = false
+                }
+        }
         .sheet(isPresented: $showingWhatsNew) { IOSWhatsNewSheet(versions: whatsNewVersions) }
         .sheet(isPresented: $choosingProfile) { IOSProfilePickerSheet() }
         // Content is withheld until a profile is entered: ask who is watching,
@@ -442,6 +452,13 @@ struct IOSRootView: View {
         }
     }
 
+    private func accountClosed() {
+        applyRowOrder()
+        guard let record = pickedDownload else { return }
+        pickedDownload = nil
+        playback.play(download: record)
+    }
+
     /// Nether: the pages those tabs show, less the hidden ones.
     private var sidebarPages: [IOSLibrarySelection] { allSidebarPages.filter(isPageShown) }
 
@@ -482,7 +499,8 @@ struct IOSRootView: View {
                 return
             }
             // A library the user dragged into the top bar is its own item: it selects, no menu.
-            let ownItem = tabCustomization[tab: tab].tabBarVisibility == .visible
+            // Nether: Library selects it as well when it was the page used last there.
+            let ownItem = tabCustomization[tab: tab].tabBarVisibility == .visible && !IOSLibraryItemTap.isCurrent
             if !startup, !ownItem, tab == "library" || Self.isSidebarTab(tab), showsSidebarLibraries, tabBarPlacement == .topBar {
                 showingLibraryMenu = true
             }
