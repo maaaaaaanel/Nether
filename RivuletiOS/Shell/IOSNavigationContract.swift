@@ -8,6 +8,8 @@ extension EnvironmentValues {
     @Entry var openAccount: () -> Void = {}
     /// Shows the Downloads list. The root view sets it.
     @Entry var openDownloads: () -> Void = {}
+    /// Nether: plays a finished download. The account sheet closes first, since the player opens from the root.
+    @Entry var playDownload: @MainActor (DownloadRecord) -> Void = { IOSPlaybackController.shared.play(download: $0) }
     /// Per-tab namespace for the poster-to-detail zoom. The root sets one per NavigationStack.
     @Entry var plexZoomNamespace: Namespace.ID? = nil
     /// Prefix for zoom source ids, so the same item in two rows (or the hero) has distinct sources.

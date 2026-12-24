@@ -38,6 +38,8 @@ struct IOSRootView: View {
     @Namespace private var musicZoom
     @State private var showingNowPlaying = false
     @State private var showingAccount = false
+    /// Nether: picked in Settings > Downloads, played once that sheet is gone.
+    @State private var pickedDownload: DownloadRecord?
     @State private var showingWhatsNew = false
     @State private var whatsNewVersions: [String] = []
     @ObservedObject private var profiles = PlexUserProfileManager.shared
@@ -125,7 +127,14 @@ struct IOSRootView: View {
         .musicHost(showingNowPlaying: $showingNowPlaying)
         .environment(\.openAccount) { showingAccount = true }
         .environment(\.openDownloads, openDownloads)
-        .sheet(isPresented: $showingAccount, onDismiss: { applyRowOrder() }) { IOSAccountView().iosSessionObjects(plex) }
+        .sheet(isPresented: $showingAccount, onDismiss: accountClosed) {
+            IOSAccountView()
+                .iosSessionObjects(plex)
+                .environment(\.playDownload) {
+                    pickedDownload = $0
+                    showingAccount = false
+                }
+        }
         .sheet(isPresented: $showingWhatsNew) { IOSWhatsNewSheet(versions: whatsNewVersions) }
         .sheet(isPresented: $choosingProfile) { IOSProfilePickerSheet() }
         // Content is withheld until a profile is entered: ask who is watching,
@@ -440,6 +449,13 @@ struct IOSRootView: View {
             // Downloads always stays, so there is always a page to open settings from.
             .customizationBehavior(page == .downloads ? .reorderable : .automatic, for: .sidebar)
         }
+    }
+
+    private func accountClosed() {
+        applyRowOrder()
+        guard let record = pickedDownload else { return }
+        pickedDownload = nil
+        playback.play(download: record)
     }
 
     /// Nether: the pages those tabs show, less the hidden ones.

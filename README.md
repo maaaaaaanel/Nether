@@ -34,6 +34,7 @@ with this fork should not be reported to Rivulet's author.
 - On Apple TV, every button under the progress bar has an icon and a name, and Speed and Quality have their own.
 - On iPhone, videos open sideways even with the rotation lock on, and a button turns them upright.
 - On iPad and iPhone, a page shows its rating at the top, as on Apple TV.
+- On iPad and iPhone, one downloads screen shows progress and sizes, and deletes with a swipe or a menu.
 - On iPad and iPhone, Picture in Picture shows text subtitles.
 - Its own name and artwork.
 

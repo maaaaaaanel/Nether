@@ -155,6 +155,10 @@ want a button of our own.
   there from the engine's copy (`prepareNativeSubtitles`, `setPictureInPictureActive`). Only text
   subtitles: the engine could read picture subtitles (PGS, VobSub) as text, but the owner does not want text recognition. On the
   engine's software route (dual-layer FEL, AV1) it draws both kinds into the picture itself. Live TV has none there.
+- iPhone and iPad: one downloads screen (`IOSDownloadsView`) in Settings > Downloads and in the library: what is downloading with a
+  bar, then what is saved with its size, music as one row per album. Swipe or the three dots to delete. Quality, cellular and
+  Delete All are a page behind it. `DownloadList` in `RivuletCore/Nether` makes the rows. A title played from Settings closes
+  that sheet first, because the player opens from the root.
 - iPhone and iPad: white tags for the picture and the edition, outlined for sound and subtitles, as on Apple TV. Apple TV's
   information window shows the page's tags too. Everything uses `DetailTags`.
 - Original quality away from home by default (`StreamingQuality.awayDefault`). Plex's relay still converts: it is too slow.
@@ -164,11 +168,6 @@ want a button of our own.
 
 **Open**
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
-- iPad and iPhone, downloads: the owner opens Settings > Downloads and expects what is downloading and downloaded there, with a
-  way to delete each one. That page (`IOSDownloadSettingsView`) has only quality, cellular, storage and Delete All. The list
-  exists as a page of its own, `IOSDownloadsView`: Downloads in the Library tab and in the iPad sidebar, with pause, resume,
-  cancel and delete by swiping. The owner does not like the split and wants a new downloads screen. Its design is not
-  decided; the likely start is that list with its settings on one page, opened from both places, and delete visible without a swipe.
 - Later: signing through GitHub Secrets and TestFlight; deploying the iCloud schema to production; asking Apple for CarPlay.
 
 ## The tests

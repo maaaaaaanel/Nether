@@ -240,7 +240,7 @@ struct IOSPlaybackSettingsView: View {
     }
 }
 
-/// Account > Downloads: quality, cellular, storage and Delete All.
+/// Downloads > Quality and Storage: quality, cellular, storage and Delete All.
 struct IOSDownloadSettingsView: View {
     @AppStorage(DownloadCenter.qualityKey) private var quality = StreamingQuality.original
     @AppStorage(DownloadTransfer.cellularKey) private var overCellular = false
@@ -280,6 +280,6 @@ struct IOSDownloadSettingsView: View {
                     }
             }
         }
-        .navigationTitle("Downloads")
+        .navigationTitle("Quality and Storage")
     }
 }
