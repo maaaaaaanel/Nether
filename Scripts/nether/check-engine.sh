@@ -1,10 +1,11 @@
 #!/bin/bash
-# Proves from the built app that AetherEngine's optional parts are compiled in, and that Nether's language files are: check-engine.sh <app>
+# Proves from the built app that AetherEngine's optional parts are compiled in, and that Nether's language files are:
+# check-engine.sh <app> [folder of dSYMs]. An archive takes the symbols out of the app and keeps them in the dSYMs of the same build.
 set -uo pipefail
 app="$1"
 symbols="$(mktemp)"
 trap 'rm -f "$symbols"' EXIT
-for binary in "$app/$(basename "$app" .app)" "$app"/*.dylib; do
+for binary in "$app/$(basename "$app" .app)" "$app"/*.dylib ${2:+"$2"/*.dSYM/Contents/Resources/DWARF/*}; do
     [ -f "$binary" ] && nm -arch arm64 "$binary" >> "$symbols" 2> /dev/null
 done
 status=0

@@ -26,9 +26,10 @@ build() {
     -clonedSourcePackagesDirPath SourcePackages CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { errors build.log; exit 1; }
 
   app="$(find "$archive/Products/Applications" -maxdepth 1 -name '*.app')"
-  Scripts/nether/check-engine.sh "$app"
   # The upload takes the app's capabilities from its signature, so give it a placeholder one that has them.
   python3 Scripts/nether/testflight_sign.py "$app"
+  ls "$archive/dSYMs"
+  Scripts/nether/check-engine.sh "$app" "$archive/dSYMs"
 }
 
 upload() {
