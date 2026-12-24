@@ -267,10 +267,11 @@ want a button of our own.
   countdown, community markers. Autoplay follows it. Rivulet had Credits under Autoplay on Apple TV.
 - Automatic skips count down on every device (`SkipCountdown`, 5 seconds by default). Apple TV always had 5; iPhone and iPad skipped at
   once. Stopping it leaves the Skip button. Credits have no automatic skip: for episodes the next episode's countdown does that.
+- iPhone and iPad: a show's or season's page has the tags of the episode its Play button starts (`episodeSource` in
+  `IOSPlexDetailView`), as Apple TV's does (`playTargetSource`). Never a mix of the seasons: that would claim every episode
+  has it all. Tested on iPhone.
 
 **Built, not yet confirmed on a device**
-- iPhone and iPad: a show's or season's page has the tags of the episode its Play button starts (`episodeSource` in
-  `IOSPlexDetailView`), as Apple TV's does (`playTargetSource`). Never a mix of the seasons: that would claim every episode has it all.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
