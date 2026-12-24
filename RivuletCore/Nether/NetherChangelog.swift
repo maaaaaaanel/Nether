@@ -15,6 +15,8 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 7",
+              mobile: ["A show's page has tags for picture, sound and subtitles too: those of the episode Play starts, as on Apple TV"]),
         Entry(version: "Nether 6",
               all: ["Nether speaks European Portuguese"],
               tv: ["Choose Nether's language in the Apple TV's Settings, under Apps > Nether, or let it follow the Apple TV"],
