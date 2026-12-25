@@ -11,11 +11,14 @@ import UIKit
 /// image until its replacement arrives.
 struct IOSPlexImage: View {
     let url: URL?
+    /// Nether: asks again for a picture that failed (Home's hero, which can load before the server answers).
+    private let retries: Bool
     @State private var image: UIImage?
     @Environment(\.onArtworkShown) private var onArtworkShown
 
-    init(url: URL?) {
+    init(url: URL?, retries: Bool = false) {
         self.url = url
+        self.retries = retries
         _image = State(initialValue: url.flatMap(IOSArtworkCache.shared.cachedImage(for:)))
     }
 
@@ -36,7 +39,15 @@ struct IOSPlexImage: View {
                     onArtworkShown?()
                     return
                 }
-                guard let loaded = await IOSArtworkCache.shared.image(for: url), !Task.isCancelled else { return }
+                var found = await IOSArtworkCache.shared.image(for: url)
+                var failures = 0
+                while found == nil, retries, !Task.isCancelled, let pause = HeroBackdropRetry.pause(afterFailures: failures) {
+                    failures += 1
+                    try? await Task.sleep(for: .seconds(pause))
+                    guard !Task.isCancelled else { return }
+                    found = await IOSArtworkCache.shared.image(for: url)
+                }
+                guard let loaded = found, !Task.isCancelled else { return }
                 // Shown once its fade-in has finished, not when it starts.
                 withAnimation(.easeOut(duration: 0.2)) { image = loaded } completion: { onArtworkShown?() }
             }
@@ -91,7 +102,7 @@ struct IOSItemArtwork: View {
     var body: some View {
         let url = url
         let swap = url.flatMap { HeroTextlessBackdrop.cached($0) } ?? (textless?.from == url ? textless?.to : nil)
-        IOSPlexImage(url: swap ?? url)
+        IOSPlexImage(url: swap ?? url, retries: swapsTitledBackdrop)
             .task(id: url) { await swapIfTitled(url) }
     }
 

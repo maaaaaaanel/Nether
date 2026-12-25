@@ -88,7 +88,12 @@ final class AmbientBackdropView: UIView {
             if let source = image, let transform = self?.imageTransform {
                 image = await Task.detached { transform(source) }.value
             }
-            guard let self, !Task.isCancelled, let image, self.currentURL == url else { return }
+            guard let self, !Task.isCancelled, self.currentURL == url else { return }
+            // Nether: a failed picture can be asked for again.
+            guard let image else {
+                self.currentURL = nil
+                return
+            }
             self.applyImage(image, replacing: oldImage)
         }
     }

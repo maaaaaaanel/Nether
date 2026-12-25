@@ -171,7 +171,7 @@ enum AudioSettings {
         }
         if id == "audio_dtsx" { return String(localized: "Plays the height channels of DTS:X as well as TrueHD Atmos. Off plays DTS:X as lossless 7.1.") }
         if id == "audio_formats" {
-            return String(localized: "The formats your receiver gets undecoded. Turn off any it can't play, and they are decoded here instead.")
+            return String(localized: "The formats your receiver gets undecoded. Turn off any it can't play. TrueHD is always decoded here, with its Atmos: Apple does not allow what sending it needs.")
         }
         guard let optionID = rest("audio_option_"), let option = option(optionID) else { return nil }
         if adjustments.contains(optionID) {

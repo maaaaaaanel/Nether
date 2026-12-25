@@ -224,14 +224,16 @@ player's buttons with icons, Speed and Quality as tool buttons (`PlayerRailView`
 editions, the score at the top of a page, intro and credits colors. **On iPhone:** videos open sideways whatever the rotation lock
 says, with a rotate button, and the screen turns back afterwards (`IOSPlayerRotation`; iPad is left out on purpose).
 
-**Did not work with engine 7.85.0:** receiver passthrough played white noise on the one setup tried. Likely cause, from the 7.86.0 docs
-(formats.md, "The output clock"): tvOS can run its output on two clocks, and on the wrong one receivers hear noise. Since 7.86.0 the
-engine checks this for Dolby Digital, Dolby Digital Plus and DTS, corrects it, and otherwise plays the sound decoded. Not tested yet.
+**Receiver passthrough does not work on the one setup tried.** With engine 7.85.0 it played white noise. With 7.86.0 it plays nothing
+(owner, 2026-12-25; the formats tried were not said). The noise probably came from tvOS's output clock (formats.md, "The output clock"),
+which the engine now checks for Dolby Digital, Dolby Digital Plus and DTS. The silence is not explained. The engine's docs name one
+cause: a receiver without a decoder for a format stays silent. The owner thinks it is the setup and does not need passthrough.
 
 **No TrueHD passthrough.** TrueHD, and DTS-HD High Bit Rate, need eight channels, and those get the right clock only through a property
 Apple does not document. The engine compiles it with its `BitstreamMediaClock` trait. Nether leaves that off: Apple allows public
 functions only, many TVs do not pass eight channels on, and TrueHD Atmos already plays decoded with its heights. The two settings hide
-themselves (`EngineOptions.sendsEightChannels`) and come back in a build with the trait.
+themselves (`EngineOptions.sendsEightChannels`) and come back in a build with the trait. Passthrough Formats shows TrueHD greyed out
+instead, as the owner asked, so it is clear that it is possible and left out on purpose.
 
 Search has no microphone in its field on the owner's iPad and iPhone, though `searchDictationBehavior` asks for one. Apple staff
 said in January 2025 that `searchable` has no supported way to show it (developer forums, thread 773494). The owner does not
@@ -281,10 +283,14 @@ want a button of our own.
   with the same guid. Rivulet asked the movie's own server only when it had a second movie library (`TitleCopies.servers`). Rows start
   with the edition (`VersionPicker.Option.edition`), and an edition never takes over another's resume point. Jellyfin and Emby have no
   editions of this kind.
-- Nether 8 as a whole (engine 7.86.0, Rivulet up to 2026-12-24): on 2026-12-25 the owner reported that everything seems great. Whether
-  passthrough was tried was not said.
+- Nether 8 as a whole (engine 7.86.0, Rivulet up to 2026-12-24): on 2026-12-25 the owner reported that everything seems great. Only
+  passthrough stayed silent, see above.
 
 **Built, not yet confirmed on a device**
+- Home's first picture stayed empty after some launches until another slide was opened (seen on Apple TV). Found by reading the code:
+  `HeroBackdropView` kept the address of a picture that failed to load, and ignored every request for the same one. Now a failed picture
+  is asked for again after 1, 2, 4 and up to 60 s, when Home appears, and when the server's address or token changes
+  (`HeroBackdropRetry`, `retryHeroBackdropIfMissing`). iPad and iPhone retry the hero's picture too (`IOSPlexImage`).
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

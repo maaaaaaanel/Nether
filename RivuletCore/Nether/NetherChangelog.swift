@@ -15,6 +15,9 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 9",
+              all: ["The first picture at the top of Home loads again by itself when the server was not reachable at launch"],
+              tv: ["Passthrough Formats shows TrueHD greyed out, and says why it is not available"]),
         Entry(version: "Nether 8",
               all: ["Updated AetherEngine to 7.86.0",
                     "Versions on a movie's page also lists its other editions, by name. Each keeps its own resume point",

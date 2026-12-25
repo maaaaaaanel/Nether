@@ -59,6 +59,10 @@ final class HeroBackdropView: UIView {
     private let scrimLayers: [CAGradientLayer]
 
     private var currentURL: URL?
+    /// Nether: the last load of `currentURL` failed, so asking for it again loads it again.
+    private var loadFailed = false
+    /// Nether: whether the picture asked for last is on screen. False while it loads, after it failed and without one.
+    private(set) var showsBackdrop = false
     private var loadTask: Task<Void, Never>?
     private var textlessTask: Task<Void, Never>?
     private var pageAnimator: UIViewPropertyAnimator?
@@ -75,6 +79,8 @@ final class HeroBackdropView: UIView {
     /// after the rows have already painted. Never fires for `nil` URLs (no
     /// image will load) — the caller marks readiness directly in that case.
     var onFirstImageLoaded: (() -> Void)?
+    /// Nether: a picture could not be loaded. Home asks again after a pause.
+    var onLoadFailed: (() -> Void)?
 
     /// Apple's `parallaxRatio`: the image moves at half the page's speed.
     static let parallaxRatio: CGFloat = 0.5
@@ -166,7 +172,9 @@ final class HeroBackdropView: UIView {
             finishPageAnimation()
         }
         themeVideo.configure(item: item, host: host)
-        guard url != currentURL else { return }
+        guard url != currentURL || loadFailed else { return }
+        loadFailed = false
+        showsBackdrop = false
         loadTask?.cancel()
         textlessTask?.cancel()
 
@@ -192,13 +200,17 @@ final class HeroBackdropView: UIView {
             return
         }
         loadTask = Task { [weak self] in
-            let image = await ImageCacheManager.shared.imageFullSize(for: shown)
+            var image = await ImageCacheManager.shared.imageFullSize(for: shown)
+            // Nether: a textless picture that can't be reached leaves the server's own.
+            if image == nil, shown != url, !Task.isCancelled { image = await ImageCacheManager.shared.imageFullSize(for: url) }
             guard !Task.isCancelled, let self, self.currentURL == url else { return }
             // Home waits behind this callback, so an image that fails must fire it too.
             guard let image else {
                 self.isChangingBackdrop = false
                 self.updateThemeVideoSuspension()
                 self.onFirstImageLoaded?()
+                self.loadFailed = true
+                self.onLoadFailed?()
                 return
             }
             self.show(image, paging: paging)
@@ -219,6 +231,8 @@ final class HeroBackdropView: UIView {
     }
 
     private func show(_ image: UIImage, paging: HeroPageDirection?) {
+        loadFailed = false
+        showsBackdrop = true
         finishPageAnimation()
         guard currentPage.imageView.image != nil, currentPage.alpha > 0 else {
             currentPage.imageView.image = image
