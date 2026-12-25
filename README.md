@@ -14,7 +14,7 @@ with this fork should not be reported to Rivulet's author.
 **Picture and sound**
 - [AetherEngine](https://github.com/superuser404notfound/AetherEngine) is built with its optional parts switched on: both
   layers of Dolby Vision Profile 7 (FEL), and the height channels of TrueHD Atmos and DTS:X.
-- Receiver passthrough, which is experimental.
+- Receiver passthrough, which is experimental and has not worked on the one setup tried.
 - The everyday sound settings are in Playback settings, with a short explanation for each. An Engine Options screen has
   nearly every other option of the engine, and says when two of them conflict.
 - A player button that zooms past black bars in the picture.
@@ -30,7 +30,8 @@ with this fork should not be reported to Rivulet's author.
 - In European Portuguese as well as Rivulet's languages. The choice is in the system's own Settings, on Apple TV too.
 - Any row of the sidebar can be moved, and all but a few hidden. On iPhone the same goes for the tabs.
 - The progress bar shows chapters.
-- A movie's edition, such as IMAX, is a tag on its page, and Apple TV posters always show it.
+- A movie's edition, such as IMAX, is a tag on its page, and Apple TV posters always show it. Versions lists the movie's other
+  editions on the same Plex server, by name.
 - On Apple TV, the Siri button searches inside the app.
 - Its own changelog in settings.
 - On Apple TV, every button under the progress bar has an icon and a name, and Speed and Quality have their own.

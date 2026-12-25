@@ -310,6 +310,29 @@ want a button of our own.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
 
+## What could go to Rivulet
+
+Looked at on 2026-12-25; nothing has been sent. **Only when the owner asks**, and under the owner's name. Rivulet's README asks for one
+change per pull request, a test on a real Apple TV, and a question first before anything that changes how a screen looks. Each change
+starts from Rivulet's `main`, without Nether's names, settings or engine parts. Search Rivulet's issues again first.
+
+| Change | Fits because | Before sending |
+|---|---|---|
+| Home's first picture loads again after a failure | A bug, still in Rivulet's `HeroBackdropView` | Confirm it on a device first |
+| Skip and credits pickers show the new choice (iPhone, iPad, Mac) | A bug, small, confirmed on the owner's devices | Fix the Mac app too |
+| Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout | Confirm it on a device first |
+| Versions lists a movie's other editions | A gap in a feature Rivulet has | Ask first: it adds rows |
+| Follow the server's audio and subtitles, as an option | Asked for in [issue 943](https://github.com/l984-451/Rivulet/issues/943) | Large. Off by default there. Jellyfin and Emby untested |
+| Text subtitles in Picture in Picture (iPhone, iPad) | Missing in Rivulet | Large. Ask first |
+| European Portuguese | Rivulet took other languages this way | See [Languages](#languages) |
+
+The iPad's Library menu has an open report, [issue 983](https://github.com/l984-451/Rivulet/issues/983): a pick does not change the
+library. Nether rewrote that code and picks work for the owner, but whether that report has the same cause is not known.
+
+**Not for Rivulet:** the engine parts, Engine Options and passthrough, the name and artwork, what Nether switched off, and matters of
+taste such as the player's buttons, the sidebar and the downloads screen. The Play/Pause fix matters only with height sound, which
+Rivulet's own builds leave out.
+
 ## The tests
 
 `RivuletTests/` has about 4,300 tests in 459 files, nearly all Rivulet's. No build runs them yet; the owner wants to leave that

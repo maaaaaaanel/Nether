@@ -4,7 +4,7 @@ A personal, noncommercial fork of [Rivulet](https://github.com/l984-451/Rivulet)
 of handling lossless and spatial audio including receiver passthrough, and settings for nearly all engine options.
 
 **Current milestone: 5 by sideloading. 1 to 3 are built for all three devices.** On Apple TV the owner confirmed FEL, TrueHD
-Atmos and DTS:X height, and Plex's audio and subtitle choices. Passthrough played noise on the one setup tried. The iPhone
+Atmos and DTS:X height, and Plex's audio and subtitle choices. Passthrough does not work on the one setup tried. The iPhone
 and iPad app works on the owner's devices; HANDOVER.md lists what is confirmed there and what is not.
 
 1. Rivulet imported, engine parts on, both apps compile in CI.
