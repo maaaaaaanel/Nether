@@ -309,7 +309,9 @@ want a button of our own.
     personal use only. One award per title: a win before a nomination, then the bigger award, the bigger category, the newer one. The
     order of the awards and which prizes count are in `HeroAward.Event`; small categories show without their name. The badge is text
     between two of Apple's laurel symbols. Never use an award's logo or statuette.
-  - **Next episode.** "Every Wednesday" while another follows a week later, else the day. Air dates from [TVmaze](https://www.tvmaze.com/api), up to 14 days ahead, asked twice a day per show by IMDb or
+  - **Next episode.** "Every Wednesday" while a season is running and another follows a week later, else the day.
+    A season's or series' last episode is called its finale, only when TVmaze knows the season's length, dates every episode and, for
+    a series, marks the show as ended. Air dates from [TVmaze](https://www.tvmaze.com/api), up to 14 days ahead, asked twice a day per show by IMDb or
     TheTVDB ID. The date is when it airs, not when the server has it. Without a time, it counts all day.
   - **All episodes.** The newest season is over and the server has as many episodes of every season as TVmaze lists, specials aside. A
     server that numbers a show differently shows no label rather than a wrong one.

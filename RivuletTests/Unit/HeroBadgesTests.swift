@@ -49,21 +49,33 @@ final class HeroBadgesTests: XCTestCase {
         {"status":"Running","_embedded":{"episodes":[
           {"season":1,"type":"regular","airdate":"2026-12-28","airtime":"","airstamp":"2026-12-28T00:00:00+00:00"}]}}
         """, now: "2026-12-28T20:00:00Z")
-        XCTAssertEqual(show.upcoming(now: now, calendar: calendar), .today)
+        XCTAssertEqual(show.upcoming(now: now, calendar: calendar), .next(.today, finale: nil))
         XCTAssertFalse(show.isComplete(owned: [1: 1]))
     }
 
-    func test_nextEpisode_saysEveryWeekOnlyWhileMoreFollow() throws {
-        func airing(_ day: String) -> String { #"{"season":1,"type":"regular","airdate":"\#(day)","airtime":""}"# }
-        func label(_ days: [String]) throws -> HeroEpisodes.Label? {
-            let list = days.map(airing).joined(separator: ",")
-            let (show, now, calendar) = try episodes(#"{"status":"Running","_embedded":{"episodes":[\#(list)]}}"#, now: "2026-12-25T12:00:00Z")
-            return show.upcoming(now: now, calendar: calendar)
-        }
-        guard case .weekly = try label(["2026-12-30", "2027-01-06"]) else { return XCTFail("one a week") }
-        guard case .weekday = try label(["2026-12-30"]) else { return XCTFail("the last one") }
-        guard case .weekday = try label(["2026-12-30", "2027-01-20"]) else { return XCTFail("a break follows") }
-        XCTAssertEqual(try label(["2026-12-26", "2027-01-02"]), .tomorrow)
+    private func label(_ days: [String], order: Int? = nil, status: String = "Running") throws -> HeroEpisodes.Label? {
+        let list = days.map { #"{"season":1,"type":"regular","airdate":"\#($0)","airtime":""}"# }.joined(separator: ",")
+        let seasons = #"[{"number":1,"episodeOrder":\#(order.map(String.init) ?? "null")}]"#
+        let (show, now, calendar) = try episodes(
+            #"{"status":"\#(status)","_embedded":{"episodes":[\#(list)],"seasons":\#(seasons)}}"#, now: "2026-12-25T12:00:00Z")
+        return show.upcoming(now: now, calendar: calendar)
+    }
+
+    func test_nextEpisode_saysEveryWeekOnlyWhileASeasonRuns() throws {
+        guard case .next(.weekly, nil) = try label(["2026-12-23", "2026-12-30", "2027-01-06"]) else { return XCTFail("one a week") }
+        guard case .next(.weekday, nil) = try label(["2026-12-30", "2027-01-06"]) else { return XCTFail("not begun") }
+        guard case .next(.weekday, nil) = try label(["2026-12-23", "2026-12-30", "2027-01-20"]) else { return XCTFail("a break follows") }
+        XCTAssertEqual(try label(["2026-12-19", "2026-12-26", "2027-01-02"]), .next(.tomorrow, finale: nil))
+    }
+
+    func test_finale_needsAKnownLength() throws {
+        let days = ["2026-12-23", "2026-12-30"]
+        guard case .next(.weekday, .season) = try label(days, order: 2) else { return XCTFail("season") }
+        guard case .next(.weekday, .series) = try label(days, order: 2, status: "Ended") else { return XCTFail("series") }
+        guard case .next(.weekday, nil) = try label(days, order: 8) else { return XCTFail("more are planned") }
+        guard case .next(.weekday, nil) = try label(days) else { return XCTFail("unknown length") }
+        // A whole season on one day.
+        guard case .next(.weekday, nil) = try label(["2026-12-30", "2026-12-30"], order: 2) else { return XCTFail("all at once") }
     }
 
     func test_allEpisodes_needsEverySeason_andAFinishedOne() throws {

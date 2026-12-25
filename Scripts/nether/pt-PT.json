@@ -1914,6 +1914,12 @@
   "Best Makeup and Hair": "Melhor Caracterização",
   "New Episode Today": "Novo episódio hoje",
   "New Episode Tomorrow": "Novo episódio amanhã",
+  "Season Finale Today": "Final da temporada hoje",
+  "Season Finale Tomorrow": "Final da temporada amanhã",
+  "Season Finale on %@": "Final da temporada: %@",
+  "Series Finale Today": "Final da série hoje",
+  "Series Finale Tomorrow": "Final da série amanhã",
+  "Series Finale on %@": "Final da série: %@",
   "New Episode Every %@": "Novo episódio a cada %@",
   "New Episode on %@": "Novo episódio: %@",
   "All Episodes Available": "Todos os episódios disponíveis",
@@ -1924,7 +1930,7 @@
   "Hero Labels": "Etiquetas do destaque",
   "Shown with a title at the top of Home: its biggest award, when its next episode airs, and whether your server has every episode of a finished season. Awards come from IMDb, and air dates from TVmaze.": "Aparecem junto ao título no topo do Início: o maior prémio, quando estreia o próximo episódio e se o servidor tem todos os episódios de uma temporada terminada. Os prémios vêm do IMDb e as datas do TVmaze.",
   "Shows a title's biggest award in the hero, such as an Oscar, Emmy or Golden Globe. A win comes before a nomination. Awards come from IMDb.": "Mostra no destaque o maior prémio do título, como um Óscar, Emmy ou Globo de Ouro. Uma vitória vem antes de uma nomeação. Os prémios vêm do IMDb.",
-  "Shows in the hero when a show's next episode airs, up to two weeks ahead. Your server may get it later. Dates come from TVmaze.": "Mostra no destaque quando estreia o próximo episódio, até duas semanas antes. O servidor pode recebê-lo mais tarde. As datas vêm do TVmaze.",
+  "Shows in the hero when a show's next episode or finale airs, up to two weeks ahead. Your server may get it later. Dates come from TVmaze.": "Mostra no destaque quando estreia o próximo episódio ou o final, até duas semanas antes. O servidor pode recebê-lo mais tarde. As datas vêm do TVmaze.",
   "Shows in the hero when a show's newest season has finished and your server has every episode. Episode lists come from TVmaze.": "Mostra no destaque quando a última temporada terminou e o servidor tem todos os episódios. As listas vêm do TVmaze."
  },
  "InfoPlist": {

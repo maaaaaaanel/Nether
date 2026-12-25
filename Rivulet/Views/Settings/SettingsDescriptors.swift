@@ -187,7 +187,7 @@ enum SettingsDescriptorStore {
         ),
         "heroNewEpisodes": SettingDescriptor(
             icon: "calendar",
-            description: "Shows in the hero when a show's next episode airs, up to two weeks ahead. Your server may get it later. Dates come from TVmaze."
+            description: "Shows in the hero when a show's next episode or finale airs, up to two weeks ahead. Your server may get it later. Dates come from TVmaze."
         ),
         "heroAllEpisodes": SettingDescriptor(
             icon: "checkmark.rectangle.stack",

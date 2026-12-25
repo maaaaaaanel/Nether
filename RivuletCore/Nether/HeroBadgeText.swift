@@ -66,13 +66,24 @@ nonisolated extension HeroAward.Category {
 
 nonisolated extension HeroEpisodes.Label {
     var title: String {
-        switch self {
-        case .today: String(localized: "New Episode Today")
-        case .tomorrow: String(localized: "New Episode Tomorrow")
-        case .weekly(let date): String(localized: "New Episode Every \(date.formatted(.dateTime.weekday(.wide)))")
-        case .weekday(let date): String(localized: "New Episode on \(date.formatted(.dateTime.weekday(.wide)))")
-        case .day(let date): String(localized: "New Episode on \(date.formatted(.dateTime.month(.wide).day()))")
-        case .allAvailable: String(localized: "All Episodes Available")
+        guard case .next(let when, let finale) = self else { return String(localized: "All Episodes Available") }
+        return switch (when, finale) {
+        case (.today, nil): String(localized: "New Episode Today")
+        case (.today, .season): String(localized: "Season Finale Today")
+        case (.today, .series): String(localized: "Series Finale Today")
+        case (.tomorrow, nil): String(localized: "New Episode Tomorrow")
+        case (.tomorrow, .season): String(localized: "Season Finale Tomorrow")
+        case (.tomorrow, .series): String(localized: "Series Finale Tomorrow")
+        case (.weekly(let date), _): String(localized: "New Episode Every \(Self.weekday(date))")
+        case (.weekday(let date), nil): String(localized: "New Episode on \(Self.weekday(date))")
+        case (.weekday(let date), .season): String(localized: "Season Finale on \(Self.weekday(date))")
+        case (.weekday(let date), .series): String(localized: "Series Finale on \(Self.weekday(date))")
+        case (.day(let date), nil): String(localized: "New Episode on \(Self.day(date))")
+        case (.day(let date), .season): String(localized: "Season Finale on \(Self.day(date))")
+        case (.day(let date), .series): String(localized: "Series Finale on \(Self.day(date))")
         }
     }
+
+    private static func weekday(_ date: Date) -> String { date.formatted(.dateTime.weekday(.wide)) }
+    private static func day(_ date: Date) -> String { date.formatted(.dateTime.month(.wide).day()) }
 }

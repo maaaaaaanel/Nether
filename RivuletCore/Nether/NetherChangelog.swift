@@ -17,7 +17,7 @@ enum NetherChangelog {
     private static let list = [
         Entry(version: "Nether 10",
               all: ["The top of Home shows a title's biggest award, such as an Oscar or Emmy win or nomination",
-                    "It says when a show's next episode airs, and when your server has every episode of a finished season",
+                    "It says when a show's next episode or finale airs, and when your server has every episode of a finished season",
                     "Each of these labels can be turned off in the Home settings",
                     "Engine Options is in English in every language, with the names and descriptions of the engine's authors"]),
         Entry(version: "Nether 9",
