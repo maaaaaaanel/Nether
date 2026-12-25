@@ -302,6 +302,9 @@ want a button of our own.
   - The page margin stays 20 points, not Apple's wider one: every page shares it.
 
 **Built, not yet confirmed on a device**
+- Engine Options in English, in the engine authors' words. Choices keep their stored values, which are the older names (`names` in
+  `EngineOptions.values` maps them), so choices made before still apply. The Line Art warning compared with a wrong stored value and
+  always showed; fixed.
 - iPhone: Play was cut off on a movie's page once Versions made five round buttons beside it. `IOSActionRowLayout` measures Play's
   shortest label and gives Play a line of its own when it does not fit.
 - Home's first picture stayed empty after some launches until another slide was opened (seen on Apple TV). Found by reading the code:
