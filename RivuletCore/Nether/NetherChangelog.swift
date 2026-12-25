@@ -15,13 +15,17 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 11",
+              all: ["The opening animation no longer leaves a mark on the first leg of the N",
+                    "In Portuguese, a movie's or show's release date is no longer labeled as its year"],
+              tv: ["Movie and show pages show the full release date, as on iPhone and iPad"],
+              mobile: ["Movie and show pages list the video's resolution and format, the original audio and the region of origin, as on Apple TV",
+                       "They mark subtitles for the deaf and hard of hearing (SDH), and say when a title has them or audio description",
+                       "The Details button at the top of Home has the same icon as on Apple TV"]),
         Entry(version: "Nether 10",
               all: ["The top of Home shows a title's biggest award, such as an Oscar or Emmy win or nomination",
                     "It says when a show's next episode or finale airs, and when your server has every episode of a finished season",
-                    "Each of these labels can be turned off in Settings",
-                    "In Portuguese, a movie's or show's release date is no longer labeled as its year"],
-              tv: ["Movie and show pages show the full release date, as on iPhone and iPad"],
-              mobile: ["The Details button at the top of Home has the same icon as on Apple TV"]),
+                    "Each of these labels can be turned off in Settings"]),
         Entry(version: "Nether 9",
               all: ["The first picture at the top of Home loads again by itself when the server was not reachable at launch",
                     "Titles at the top of Home say whether they are a movie or a show, with two genres and the year",

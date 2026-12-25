@@ -305,6 +305,12 @@ want a button of our own.
 **Built, not yet confirmed on a device**
 - Movie and show pages: the full release date on every device (`ReleaseText`), the year when the server has no more. Apple TV had only
   the year. In Portuguese a release is "Lançamento", never "Estreia", which is for episodes going on air.
+- iPhone and iPad list what Apple TV did about the file: video, original audio, region of origin, SDH and audio description
+  (`DetailFacts`, used by both). "Original Audio" is the file's first audio track, as Rivulet has it: servers don't give the real one.
+  Left different on purpose: Apple TV has the episode counts in its pop-up, and shows at most 4 genres and 2 studios for lack of room.
+- The opening animation left a jagged line on the N's first leg. Rivulet gives each spot to the nearest stretch of the line, so the
+  diagonal took part of the leg. `brand.py` now paints as a round brush does, and `LaunchSplashAnimation.slices` closes the gaps
+  between parts drawn at different times.
 - Labels at the top of Home (`HeroBadges`), on all devices and for every media server:
   - **Awards.** The app downloads the whole files of [IMDb-Awards](https://github.com/Kometa-Team/IMDb-Awards) for nine awards every
     other day and keeps them in its caches folder. None of the data is in this repository: it comes from IMDb, whose terms allow

@@ -10,7 +10,7 @@ nonisolated enum ReleaseText {
 
     /// The server's day ("2020-01-31", or with a time after it) in long form. Read and written in the same time zone, so it
     /// can't turn into the day before.
-    private static func longDate(_ day: String) -> String? {
+    static func longDate(_ day: String) -> String? {
         let parse = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day().dateSeparator(.dash)
         guard let date = try? Date(String(day.prefix(10)), strategy: parse) else { return nil }
         var long = Date.FormatStyle(date: .long, time: .omitted)

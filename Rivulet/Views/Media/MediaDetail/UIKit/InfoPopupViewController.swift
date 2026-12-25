@@ -403,9 +403,7 @@ enum InfoPopupContent {
         if let rt = detail.item.runtime, rt > 0 { info.append((String(localized: "Run Time"), runtimeString(rt))) }
         if let r = detail.contentRating, !r.isEmpty { info.append((String(localized: "Rated"), r)) }
         if let region = detail.regionOfOrigin, !region.isEmpty { info.append((String(localized: "Region of Origin"), region)) }
-        let video = [source?.resolutionBadge, source?.videoTracks.first.flatMap { VersionPicker.codecName($0.codec) }]
-            .compactMap { $0 }
-        if !video.isEmpty { info.append((String(localized: "Video"), video.joined(separator: " · "))) }
+        if let video = source?.videoText { info.append((String(localized: "Video"), video)) }
         if let ratio = source?.aspectRatioLabel { info.append((String(localized: "Aspect Ratio"), ratio)) }
         addSection(title: String(localized: "Information"), rows: info, to: stack)
 
@@ -419,21 +417,17 @@ enum InfoPopupContent {
                 langs.append((String(localized: "Audio"), summary))
             }
         }
-        if let subs = source?.subtitleTracks, !subs.isEmpty {
-            let names = uniqueOrdered(subs.compactMap { t -> String? in
-                guard let n = InfoColumnsView.languageName(t.language) else { return nil }
-                return t.isHearingImpaired ? "\(n) (SDH)" : n
-            })
-            if !names.isEmpty { langs.append((String(localized: "Subtitles"), names.joined(separator: ", "))) }
+        if let subs = source?.subtitleLanguagesText(name: InfoColumnsView.languageName) {
+            langs.append((String(localized: "Subtitles"), subs))
         }
         addSection(title: String(localized: "Languages"), rows: langs, to: stack)
 
         // Accessibility
         var access: [(String, String)] = []
-        if source?.subtitleTracks.contains(where: { $0.isHearingImpaired }) ?? false {
+        if source?.hasSDH == true {
             access.append(("SDH", String(localized: "Subtitles for the deaf and hard of hearing (SDH) refer to subtitles in the original language with the addition of relevant non-dialogue information.")))
         }
-        if source?.audioTracks.contains(where: { ($0.title ?? $0.extendedTitle ?? "").localizedCaseInsensitiveContains("descri") }) ?? false {
+        if source?.hasAudioDescription == true {
             access.append(("AD", String(localized: "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.")))
         }
         if !access.isEmpty { addSection(title: String(localized: "Accessibility"), rows: access, to: stack) }
@@ -509,12 +503,6 @@ enum InfoPopupContent {
         let total = Int(seconds.rounded()); let h = total / 3600, m = (total % 3600) / 60
         if h > 0 { return m > 0 ? String(localized: "\(h) hr \(m) min") : String(localized: "\(h) hr") }
         return String(localized: "\(m) min")
-    }
-
-    private static func uniqueOrdered(_ values: [String]) -> [String] {
-        var seen = Set<String>(); var out: [String] = []
-        for v in values where !seen.contains(v) { seen.insert(v); out.append(v) }
-        return out
     }
 
     // MARK: helpers

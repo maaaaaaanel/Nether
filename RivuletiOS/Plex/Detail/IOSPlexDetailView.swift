@@ -355,7 +355,7 @@ private struct IOSPlexDetailHeader: View {
 
     private func metadataText(genres count: Int) -> String {
         let date: String? = item.kind == .episode
-            ? item.releaseDate.flatMap(IOSPlexInformationSection.formattedDate)
+            ? item.releaseDate.flatMap(ReleaseText.longDate)
             : item.year.map(String.init)
         let genres = (detail?.genres.nilIfEmpty ?? item.genres)?.prefix(count).joined(separator: ", ")
         return [date, item.runtimeText, genres]

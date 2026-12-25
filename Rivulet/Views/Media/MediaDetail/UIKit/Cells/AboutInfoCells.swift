@@ -458,32 +458,20 @@ final class InfoColumnsView: UIView {
             let names = AudioLanguageSummary.entries(audio, name: { Self.languageName($0) })
             if !names.isEmpty { langs.append((String(localized: "Audio"), names.joined(separator: ", "))) }
         }
-        if let subs = source?.subtitleTracks, !subs.isEmpty {
-            let names = uniqueOrdered(subs.compactMap { t -> String? in
-                guard let n = Self.languageName(t.language) else { return nil }
-                return t.isHearingImpaired ? "\(n) (SDH)" : n
-            })
-            if !names.isEmpty { langs.append((String(localized: "Subtitles"), names.joined(separator: ", "))) }
+        if let subs = source?.subtitleLanguagesText(name: Self.languageName) {
+            langs.append((String(localized: "Subtitles"), subs))
         }
         if langs.isEmpty { langs.append((String(localized: "Audio"), String(localized: "Unknown"))) }
         languages.configure(title: String(localized: "Languages"), rows: langs, style: style)
 
         // Accessibility — SDH / AD presence from the tracks.
         var access: [(String, String)] = []
-        let hasSDH = source?.subtitleTracks.contains { $0.isHearingImpaired } ?? false
-        let hasAD = source?.audioTracks.contains {
-            ($0.title ?? $0.extendedTitle ?? "").localizedCaseInsensitiveContains("descri")
-        } ?? false
+        let hasSDH = source?.hasSDH == true
+        let hasAD = source?.hasAudioDescription == true
         if hasSDH { access.append(("SDH", String(localized: "Subtitles for the deaf and hard of hearing are available."))) }
         if hasAD { access.append(("AD", String(localized: "Audio descriptions are available."))) }
         if access.isEmpty { access.append(("", String(localized: "No accessibility features detected."))) }
         accessibility.configure(title: String(localized: "Accessibility"), rows: access, style: style)
-    }
-
-    private func uniqueOrdered(_ values: [String]) -> [String] {
-        var seen = Set<String>(); var out: [String] = []
-        for v in values where !seen.contains(v) { seen.insert(v); out.append(v) }
-        return out
     }
 
     private static func runtime(_ seconds: TimeInterval) -> String {

@@ -549,6 +549,19 @@ final class LaunchSplashAnimation {
                 }
                 paint(k, 1 - (Double(value) - Double(k) * span) / span)
                 paint(k + 1, 1)
+                // Nether: and opaque one pixel into its neighbours that were uncovered before. Where the line passes a part
+                // it drew much earlier, as an N's diagonal does its first leg, the two slices' soft edges left a faint line.
+                for ny in max(y - 1, 0)...min(y + 1, height - 1) {
+                    for nx in max(x - 1, 0)...min(x + 1, width - 1) {
+                        let next = values[4 + ny * width + nx]
+                        guard next < 255 else { continue }
+                        let later = owner(next)
+                        if later > k {
+                            paint(later, 1)
+                            paint(later + 1, 1)
+                        }
+                    }
+                }
             }
         }
         var result: [(image: CGImage, box: CGRect, arrival: CGFloat)] = []
