@@ -497,15 +497,27 @@ final class PlexProvider: MediaProvider, @unchecked Sendable {
     /// The clear logo of the movie or show the item belongs to. Hub and episode responses carry no
     /// `Image` array, so an episode's or season's show is fetched once and remembered, misses too.
     func logoURL(for item: MediaItem) async -> URL? {
+        guard let key = Self.artworkOwner(of: item) else { return nil }
+        return await logoResolver.logo(
+            serverURL: serverURL, token: authToken, network: networkManager, sourceKey: key,
+            direct: item.kind == .episode || item.kind == .season ? nil : item.artwork.logo)
+    }
+
+    /// Nether: comes with the logo's request.
+    func squareBackdropURL(for item: MediaItem) async -> URL? {
+        guard let key = Self.artworkOwner(of: item) else { return nil }
+        return await logoResolver.square(serverURL: serverURL, token: authToken, network: networkManager, sourceKey: key)
+    }
+
+    /// The rating key of the movie or show whose logo and background an item wears.
+    private static func artworkOwner(of item: MediaItem) -> String? {
         let owner: MediaItemRef? = switch item.kind {
         case .episode: item.grandparentRef
         case .season: item.parentRef ?? item.ref
         default: item.ref
         }
         guard let key = owner?.itemID, !key.isEmpty else { return nil }
-        return await logoResolver.logo(
-            serverURL: serverURL, token: authToken, network: networkManager, sourceKey: key,
-            direct: item.kind == .episode || item.kind == .season ? nil : item.artwork.logo)
+        return key
     }
 
     /// Plex has no favorite flag: a rating above three stars is one, as

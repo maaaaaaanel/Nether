@@ -37,7 +37,7 @@ with this fork should not be reported to Rivulet's author.
 - On Apple TV, every button under the progress bar has an icon and a name, and Speed and Quality have their own.
 - On iPhone, videos open sideways even with the rotation lock on, and a button turns them upright.
 - On iPad and iPhone, a page shows its rating at the top, as on Apple TV.
-- On iPad, titles at the top of Home have a short description, as on Apple TV.
+- On iPad and iPhone, the top of Home follows Apple's TV app: taller, with the whole picture on iPad and Plex's square one on iPhone.
 - On iPad and iPhone, one downloads screen shows progress and sizes, and deletes with a swipe or a menu.
 - On iPad and iPhone, Picture in Picture shows text subtitles.
 - Automatic skips of intros, recaps and commercials wait for a countdown you can set and stop.

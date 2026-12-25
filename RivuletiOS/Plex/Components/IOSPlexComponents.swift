@@ -154,7 +154,8 @@ struct IOSPlexResolvedLogo: View {
                 Image(uiImage: logo)
                     .resizable()
                     .scaledToFit()
-                    .frame(maxWidth: size.width, maxHeight: size.height)
+                    // Nether: aligned here too, or a logo smaller than its box sits in the middle of it.
+                    .frame(maxWidth: size.width, maxHeight: size.height, alignment: alignment)
                     .shadow(color: .black.opacity(0.45), radius: 4, y: 2)
                     .transition(.opacity)
             } else {

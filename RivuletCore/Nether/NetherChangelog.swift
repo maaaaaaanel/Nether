@@ -16,10 +16,13 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 9",
-              all: ["The first picture at the top of Home loads again by itself when the server was not reachable at launch"],
+              all: ["The first picture at the top of Home loads again by itself when the server was not reachable at launch",
+                    "Titles at the top of Home say whether they are a movie or a show, with two genres and the year"],
               tv: ["Descriptions at the top of Home are no longer cut off after a word like \"Dr.\"",
                    "Passthrough Formats shows TrueHD greyed out, and says why it is not available"],
-              mobile: ["On iPad, the top of Home has a short description, as on Apple TV",
+              mobile: ["The top of Home is taller and looks like the Apple TV app's: the whole picture on iPad, a square one from Plex on iPhone",
+                       "Its page dot fills until the next title comes, and titles show their age rating",
+                       "On iPad, the top of Home has a short description, as on Apple TV",
                        "On a movie's page, Play moves to its own line when the buttons beside it leave too little room for its label"]),
         Entry(version: "Nether 8",
               all: ["Updated AetherEngine to 7.86.0",

@@ -62,8 +62,8 @@ struct IOSPlexHeroFeed<Below: View>: View {
             } action: { _, under in heroUnderBar = under }
             .scrollEdgeEffectHidden(hero && heroUnderBar, for: .top)
             .refreshable { await refresh() }
-            .task(id: hero ? heroItems.map { "\($0.ref.providerID)|\($0.ref.itemID)" } + ["\(heroPageWidth(proxy))"] : []) {
-                if hero { await prefetchHero(width: heroPageWidth(proxy)) }
+            .task(id: hero ? heroItems.map { "\($0.ref.providerID)|\($0.ref.itemID)" } + ["\(heroPageWidth(proxy))|\(fullSize(proxy).height)"] : []) {
+                if hero { await prefetchHero(width: heroPageWidth(proxy), size: fullSize(proxy)) }
             }
             // The launch splash leaves once the hero it reveals is drawn, not merely downloaded.
             .onChange(of: heroSettled && heroItems.first.map { shownHeroPages.contains($0.id) } == true, initial: true) { _, drawn in
@@ -90,9 +90,21 @@ struct IOSPlexHeroFeed<Below: View>: View {
 
     /// Warms the hero pages' logos and art at the size the hero requests.
     /// Continue Watching cards warm their own look-ahead as they appear.
-    private func prefetchHero(width: CGFloat) async {
-        await browse.prefetchArtwork(heroItems.map {
-            ($0, IOSItemArtwork.url(browse, item: $0, kind: .backdrop, width: width, aspectRatio: 16 / 9, scale: displayScale))
+    private func prefetchHero(width: CGFloat, size: CGSize) async {
+        let isWide = IOSHeroLayout.isWide(size)
+        let height = IOSHeroLayout.height(for: size)
+        // Nether: a tall hero shows square pictures where the server has them.
+        if !isWide {
+            let browse = self.browse
+            await withTaskGroup(of: Void.self) { group in
+                for item in heroItems { group.addTask { _ = await browse.squareBackdropURL(for: item) } }
+            }
+        }
+        let wideWidth = IOSHeroLayout.wideWidth(isWide: isWide, pageWidth: width, heroHeight: height)
+        await browse.prefetchArtwork(heroItems.map { item in
+            let square = isWide ? nil : IOSHeroLayout.squareURL(browse, item: item, pageWidth: width, heroHeight: height, scale: displayScale)
+            return (item, square ?? IOSItemArtwork.url(browse, item: item, kind: .backdrop, width: wideWidth,
+                                                       aspectRatio: 16 / 9, scale: displayScale))
         })
     }
 

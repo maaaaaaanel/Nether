@@ -251,12 +251,9 @@ final class HeroSlideView: UIView {
     // MARK: - Metadata helpers
 
     private func metaLine(for item: PlexMetadata) -> String? {
-        var parts: [String] = []
-        if let type = typeLabel(for: item.type) { parts.append(type) }
-        if let firstGenre = item.Genre?.first?.tag, !firstGenre.isEmpty {
-            parts.append(firstGenre)
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        // Nether: two genres and the year, the same line as in the other apps. A season's year is not its show's.
+        HeroInfo.line(type: typeLabel(for: item.type), genres: (item.Genre ?? []).prefix(2).compactMap(\.tag),
+                      year: item.type == "movie" || item.type == "show" ? item.year : nil)
     }
 
     private func typeLabel(for type: String?) -> String? {

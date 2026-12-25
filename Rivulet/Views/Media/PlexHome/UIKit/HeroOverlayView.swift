@@ -951,7 +951,7 @@ private final class MediaItemSlideView: UIView {
         }
 
         // Metadata row
-        metadataLabel.text = metaLine(for: item)
+        metadataLabel.text = HeroInfo.line(for: item)
         if let rating = item.contentRating, !rating.isEmpty {
             ratingBadge.text = rating
             ratingBadge.isHidden = false
@@ -1042,31 +1042,6 @@ private final class MediaItemSlideView: UIView {
                     UIView.animate(withDuration: 0.22) { self.logoImageView.alpha = 1 }
                 }
             }
-        }
-    }
-
-    // MARK: - Helpers
-
-    /// Same labels as the Plex hero (`HeroSlideView`): a season or episode
-    /// slide is the show's, so it reads "TV Show", without the episode's year.
-    /// An episode adds which one it is; anything else its first genre, as the Plex hero does (#775).
-    private func metaLine(for item: MediaItem) -> String? {
-        var parts: [String] = []
-        if let kindLabel = typeLabel(for: item.kind) { parts.append(kindLabel) }
-        if item.kind != .episode, let genre = item.genres?.first, !genre.isEmpty { parts.append(genre) }
-        if item.kind != .season, item.kind != .episode, let year = item.year { parts.append(String(year)) }
-        if item.kind == .episode {
-            if let s = item.seasonNumber, let e = item.episodeNumber { parts.append(String(localized: "S\(s), E\(e)")) }
-            if item.seriesTitle != nil { parts.append(item.title) }
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    private func typeLabel(for kind: MediaKind) -> String? {
-        switch kind {
-        case .movie: return String(localized: "Movie")
-        case .show, .season, .episode: return String(localized: "TV Show")
-        default: return nil
         }
     }
 }
