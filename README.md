@@ -52,7 +52,7 @@ with this fork should not be reported to Rivulet's author.
 | Dolby Vision FEL, Atmos and DTS:X height | Work on the owner's device | Being tested |
 | Plex audio and subtitle choices | Work on the owner's device | Work on the owner's devices |
 | Jellyfin and Emby | Not tested | Not tested |
-| Receiver passthrough | Not working yet: noise on the one setup tried | Not tested |
+| Receiver passthrough | Noise on the one setup tried; the engine has a likely fix since 7.86.0, not tested yet. No TrueHD | Not possible |
 
 ## For whoever works on it
 

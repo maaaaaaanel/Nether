@@ -49,7 +49,9 @@ enum AudioSettings {
     static func setOutput(_ output: Output) {
         if output == .passthrough {
             let saved = UserDefaults.standard.stringArray(forKey: formatsKey) ?? []
-            let formats = saved.isEmpty ? BitstreamCodec.compressed.map(\.rawValue) : saved
+            // TrueHD can be saved from a build that could send it.
+            let usable = saved.filter { id in EngineOptions.passthroughCodecs.contains { $0.rawValue == id } }
+            let formats = usable.isEmpty ? BitstreamCodec.compressed.map(\.rawValue) : usable
             for codec in BitstreamCodec.allCases { store(formats.contains(codec.rawValue) ? "on" : nil, "passthrough.\(codec.rawValue)") }
         } else {
             for codec in BitstreamCodec.allCases { store(nil, "passthrough.\(codec.rawValue)") }
@@ -90,7 +92,8 @@ enum AudioSettings {
 
     // MARK: - Passthrough formats
 
-    static let formats = BitstreamCodec.allCases.map { "passthrough.\($0.rawValue)" } + ["audioBitstreamDTSHDHighBitRate"]
+    static let formats = EngineOptions.passthroughCodecs.map { "passthrough.\($0.rawValue)" }
+        + (EngineOptions.sendsEightChannels ? ["audioBitstreamDTSHDHighBitRate"] : [])
 
     static func isOn(format id: String) -> Bool { stored(id) == "on" }
 
@@ -186,7 +189,7 @@ enum AudioSettings {
         "passthrough.ac3": String(localized: "Dolby Digital 5.1. Almost every receiver and sound bar plays it."),
         "passthrough.eac3": String(localized: "Dolby Digital Plus, with its Atmos if it has any. Needs 192 kHz to reach the receiver, which some TVs don't allow."),
         "passthrough.dts": String(localized: "DTS 5.1. DTS-HD and DTS:X also go as plain DTS unless DTS-HD is on. Many TVs and some sound bars can't play DTS."),
-        "passthrough.dtsHD": String(localized: "DTS-HD and DTS:X whole. Loud moments can drop to plain DTS unless High Bit Rate is on. Needs 192 kHz to reach the receiver."),
+        "passthrough.dtsHD": String(localized: "DTS-HD and DTS:X whole. Loud moments can drop to plain DTS. Needs 192 kHz to reach the receiver."),
         "passthrough.trueHD": String(localized: "TrueHD with its Atmos. In most setups it only works with the Apple TV plugged straight into the receiver or sound bar."),
         "audioBitstreamDTSHDHighBitRate": String(localized: "Gives DTS-HD more room, so loud moments stay whole. Some receivers play it as loud noise."),
     ]
