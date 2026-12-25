@@ -299,7 +299,7 @@ want a button of our own.
     owner's screenshots of Apple's app. Measure on a bright picture: a dark one makes the shade look stronger than it is.
   - The page behind it is black, in light mode too (`IOSBlackPage`), and so are library, Discover and Favorites pages with such a picture at the
     top. Apple TV keeps its colored page: the owner wants each as Apple's own app is on that device. A title's page keeps its color.
-  - Beside the white Play, Details is a round button with only an "i", where Apple has a plus for its watchlist. The owner wants it so.
+  - Beside the white Play, Details is a round button with only an "i" in a circle, as on Apple TV, where Apple has a plus for its watchlist. The owner wants it so.
   - The page margin stays 20 points, not Apple's wider one: every page shares it.
 
 **Built, not yet confirmed on a device**

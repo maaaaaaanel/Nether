@@ -217,7 +217,7 @@ private struct IOSPlexHeroControls: View {
                     IOSHeroWatchlistButton(item: item)
                 }
                 NavigationLink(value: IOSPlexDetailRoute(item: target, scope: "hero", source: item)) {
-                    Label("Details", systemImage: "info").labelStyle(.iconOnly).frame(width: 22, height: 22)
+                    Label("Details", systemImage: "info.circle").labelStyle(.iconOnly).frame(width: 22, height: 22)
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.circle)
