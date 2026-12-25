@@ -326,6 +326,17 @@ want a button of our own.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
 
+**Ideas on the back burner** (looked at on 2026-12-25; build only when the owner asks). Both need data from outside the media server,
+an exception to a decision above, so with a setting to turn them off.
+- **Episode labels at the top of Home**, liked by the owner. "All Episodes Available" when the season has finished airing and every
+  episode is on the server. "New Episode on Monday" when the next one airs this week or the next. Air dates from
+  [TVmaze](https://www.tvmaze.com/api): free, no key, CC BY-SA, so it must be credited. Shows match by TheTVDB or IMDb ID. Ask about
+  once a day and keep the answer. The date is when it airs, not when it reaches the server; mind time zones.
+- **Award labels**, such as "Oscar Winner". Best source found: [IMDb-Awards](https://github.com/Kometa-Team/IMDb-Awards), files made
+  daily for Kometa, a Plex tool. Nominees and winners by event, year, category and IMDb ID; no key, and the app would download whole
+  files, so nobody learns which titles are looked up. The repository has an MIT licence, but the data comes from IMDb: check IMDb's
+  terms first. TheTVDB has awards too, with a key. To decide: which awards count, and their Portuguese names.
+
 ## What could go to Rivulet
 
 Looked at on 2026-12-25; nothing has been sent. **Only when the owner asks**, and under the owner's name. Rivulet's README asks for one
