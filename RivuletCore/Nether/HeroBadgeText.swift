@@ -69,6 +69,7 @@ nonisolated extension HeroEpisodes.Label {
         switch self {
         case .today: String(localized: "New Episode Today")
         case .tomorrow: String(localized: "New Episode Tomorrow")
+        case .weekly(let date): String(localized: "New Episode Every \(date.formatted(.dateTime.weekday(.wide)))")
         case .weekday(let date): String(localized: "New Episode on \(date.formatted(.dateTime.weekday(.wide)))")
         case .day(let date): String(localized: "New Episode on \(date.formatted(.dateTime.month(.wide).day()))")
         case .allAvailable: String(localized: "All Episodes Available")

@@ -53,6 +53,19 @@ final class HeroBadgesTests: XCTestCase {
         XCTAssertFalse(show.isComplete(owned: [1: 1]))
     }
 
+    func test_nextEpisode_saysEveryWeekOnlyWhileMoreFollow() throws {
+        func airing(_ day: String) -> String { #"{"season":1,"type":"regular","airdate":"\#(day)","airtime":""}"# }
+        func label(_ days: [String]) throws -> HeroEpisodes.Label? {
+            let list = days.map(airing).joined(separator: ",")
+            let (show, now, calendar) = try episodes(#"{"status":"Running","_embedded":{"episodes":[\#(list)]}}"#, now: "2026-12-25T12:00:00Z")
+            return show.upcoming(now: now, calendar: calendar)
+        }
+        guard case .weekly = try label(["2026-12-30", "2027-01-06"]) else { return XCTFail("one a week") }
+        guard case .weekday = try label(["2026-12-30"]) else { return XCTFail("the last one") }
+        guard case .weekday = try label(["2026-12-30", "2027-01-20"]) else { return XCTFail("a break follows") }
+        XCTAssertEqual(try label(["2026-12-26", "2027-01-02"]), .tomorrow)
+    }
+
     func test_allEpisodes_needsEverySeason_andAFinishedOne() throws {
         let aired = #"{"season":1,"type":"regular","airdate":"2026-12-20","airtime":"21:00","airstamp":"2026-12-20T21:00:00+00:00"}"#
         func show(order: Int) throws -> HeroEpisodes {

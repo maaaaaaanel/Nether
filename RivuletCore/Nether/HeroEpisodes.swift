@@ -17,6 +17,8 @@ nonisolated struct HeroEpisodes: Codable, Equatable, Sendable {
 
     enum Label: Equatable, Sendable {
         case today, tomorrow
+        /// One a week, always on this day, as Apple's TV app says it.
+        case weekly(Date)
         /// Within a week, so its weekday is enough.
         case weekday(Date)
         /// Within two weeks.
@@ -29,6 +31,9 @@ nonisolated struct HeroEpisodes: Codable, Equatable, Sendable {
         let today = calendar.startOfDay(for: now)
         guard let airing = next.first(where: { $0.hasTime ? $0.date > now : $0.date >= today }),
               let days = calendar.dateComponents([.day], from: today, to: calendar.startOfDay(for: airing.date)).day else { return nil }
+        let day = calendar.startOfDay(for: airing.date)
+        let following = next.map { calendar.startOfDay(for: $0.date) }.first { $0 > day }
+        if (2...7).contains(days), following == calendar.date(byAdding: .day, value: 7, to: day) { return .weekly(airing.date) }
         return switch days {
         case 0: .today
         case 1: .tomorrow

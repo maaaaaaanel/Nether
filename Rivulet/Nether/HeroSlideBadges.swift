@@ -7,7 +7,7 @@ import UIKit
 /// TV app. Both hero slides use it. The stack grows upward, so nothing below moves when a label arrives late.
 @MainActor
 final class HeroSlideBadges {
-    private let episodeLabel = UILabel()
+    private let episodeLabel = HeroLabelView()
     private let awardView = HeroAwardView()
     private var shown: (ref: MediaItemRef, isShow: Bool)?
     private var task: Task<Void, Never>?
@@ -21,12 +21,6 @@ final class HeroSlideBadges {
     }
 
     func install(in slide: UIView, stack: UIStackView) {
-        episodeLabel.font = .systemFont(ofSize: 25, weight: .bold)
-        episodeLabel.textColor = .white
-        episodeLabel.layer.shadowColor = UIColor.black.cgColor
-        episodeLabel.layer.shadowOpacity = 0.5
-        episodeLabel.layer.shadowRadius = 6
-        episodeLabel.layer.shadowOffset = .zero
         episodeLabel.isHidden = true
         stack.insertArrangedSubview(episodeLabel, at: 0)
 
@@ -93,6 +87,39 @@ final class HeroSlideBadges {
     }
 }
 
+/// Apple's small dark label above a logo. Its proportions are measured on Apple's TV app.
+@MainActor
+final class HeroLabelView: UIView {
+    private let label = UILabel()
+
+    var text: String? {
+        get { label.text }
+        set { label.text = newValue }
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        backgroundColor = .black.withAlphaComponent(0.41)
+        layer.cornerRadius = 13
+        layer.cornerCurve = .continuous
+        layer.borderWidth = 1.5
+        layer.borderColor = UIColor.white.withAlphaComponent(0.18).cgColor
+        label.font = .systemFont(ofSize: 23, weight: .semibold)
+        label.textColor = .white
+        label.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(label)
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 13),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -13),
+            label.topAnchor.constraint(equalTo: topAnchor, constant: 5),
+            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -5)
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+}
+
 /// "2027 Nominee / Critics Choice Award / Best Picture" between two laurel branches. Drawn from the system's symbols and
 /// text: no award's logo or statuette, which belong to their owners.
 @MainActor
@@ -111,7 +138,7 @@ final class HeroAwardView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         isUserInteractionEnabled = false
-        let fonts: [(UILabel, CGFloat, UIFont.Weight)] = [(headline, 23, .medium), (title, 31, .bold), (category, 23, .medium)]
+        let fonts: [(UILabel, CGFloat, UIFont.Weight)] = [(headline, 23, .medium), (title, 37, .medium), (category, 23, .medium)]
         for (label, size, weight) in fonts {
             label.font = .systemFont(ofSize: size, weight: weight)
             label.textColor = .white

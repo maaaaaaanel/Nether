@@ -2,27 +2,29 @@
 
 import SwiftUI
 
-/// The label above a title's logo: news about its episodes or, where the full badge has no room, its award.
+/// The small dark label above a title's logo, as in Apple's TV app: news about its episodes or, where the full badge has no room, its award.
 struct IOSHeroLabel: View {
     let label: HeroBadges.Badges.Single
 
-    var body: some View {
-        HStack(spacing: 5) {
-            switch label {
-            case .award(let award):
-                Image(systemName: "laurel.leading")
-                Text(verbatim: award.line)
-                Image(systemName: "laurel.trailing")
-            case .episodes(let episodes):
-                Text(verbatim: episodes.title)
-            }
+    private var text: String {
+        switch label {
+        case .award(let award): award.line
+        case .episodes(let episodes): episodes.title
         }
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.white)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .shadow(color: .black.opacity(0.6), radius: 5)
-        .accessibilityElement(children: .combine)
+    }
+
+    /// Measured on Apple's TV app.
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
+        Text(verbatim: text)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2.5)
+            .background(.black.opacity(0.41), in: shape)
+            .overlay(shape.strokeBorder(.white.opacity(0.18), lineWidth: 1))
     }
 }
 
@@ -34,9 +36,9 @@ struct IOSHeroAwardBadge: View {
         HStack(spacing: 8) {
             Image(systemName: "laurel.leading").font(.system(size: 46))
             VStack(spacing: 1) {
-                Text(verbatim: award.headline).font(.footnote.weight(.medium))
-                Text(verbatim: award.event.title).font(.headline.bold())
-                if let category = award.category { Text(verbatim: category.title).font(.footnote.weight(.medium)) }
+                Text(verbatim: award.headline).font(.caption.weight(.medium))
+                Text(verbatim: award.event.title).font(.title3.weight(.medium))
+                if let category = award.category { Text(verbatim: category.title).font(.caption.weight(.medium)) }
             }
             .multilineTextAlignment(.center)
             Image(systemName: "laurel.trailing").font(.system(size: 46))

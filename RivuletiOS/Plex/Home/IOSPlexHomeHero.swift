@@ -237,6 +237,9 @@ private struct IOSPlexHeroControls: View {
                 if let bigAward { IOSHeroAwardBadge(award: bigAward).id(item.id).transition(.opacity) }
             }
             .animation(.easeInOut(duration: 0.35), value: item.id)
+            // Level with the description, in from the edge, as in Apple's app.
+            .padding(.bottom, 64)
+            .padding(.trailing, 60)
             .allowsHitTesting(false)
         }
         .task(id: "\(item.ref.providerID)|\(item.ref.itemID)|\(awardsSetting)|\(newEpisodes)|\(allEpisodes)") {
