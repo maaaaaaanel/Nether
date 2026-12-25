@@ -2,18 +2,19 @@
 
 import SwiftUI
 
-/// How tall Home's hero is and which picture it shows, after Apple's TV app. A wide screen shows the wide picture whole.
-/// A tall one shows Plex's square picture, which fades to black under the title.
+/// How tall Home's hero is and which picture it shows, measured on Apple's TV app (iOS 27). A wide screen shows the wide
+/// picture whole. A tall one shows Plex's square picture, which fades to black under the title.
 enum IOSHeroLayout {
     static func isWide(_ size: CGSize) -> Bool { size.width > size.height }
 
+    /// `size` is the whole screen, bars included.
     static func height(for size: CGSize) -> CGFloat {
-        isWide(size) ? min(size.width * 9 / 16, size.height * 0.82) : min(size.height * 0.68, size.width * 1.5)
+        isWide(size) ? min(size.width * 9 / 16, size.height * 0.83) : min(size.height * 0.71, size.width * 1.56)
     }
 
     /// The picture's part of a tall hero. A wide picture stays lower, or little of its width would be left.
     static func pictureHeight(square: Bool, pageWidth: CGFloat, heroHeight: CGFloat) -> CGFloat {
-        min(heroHeight, pageWidth * (square ? 1.15 : 1))
+        min(heroHeight, pageWidth * (square ? 1.25 : 1))
     }
 
     /// The width a wide picture is asked for: what covers its part of the hero, within reason.
@@ -68,15 +69,46 @@ struct IOSHeroArtwork: View {
                        aspectRatio: 16 / 9, swapsTitledBackdrop: true)
     }
 
+    /// A picture that ends before `IOSHeroScrim` is black fades out by itself, or its edge would show.
     private func fading(_ picture: some View, square: Bool) -> some View {
-        picture
-            .frame(height: IOSHeroLayout.pictureHeight(square: square, pageWidth: pageWidth, heroHeight: heroHeight))
+        let height = IOSHeroLayout.pictureHeight(square: square, pageWidth: pageWidth, heroHeight: heroHeight)
+        return picture
+            .frame(height: height)
             .overlay {
-                LinearGradient(stops: [.init(color: .clear, location: 0.55),
-                                       .init(color: .black.opacity(0.6), location: 0.82),
-                                       .init(color: .black, location: 1)],
-                               startPoint: .top, endPoint: .bottom)
+                if height < heroHeight * IOSHeroScrim.blackFrom {
+                    LinearGradient(stops: [.init(color: .clear, location: 0.65),
+                                           .init(color: .black.opacity(0.55), location: 0.85),
+                                           .init(color: .black, location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
             }
+    }
+}
+
+/// The shade over the picture, or over its theme video. On a wide screen it stays light, about half dark at the bottom
+/// edge, with a darker corner under the text. On a tall one it turns black below the logo.
+struct IOSHeroScrim: View {
+    static let blackFrom: CGFloat = 0.82
+    let isWide: Bool
+    let width: CGFloat
+
+    var body: some View {
+        if isWide {
+            ZStack {
+                LinearGradient(stops: [.init(color: .clear, location: 0.58),
+                                       .init(color: .black.opacity(0.17), location: 0.71),
+                                       .init(color: .black.opacity(0.43), location: 0.87),
+                                       .init(color: .black.opacity(0.47), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                RadialGradient(colors: [.black.opacity(0.6), .black.opacity(0.4), .clear], center: .bottomLeading,
+                               startRadius: 0, endRadius: width * 0.5)
+            }
+        } else {
+            LinearGradient(stops: [.init(color: .clear, location: 0.6),
+                                   .init(color: .black.opacity(0.5), location: 0.71),
+                                   .init(color: .black, location: Self.blackFrom)],
+                           startPoint: .top, endPoint: .bottom)
+        }
     }
 }
 

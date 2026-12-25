@@ -14,6 +14,8 @@ struct IOSPlexHeroFeed<Below: View>: View {
     var heroSettled = true
     /// Home's Year in Review card, under Continue Watching.
     var showsYearInReview = false
+    /// Nether: the page's name over the hero of an upright iPhone, as in Apple's TV app. It leaves as the page scrolls.
+    var heroTitle: String?
     /// Under the hub rows: Discover's own rows, which aren't hubs.
     @ViewBuilder let below: Below
     @EnvironmentObject private var browse: BrowseStore
@@ -21,6 +23,9 @@ struct IOSPlexHeroFeed<Below: View>: View {
     @Environment(\.launchHeroReady) private var launchHeroReady
     /// While the hero sits under the bar, the bar's scroll edge blur stays off.
     @State private var heroUnderBar = true
+    @State private var isAtTop = true
+    @Environment(\.horizontalSizeClass) private var widthClass
+    @Environment(\.verticalSizeClass) private var heightClass
     @State private var heroSelection: MediaItemRef?
     /// Hero pages drawn so far, until the launch splash has been told.
     @State private var shownHeroPages: Set<MediaItemRef> = []
@@ -60,6 +65,9 @@ struct IOSPlexHeroFeed<Below: View>: View {
             .onScrollGeometryChange(for: Bool.self) { scroll in
                 scroll.contentOffset.y + scroll.contentInsets.top < IOSPlexHomeHero.height(for: fullSize(proxy)) - 120
             } action: { _, under in heroUnderBar = under }
+            .onScrollGeometryChange(for: Bool.self) { scroll in
+                scroll.contentOffset.y + scroll.contentInsets.top < 20
+            } action: { _, top in withAnimation(.easeInOut(duration: 0.2)) { isAtTop = top } }
             .scrollEdgeEffectHidden(hero && heroUnderBar, for: .top)
             .refreshable { await refresh() }
             .task(id: hero ? heroItems.map { "\($0.ref.providerID)|\($0.ref.itemID)" } + ["\(heroPageWidth(proxy))|\(fullSize(proxy).height)"] : []) {
@@ -72,6 +80,18 @@ struct IOSPlexHeroFeed<Below: View>: View {
                 launchHeroReady()
             }
             // Nether: no colored wash behind the rows. The page is black (`IOSBlackPage`), as in Apple's TV app on these devices.
+        }
+        .toolbar {
+            if hero, isAtTop, widthClass == .compact, heightClass == .regular, let heroTitle {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text(verbatim: heroTitle)
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(.white)
+                        .fixedSize()
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
         }
         .loadsYearInReview(into: $yearInReviewOnHome, when: showsYearInReview)
         // The pages' full-screen backdrops are slow the first time; load them before they open.
@@ -113,15 +133,15 @@ struct IOSPlexHeroFeed<Below: View>: View {
     }
 
     private func fullSize(_ proxy: GeometryProxy) -> CGSize {
-        CGSize(width: proxy.size.width, height: proxy.size.height + proxy.safeAreaInsets.top)
+        CGSize(width: proxy.size.width, height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom)
     }
 }
 
 extension IOSPlexHeroFeed where Below == EmptyView {
     init(rows: [MediaHub], heroItems: [MediaItem], banners: [BrowseStore.FailedServer] = [],
-         refresh: @escaping () async -> Void, heroSettled: Bool = true, showsYearInReview: Bool = false) {
+         refresh: @escaping () async -> Void, heroSettled: Bool = true, showsYearInReview: Bool = false, heroTitle: String? = nil) {
         self.init(rows: rows, heroItems: heroItems, banners: banners, refresh: refresh, heroSettled: heroSettled,
-                  showsYearInReview: showsYearInReview, below: { EmptyView() })
+                  showsYearInReview: showsYearInReview, heroTitle: heroTitle, below: { EmptyView() })
     }
 }
 

@@ -294,11 +294,13 @@ want a button of our own.
   is asked for again after 1, 2, 4 and up to 60 s, when Home appears, and when the server's address or token changes
   (`HeroBackdropRetry`, `retryHeroBackdropIfMissing`). iPad and iPhone retry the hero's picture too (`IOSPlexImage`).
 - iPhone and iPad: the top of Home after Apple's TV app (`IOSHeroLayout`, `IOSHeroArtwork`). A wide screen shows the 16:9 picture whole,
-  up to 82% of the height. An upright one is up to 68% and shows Plex's `backgroundSquare`, which fades to black under the title. Plex sends
+  up to 83% of the height. An upright one is up to 71%, with "Home" over it on iPhone, and shows Plex's `backgroundSquare`, which fades to black under the title. Plex sends
   that only with a title's full metadata, so it comes with the request for the logo (`PlexLogoResolver.square`). Without one, and on
   Jellyfin and Emby, the wide picture is cropped. How many titles have a square one is unknown; older ones may need Refresh Metadata.
   The page behind it is black, in light mode too (`IOSBlackPage`), while Apple TV keeps its colored one: the owner wants each as Apple's own app is on
   that device. A title's page keeps the color everywhere. The page margin stays 20 points, not Apple's wider one: every page shares it.
+  Sizes and shade were measured on the owner's screenshots of Apple's app: on iPad the picture is only about half dark at the bottom
+  edge, on iPhone it is black below the logo (`IOSHeroScrim`). Measure on a bright picture: a dark one makes the shade look stronger.
 - One info line on all devices, `HeroInfo`: movie or TV show, two genres, year, then the age rating.
 - The description at the top of Home. On Apple TV it was cut at the first full stop, so "Dr. Grace wakes up" became "Dr.". Rivulet
   has this bug too. It now fills up to three lines and ends in "…" (`HeroDescription`). iPad has it in two lines. iPhone has none,

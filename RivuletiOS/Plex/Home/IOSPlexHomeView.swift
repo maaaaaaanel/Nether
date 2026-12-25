@@ -27,7 +27,7 @@ struct IOSPlexHomeView: View {
             } else if browse.hasHomeContent {
                 IOSPlexHeroFeed(rows: browse.homeRows, heroItems: hero ? heroItems : [],
                                 banners: browse.failedServers, refresh: { await browse.refresh() },
-                                heroSettled: heroFetched, showsYearInReview: true)
+                                heroSettled: heroFetched, showsYearInReview: true, heroTitle: String(localized: "Home"))
             } else {
                 ScrollView {
                     placeholder.containerRelativeFrame([.horizontal, .vertical])

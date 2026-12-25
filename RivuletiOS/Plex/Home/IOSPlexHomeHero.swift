@@ -9,7 +9,7 @@ import SwiftUI
 /// page, as in Apple's TV app.
 struct IOSPlexHomeHero: View {
     let items: [MediaItem]
-    /// Screen size including the area under the navigation bar.
+    /// Screen size including the areas under the bars.
     let size: CGSize
     /// Side safe-area insets the artwork runs under, such as iPhone Duo's side bars.
     var bleed = EdgeInsets()
@@ -51,18 +51,8 @@ struct IOSPlexHomeHero: View {
                     artworkPager
                     IOSThemeVideoBackdrop(item: current.ref, isActive: onScreen && inView && !isPaging)
                         .allowsHitTesting(false)
-                    LinearGradient(
-                        stops: [
-                            // Nether: almost black at the bottom, as in Apple's TV app.
-                            .init(color: .clear, location: 0.42),
-                            .init(color: .black.opacity(0.4), location: 0.65),
-                            .init(color: .black.opacity(0.68), location: 0.85),
-                            .init(color: .black.opacity(0.8), location: 1)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .allowsHitTesting(false)
+                    IOSHeroScrim(isWide: isWide, width: pageWidth)
+                        .allowsHitTesting(false)
                 }
                 .ignoresSafeArea(edges: .horizontal)
                 IOSPlexHeroControls(item: current, isWide: isWide, holdsPage: $holdsPage)
@@ -139,7 +129,7 @@ struct IOSPlexHomeHero: View {
         IOSHeroDots(items: items, current: current?.id, runs: isRotating, seconds: Self.secondsPerPage)
             .frame(maxWidth: .infinity, alignment: dotsLeading ? .leading : .center)
             .padding(.horizontal, IOSShelfGeometry.leading)
-            .padding(.bottom, 14)
+            .padding(.bottom, isWide ? 17 : 24)
         // Inactive folds count too, so the dots don't jump as the device folds.
         .onGeometryChange(for: Bool.self) { proxy in
             proxy.duoFold(includeInactive: true).map { $0.height > $0.width } ?? false
@@ -192,7 +182,7 @@ private struct IOSPlexHeroControls: View {
                 if IOSPlaybackGate.canPlay(target.ref) {
                     Button { actions.play(target) } label: {
                         Label(target.isInProgress ? "Resume" : "Play", systemImage: "play.fill")
-                            .frame(minWidth: isWide ? 110 : 150)
+                            .frame(minWidth: 118)
                             .foregroundStyle(.black)
                             .overlay { if actions.preparingID == target.ref.actionKey { ProgressView().tint(.black) } }
                     }
@@ -217,7 +207,7 @@ private struct IOSPlexHeroControls: View {
             .padding(.top, 4)
         }
         .padding(.horizontal, IOSShelfGeometry.leading)
-        .padding(.bottom, 44)
+        .padding(.bottom, isWide ? 41 : 56)
     }
 
     private var title: some View {
@@ -225,8 +215,8 @@ private struct IOSPlexHeroControls: View {
             IOSPlexResolvedLogo(
                 item: item,
                 fallbackTitle: item.showTitle,
-                maxWidth: isWide ? 380 : 260,
-                maxHeight: isWide ? 110 : 80,
+                maxWidth: isWide ? 270 : 310,
+                maxHeight: isWide ? 84 : 80,
                 fallbackFont: .largeTitle.bold(),
                 alignment: isWide ? .bottomLeading : .bottom,
                 textAlignment: isWide ? .leading : .center
@@ -243,7 +233,7 @@ private struct IOSPlexHeroControls: View {
                     .foregroundStyle(.white.opacity(0.7))
                     .multilineTextAlignment(isWide ? .leading : .center)
                     .lineLimit(2)
-                    .frame(maxWidth: 520, alignment: isWide ? .leading : .center)
+                    .frame(maxWidth: 400, alignment: isWide ? .leading : .center)
             }
         }
     }
