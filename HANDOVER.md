@@ -287,6 +287,8 @@ want a button of our own.
   passthrough stayed silent, see above.
 
 **Built, not yet confirmed on a device**
+- iPhone: Play was cut off on a movie's page once Versions made five round buttons beside it. `IOSActionRowLayout` measures Play's
+  shortest label and gives Play a line of its own when it does not fit.
 - Home's first picture stayed empty after some launches until another slide was opened (seen on Apple TV). Found by reading the code:
   `HeroBackdropView` kept the address of a picture that failed to load, and ignored every request for the same one. Now a failed picture
   is asked for again after 1, 2, 4 and up to 60 s, when Home appears, and when the server's address or token changes
