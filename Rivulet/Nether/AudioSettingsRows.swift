@@ -40,6 +40,10 @@ extension AudioSettings {
         formats.map { id in
             SettingsRowItem(id: "audio_option_\(id)", verbatim: title(id),
                             kind: .toggle(get: { isOn(format: id) }, set: { setFormat(id, on: $0) }))
-        }
+        } + (EngineOptions.sendsEightChannels ? [] : [
+            // Possible in principle, so it is shown, but greyed out: `EngineOptions.sendsEightChannels` says why.
+            SettingsRowItem(id: "audio_no_truehd", verbatim: "TrueHD",
+                            kind: .info(value: { String(localized: "Not Available") }), isEnabled: { false }),
+        ])
     }
 }

@@ -85,6 +85,7 @@ final class BrowseStore: ObservableObject {
     private var checkedPermissions: Set<String> = []
     private var refreshBlocked: Set<String> = []
     private var logos: [MediaItemRef: URL] = [:]
+    private var squareBackdrops: [MediaItemRef: URL] = [:]
     var cancellables = Set<AnyCancellable>()
     var personalTask: Task<Void, Never>?
 
@@ -297,6 +298,7 @@ final class BrowseStore: ObservableObject {
         cwRows = []
         cwCopies = [:]
         logos = [:]
+        squareBackdrops = [:]
         checkedPermissions = []
         downloadPermissions.reset()
         downloadableProviders = []
@@ -583,6 +585,16 @@ final class BrowseStore: ObservableObject {
 
     /// The logo if `logoURL(for:)` already resolved it.
     func cachedLogoURL(for item: MediaItem) -> URL? { logos[item.logoOwner] }
+
+    /// Nether: the square background for a hero on a tall screen; nil when the server has none.
+    func squareBackdropURL(for item: MediaItem) async -> URL? {
+        let url = await registry.provider(for: item.ref.providerID)?.squareBackdropURL(for: item)
+        if let url { squareBackdrops[item.logoOwner] = url }
+        return url
+    }
+
+    /// The square background if `squareBackdropURL(for:)` already found it.
+    func cachedSquareBackdropURL(for item: MediaItem) -> URL? { squareBackdrops[item.logoOwner] }
 
     /// Resolves logos and downloads them with the art, in row order, four at a time, so cards
     /// scrolled into view are already complete. Each `art` must be the URL the card itself requests.

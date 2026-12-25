@@ -179,7 +179,7 @@ struct IOSPlaybackSettingsView: View {
             }
 
             Section {
-                NavigationLink("Engine Options") { EngineOptionsView() }
+                NavigationLink { EngineOptionsView() } label: { Text(verbatim: "Engine Options") }
             } footer: {
                 Text("Every option of the player engine, for testing and fine tuning. The Sound settings above change the same options.")
             }

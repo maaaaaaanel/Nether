@@ -36,9 +36,11 @@ final class HeroSlideView: UIView {
         p.lineBreakMode = .byTruncatingTail
         return p
     }()
-    /// The stack at its tallest: a full-height logo, the metadata row, two tagline lines.
+    /// Nether: three, as the description is no longer cut at its first full stop (`HeroDescription`).
+    static let taglineLines = 3
+    /// The stack at its tallest: a full-height logo, the metadata row, all the tagline's lines.
     static var maxHeight: CGFloat {
-        maxLogoHeight + rowSpacing + ceil(metadataFont.lineHeight) + rowSpacing + 2 * taglineLineHeight
+        maxLogoHeight + rowSpacing + ceil(metadataFont.lineHeight) + rowSpacing + CGFloat(taglineLines) * taglineLineHeight
     }
 
     // MARK: - Image loading state
@@ -89,7 +91,7 @@ final class HeroSlideView: UIView {
         // Tagline
         taglineLabel.font = Self.taglineFont
         taglineLabel.textColor = Self.taglineColor
-        taglineLabel.numberOfLines = 2
+        taglineLabel.numberOfLines = Self.taglineLines
 
         // 18 pt between rows, Apple's banner margin for the genres row and
         // the description.
@@ -249,12 +251,9 @@ final class HeroSlideView: UIView {
     // MARK: - Metadata helpers
 
     private func metaLine(for item: PlexMetadata) -> String? {
-        var parts: [String] = []
-        if let type = typeLabel(for: item.type) { parts.append(type) }
-        if let firstGenre = item.Genre?.first?.tag, !firstGenre.isEmpty {
-            parts.append(firstGenre)
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        // Nether: two genres and the year, the same line as in the other apps. A season's year is not its show's.
+        HeroInfo.line(type: typeLabel(for: item.type), genres: (item.Genre ?? []).prefix(2).compactMap(\.tag),
+                      year: item.type == "movie" || item.type == "show" ? item.year : nil)
     }
 
     private func typeLabel(for type: String?) -> String? {
@@ -269,13 +268,7 @@ final class HeroSlideView: UIView {
     }
 
     private func tagline(for item: PlexMetadata) -> String? {
-        if let explicit = item.tagline, !explicit.isEmpty { return explicit }
-        guard let summary = item.summary, !summary.isEmpty else { return nil }
-        // First-sentence trim to mirror Apple-TV-style single line.
-        if let endIdx = summary.firstIndex(where: { ".!?".contains($0) }) {
-            return String(summary[..<summary.index(after: endIdx)])
-        }
-        return summary
+        HeroDescription.text(tagline: item.tagline, summary: item.summary)
     }
 }
 

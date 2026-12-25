@@ -4,7 +4,7 @@ A personal, noncommercial fork of [Rivulet](https://github.com/l984-451/Rivulet)
 of handling lossless and spatial audio including receiver passthrough, and settings for nearly all engine options.
 
 **Current milestone: 5 by sideloading. 1 to 3 are built for all three devices.** On Apple TV the owner confirmed FEL, TrueHD
-Atmos and DTS:X height, and Plex's audio and subtitle choices. Passthrough played noise on the one setup tried. The iPhone
+Atmos and DTS:X height, and Plex's audio and subtitle choices. Passthrough does not work on the one setup tried. The iPhone
 and iPad app works on the owner's devices; HANDOVER.md lists what is confirmed there and what is not.
 
 1. Rivulet imported, engine parts on, both apps compile in CI.
@@ -47,12 +47,14 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
   none is, and save picks back to it. Never choose with rules of our own while `Follow Media Server's Tracks` is on
   (`RivuletCore/Nether/ServerTracks.swift`). One setting for all servers, never one per server.
 - Read AetherEngine's docs (`api`, `formats`, `dolby-vision-fel`, `licensing`) at the pinned tag before using an option.
-- Every text Nether adds gets a European Portuguese translation in `Scripts/nether/pt-PT.json`, in formal Portuguese with Apple's
+- Every text Nether adds, except on the Engine Options screen, gets a European Portuguese translation in `Scripts/nether/pt-PT.json`, in formal Portuguese with Apple's
   words for the system's things. Never edit Rivulet's string catalogs: HANDOVER.md, Languages, says why and how it all works.
   `language.py check` finds mistakes; the last build step before delivery lists texts without a translation. Descriptions in
   Apple TV settings fit about 175 characters.
 - A setting that Apple's own Settings can hold goes there, not in the app.
 - Every engine setting gets a short explanation. Explain conflicts in the interface. Passthrough is marked experimental.
+- The Engine Options screen is mostly for testing: English in every language, never translated, warnings included. Names follow the
+  engine's property names, descriptions the authors' own words. The everyday sound settings are plain and translated.
 - The owner is new to Xcode: give exact steps for anything done there.
 
 ## Licence duties
@@ -92,8 +94,8 @@ When the owner asks for the newest engine:
 
 1. `python3 Scripts/nether/engine.py update` moves the pin, `Package.resolved` and the licence entry, and prints what is
    new, gone or changed.
-2. Read the engine's release notes and docs for each new option. Add it to `EngineOptions.swift` with a short, plain
-   explanation and to `engine_options.json`, or say there why not. Add conflicts to `EngineOptions.conflicts()`.
+2. Read the engine's release notes and docs for each new option. Add it to `EngineOptions.swift` with the authors' own
+   description, shortened, and to `engine_options.json`, or say there why not. Add conflicts to `EngineOptions.conflicts()`.
 3. For a `PACKAGE` line, update that package in `Package.resolved` and its version in `OpenSourceLicenses.swift`.
 4. `engine.py check` and `check_fork.py` must pass, then CI. Tell the owner what is new and what to try on a device.
 

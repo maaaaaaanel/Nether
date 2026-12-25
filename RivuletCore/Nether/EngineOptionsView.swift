@@ -2,7 +2,16 @@
 
 import SwiftUI
 
-/// The settings screen for `EngineOptions`, the same on Apple TV, iPhone and iPad.
+/// The menu's own words. As strings they are shown as they are: SwiftUI would look up a translation for a literal.
+private enum Words {
+    static let title = "Engine Options"
+    static let conflicts = "Check These"
+    static let reset = "Reset Engine Options"
+    static let footer = "Changes apply the next time you start something. Default leaves an option to Nether and the engine."
+    static let experimental = "Experimental"
+}
+
+/// The settings screen for `EngineOptions`, the same on Apple TV, iPhone and iPad. English in every language.
 struct EngineOptionsView: View {
     @State private var revision = 0
 
@@ -11,7 +20,7 @@ struct EngineOptionsView: View {
         let conflicts = EngineOptions.conflicts()
         List {
             if !conflicts.isEmpty {
-                Section("Check These") {
+                Section(Words.conflicts) {
                     ForEach(conflicts, id: \.self) { Label($0, systemImage: "exclamationmark.triangle") }
                 }
             }
@@ -27,15 +36,15 @@ struct EngineOptionsView: View {
                 }
             }
             Section {
-                Button("Reset Engine Options", role: .destructive) {
+                Button(Words.reset, role: .destructive) {
                     EngineOptions.reset()
                     revision += 1
                 }
             } footer: {
-                Text("Changes apply the next time you start something. Automatic leaves an option to Nether and the engine.")
+                Text(Words.footer)
             }
         }
-        .navigationTitle("Engine Options")
+        .navigationTitle(Words.title)
     }
 }
 
@@ -53,12 +62,12 @@ private struct EngineOptionPage: View {
     var body: some View {
         List {
             Section {
-                row(EngineOptions.automatic, String(localized: "Automatic"))
+                row(EngineOptions.automatic, EngineOptions.defaultTitle)
                 ForEach(option.choices) { row($0.id, $0.title) }
             } header: {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(option.detail)
-                    if option.experimental { Label("Experimental", systemImage: "flask") }
+                    if option.experimental { Label(Words.experimental, systemImage: "flask") }
                 }
                 .textCase(nil)
                 .padding(.bottom, 12)

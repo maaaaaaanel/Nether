@@ -4,7 +4,8 @@ import AetherEngine
 import Foundation
 
 /// The everyday sound settings in Playback. Each one writes the Engine Options underneath it, so both screens always
-/// show the same thing and nothing is stored twice.
+/// show the same thing and nothing is stored twice. The texts are its own: plain and translated, where Engine Options is
+/// English and in the engine authors' words.
 enum AudioSettings {
 
     // MARK: - Audio Output
@@ -109,7 +110,31 @@ enum AudioSettings {
 
     static func option(_ id: String) -> EngineOption? { EngineOptions.groups.flatMap(\.options).first { $0.id == id } }
 
-    static func title(_ id: String) -> String { option(id)?.title ?? id }
+    static func title(_ id: String) -> String {
+        switch id {
+        case "shaping.binaural": String(localized: "Headphone Surround")
+        case "shaping.compressor": String(localized: "Night Mode")
+        case "shaping.dialogue": String(localized: "Dialogue Boost")
+        case "shaping.loudness": String(localized: "Raise Quiet Films")
+        case "shaping.channels": String(localized: "Most Channels")
+        case "passthrough.ac3": "Dolby Digital"
+        case "passthrough.eac3": "Dolby Digital Plus"
+        case "passthrough.dtsHD": String(localized: "DTS-HD and DTS:X")
+        case "audioBitstreamDTSHDHighBitRate": String(localized: "DTS-HD High Bit Rate")
+        default: option(id)?.title ?? id
+        }
+    }
+
+    static func adjustmentDetail(_ id: String) -> String {
+        switch id {
+        case "shaping.binaural": String(localized: "Turns surround and height channels into stereo you hear around you on any headphones.")
+        case "shaping.compressor": String(localized: "Brings quiet speech up and loud scenes down.")
+        case "shaping.dialogue": String(localized: "Raises voices above the rest of the sound.")
+        case "shaping.loudness": String(localized: "Lifts films that are quieter than this overall. It never turns a loud one down.")
+        case "shaping.channels": String(localized: "Folds sound with more channels down to this many.")
+        default: ""
+        }
+    }
 
     static func strengths(_ id: String) -> [String] {
         let choices = option(id)?.choices.map(\.id) ?? []
@@ -123,7 +148,18 @@ enum AudioSettings {
 
     /// A strength in the app's language.
     static func strengthTitle(_ strength: String, _ id: String) -> String {
-        option(id)?.choices.first { $0.id == strength }?.title ?? Nether.text(strength)
+        switch strength {
+        case "Off": String(localized: "Off")
+        case "On": String(localized: "On")
+        case "Light": String(localized: "Light")
+        case "Full": String(localized: "Full")
+        case "Stereo": String(localized: "Stereo")
+        case "Broadcast, -24 LUFS": String(localized: "Broadcast, -24 LUFS")
+        case "Louder, -20 LUFS": String(localized: "Louder, -20 LUFS")
+        case "Loudest, -16 LUFS": String(localized: "Loudest, -16 LUFS")
+        // "6 dB" and "5.1" are the same everywhere.
+        default: strength
+        }
     }
 
     /// Off clears the choice instead of forcing it, so Stereo with Subwoofer can still set its own channel limit.
@@ -142,10 +178,10 @@ enum AudioSettings {
 
     /// Those that also cost the height channels: fewer channels, or Headphone Surround together with another adjustment.
     /// The others work on the height speakers too (`AudioShaping.shapesBedInPlace`).
-    static var heightBlockers: [String] {
+    static var heightBlockerIDs: [String] {
         let on = adjustments.filter { strength($0) != "Off" }
-        if on.contains("shaping.binaural"), on.count > 1 { return on.map(title) + subwooferFold }
-        return on.filter { $0 == "shaping.channels" }.map(title) + subwooferFold
+        if on.contains("shaping.binaural"), on.count > 1 { return on }
+        return on.filter { $0 == "shaping.channels" }
     }
 
     /// Shown for Audio Output while an adjustment cancels it.
@@ -154,7 +190,7 @@ enum AudioSettings {
             let active = activeAdjustments
             return active.isEmpty ? nil : String(localized: "Passthrough is off while this is on: \(active.joined(separator: ", ")).")
         }
-        let blockers = heightBlockers
+        let blockers = heightBlockerIDs.map(title) + subwooferFold
         guard playsHeight, !blockers.isEmpty else { return nil }
         return String(localized: "Height channels are off while this is on: \(blockers.joined(separator: ", ")).")
     }
@@ -171,7 +207,7 @@ enum AudioSettings {
         }
         if id == "audio_dtsx" { return String(localized: "Plays the height channels of DTS:X as well as TrueHD Atmos. Off plays DTS:X as lossless 7.1.") }
         if id == "audio_formats" {
-            return String(localized: "The formats your receiver gets undecoded. Turn off any it can't play, and they are decoded here instead.")
+            return String(localized: "The formats your receiver gets undecoded. Turn off any it can't play. TrueHD is always decoded here, with its Atmos: Apple does not allow what sending it needs.")
         }
         guard let optionID = rest("audio_option_"), let option = option(optionID) else { return nil }
         if adjustments.contains(optionID) {
@@ -180,7 +216,7 @@ enum AudioSettings {
             case "shaping.binaural": String(localized: "Turns off passthrough, and height channels if another adjustment is on too.")
             default: String(localized: "Turns off passthrough.")
             }
-            return option.detail + " " + cost
+            return adjustmentDetail(optionID) + " " + cost
         }
         return formatDetails[optionID] ?? option.detail
     }

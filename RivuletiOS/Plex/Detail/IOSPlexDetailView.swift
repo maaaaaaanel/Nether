@@ -424,17 +424,20 @@ private struct IOSPlexDetailHeader: View {
         }
     }
 
-    /// Play fills the row; watched state lives in More. Accessibility sizes stack the circles below.
+    /// Play fills the row; watched state lives in More. Accessibility sizes stack the circles below, and so does a row
+    /// too full for Play's label (Nether).
     private var actionRow: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 12))
-            : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
+        IOSActionRowLayout(alwaysStacks: dynamicTypeSize.isAccessibilitySize) {
             // Play shows only where `IOSPlaybackGate` allows it.
             if canPlay {
-                playButton.layoutPriority(1)
+                playButton.layoutValue(key: IOSActionRowLayout.RoleKey.self, value: .main)
+                Button {} label: { playLabel(bar: false, timeLeft: false).lineLimit(1).fixedSize() }
+                    .buttonStyle(.glassProminent)
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .layoutValue(key: IOSActionRowLayout.RoleKey.self, value: .shortestMain)
             } else if isCatalogTitle {
-                watchlistButton.layoutPriority(1)
+                watchlistButton.layoutValue(key: IOSActionRowLayout.RoleKey.self, value: .main)
             }
             HStack(spacing: 12) {
                 if canPlay, item.kind == .show {

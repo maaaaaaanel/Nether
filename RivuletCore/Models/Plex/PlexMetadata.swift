@@ -607,6 +607,11 @@ extension PlexMetadata {
         Image?.first(where: { $0.type == "clearLogo" })?.url
     }
 
+    /// Nether: the square background without a title, which Plex's own phone apps show. Only in an item's full metadata.
+    nonisolated var squareBackdropPath: String? {
+        Image?.first(where: { $0.type == "backgroundSquare" })?.url
+    }
+
     /// Preferred show/series title for hero branding.
     var seriesTitleForDisplay: String? {
         switch type {

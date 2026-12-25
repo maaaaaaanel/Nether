@@ -8,12 +8,15 @@ import os
 /// Hits and misses are kept per server and key; concurrent asks for one key share a request.
 /// A miss is Plex answering that the title has no clear logo: a failed or cancelled fetch is asked again.
 nonisolated final class PlexLogoResolver: @unchecked Sendable {
-    /// What one metadata fetch found.
-    private enum Outcome { case found(URL), none, failed }
+    /// What one metadata fetch found. Nether: the square background comes with it, from the same request.
+    private enum Outcome { case found(logo: URL?, square: URL?), failed }
 
     private struct State {
         var urls: [String: URL] = [:]
         var misses: Set<String> = []
+        var squares: [String: URL] = [:]
+        /// Fetched titles, so one without a square background is not asked again.
+        var fetched: Set<String> = []
         var tasks: [String: Task<Outcome, Never>] = [:]
         /// Bumped by `reset()`, so a fetch started before it writes nothing into the state after it.
         var generation = 0
@@ -35,28 +38,51 @@ nonisolated final class PlexLogoResolver: @unchecked Sendable {
             if let url = state.urls[key] { return .done(url) }
             if state.misses.contains(key) { return .done(nil) }
             if let direct { state.urls[key] = direct; return .done(direct) }
-            if let running = state.tasks[key] { return .wait(running) }
-            let generation = state.generation
-            let task = Task<Outcome, Never> { [weak self] in
-                let outcome = await Self.fetch(serverURL: serverURL, token: token, network: network, sourceKey: sourceKey)
-                self?.settle(key, outcome, generation: generation)
-                return outcome
-            }
-            state.tasks[key] = task
-            return .wait(task)
+            return .wait(fetchTask(key, in: &state, serverURL: serverURL, token: token, network: network, sourceKey: sourceKey))
         }
         switch step {
         case .done(let url): return url
         case .wait(let task):
-            if case .found(let url) = await task.value { return url }
+            if case .found(let logo, _) = await task.value { return logo }
             return nil
         }
+    }
+
+    /// Nether: the square background of the title that owns the logo.
+    func square(serverURL: String, token: String, network: PlexNetworkManager, sourceKey: String) async -> URL? {
+        let key = "\(serverURL)|\(sourceKey)"
+        enum Step { case done(URL?), wait(Task<Outcome, Never>) }
+        let step = state.withLock { state -> Step in
+            if state.fetched.contains(key) { return .done(state.squares[key]) }
+            return .wait(fetchTask(key, in: &state, serverURL: serverURL, token: token, network: network, sourceKey: sourceKey))
+        }
+        switch step {
+        case .done(let url): return url
+        case .wait(let task):
+            if case .found(_, let square) = await task.value { return square }
+            return nil
+        }
+    }
+
+    /// The running fetch for `key`, or a new one.
+    private func fetchTask(_ key: String, in state: inout State, serverURL: String, token: String,
+                           network: PlexNetworkManager, sourceKey: String) -> Task<Outcome, Never> {
+        if let running = state.tasks[key] { return running }
+        let generation = state.generation
+        let task = Task<Outcome, Never> { [weak self] in
+            let outcome = await Self.fetch(serverURL: serverURL, token: token, network: network, sourceKey: sourceKey)
+            self?.settle(key, outcome, generation: generation)
+            return outcome
+        }
+        state.tasks[key] = task
+        return task
     }
 
     private static func fetch(serverURL: String, token: String, network: PlexNetworkManager, sourceKey: String) async -> Outcome {
         guard let metadata = try? await network.getMetadata(serverURL: serverURL, authToken: token, ratingKey: sourceKey)
         else { return .failed }
-        return directURL(serverURL: serverURL, token: token, path: metadata.clearLogoPath).map(Outcome.found) ?? .none
+        return .found(logo: directURL(serverURL: serverURL, token: token, path: metadata.clearLogoPath),
+                      square: directURL(serverURL: serverURL, token: token, path: metadata.squareBackdropPath))
     }
 
     private func settle(_ key: String, _ outcome: Outcome, generation: Int) {
@@ -64,8 +90,10 @@ nonisolated final class PlexLogoResolver: @unchecked Sendable {
             guard state.generation == generation else { return }
             state.tasks[key] = nil
             switch outcome {
-            case .found(let url): state.urls[key] = url
-            case .none: state.misses.insert(key)
+            case .found(let logo, let square):
+                if let logo { state.urls[key] = logo } else if state.urls[key] == nil { state.misses.insert(key) }
+                state.squares[key] = square
+                state.fetched.insert(key)
             case .failed: break
             }
         }

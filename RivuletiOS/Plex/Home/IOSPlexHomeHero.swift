@@ -5,11 +5,11 @@ import SwiftUI
 
 /// Edge-to-edge paging hero. Advances every 7 s; a swipe restarts the wait.
 /// Only the artwork pages, with a parallax lag like the tvOS detail carousel; the title
-/// crossfades and the buttons stay put. Nether: the artwork ends in a clean edge, as on
-/// Apple TV, above the page's ambient wash, which follows `selection`.
+/// crossfades and the buttons stay put. Nether: the artwork darkens toward a black
+/// page, as in Apple's TV app.
 struct IOSPlexHomeHero: View {
     let items: [MediaItem]
-    /// Screen size including the area under the navigation bar.
+    /// Screen size including the areas under the bars.
     let size: CGSize
     /// Side safe-area insets the artwork runs under, such as iPhone Duo's side bars.
     var bleed = EdgeInsets()
@@ -27,18 +27,16 @@ struct IOSPlexHomeHero: View {
 
     /// Share of the page travel the artwork lags behind, as in `PreviewCarouselLayout`.
     private static let parallax: CGFloat = 0.3
+    private static let secondsPerPage = 7.0
 
-    private var isWide: Bool { size.width > size.height }
+    private var isWide: Bool { IOSHeroLayout.isWide(size) }
+    /// It moves on by itself.
+    private var isRotating: Bool { onScreen && inView && !holdsPage }
     private var pageWidth: CGFloat { Self.pageWidth(size.width, bleed: bleed) }
     private var heroHeight: CGFloat { max(Self.height(for: size), 300) }
     private var current: MediaItem? { items.first { $0.id == selection } ?? items.first }
 
-    /// Wide: 16:9 capped at 60% of the height. Tall: a slightly cropped frame.
-    static func height(for size: CGSize) -> CGFloat {
-        size.width > size.height
-            ? min(size.width * 9 / 16, size.height * 0.6)
-            : min(size.width * 0.92, size.height * 0.46)
-    }
+    static func height(for size: CGSize) -> CGFloat { IOSHeroLayout.height(for: size) }
 
     /// One artwork page: the content width plus the side insets it bleeds under.
     static func pageWidth(_ width: CGFloat, bleed: EdgeInsets) -> CGFloat {
@@ -53,15 +51,8 @@ struct IOSPlexHomeHero: View {
                     artworkPager
                     IOSThemeVideoBackdrop(item: current.ref, isActive: onScreen && inView && !isPaging)
                         .allowsHitTesting(false)
-                    LinearGradient(
-                        stops: [
-                            .init(color: .clear, location: 0.35),
-                            .init(color: .black.opacity(0.55), location: 1)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .allowsHitTesting(false)
+                    IOSHeroScrim(isWide: isWide, width: pageWidth)
+                        .allowsHitTesting(false)
                 }
                 .ignoresSafeArea(edges: .horizontal)
                 IOSPlexHeroControls(item: current, isWide: isWide, holdsPage: $holdsPage)
@@ -79,12 +70,12 @@ struct IOSPlexHomeHero: View {
             .onScrollVisibilityChange(threshold: 0.3) { inView = $0 }
             .environment(\.colorScheme, .dark)
             // Keyed on the items too, so a refresh that drops the shown page restarts the rotation.
-            .task(id: items.map { "\($0.ref.providerID)|\($0.ref.itemID)" } + ["\(selection?.providerID ?? "")|\(selection?.itemID ?? "")", "\(onScreen && inView && !holdsPage)"]) {
+            .task(id: items.map { "\($0.ref.providerID)|\($0.ref.itemID)" } + ["\(selection?.providerID ?? "")|\(selection?.itemID ?? "")", "\(isRotating)"]) {
                 if selection == nil || !items.contains(where: { $0.id == selection }) {
                     selection = items.first?.id
                 }
-                guard onScreen, inView, !holdsPage else { return }
-                try? await Task.sleep(for: .seconds(7))
+                guard isRotating else { return }
+                try? await Task.sleep(for: .seconds(Self.secondsPerPage))
                 guard !Task.isCancelled, items.count > 1,
                       let index = items.firstIndex(where: { $0.id == selection }) else { return }
                 withAnimation(.easeInOut(duration: 0.6)) {
@@ -101,7 +92,7 @@ struct IOSPlexHomeHero: View {
                 HStack(spacing: 0) {
                     ForEach(items) { item in
                         // Pages take the pager's own width, so they always match its paging step.
-                        IOSItemArtwork(item: item, kind: .backdrop, width: pageWidth, aspectRatio: 16 / 9, swapsTitledBackdrop: true)
+                        IOSHeroArtwork(item: item, isWide: isWide, pageWidth: pageWidth, heroHeight: heroHeight)
                             .environment(\.onArtworkShown, onPageShown.map { report in { report(item.id) } })
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .clipped()
@@ -135,16 +126,10 @@ struct IOSPlexHomeHero: View {
     }
 
     private var pageDots: some View {
-        HStack(spacing: 8) {
-            ForEach(items) { item in
-                Circle()
-                    .fill(.white.opacity(item.id == current?.id ? 1 : 0.4))
-                    .frame(width: 7, height: 7)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: dotsLeading ? .leading : .center)
-        .padding(.horizontal, IOSShelfGeometry.leading)
-        .padding(.bottom, 14)
+        IOSHeroDots(items: items, current: current?.id, runs: isRotating, seconds: Self.secondsPerPage)
+            .frame(maxWidth: .infinity, alignment: dotsLeading ? .leading : .center)
+            .padding(.horizontal, IOSShelfGeometry.leading)
+            .padding(.bottom, isWide ? 17 : 24)
         // Inactive folds count too, so the dots don't jump as the device folds.
         .onGeometryChange(for: Bool.self) { proxy in
             proxy.duoFold(includeInactive: true).map { $0.height > $0.width } ?? false
@@ -162,14 +147,23 @@ private struct IOSPlexHeroControls: View {
     @Binding var holdsPage: Bool
     @Environment(\.plexActions) private var actions
     @Environment(\.heroCopies) private var copies
+    @Environment(\.horizontalSizeClass) private var widthClass
+    @Environment(\.verticalSizeClass) private var heightClass
+
+    /// Nether: iPad only. An iPhone's hero has none, as in the Apple TV app.
+    private var description: String? {
+        guard widthClass == .regular, heightClass == .regular else { return nil }
+        return HeroDescription.text(tagline: item.tagline, summary: item.overview)
+    }
 
     /// What Play and Details reach: your copy of a Discover title when a server has it.
     private var target: MediaItem { copies[item.ref] ?? item }
 
-    private var metadataLine: String {
-        [item.episodeCode ?? item.year.map(String.init), item.genres?.first]
-            .compactMap { $0 }
-            .joined(separator: " · ")
+    private func infoRow(genres: Int) -> some View {
+        HStack(spacing: 8) {
+            Text(verbatim: HeroInfo.line(for: item, genres: genres) ?? " ").lineLimit(1)
+            if let rating = item.contentRating, !rating.isEmpty { Text(verbatim: rating).plexPill().fixedSize() }
+        }
     }
 
     var body: some View {
@@ -188,16 +182,20 @@ private struct IOSPlexHeroControls: View {
                 if IOSPlaybackGate.canPlay(target.ref) {
                     Button { actions.play(target) } label: {
                         Label(target.isInProgress ? "Resume" : "Play", systemImage: "play.fill")
-                            .overlay { if actions.preparingID == target.ref.actionKey { ProgressView() } }
+                            .frame(minWidth: 118)
+                            .foregroundStyle(.black)
+                            .overlay { if actions.preparingID == target.ref.actionKey { ProgressView().tint(.black) } }
                     }
                     .buttonStyle(.glassProminent)
+                    .tint(.white)
                 } else if target.isMetadataOnly {
                     IOSHeroWatchlistButton(item: item)
                 }
                 NavigationLink(value: IOSPlexDetailRoute(item: target, scope: "hero", source: item)) {
-                    Label("Details", systemImage: "info.circle")
+                    Label("Details", systemImage: "info").labelStyle(.iconOnly).frame(width: 22, height: 22)
                 }
                 .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
                 if target.hasVersionChoice, IOSPlaybackGate.canPlay(target.ref) {
                     IOSHeroVersionMenu(item: target) { holdsPage = true }
                         .id(target.ref)
@@ -209,7 +207,7 @@ private struct IOSPlexHeroControls: View {
             .padding(.top, 4)
         }
         .padding(.horizontal, IOSShelfGeometry.leading)
-        .padding(.bottom, 44)
+        .padding(.bottom, isWide ? 41 : 56)
     }
 
     private var title: some View {
@@ -217,16 +215,26 @@ private struct IOSPlexHeroControls: View {
             IOSPlexResolvedLogo(
                 item: item,
                 fallbackTitle: item.showTitle,
-                maxWidth: isWide ? 380 : 260,
-                maxHeight: isWide ? 110 : 80,
+                maxWidth: isWide ? 270 : 310,
+                maxHeight: isWide ? 84 : 80,
                 fallbackFont: .largeTitle.bold(),
                 alignment: isWide ? .bottomLeading : .bottom,
                 textAlignment: isWide ? .leading : .center
             )
-            Text(metadataLine.isEmpty ? " " : metadataLine)
-                .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.85))
-                .lineLimit(1)
+            ViewThatFits(in: .horizontal) {
+                infoRow(genres: 2)
+                infoRow(genres: 1)
+            }
+            .font(.subheadline)
+            .foregroundStyle(.white.opacity(0.85))
+            if let description {
+                Text(description)
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .multilineTextAlignment(isWide ? .leading : .center)
+                    .lineLimit(2)
+                    .frame(maxWidth: 400, alignment: isWide ? .leading : .center)
+            }
         }
     }
 }

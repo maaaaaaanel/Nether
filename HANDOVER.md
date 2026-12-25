@@ -153,8 +153,10 @@ it into the catalogs of a throwaway checkout, and adds the region to the project
 - Why: Rivulet changes its catalogs with almost every new text. Some 1,600 entries of ours in there would conflict on updates.
 - The price: Xcode does not show Portuguese when the project is opened without `apply.py`.
 - Nether's own texts have Portuguese only. In Rivulet's other languages they show in English.
-- The compiler finds texts in `String(localized:)` and `Text("...")`. Texts kept as plain strings, such as the engine options, go
-  through `Nether.text` and have to be added to the file by hand: no check reports a missing one.
+- The compiler finds texts in `String(localized:)` and `Text("...")`. Plain strings stay English.
+- The Engine Options screen is English on purpose (owner, 2026-12-25). It is mostly a debug menu, and its words should match what the
+  engine's authors write, so their docs can be searched for them. `AudioSettings` has its own translated texts for the sound settings
+  that change the same options.
 
 In `pt-PT.json` a value is a text, `{"one", "other"}` for a singular and plural, or a whole catalog entry when two numbers each
 need a plural. Write `%1$@`, `%2$lld` where a text takes more than one value. `language.py check` fails when the values differ.
@@ -224,14 +226,16 @@ player's buttons with icons, Speed and Quality as tool buttons (`PlayerRailView`
 editions, the score at the top of a page, intro and credits colors. **On iPhone:** videos open sideways whatever the rotation lock
 says, with a rotate button, and the screen turns back afterwards (`IOSPlayerRotation`; iPad is left out on purpose).
 
-**Did not work with engine 7.85.0:** receiver passthrough played white noise on the one setup tried. Likely cause, from the 7.86.0 docs
-(formats.md, "The output clock"): tvOS can run its output on two clocks, and on the wrong one receivers hear noise. Since 7.86.0 the
-engine checks this for Dolby Digital, Dolby Digital Plus and DTS, corrects it, and otherwise plays the sound decoded. Not tested yet.
+**Receiver passthrough does not work on the one setup tried.** With engine 7.85.0 it played white noise. With 7.86.0 it plays nothing
+(owner, 2026-12-25; the formats tried were not said). The noise probably came from tvOS's output clock (formats.md, "The output clock"),
+which the engine now checks for Dolby Digital, Dolby Digital Plus and DTS. The silence is not explained. The engine's docs name one
+cause: a receiver without a decoder for a format stays silent. The owner thinks it is the setup and does not need passthrough.
 
 **No TrueHD passthrough.** TrueHD, and DTS-HD High Bit Rate, need eight channels, and those get the right clock only through a property
 Apple does not document. The engine compiles it with its `BitstreamMediaClock` trait. Nether leaves that off: Apple allows public
 functions only, many TVs do not pass eight channels on, and TrueHD Atmos already plays decoded with its heights. The two settings hide
-themselves (`EngineOptions.sendsEightChannels`) and come back in a build with the trait.
+themselves (`EngineOptions.sendsEightChannels`) and come back in a build with the trait. Passthrough Formats shows TrueHD greyed out
+instead, as the owner asked, so it is clear that it is possible and left out on purpose.
 
 Search has no microphone in its field on the owner's iPad and iPhone, though `searchDictationBehavior` asks for one. Apple staff
 said in January 2025 that `searchable` has no supported way to show it (developer forums, thread 773494). The owner does not
@@ -281,10 +285,36 @@ want a button of our own.
   with the same guid. Rivulet asked the movie's own server only when it had a second movie library (`TitleCopies.servers`). Rows start
   with the edition (`VersionPicker.Option.edition`), and an edition never takes over another's resume point. Jellyfin and Emby have no
   editions of this kind.
-- Nether 8 as a whole (engine 7.86.0, Rivulet up to 2026-12-24): on 2026-12-25 the owner reported that everything seems great. Whether
-  passthrough was tried was not said.
+- Nether 8 as a whole (engine 7.86.0, Rivulet up to 2026-12-24): on 2026-12-25 the owner reported that everything seems great. Only
+  passthrough stayed silent, see above.
+- iPhone and iPad: the top of Home after Apple's TV app, which the owner gave as the reference (`IOSHeroLayout`,
+  `IOSHeroArtwork`). On 2026-12-25 the owner reported that it looks amazing on both.
+  - Wide screen: the 16:9 picture whole, up to 83% of the height. Upright screen, iPad too: up to 71%, with Plex's `backgroundSquare`.
+    An upright iPhone has "Home" in large letters over it, gone once the page scrolls.
+  - Plex sends the square picture only with a title's full metadata, so it comes with the request for the logo (`PlexLogoResolver.square`).
+    Without one, and on Jellyfin and Emby, the wide picture is cropped. How many titles have a square one is unknown; older ones may
+    need Refresh Metadata.
+  - Shade (`IOSHeroScrim`): on a wide screen about half dark at the bottom edge, on an upright one black below the logo. Measured on the
+    owner's screenshots of Apple's app. Measure on a bright picture: a dark one makes the shade look stronger than it is.
+  - The page behind it is black, in light mode too (`IOSBlackPage`), and so are library, Discover and Favorites pages with such a picture at the
+    top. Apple TV keeps its colored page: the owner wants each as Apple's own app is on that device. A title's page keeps its color.
+  - Beside the white Play, Details is a round button with only an "i", where Apple has a plus for its watchlist. The owner wants it so.
+  - The page margin stays 20 points, not Apple's wider one: every page shares it.
 
 **Built, not yet confirmed on a device**
+- Engine Options in English, in the engine authors' words. Choices keep their stored values, which are the older names (`names` in
+  `EngineOptions.values` maps them), so choices made before still apply. The Line Art warning compared with a wrong stored value and
+  always showed; fixed.
+- iPhone: Play was cut off on a movie's page once Versions made five round buttons beside it. `IOSActionRowLayout` measures Play's
+  shortest label and gives Play a line of its own when it does not fit.
+- Home's first picture stayed empty after some launches until another slide was opened (seen on Apple TV). Found by reading the code:
+  `HeroBackdropView` kept the address of a picture that failed to load, and ignored every request for the same one. Now a failed picture
+  is asked for again after 1, 2, 4 and up to 60 s, when Home appears, and when the server's address or token changes
+  (`HeroBackdropRetry`, `retryHeroBackdropIfMissing`). iPad and iPhone retry the hero's picture too (`IOSPlexImage`).
+- One info line on all devices, `HeroInfo`: movie or TV show, two genres, year, then the age rating.
+- The description at the top of Home. On Apple TV it was cut at the first full stop, so "Dr. Grace wakes up" became "Dr.". Rivulet
+  has this bug too. It now fills up to three lines and ends in "…" (`HeroDescription`). iPad has it in two lines. iPhone has none,
+  on purpose, as in Apple's TV app.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -299,8 +329,45 @@ want a button of our own.
 **Open**
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
   wants to test it fully first.
+- iPhone and iPad: movie and show pages differ from Apple's TV app in places. The owner prefers some of ours and may look at it later.
+  Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
+
+**Ideas on the back burner** (looked at on 2026-12-25; build only when the owner asks). Both need data from outside the media server,
+an exception to a decision above, so with a setting to turn them off.
+- **Episode labels at the top of Home**, liked by the owner. "All Episodes Available" when the season has finished airing and every
+  episode is on the server. "New Episode on Monday" when the next one airs this week or the next. Air dates from
+  [TVmaze](https://www.tvmaze.com/api): free, no key, CC BY-SA, so it must be credited. Shows match by TheTVDB or IMDb ID. Ask about
+  once a day and keep the answer. The date is when it airs, not when it reaches the server; mind time zones.
+- **Award labels**, such as "Oscar Winner". Best source found: [IMDb-Awards](https://github.com/Kometa-Team/IMDb-Awards), files made
+  daily for Kometa, a Plex tool. Nominees and winners by event, year, category and IMDb ID; no key, and the app would download whole
+  files, so nobody learns which titles are looked up. The repository has an MIT licence, but the data comes from IMDb: check IMDb's
+  terms first. TheTVDB has awards too, with a key. To decide: which awards count, and their Portuguese names.
+
+## What could go to Rivulet
+
+Looked at on 2026-12-25; nothing has been sent. **Only when the owner asks**, and under the owner's name. Rivulet's README asks for one
+change per pull request, a test on a real Apple TV, and a question first before anything that changes how a screen looks. Each change
+starts from Rivulet's `main`, without Nether's names, settings or engine parts. Search Rivulet's issues again first.
+
+| Change | Fits because | Before sending |
+|---|---|---|
+| Home's first picture loads again after a failure | A bug, still in Rivulet's `HeroBackdropView` | Confirm it on a device first |
+| Skip and credits pickers show the new choice (iPhone, iPad, Mac) | A bug, small, confirmed on the owner's devices | Fix the Mac app too |
+| Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug | Confirm it on a device first |
+| Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout | Confirm it on a device first |
+| Versions lists a movie's other editions | A gap in a feature Rivulet has | Ask first: it adds rows |
+| Follow the server's audio and subtitles, as an option | Asked for in [issue 943](https://github.com/l984-451/Rivulet/issues/943) | Large. Off by default there. Jellyfin and Emby untested |
+| Text subtitles in Picture in Picture (iPhone, iPad) | Missing in Rivulet | Large. Ask first |
+| European Portuguese | Rivulet took other languages this way | See [Languages](#languages) |
+
+The iPad's Library menu has an open report, [issue 983](https://github.com/l984-451/Rivulet/issues/983): a pick does not change the
+library. Nether rewrote that code and picks work for the owner, but whether that report has the same cause is not known.
+
+**Not for Rivulet:** the engine parts, Engine Options and passthrough, the name and artwork, what Nether switched off, and matters of
+taste such as the player's buttons, the sidebar and the downloads screen. The Play/Pause fix matters only with height sound, which
+Rivulet's own builds leave out.
 
 ## The tests
 

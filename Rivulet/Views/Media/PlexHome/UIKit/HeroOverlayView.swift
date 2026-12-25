@@ -911,7 +911,7 @@ private final class MediaItemSlideView: UIView {
 
         taglineLabel.font = HeroSlideView.taglineFont
         taglineLabel.textColor = HeroSlideView.taglineColor
-        taglineLabel.numberOfLines = 2
+        taglineLabel.numberOfLines = HeroSlideView.taglineLines
 
         stack.axis = .vertical
         stack.alignment = .leading
@@ -951,7 +951,7 @@ private final class MediaItemSlideView: UIView {
         }
 
         // Metadata row
-        metadataLabel.text = metaLine(for: item)
+        metadataLabel.text = HeroInfo.line(for: item)
         if let rating = item.contentRating, !rating.isEmpty {
             ratingBadge.text = rating
             ratingBadge.isHidden = false
@@ -960,8 +960,7 @@ private final class MediaItemSlideView: UIView {
             ratingBadge.isHidden = true
         }
 
-        // Tagline: overview first sentence.
-        taglineLabel.text = tagline(for: item)
+        taglineLabel.text = HeroDescription.text(tagline: item.tagline, summary: item.overview)
 
         // An episode's slide is its show's: the show's logo and name.
         let title = item.kind == .episode ? (item.seriesTitle ?? item.title) : item.title
@@ -1044,38 +1043,5 @@ private final class MediaItemSlideView: UIView {
                 }
             }
         }
-    }
-
-    // MARK: - Helpers
-
-    /// Same labels as the Plex hero (`HeroSlideView`): a season or episode
-    /// slide is the show's, so it reads "TV Show", without the episode's year.
-    /// An episode adds which one it is; anything else its first genre, as the Plex hero does (#775).
-    private func metaLine(for item: MediaItem) -> String? {
-        var parts: [String] = []
-        if let kindLabel = typeLabel(for: item.kind) { parts.append(kindLabel) }
-        if item.kind != .episode, let genre = item.genres?.first, !genre.isEmpty { parts.append(genre) }
-        if item.kind != .season, item.kind != .episode, let year = item.year { parts.append(String(year)) }
-        if item.kind == .episode {
-            if let s = item.seasonNumber, let e = item.episodeNumber { parts.append(String(localized: "S\(s), E\(e)")) }
-            if item.seriesTitle != nil { parts.append(item.title) }
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    private func typeLabel(for kind: MediaKind) -> String? {
-        switch kind {
-        case .movie: return String(localized: "Movie")
-        case .show, .season, .episode: return String(localized: "TV Show")
-        default: return nil
-        }
-    }
-
-    private func tagline(for item: MediaItem) -> String? {
-        guard let overview = item.overview, !overview.isEmpty else { return nil }
-        if let endIdx = overview.firstIndex(where: { ".!?".contains($0) }) {
-            return String(overview[..<overview.index(after: endIdx)])
-        }
-        return overview
     }
 }

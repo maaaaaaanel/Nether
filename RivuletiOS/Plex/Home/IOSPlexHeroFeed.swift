@@ -14,6 +14,8 @@ struct IOSPlexHeroFeed<Below: View>: View {
     var heroSettled = true
     /// Home's Year in Review card, under Continue Watching.
     var showsYearInReview = false
+    /// Nether: the page's name over the hero of an upright iPhone, as in Apple's TV app. It leaves as the page scrolls.
+    var heroTitle: String?
     /// Under the hub rows: Discover's own rows, which aren't hubs.
     @ViewBuilder let below: Below
     @EnvironmentObject private var browse: BrowseStore
@@ -21,6 +23,9 @@ struct IOSPlexHeroFeed<Below: View>: View {
     @Environment(\.launchHeroReady) private var launchHeroReady
     /// While the hero sits under the bar, the bar's scroll edge blur stays off.
     @State private var heroUnderBar = true
+    @State private var isAtTop = true
+    @Environment(\.horizontalSizeClass) private var widthClass
+    @Environment(\.verticalSizeClass) private var heightClass
     @State private var heroSelection: MediaItemRef?
     /// Hero pages drawn so far, until the launch splash has been told.
     @State private var shownHeroPages: Set<MediaItemRef> = []
@@ -60,10 +65,13 @@ struct IOSPlexHeroFeed<Below: View>: View {
             .onScrollGeometryChange(for: Bool.self) { scroll in
                 scroll.contentOffset.y + scroll.contentInsets.top < IOSPlexHomeHero.height(for: fullSize(proxy)) - 120
             } action: { _, under in heroUnderBar = under }
+            .onScrollGeometryChange(for: Bool.self) { scroll in
+                scroll.contentOffset.y + scroll.contentInsets.top < 20
+            } action: { _, top in withAnimation(.easeInOut(duration: 0.2)) { isAtTop = top } }
             .scrollEdgeEffectHidden(hero && heroUnderBar, for: .top)
             .refreshable { await refresh() }
-            .task(id: hero ? heroItems.map { "\($0.ref.providerID)|\($0.ref.itemID)" } + ["\(heroPageWidth(proxy))"] : []) {
-                if hero { await prefetchHero(width: heroPageWidth(proxy)) }
+            .task(id: hero ? heroItems.map { "\($0.ref.providerID)|\($0.ref.itemID)" } + ["\(heroPageWidth(proxy))|\(fullSize(proxy).height)"] : []) {
+                if hero { await prefetchHero(width: heroPageWidth(proxy), size: fullSize(proxy)) }
             }
             // The launch splash leaves once the hero it reveals is drawn, not merely downloaded.
             .onChange(of: heroSettled && heroItems.first.map { shownHeroPages.contains($0.id) } == true, initial: true) { _, drawn in
@@ -71,7 +79,19 @@ struct IOSPlexHeroFeed<Below: View>: View {
                 toldLaunch = true
                 launchHeroReady()
             }
-            .iosPlexAmbient(hero ? heroItems.first { $0.ref == heroSelection } ?? heroItems.first : nil)
+            // Nether: no colored wash behind the rows. The page is black (`IOSBlackPage`), as in Apple's TV app on these devices.
+        }
+        .toolbar {
+            if hero, isAtTop, widthClass == .compact, heightClass == .regular, let heroTitle {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text(verbatim: heroTitle)
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(.white)
+                        .fixedSize()
+                        .accessibilityAddTraits(.isHeader)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
         }
         .loadsYearInReview(into: $yearInReviewOnHome, when: showsYearInReview)
         // The pages' full-screen backdrops are slow the first time; load them before they open.
@@ -90,9 +110,21 @@ struct IOSPlexHeroFeed<Below: View>: View {
 
     /// Warms the hero pages' logos and art at the size the hero requests.
     /// Continue Watching cards warm their own look-ahead as they appear.
-    private func prefetchHero(width: CGFloat) async {
-        await browse.prefetchArtwork(heroItems.map {
-            ($0, IOSItemArtwork.url(browse, item: $0, kind: .backdrop, width: width, aspectRatio: 16 / 9, scale: displayScale))
+    private func prefetchHero(width: CGFloat, size: CGSize) async {
+        let isWide = IOSHeroLayout.isWide(size)
+        let height = IOSHeroLayout.height(for: size)
+        // Nether: a tall hero shows square pictures where the server has them.
+        if !isWide {
+            let browse = self.browse
+            await withTaskGroup(of: Void.self) { group in
+                for item in heroItems { group.addTask { _ = await browse.squareBackdropURL(for: item) } }
+            }
+        }
+        let wideWidth = IOSHeroLayout.wideWidth(isWide: isWide, pageWidth: width, heroHeight: height)
+        await browse.prefetchArtwork(heroItems.map { item in
+            let square = isWide ? nil : IOSHeroLayout.squareURL(browse, item: item, pageWidth: width, heroHeight: height, scale: displayScale)
+            return (item, square ?? IOSItemArtwork.url(browse, item: item, kind: .backdrop, width: wideWidth,
+                                                       aspectRatio: 16 / 9, scale: displayScale))
         })
     }
 
@@ -101,22 +133,24 @@ struct IOSPlexHeroFeed<Below: View>: View {
     }
 
     private func fullSize(_ proxy: GeometryProxy) -> CGSize {
-        CGSize(width: proxy.size.width, height: proxy.size.height + proxy.safeAreaInsets.top)
+        CGSize(width: proxy.size.width, height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom)
     }
 }
 
 extension IOSPlexHeroFeed where Below == EmptyView {
     init(rows: [MediaHub], heroItems: [MediaItem], banners: [BrowseStore.FailedServer] = [],
-         refresh: @escaping () async -> Void, heroSettled: Bool = true, showsYearInReview: Bool = false) {
+         refresh: @escaping () async -> Void, heroSettled: Bool = true, showsYearInReview: Bool = false, heroTitle: String? = nil) {
         self.init(rows: rows, heroItems: heroItems, banners: banners, refresh: refresh, heroSettled: heroSettled,
-                  showsYearInReview: showsYearInReview, below: { EmptyView() })
+                  showsYearInReview: showsYearInReview, heroTitle: heroTitle, below: { EmptyView() })
     }
 }
 
 extension View {
     /// With a hero the title goes and the bar turns clear over the artwork.
-    func iosPlexHeroChrome(hero: Bool, title: String) -> some View {
-        navigationTitle(hero ? "" : title)
+    /// Nether: a page with a hero is black, and Home always is.
+    func iosPlexHeroChrome(hero: Bool, title: String, alwaysBlack: Bool = false) -> some View {
+        modifier(IOSBlackPage(isOn: hero || alwaysBlack))
+            .navigationTitle(hero ? "" : title)
             .navigationBarTitleDisplayMode(hero ? .inline : .large)
             .toolbar(removing: hero ? .title : nil)
             .toolbarBackgroundVisibility(hero ? .hidden : .automatic, for: .navigationBar)

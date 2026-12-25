@@ -573,6 +573,10 @@ final class PlexHomeViewController: UIViewController {
     private var ambientView: AmbientBackdropView!
     private var backgroundBlurView: UIVisualEffectView!
     private var backdropView: HeroBackdropView!
+    /// Nether: asks again for the slide on screen, and how often that has failed in a row (`HeroBackdropRetry`).
+    private var askForHeroBackdrop: (() -> Void)?
+    private var heroBackdropFailures = 0
+    private var heroBackdropRetry: Task<Void, Never>?
     private var collectionView: UICollectionView!
     private lazy var nativeScroll = NativeFocusScrollCoordinator(scrollView: collectionView)
     private var dataSource: UICollectionViewDiffableDataSource<HomeSectionID, HomeItemID>!
@@ -2190,6 +2194,7 @@ final class PlexHomeViewController: UIViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         backdropView.setActive(true)
+        retryHeroBackdropIfMissing()
         if !hasMarkedFirstFrame {
             hasMarkedFirstFrame = true
             Perf.event(.homeFirstFrameOnScreen, message: "viewDidAppear")
@@ -2375,8 +2380,11 @@ final class PlexHomeViewController: UIViewController {
         // Gate the startup splash on the hero image: it reports when the first
         // backdrop is on screen so the splash holds until then (no late pop-in).
         backdropView.onFirstImageLoaded = { [weak self] in
-            self?.markHeroReady()
+            guard let self else { return }
+            markHeroReady()
+            if backdropView.showsBackdrop { heroBackdropFailures = 0 }
         }
+        backdropView.onLoadFailed = { [weak self] in self?.scheduleHeroBackdropRetry() }
 
         // Search has NO ambient wash, frosted base, or hero — it renders on a
         // flat opaque surface inside the system search container. Keep
@@ -2460,6 +2468,32 @@ final class PlexHomeViewController: UIViewController {
         }
     }
 
+    // MARK: Nether: a hero picture that failed
+
+    /// At launch the server can be out of reach for a moment. The picture's address is built again each time, because
+    /// the server's own address may have changed since.
+    private func scheduleHeroBackdropRetry() {
+        guard let pause = HeroBackdropRetry.pause(afterFailures: heroBackdropFailures) else { return }
+        heroBackdropFailures += 1
+        heroBackdropRetry?.cancel()
+        heroBackdropRetry = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(pause))
+            guard !Task.isCancelled else { return }
+            self?.retryHeroBackdropIfMissing()
+        }
+    }
+
+    /// No hero, so nothing to ask for again.
+    private func clearHeroBackdrop() {
+        askForHeroBackdrop = nil
+        setHeroBackdrop(url: nil)
+    }
+
+    private func retryHeroBackdropIfMissing() {
+        guard showHomeHero, viewIfLoaded?.window != nil, !backdropView.showsBackdrop else { return }
+        askForHeroBackdrop?()
+    }
+
     private func updateBackdropForCurrentHeroItem() {
         // Discover, provider libraries and a Home of other servers use MediaItem hero items; without this branch
         // the guard below clears the backdrop.
@@ -2476,7 +2510,7 @@ final class PlexHomeViewController: UIViewController {
                 : isHomeMediaHero ? homeMediaHeroItems()
                 : sectionsSnapshot.first(where: { $0.kind == .hero })?.heroMediaItems ?? []
             guard showHomeHero, !items.isEmpty else {
-                setHeroBackdrop(url: nil)
+                clearHeroBackdrop()
                 return
             }
             let clamped = max(0, min(heroCurrentIndex, items.count - 1))
@@ -2484,7 +2518,7 @@ final class PlexHomeViewController: UIViewController {
             return
         }
         guard showHomeHero, !heroItems.isEmpty else {
-            setHeroBackdrop(url: nil)
+            clearHeroBackdrop()
             return
         }
         let clamped = max(0, min(heroCurrentIndex, heroItems.count - 1))
@@ -2496,6 +2530,8 @@ final class PlexHomeViewController: UIViewController {
     /// showing. The index-based path above can disagree once `heroItems` is
     /// reordered by the TMDB upgrade after the overlay was configured.
     private func updateBackdrop(for item: PlexMetadata, paging: HeroPageDirection? = nil) {
+        if paging != nil { heroBackdropFailures = 0 }
+        askForHeroBackdrop = { [weak self] in self?.updateBackdrop(for: item) }
         guard showHomeHero,
               let serverURL = authManager.selectedServerURL,
               let token = authManager.selectedServerToken else {
@@ -2511,6 +2547,8 @@ final class PlexHomeViewController: UIViewController {
     /// MediaItem-backed backdrop (Discover hero — TMDB CDN URLs are absolute,
     /// no server/token needed).
     private func updateBackdrop(forMediaItem item: MediaItem, paging: HeroPageDirection? = nil) {
+        if paging != nil { heroBackdropFailures = 0 }
+        askForHeroBackdrop = { [weak self] in self?.updateBackdrop(forMediaItem: item) }
         guard showHomeHero else {
             setHeroBackdrop(url: nil)
             return
@@ -3558,6 +3596,17 @@ final class PlexHomeViewController: UIViewController {
             }
             .store(in: &dataStoreObservers)
 
+        // Nether: the hero can be drawn from the cache before the server's address or token is settled.
+        authManager.$selectedServerURL.removeDuplicates().map { _ in () }
+            .merge(with: authManager.$selectedServerToken.removeDuplicates().map { _ in () })
+            .dropFirst(2)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in
+                self?.heroBackdropFailures = 0
+                self?.retryHeroBackdropIfMissing()
+            }
+            .store(in: &dataStoreObservers)
+
         dataStore.$isHomeHeroReady
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
@@ -3884,7 +3933,7 @@ final class PlexHomeViewController: UIViewController {
                 }
                 self.backdropView.isHidden = !self.showHomeHero
                 if !self.showHomeHero {
-                    self.setHeroBackdrop(url: nil)
+                    self.clearHeroBackdrop()
                 }
                 self.updateContentTopInset()
                 self.reprojectIfHomeLibrariesChanged()
@@ -5520,7 +5569,7 @@ final class PlexHomeViewController: UIViewController {
                     // Hubs are loaded but none can drive a hero. Release the
                     // launch/loading gate instead of waiting for an image that
                     // will never be requested.
-                    setHeroBackdrop(url: nil)
+                    clearHeroBackdrop()
                 }
             }
         }
@@ -5864,7 +5913,7 @@ final class PlexHomeViewController: UIViewController {
             // and release the splash's backdrop wait.
             homeUIKitLog.debug("[Hero] no trending matches and no hub fallback; hero unavailable")
             heroState = .unavailable
-            setHeroBackdrop(url: nil)
+            clearHeroBackdrop()
             applySnapshot(animated: false)
         }
         // else: hubs still loading — stay on the placeholder; the hubsVersion

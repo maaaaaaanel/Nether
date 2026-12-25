@@ -14,7 +14,7 @@ with this fork should not be reported to Rivulet's author.
 **Picture and sound**
 - [AetherEngine](https://github.com/superuser404notfound/AetherEngine) is built with its optional parts switched on: both
   layers of Dolby Vision Profile 7 (FEL), and the height channels of TrueHD Atmos and DTS:X.
-- Receiver passthrough, which is experimental.
+- Receiver passthrough, which is experimental and has not worked on the one setup tried.
 - The everyday sound settings are in Playback settings, with a short explanation for each. An Engine Options screen has
   nearly every other option of the engine, and says when two of them conflict.
 - A player button that zooms past black bars in the picture.
@@ -30,12 +30,17 @@ with this fork should not be reported to Rivulet's author.
 - In European Portuguese as well as Rivulet's languages. The choice is in the system's own Settings, on Apple TV too.
 - Any row of the sidebar can be moved, and all but a few hidden. On iPhone the same goes for the tabs.
 - The progress bar shows chapters.
-- A movie's edition, such as IMAX, is a tag on its page, and Apple TV posters always show it.
+- A movie's edition, such as IMAX, is a tag on its page, and Apple TV posters always show it. Versions lists the movie's other
+  editions on the same Plex server, by name.
+- Titles at the top of Home say whether they are a movie or a show, with genres, year and age rating. Descriptions there are not
+  cut at the first full stop.
 - On Apple TV, the Siri button searches inside the app.
 - Its own changelog in settings.
 - On Apple TV, every button under the progress bar has an icon and a name, and Speed and Quality have their own.
 - On iPhone, videos open sideways even with the rotation lock on, and a button turns them upright.
 - On iPad and iPhone, a page shows its rating at the top, as on Apple TV.
+- On iPad and iPhone, the top of Home follows Apple's TV app: taller, on a black page, with the whole
+  picture on a wide screen and Plex's square one on an upright screen.
 - On iPad and iPhone, one downloads screen shows progress and sizes, and deletes with a swipe or a menu.
 - On iPad and iPhone, Picture in Picture shows text subtitles.
 - Automatic skips of intros, recaps and commercials wait for a countdown you can set and stop.
@@ -52,7 +57,7 @@ with this fork should not be reported to Rivulet's author.
 | Dolby Vision FEL, Atmos and DTS:X height | Work on the owner's device | Being tested |
 | Plex audio and subtitle choices | Work on the owner's device | Work on the owner's devices |
 | Jellyfin and Emby | Not tested | Not tested |
-| Receiver passthrough | Noise on the one setup tried; the engine has a likely fix since 7.86.0, not tested yet. No TrueHD | Not possible |
+| Receiver passthrough | Noise on the one setup tried with engine 7.85.0, silence with 7.86.0. No TrueHD | Not possible |
 
 ## For whoever works on it
 
