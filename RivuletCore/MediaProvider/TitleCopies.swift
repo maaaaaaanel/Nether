@@ -171,8 +171,11 @@ enum TitleCopies {
     static func servers(for shown: MediaItem, libraries: [MediaLibrary],
                         registry: MediaProviderRegistry? = nil) -> [any MediaProvider] {
         let registry = registry ?? .shared
-        return servers(servers(in: registry), besides: current(shown.ref, in: registry).providerID,
-                       libraries: libraryCounts(libraries, holding: shown.kind))
+        let own = current(shown.ref, in: registry).providerID
+        var counts = libraryCounts(libraries, holding: shown.kind)
+        // Nether: Plex keeps a movie's other editions as movies of their own, in the same library.
+        if shown.kind == .movie, registry.provider(for: own) is PlexProvider, let count = counts[own] { counts[own] = max(count, 2) }
+        return servers(servers(in: registry), besides: own, libraries: counts)
     }
 
     /// Libraries that can hold a movie (or, for any other kind, a show), counted by server.

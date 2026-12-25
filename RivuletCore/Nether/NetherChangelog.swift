@@ -17,6 +17,7 @@ enum NetherChangelog {
     private static let list = [
         Entry(version: "Nether 8",
               all: ["Updated AetherEngine to 7.86.0",
+                    "Versions on a movie's page also lists its other editions, by name. Each keeps its own resume point",
                     "MKV files without an index start and seek much faster",
                     "Home rows from Jellyfin and Emby go on loading as you scroll",
                     "Plex servers that refuse large requests load their libraries"],
