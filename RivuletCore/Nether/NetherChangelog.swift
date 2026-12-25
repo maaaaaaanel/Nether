@@ -17,7 +17,8 @@ enum NetherChangelog {
     private static let list = [
         Entry(version: "Nether 9",
               all: ["The first picture at the top of Home loads again by itself when the server was not reachable at launch",
-                    "Titles at the top of Home say whether they are a movie or a show, with two genres and the year"],
+                    "Titles at the top of Home say whether they are a movie or a show, with two genres and the year",
+                    "Engine Options is in English in every language, with the names and descriptions of the engine's authors"],
               tv: ["Descriptions at the top of Home are no longer cut off after a word like \"Dr.\"",
                    "Passthrough Formats shows TrueHD greyed out, and says why it is not available"],
               mobile: ["The top of Home is taller and looks like the Apple TV app's: the whole picture on a wide screen, a square one from Plex on an upright one",

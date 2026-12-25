@@ -29,7 +29,7 @@ struct IOSAudioSettings: View {
                     ForEach(AudioSettings.strengths(id), id: \.self) { Text(AudioSettings.strengthTitle($0, id)).tag($0) }
                 }
             } footer: {
-                Text(AudioSettings.option(id)?.detail ?? "")
+                Text(AudioSettings.adjustmentDetail(id))
             }
         }
     }

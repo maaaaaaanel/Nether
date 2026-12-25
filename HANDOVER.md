@@ -153,8 +153,10 @@ it into the catalogs of a throwaway checkout, and adds the region to the project
 - Why: Rivulet changes its catalogs with almost every new text. Some 1,600 entries of ours in there would conflict on updates.
 - The price: Xcode does not show Portuguese when the project is opened without `apply.py`.
 - Nether's own texts have Portuguese only. In Rivulet's other languages they show in English.
-- The compiler finds texts in `String(localized:)` and `Text("...")`. Texts kept as plain strings, such as the engine options, go
-  through `Nether.text` and have to be added to the file by hand: no check reports a missing one.
+- The compiler finds texts in `String(localized:)` and `Text("...")`. Plain strings stay English.
+- The Engine Options screen is English on purpose (owner, 2026-12-25). It is mostly a debug menu, and its words should match what the
+  engine's authors write, so their docs can be searched for them. `AudioSettings` has its own translated texts for the sound settings
+  that change the same options.
 
 In `pt-PT.json` a value is a text, `{"one", "other"}` for a singular and plural, or a whole catalog entry when two numbers each
 need a plural. Write `%1$@`, `%2$lld` where a text takes more than one value. `language.py check` fails when the values differ.
