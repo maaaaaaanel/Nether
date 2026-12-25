@@ -911,7 +911,7 @@ private final class MediaItemSlideView: UIView {
 
         taglineLabel.font = HeroSlideView.taglineFont
         taglineLabel.textColor = HeroSlideView.taglineColor
-        taglineLabel.numberOfLines = 2
+        taglineLabel.numberOfLines = HeroSlideView.taglineLines
 
         stack.axis = .vertical
         stack.alignment = .leading
@@ -960,8 +960,7 @@ private final class MediaItemSlideView: UIView {
             ratingBadge.isHidden = true
         }
 
-        // Tagline: overview first sentence.
-        taglineLabel.text = tagline(for: item)
+        taglineLabel.text = HeroDescription.text(tagline: item.tagline, summary: item.overview)
 
         // An episode's slide is its show's: the show's logo and name.
         let title = item.kind == .episode ? (item.seriesTitle ?? item.title) : item.title
@@ -1069,13 +1068,5 @@ private final class MediaItemSlideView: UIView {
         case .show, .season, .episode: return String(localized: "TV Show")
         default: return nil
         }
-    }
-
-    private func tagline(for item: MediaItem) -> String? {
-        guard let overview = item.overview, !overview.isEmpty else { return nil }
-        if let endIdx = overview.firstIndex(where: { ".!?".contains($0) }) {
-            return String(overview[..<overview.index(after: endIdx)])
-        }
-        return overview
     }
 }

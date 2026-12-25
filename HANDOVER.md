@@ -293,6 +293,9 @@ want a button of our own.
   `HeroBackdropView` kept the address of a picture that failed to load, and ignored every request for the same one. Now a failed picture
   is asked for again after 1, 2, 4 and up to 60 s, when Home appears, and when the server's address or token changes
   (`HeroBackdropRetry`, `retryHeroBackdropIfMissing`). iPad and iPhone retry the hero's picture too (`IOSPlexImage`).
+- The description at the top of Home. On Apple TV it was cut at the first full stop, so "Dr. Grace wakes up" became "Dr.". Rivulet
+  has this bug too. It now fills up to three lines and ends in "…" (`HeroDescription`). iPad has it in two lines. iPhone has none,
+  on purpose, as in Apple's TV app.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -320,6 +323,7 @@ starts from Rivulet's `main`, without Nether's names, settings or engine parts. 
 |---|---|---|
 | Home's first picture loads again after a failure | A bug, still in Rivulet's `HeroBackdropView` | Confirm it on a device first |
 | Skip and credits pickers show the new choice (iPhone, iPad, Mac) | A bug, small, confirmed on the owner's devices | Fix the Mac app too |
+| Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug | Confirm it on a device first |
 | Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout | Confirm it on a device first |
 | Versions lists a movie's other editions | A gap in a feature Rivulet has | Ask first: it adds rows |
 | Follow the server's audio and subtitles, as an option | Asked for in [issue 943](https://github.com/l984-451/Rivulet/issues/943) | Large. Off by default there. Jellyfin and Emby untested |
