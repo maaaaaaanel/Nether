@@ -162,6 +162,33 @@ final class VersionPickerTests: XCTestCase {
         XCTAssertEqual(options.map(\.source.id), ["a", "b"])
     }
 
+    // MARK: - Editions (Nether)
+
+    private func movie(_ id: String, edition: String?, offset: TimeInterval = 0) -> MediaItem {
+        var meta = PlexMetadata()
+        meta.ratingKey = id
+        meta.type = "movie"
+        meta.title = "Heat"
+        meta.editionTitle = edition
+        meta.viewOffset = Int(offset * 1000)
+        return PlexMediaMapper.item(meta, providerID: "plex:home", serverURL: "http://home", authToken: "t")
+    }
+
+    func test_editionsOfOneLibrary_areNamedByEditionAlone() {
+        let imax = VersionPicker.Copy(item: movie("2", edition: "IMAX Edition"), server: "Home", sources: [source("b")], library: "Movies")
+        let options = VersionPicker.options(current: [source("a")], currentServer: "Home", currentLibrary: "Movies", copies: [imax])
+        XCTAssertEqual(VersionPicker.rows(for: options).map(\.title), ["1080p", "IMAX · 1080p"])
+        XCTAssertTrue(options.allSatisfy { $0.server == nil })
+    }
+
+    func test_anotherEdition_keepsItsOwnResumePoint() {
+        let option = VersionPicker.Option(source: source("b"), copy: movie("2", edition: "IMAX", offset: 60), server: nil)
+        guard case .item(let picked, _) = VersionPicker.pick(option, playTarget: nil, shown: movie("1", edition: nil, offset: 900)) else {
+            return XCTFail("another item")
+        }
+        XCTAssertEqual(picked.userState.viewOffset, 60)
+    }
+
     func test_options_withoutCopies_namesNoServer() {
         let options = VersionPicker.options(current: [source("a"), source("b", res: "4k", height: 2160)],
                                             currentServer: "Home", copies: [])

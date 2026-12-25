@@ -15,6 +15,19 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 8",
+              all: ["Updated AetherEngine to 7.86.0",
+                    "Versions on a movie's page also lists its other editions, by name. Each keeps its own resume point",
+                    "MKV files without an index start and seek much faster",
+                    "Home rows from Jellyfin and Emby go on loading as you scroll",
+                    "Plex servers that refuse large requests load their libraries"],
+              tv: ["Passthrough checks the Apple TV's output first, and plays the sound decoded when it would come out as noise",
+                   "TrueHD is no longer offered for passthrough: it needs a function Apple does not document. It plays decoded, with its Atmos",
+                   "Engine Options has Decode DTS:X, for receivers whose sound cuts out, and Atmos before Upscaling",
+                   "Posters no longer show another title's picture for a moment",
+                   "Messages say when the server can't be reached"],
+              mobile: ["On iPad, leaving the app with the Library menu open no longer crashes it",
+                       "The title at the top of Home always matches its picture"]),
         Entry(version: "Nether 7",
               mobile: ["A show's page has tags for picture, sound and subtitles too: those of the episode Play starts, as on Apple TV"]),
         Entry(version: "Nether 6",

@@ -91,7 +91,13 @@ enum EngineOptions {
         passthroughIDs.contains { UserDefaults.standard.string(forKey: "nether.engine.\($0)") == "on" }
     }
 
-    nonisolated private static let passthroughIDs = BitstreamCodec.allCases.map { "passthrough.\($0.rawValue)" }
+    /// TrueHD, and DTS-HD over eight channels, need a clock setting Apple does not document. The engine compiles it only
+    /// with its `BitstreamMediaClock` trait, which Nether leaves off, and decodes or uses stereo without it.
+    nonisolated static let sendsEightChannels = AetherEngine.OptionalComponent.bitstreamMediaClock.isBuiltIn
+
+    nonisolated static let passthroughCodecs = BitstreamCodec.allCases.filter { $0 != .trueHD || sendsEightChannels }
+
+    nonisolated private static let passthroughIDs = passthroughCodecs.map { "passthrough.\($0.rawValue)" }
 
     /// Choices that cancel each other out, in plain words.
     static func conflicts() -> [String] {
@@ -114,6 +120,9 @@ enum EngineOptions {
         if !passesAudioThrough, let notice = AudioSettings.notice { found.append(String(localized: "Height Channels: \(notice)")) }
         if chosen("audioBitstreamDTSHDHighBitRate") == "on", chosen("passthrough.dtsHD") != "on" {
             found.append(String(localized: "DTS-HD High Bit Rate does nothing until DTS-HD passthrough is on."))
+        }
+        if chosen("audioBitstreamDecodesDTSX") == "on", chosen("passthrough.dtsHD") != "on", chosen("passthrough.dts") != "on" {
+            found.append(String(localized: "Decode DTS:X does nothing until a DTS passthrough is on."))
         }
         if chosen("rendersDTSXObjectAudio") == "on", [automatic, "off"].contains(chosen("objectAudioRendering")) {
             found.append(String(localized: "DTS:X Heights does nothing while Height Channels is off."))
@@ -160,7 +169,7 @@ enum EngineOptions {
             Group(id: "Dolby Vision and HDR", options: dolbyVisionAndHDR),
             Group(id: "Spatial and lossless audio", options: spatialAudio),
             Group(id: "Sound", options: sound),
-            Group(id: "Picture", options: picture),
+            Group(id: "Picture", options: PlexAPI.platform == "tvOS" ? picture + [upscaleYieldsToAtmos] : picture),
             Group(id: "Playback", options: playback),
             Group(id: "Network", options: network),
             Group(id: "Live TV", options: live),
@@ -240,25 +249,43 @@ enum EngineOptions {
     ]
 
     /// Apple TV only: no other device hands undecoded audio to a receiver.
-    private static let passthrough: [EngineOption] = BitstreamCodec.allCases.map { codec in
+    private static let passthrough: [EngineOption] = passthroughCodecs.map { codec in
         let names: [String: (String, String)] = [
             "ac3": ("Dolby Digital", "Sends Dolby Digital to the receiver undecoded."),
             "eac3": ("Dolby Digital Plus", "Sends Dolby Digital Plus, with or without Atmos, to the receiver undecoded."),
             "dts": ("DTS", "Sends DTS undecoded. DTS-HD and DTS:X go as their plain DTS core unless DTS-HD is on too."),
-            "dtsHD": ("DTS-HD and DTS:X", "Sends DTS-HD whole. Loud parts can drop to plain DTS unless High Bit Rate is on."),
+            "dtsHD": ("DTS-HD and DTS:X", "Sends DTS-HD whole. Loud parts can drop to plain DTS."),
             "trueHD": ("TrueHD", "Sends TrueHD, with its Atmos, whole. Needs eight channels at 192 kHz all the way to the receiver, which many TVs do not pass on."),
         ]
         let (title, detail) = names[codec.rawValue] ?? (codec.rawValue, "Sends this format to the receiver undecoded.")
         return EngineOption(id: "passthrough.\(codec.rawValue)", title: title, detail: Nether.text(detail) + " "
                                 + String(localized: "Turn the volume down first: a receiver that does not recognise it plays loud white noise or nothing. Needs HDMI, normal speed, and Continuous Audio Connection off in the Apple TV's audio settings."),
                             experimental: true, choices: [
-            .init(id: "on", title: "On") { $0.audioBitstreamPassthroughCodecs.insert(codec) },
+            .init(id: "on", title: "On") {
+                $0.audioBitstreamPassthroughCodecs.insert(codec)
+                if codec == .trueHD { $0.audioBitstreamMediaClock = true }
+            },
             .init(id: "off", title: "Off") { $0.audioBitstreamPassthroughCodecs.remove(codec) },
         ])
     } + [
-        toggle("audioBitstreamDTSHDHighBitRate", "DTS-HD High Bit Rate", \.audioBitstreamDTSHDHighBitRate,
-               "Sends DTS-HD over eight channels, which has room for its loudest parts. Some receivers play it as noise.", experimental: true),
-    ]
+        toggle("audioBitstreamDecodesDTSX", "Decode DTS:X", \.audioBitstreamDecodesDTSX,
+               "Decodes DTS:X here instead of sending it. For receivers whose sound cuts out, because many parts of DTS:X only fit as plain DTS.", experimental: true),
+    ] + (sendsEightChannels ? [
+        EngineOption(id: "audioBitstreamDTSHDHighBitRate", title: "DTS-HD High Bit Rate",
+                     detail: "Sends DTS-HD over eight channels, which has room for its loudest parts. Some receivers play it as noise.",
+                     experimental: true, choices: [
+            .init(id: "on", title: "On") {
+                $0.audioBitstreamDTSHDHighBitRate = true
+                $0.audioBitstreamMediaClock = true
+            },
+            .init(id: "off", title: "Off") { $0.audioBitstreamDTSHDHighBitRate = false },
+        ]),
+    ] : [])
+
+    /// Apple TV only, like the engine's own option.
+    private static let upscaleYieldsToAtmos = toggle(
+        "upscaleYieldsToAtmos", "Atmos before Upscaling", \.upscaleYieldsToAtmos,
+        "Upscaling can cost a video its Dolby Digital Plus Atmos. On keeps the Atmos and does not upscale that video.")
 
     private static let picture: [EngineOption] = [
         toggle("upscalesFullHDVideo", "Upscale 1080p", \.upscalesFullHDVideo,

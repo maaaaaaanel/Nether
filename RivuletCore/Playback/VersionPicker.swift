@@ -53,6 +53,8 @@ enum VersionPicker {
         let copy: MediaItem?
         /// Where the file is; set only when the list spans more than one copy.
         let server: String?
+        /// Nether: the copy's edition ("IMAX"), under the same condition.
+        var edition: String? = nil
     }
 
     /// Another copy of the item on screen (another server, or another library on the same one), with its files.
@@ -66,22 +68,27 @@ enum VersionPicker {
     /// This item's files plus every other copy, best first (ties keep this item first), or empty
     /// when there is only one file in all. Rows name their server once copies exist, and their
     /// library too when a server repeats; the shown copy's rows read "This Copy" when its server is unknown.
+    /// Nether: editions of one library are told apart by their edition alone.
     static func options(current: [MediaSource], currentServer: String?, currentLibrary: String? = nil,
-                        copies: [Copy]) -> [Option] {
+                        currentEdition: String? = nil, copies: [Copy]) -> [Option] {
         let servers = [currentServer].compactMap { $0 } + copies.map(\.server)
         let repeats = Set(servers).count < servers.count
+        let oneLibrary = currentServer != nil && currentLibrary != nil
+            && copies.allSatisfy { $0.server == currentServer && $0.library == currentLibrary }
         func name(_ server: String?, _ library: String?) -> String? {
-            guard !copies.isEmpty else { return nil }
+            guard !copies.isEmpty, !oneLibrary else { return nil }
             let server = server ?? String(localized: "This Copy")
             guard repeats, let library else { return server }
             return "\(server) · \(library)"
         }
         var all = VersionRanking.ordered(current).map {
-            Option(source: $0, copy: nil, server: name(currentServer, currentLibrary))
+            Option(source: $0, copy: nil, server: name(currentServer, currentLibrary),
+                   edition: copies.isEmpty ? nil : MediaItem.shortEdition(currentEdition))
         }
         for copy in copies {
             all += VersionRanking.ordered(copy.sources).map {
-                Option(source: $0, copy: copy.item, server: name(copy.server, copy.library))
+                Option(source: $0, copy: copy.item, server: name(copy.server, copy.library),
+                       edition: MediaItem.shortEdition(copy.item.editionTitle))
             }
         }
         guard all.count >= 2 else { return [] }
@@ -95,7 +102,7 @@ enum VersionPicker {
     static func options(for subject: MediaItemDetail, copies: [Copy]) -> [Option] {
         options(current: subject.mediaSources,
                 currentServer: MediaProviderRegistry.shared.provider(for: subject.item.ref.providerID)?.displayName,
-                currentLibrary: subject.library, copies: copies)
+                currentLibrary: subject.library, currentEdition: subject.item.editionTitle, copies: copies)
     }
 
     /// The files of a title shown without its detail (Home's hero); empty when there is no choice.
@@ -114,10 +121,11 @@ enum VersionPicker {
     }
 
     /// A copy's file plays that copy, from `shown`'s resume point when that is further in (the copy's
-    /// server rarely has one). Otherwise the file plays `playTarget`, or is a version of the item on screen.
+    /// server rarely has one). Nether: not another edition's, whose scenes sit at other times. Otherwise the file plays `playTarget`, or is a version of the item on screen.
     static func pick(_ option: Option, playTarget: MediaItem?, shown: MediaItem? = nil) -> Pick {
         if var copy = option.copy {
-            if let shown, shown.userState.viewOffset > copy.userState.viewOffset {
+            if let shown, shown.userState.viewOffset > copy.userState.viewOffset,
+               MediaItem.shortEdition(shown.editionTitle) == MediaItem.shortEdition(copy.editionTitle) {
                 let state = copy.userState
                 copy.userState = MediaUserState(isPlayed: state.isPlayed, viewOffset: shown.userState.viewOffset,
                                                 isFavorite: state.isFavorite, lastViewedAt: state.lastViewedAt)
@@ -132,11 +140,11 @@ enum VersionPicker {
     /// where it is (the full file label does not fit beside it); rows that would read the same
     /// keep the full file label. Without copies, the full file label.
     static func labels(for options: [Option]) -> [String] {
-        let full = labels(for: options.map(\.source))
+        let full = zip(options, labels(for: options.map(\.source))).map { joined([$0.edition, $1]) }
         guard options.contains(where: { $0.server != nil }) else { return full }
         let short = options.map { option in
             let name = option.source.versionName.flatMap { isResolutionName($0) ? nil : $0 }
-            return ([name, option.source.resolutionBadge, option.source.rangeBadge] + [option.server])
+            return ([option.edition, name, option.source.resolutionBadge, option.source.rangeBadge] + [option.server])
                 .compactMap { $0 }
                 .joined(separator: " · ")
         }
@@ -167,13 +175,13 @@ enum VersionPicker {
         let quality = quality(option.source), facts = facts(option.source)
         let name = nameLines(option.source)
         guard let title = name.first else {
-            let top = joined(quality), rest = joined(facts + [option.server])
+            let top = joined([option.edition] + quality), rest = joined(facts + [option.server])
             return top.isEmpty ? Row(title: rest, details: []) : Row(title: top, details: rest.isEmpty ? [] : [rest])
         }
         let details = name.count > 1
             ? name.dropFirst().prefix(3) + [option.server].compactMap { $0 }
             : [joined(quality + facts + [option.server])]
-        return Row(title: title, details: details.filter { !$0.isEmpty })
+        return Row(title: joined([option.edition, title]), details: details.filter { !$0.isEmpty })
     }
 
     /// The version's name by line, or none when it only repeats the resolution.

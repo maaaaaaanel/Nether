@@ -109,7 +109,7 @@ Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, 
    Files Nether deleted stay deleted; NETHER.md lists them.
 4. Look for new features that call the author's servers and switch those off, as `TMDBConfig` and `InsightsConfig` do. This
    should find only `DiagLog.swift` and `TMDBTransportTests.swift`: `git grep -l gurleystudios -- '*.swift'`
-5. If Rivulet moved the engine, compare its version with ours and keep the newest that is at least 7.85.0, with all traits on.
+5. If Rivulet moved the engine, compare its version with ours and keep the newest that is at least 7.85.0, with all traits on except `BitstreamMediaClock`.
 6. Run both checks above. `check_fork.py` finds lost settings. `apply.py` stops with a message when Rivulet moved something it
    edits; run it only in a throwaway copy.
 7. If Rivulet has added Portuguese itself, follow the end of [Languages](#languages). If not, translate its new
@@ -224,7 +224,14 @@ player's buttons with icons, Speed and Quality as tool buttons (`PlayerRailView`
 editions, the score at the top of a page, intro and credits colors. **On iPhone:** videos open sideways whatever the rotation lock
 says, with a rotate button, and the screen turns back afterwards (`IOSPlayerRotation`; iPad is left out on purpose).
 
-**Does not work:** receiver passthrough played white noise on the one setup tried. The cause is unknown.
+**Did not work with engine 7.85.0:** receiver passthrough played white noise on the one setup tried. Likely cause, from the 7.86.0 docs
+(formats.md, "The output clock"): tvOS can run its output on two clocks, and on the wrong one receivers hear noise. Since 7.86.0 the
+engine checks this for Dolby Digital, Dolby Digital Plus and DTS, corrects it, and otherwise plays the sound decoded. Not tested yet.
+
+**No TrueHD passthrough.** TrueHD, and DTS-HD High Bit Rate, need eight channels, and those get the right clock only through a property
+Apple does not document. The engine compiles it with its `BitstreamMediaClock` trait. Nether leaves that off: Apple allows public
+functions only, many TVs do not pass eight channels on, and TrueHD Atmos already plays decoded with its heights. The two settings hide
+themselves (`EngineOptions.sendsEightChannels`) and come back in a build with the trait.
 
 Search has no microphone in its field on the owner's iPad and iPhone, though `searchDictationBehavior` asks for one. Apple staff
 said in January 2025 that `searchable` has no supported way to show it (developer forums, thread 773494). The owner does not
@@ -272,6 +279,10 @@ want a button of our own.
   has it all. Tested on iPhone.
 
 **Built, not yet confirmed on a device**
+- Versions on a movie's page lists the movie's other editions from the same Plex library. Plex keeps each edition as a movie of its own
+  with the same guid. Rivulet asked the movie's own server only when it had a second movie library (`TitleCopies.servers`). Rows start
+  with the edition (`VersionPicker.Option.edition`), and an edition never takes over another's resume point. Jellyfin and Emby have no
+  editions of this kind.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

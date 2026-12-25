@@ -118,5 +118,8 @@
   "EWALanczosSettings.filter": "screen",
   "EWALanczosSettings.antiringing": "screen",
   "EWALanczosSettings.sigmoid": "screen",
-  "VideoProcessingOptions.targetPeakNits": "screen"
+  "VideoProcessingOptions.targetPeakNits": "screen",
+  "audioBitstreamDecodesDTSX": "screen",
+  "upscaleYieldsToAtmos": "screen",
+  "audioBitstreamMediaClock": "app: Engine Options sets it with TrueHD and DTS-HD High Bit Rate, which show only in a build with the BitstreamMediaClock trait"
 }
