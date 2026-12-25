@@ -92,7 +92,8 @@ final class HeroOverlayView: UIView {
         NSLayoutConstraint.activate([
             // Slide + buttons pinned bottom-left on the rows' margin, dots below them.
             slideView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: MediaRowMetrics.rowLeading),
-            slideView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -120),
+            // Nether: the whole width, as the award badge sits at its right.
+            slideView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -MediaRowMetrics.rowLeading),
 
             buttonRow.leadingAnchor.constraint(equalTo: leadingAnchor, constant: MediaRowMetrics.rowLeading),
             buttonRow.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -HeroOverlayView.buttonRowBottomInset),
@@ -203,6 +204,7 @@ final class HeroOverlayView: UIView {
 
     private func prefetchNextBackdrop() {
         guard items.count > 1 else { return }
+        HeroSlideBadges.prepare(HeroSlideBadges.owner(of: items[(currentIndex + 1) % items.count]))
         let next = items[(currentIndex + 1) % items.count]
         let request = next.heroBackdropRequest(serverURL: serverURL, authToken: authToken)
         if let url = request.backdropURL ?? request.thumbnailURL {
@@ -602,7 +604,8 @@ final class MediaItemHeroOverlayView: UIView {
 
         NSLayoutConstraint.activate([
             slideView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: MediaRowMetrics.rowLeading),
-            slideView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -120),
+            // Nether: the whole width, as the award badge sits at its right.
+            slideView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -MediaRowMetrics.rowLeading),
 
             buttonRow.leadingAnchor.constraint(equalTo: leadingAnchor, constant: MediaRowMetrics.rowLeading),
             buttonRow.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -HeroOverlayView.buttonRowBottomInset),
@@ -788,6 +791,7 @@ final class MediaItemHeroOverlayView: UIView {
 
     private func prefetchNextBackdrop() {
         guard items.count > 1 else { return }
+        HeroSlideBadges.prepare(HeroBadges.owner(of: items[(currentIndex + 1) % items.count]))
         let next = items[(currentIndex + 1) % items.count].heroBackdropRequest()
         if let url = next.backdropURL ?? next.thumbnailURL {
             Task { await ImageCacheManager.shared.prefetch(urls: [url], quality: .full) }
@@ -871,6 +875,7 @@ private final class MediaItemSlideView: UIView {
     private let metadataRow = UIStackView()
     private let taglineLabel = UILabel()
     private let stack = UIStackView()
+    private let badges = HeroSlideBadges()
 
     private var currentLogoURL: URL?
     private var logoLoadTask: Task<Void, Never>?
@@ -923,6 +928,7 @@ private final class MediaItemSlideView: UIView {
         stack.addArrangedSubview(taglineLabel)
 
         addSubview(stack)
+        badges.install(in: self, stack: stack)
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: leadingAnchor),
             stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
@@ -938,6 +944,7 @@ private final class MediaItemSlideView: UIView {
 
     func configure(item: MediaItem?, badge: String? = nil, onReady: (() -> Void)? = nil) {
         sourceBadge.text = badge
+        badges.show(item.flatMap(HeroBadges.owner))
         guard let item else {
             logoImageView.image = nil
             logoImageView.isHidden = true

@@ -148,7 +148,7 @@ enum OpenSourceLicenses {
                 summary: "Used for crash and error diagnostics. Used under the MIT License.",
                 licenseText: sentryMIT
             ),
-        ] + heightAudioEntries + [anime4K]
+        ] + heightAudioEntries + [anime4K, imdbAwards, tvmaze]
     }
 
     /// Nether always links it. Set by the host when its engine links LibTrueHD (a self-built height audio app, #609).

@@ -67,6 +67,13 @@ struct IOSPlexHomeHero: View {
                 holdsPage = false
             }
             .onChange(of: selection) { holdsPage = false }
+            // Nether: the labels of all titles, one by one, so they are there when their page comes.
+            .task(id: items.map(\.id)) {
+                for item in items where !Task.isCancelled {
+                    guard let owner = HeroBadges.owner(of: item) else { continue }
+                    _ = await HeroBadges.shared.badges(for: owner.ref, isShow: owner.isShow)
+                }
+            }
             .onScrollVisibilityChange(threshold: 0.3) { inView = $0 }
             .environment(\.colorScheme, .dark)
             // Keyed on the items too, so a refresh that drops the shown page restarts the rotation.
@@ -150,9 +157,27 @@ private struct IOSPlexHeroControls: View {
     @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.verticalSizeClass) private var heightClass
 
+    /// Nether: the labels found so far, by the movie or show they belong to.
+    @State private var badges: [MediaItemRef: HeroBadges.Badges] = [:]
+    /// Read only to notice a change in Settings.
+    @AppStorage(HeroBadgeSettings.awardsKey) private var awardsSetting = ""
+    @AppStorage(HeroBadgeSettings.newEpisodesKey) private var newEpisodes = true
+    @AppStorage(HeroBadgeSettings.allEpisodesKey) private var allEpisodes = true
+
+    private var isRoomy: Bool { widthClass == .regular && heightClass == .regular }
+    private var shownBadges: HeroBadges.Badges {
+        guard let ref = HeroBadges.owner(of: item)?.ref else { return .init() }
+        return badges[ref] ?? HeroBadges.shared.known(ref) ?? .init()
+    }
+    /// An iPad on its side has room for the whole award badge at the right.
+    private var bigAward: HeroAward? { isRoomy && isWide ? shownBadges.award : nil }
+    private var label: HeroBadges.Badges.Single? {
+        isRoomy && isWide ? shownBadges.episodes.map { .episodes($0) } : shownBadges.single
+    }
+
     /// Nether: iPad only. An iPhone's hero has none, as in the Apple TV app.
     private var description: String? {
-        guard widthClass == .regular, heightClass == .regular else { return nil }
+        guard isRoomy else { return nil }
         return HeroDescription.text(tagline: item.tagline, summary: item.overview)
     }
 
@@ -206,12 +231,26 @@ private struct IOSPlexHeroControls: View {
             .controlSize(.large)
             .padding(.top, 4)
         }
+        .frame(maxWidth: isWide ? .infinity : nil, alignment: .leading)
+        .overlay(alignment: .bottomTrailing) {
+            ZStack(alignment: .bottomTrailing) {
+                if let bigAward { IOSHeroAwardBadge(award: bigAward).id(item.id).transition(.opacity) }
+            }
+            .animation(.easeInOut(duration: 0.35), value: item.id)
+            .allowsHitTesting(false)
+        }
+        .task(id: "\(item.ref.providerID)|\(item.ref.itemID)|\(awardsSetting)|\(newEpisodes)|\(allEpisodes)") {
+            guard let owner = HeroBadges.owner(of: item) else { return }
+            let found = await HeroBadges.shared.badges(for: owner.ref, isShow: owner.isShow)
+            if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.35)) { badges[owner.ref] = found } }
+        }
         .padding(.horizontal, IOSShelfGeometry.leading)
         .padding(.bottom, isWide ? 41 : 56)
     }
 
     private var title: some View {
         VStack(alignment: isWide ? .leading : .center, spacing: 10) {
+            if let label { IOSHeroLabel(label: label) }
             IOSPlexResolvedLogo(
                 item: item,
                 fallbackTitle: item.showTitle,

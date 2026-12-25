@@ -517,6 +517,11 @@ enum SettingsContent {
             SettingsRowItem(id: "homeRows", title: "Rows", kind: .navigation(.homeRows)),
             SettingsRowItem(id: "homeHero", title: "Hero",
                             kind: .navigationValue(.homeHeroPicker, value: { homeHeroTitle })),
+            SettingsRowItem(id: "heroAwards", title: "Award Badges",
+                            kind: .cycle(value: { HeroBadgeSettings.awards.title },
+                                         next: { UserDefaults.standard.set(HeroBadgeSettings.awards.next.rawValue, forKey: HeroBadgeSettings.awardsKey) })),
+            toggle("heroNewEpisodes", "New Episode Dates", key: HeroBadgeSettings.newEpisodesKey, default: true),
+            toggle("heroAllEpisodes", "All Episodes Available", key: HeroBadgeSettings.allEpisodesKey, default: true),
             toggle("personalizedRecs", "Personalized Recommendations", key: "enablePersonalizedRecommendations", default: false)
         ]
         if HouseholdDefaults.severalAppleTVUsers, PlexUserProfileManager.shared.hasMultipleProfiles,
