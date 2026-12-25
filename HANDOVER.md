@@ -277,12 +277,14 @@ want a button of our own.
 - iPhone and iPad: a show's or season's page has the tags of the episode its Play button starts (`episodeSource` in
   `IOSPlexDetailView`), as Apple TV's does (`playTargetSource`). Never a mix of the seasons: that would claim every episode
   has it all. Tested on iPhone.
-
-**Built, not yet confirmed on a device**
 - Versions on a movie's page lists the movie's other editions from the same Plex library. Plex keeps each edition as a movie of its own
   with the same guid. Rivulet asked the movie's own server only when it had a second movie library (`TitleCopies.servers`). Rows start
   with the edition (`VersionPicker.Option.edition`), and an edition never takes over another's resume point. Jellyfin and Emby have no
   editions of this kind.
+- Nether 8 as a whole (engine 7.86.0, Rivulet up to 2026-12-24): on 2026-12-25 the owner reported that everything seems great. Whether
+  passthrough was tried was not said.
+
+**Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
