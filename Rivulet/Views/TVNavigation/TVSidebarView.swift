@@ -414,7 +414,9 @@ struct TVSidebarView: View {
             ProfilePickerOverlay(
                 isPresented: $showProfilePicker,
                 onSelected: { profileChosen = true },
-                showsServerUsers: !profileManager.hasMultipleProfiles,
+                showsServerUsers: ProfilePickerOverlay.listsServerUsers(
+                    plexHasMultipleProfiles: profileManager.hasMultipleProfiles,
+                    plexNeedsProfile: profileManager.needsProfileSelection),
                 onServerUserSwitched: {
                     // A switch to another user arrives at Home, as a Plex one does.
                     selectedTab = .home
@@ -565,8 +567,8 @@ struct TVSidebarView: View {
             dataStore.startBackgroundPrefetch(libraries: dataStore.visibleMediaLibraries)
 
             // Rebuild the GUID index ("do I own this?") with includeGuids, which
-            // Plex omits by default. Deferred 5s: each 5000-movie page is ~12MB, so
-            // each page is cut to index entries before the next one arrives (#409).
+            // Plex omits by default. Deferred 5s. Each page is cut to index entries
+            // before the next one arrives (#409).
             Task.detached(priority: .background) {
                 try? await Task.sleep(for: .seconds(5))
                 let (serverURL, token) = await MainActor.run {
@@ -599,7 +601,7 @@ struct TVSidebarView: View {
                 // Per section: one that failed mid-way still contributes a
                 // plausible count, and the totals would hide it.
                 var incompleteSections = 0
-                let pageSize = 5000
+                let pageSize = 1000  // some servers answer 400 above this
                 for library in visible {
                     // Page through the whole section (#202).
                     var start = 0
