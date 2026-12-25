@@ -46,6 +46,8 @@ struct IOSHomeSettingsView: View {
                 Button("Reset Hero", role: .destructive) { confirmingReset = true }
             }
 
+            IOSHeroBadgeSettings()
+
             Section {
                 NavigationLink("Rows") { IOSHomeRowsSettingsView() }
             }

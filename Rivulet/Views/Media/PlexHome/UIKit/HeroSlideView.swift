@@ -20,6 +20,7 @@ final class HeroSlideView: UIView {
     private let metadataRow = UIStackView()
     private let taglineLabel = UILabel()
     private let stack = UIStackView()
+    private let badges = HeroSlideBadges()
 
     // Apple's measured slide values; `MediaItemSlideView` (non-Plex hero sources) reads the same ones.
     static let maxLogoHeight: CGFloat = 180, maxLogoWidth: CGFloat = 420, maxTaglineWidth: CGFloat = 580
@@ -105,6 +106,7 @@ final class HeroSlideView: UIView {
         stack.addArrangedSubview(taglineLabel)
 
         addSubview(stack)
+        badges.install(in: self, stack: stack)
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: leadingAnchor),
             stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
@@ -141,6 +143,7 @@ final class HeroSlideView: UIView {
             snapshot = nil
         }
 
+        badges.show(HeroSlideBadges.owner(of: item))
         guard let item else {
             logoImageView.image = nil
             fallbackTitleLabel.text = nil

@@ -111,6 +111,7 @@ When the owner asks for the newest engine:
 - Crash reports come from TestFlight. Nothing is sent to Rivulet's author.
 - CarPlay is not planned. Its code stays, with the entitlement off.
 - Not wanted by the owner: Discover and trending (metadata comes from the Plex server only) and Watch Together.
+  The one exception, asked for by the owner: award badges and episode labels at the top of Home (`HeroBadges`), each with a switch.
 - Also off: tips, diagnostics upload, trivia, ratings and scores from the author's servers.
 
 ## CI

@@ -15,6 +15,10 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 10",
+              all: ["The top of Home shows a title's biggest award, such as an Oscar or Emmy win or nomination",
+                    "It says when a show's next episode or finale airs, and when your server has every episode of a finished season",
+                    "Each of these labels can be turned off in Settings"]),
         Entry(version: "Nether 9",
               all: ["The first picture at the top of Home loads again by itself when the server was not reachable at launch",
                     "Titles at the top of Home say whether they are a movie or a show, with two genres and the year",

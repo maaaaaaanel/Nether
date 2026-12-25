@@ -181,6 +181,18 @@ enum SettingsDescriptorStore {
             icon: "sparkles.rectangle.stack",
             description: "Choose what the hero shows. Pick more than one to mix them. Turn all off to hide the hero."
         ),
+        "heroAwards": SettingDescriptor(
+            icon: "laurel.leading",
+            description: "Shows a title's biggest award in the hero, such as an Oscar, Emmy or Golden Globe. A win comes before a nomination. Awards come from IMDb."
+        ),
+        "heroNewEpisodes": SettingDescriptor(
+            icon: "calendar",
+            description: "Shows in the hero when a show's next episode or finale airs, up to two weeks ahead. Your server may get it later. Dates come from TVmaze."
+        ),
+        "heroAllEpisodes": SettingDescriptor(
+            icon: "checkmark.rectangle.stack",
+            description: "Shows in the hero when a show's newest season has finished and your server has every episode. Episode lists come from TVmaze."
+        ),
         "topShelfStyle": SettingDescriptor(
             icon: "tv",
             description: "The top row of the Apple TV Home Screen. Posters shows a row of posters. Full Screen fills it with artwork from what you are watching."

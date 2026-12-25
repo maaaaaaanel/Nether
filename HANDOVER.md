@@ -212,6 +212,7 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
+| Labels at the top of Home are the one exception | Awards and air dates are not on the media server. Each has its own switch, and nothing is asked for one that is off |
 | Sideloading before the paid Developer Program | Test first, pay later |
 | No Picture card in the player | Rivulet's moves a wide film up or down for projectors. Its code remains in `PicturePosition` and the view model |
 | No microphone button of our own in Search | The owner wants Apple's or none |
@@ -302,6 +303,20 @@ want a button of our own.
   - The page margin stays 20 points, not Apple's wider one: every page shares it.
 
 **Built, not yet confirmed on a device**
+- Labels at the top of Home (`HeroBadges`), on all devices and for every media server:
+  - **Awards.** The app downloads the whole files of [IMDb-Awards](https://github.com/Kometa-Team/IMDb-Awards) for nine awards every
+    other day and keeps them in its caches folder. None of the data is in this repository: it comes from IMDb, whose terms allow
+    personal use only. One award per title: a win before a nomination, then the bigger award, the bigger category, the newer one. The
+    order of the awards and which prizes count are in `HeroAward.Event`; small categories show without their name. The badge is text
+    between two of Apple's laurel symbols. Never use an award's logo or statuette.
+  - **Next episode.** "Every Wednesday" while a season is running and another follows a week later, else the day.
+    A season's or series' last episode is called its finale, only when TVmaze knows the season's length, dates every episode and, for
+    a series, marks the show as ended. Air dates from [TVmaze](https://www.tvmaze.com/api), up to 14 days ahead, asked twice a day per show by IMDb or
+    TheTVDB ID. The date is when it airs, not when the server has it. Without a time, it counts all day.
+  - **All episodes.** The newest season is over and the server has as many episodes of every season as TVmaze lists, specials aside. A
+    server that numbers a show differently shows no label rather than a wrong one.
+  - Apple TV and an iPad on its side show both kinds. An iPhone and an upright iPad have room for one: next episode, then award, then all
+    episodes. The rules ran on Linux with the real files and sites; how it looks was only seen in mockups.
 - Engine Options in English, in the engine authors' words. Choices keep their stored values, which are the older names (`names` in
   `EngineOptions.values` maps them), so choices made before still apply. The Line Art warning compared with a wrong stored value and
   always showed; fixed.
@@ -333,17 +348,6 @@ want a button of our own.
   Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
-
-**Ideas on the back burner** (looked at on 2026-12-25; build only when the owner asks). Both need data from outside the media server,
-an exception to a decision above, so with a setting to turn them off.
-- **Episode labels at the top of Home**, liked by the owner. "All Episodes Available" when the season has finished airing and every
-  episode is on the server. "New Episode on Monday" when the next one airs this week or the next. Air dates from
-  [TVmaze](https://www.tvmaze.com/api): free, no key, CC BY-SA, so it must be credited. Shows match by TheTVDB or IMDb ID. Ask about
-  once a day and keep the answer. The date is when it airs, not when it reaches the server; mind time zones.
-- **Award labels**, such as "Oscar Winner". Best source found: [IMDb-Awards](https://github.com/Kometa-Team/IMDb-Awards), files made
-  daily for Kometa, a Plex tool. Nominees and winners by event, year, category and IMDb ID; no key, and the app would download whole
-  files, so nobody learns which titles are looked up. The repository has an MIT licence, but the data comes from IMDb: check IMDb's
-  terms first. TheTVDB has awards too, with a key. To decide: which awards count, and their Portuguese names.
 
 ## What could go to Rivulet
 
