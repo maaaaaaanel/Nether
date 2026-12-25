@@ -443,7 +443,7 @@ final class InfoColumnsView: UIView {
     func configure(detail: MediaItemDetail) {
         // Information
         var info: [(String, String)] = []
-        if let y = detail.item.year { info.append((String(localized: "Released"), "\(y)")) }
+        if let released = detail.item.releaseText { info.append((String(localized: "Released"), released)) }
         if let runtime = detail.item.runtime, runtime > 0 { info.append((String(localized: "Run Time"), Self.runtime(runtime))) }
         if let r = detail.contentRating, !r.isEmpty { info.append((String(localized: "Rated"), r)) }
         if !detail.genres.isEmpty { info.append((String(localized: "Genres"), detail.genres.prefix(4).joined(separator: ", "))) }

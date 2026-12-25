@@ -252,12 +252,6 @@ struct IOSPlexInformationSection: View {
     /// With iPhone Duo's fold down its middle, four columns instead of three so none sits on it.
     @State private var crossesFold = false
 
-    /// A release date as the server wrote it ("2020-01-31", or with a time after it), long form.
-    nonisolated static func formattedDate(_ isoDay: String) -> String? {
-        guard let date = try? Date(String(isoDay.prefix(10)), strategy: .iso8601.year().month().day().dateSeparator(.dash)) else { return nil }
-        return date.formatted(date: .long, time: .omitted)
-    }
-
     private func languages(_ codes: [String?]) -> String? {
         var seen = Set<String>()
         let names = codes.compactMap { $0 }.map { LanguageLabel.display($0) }.filter { seen.insert($0).inserted }
@@ -270,7 +264,7 @@ struct IOSPlexInformationSection: View {
             (String(localized: "Studio"), detail?.studios.joined(separator: ", ")),
             (String(localized: "Genre"), (detail?.genres.nilIfEmpty ?? item.genres)?.joined(separator: ", ")),
             (String(localized: "Rated"), detail?.contentRating ?? item.contentRating),
-            (String(localized: "Released"), item.releaseDate.flatMap(Self.formattedDate)),
+            (String(localized: "Released"), item.releaseText),
             (String(localized: "Runtime"), item.runtimeText),
             (String(localized: "Aspect Ratio"), source?.aspectRatioLabel),
             (String(localized: "Audio"), AudioLanguageSummary.text(source?.audioTracks ?? [], name: { LanguageLabel.display($0) })),

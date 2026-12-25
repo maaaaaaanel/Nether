@@ -20,6 +20,7 @@ enum NetherChangelog {
                     "It says when a show's next episode or finale airs, and when your server has every episode of a finished season",
                     "Each of these labels can be turned off in Settings",
                     "In Portuguese, a movie's or show's release date is no longer labeled as its year"],
+              tv: ["Movie and show pages show the full release date, as on iPhone and iPad"],
               mobile: ["The Details button at the top of Home has the same icon as on Apple TV"]),
         Entry(version: "Nether 9",
               all: ["The first picture at the top of Home loads again by itself when the server was not reachable at launch",

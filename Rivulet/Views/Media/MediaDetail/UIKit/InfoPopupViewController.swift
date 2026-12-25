@@ -393,7 +393,7 @@ enum InfoPopupContent {
 
         // Information
         var info: [(String, String)] = []
-        if let y = detail.item.year { info.append((String(localized: "Released"), "\(y)")) }
+        if let released = detail.item.releaseText { info.append((String(localized: "Released"), released)) }
         // Containers have no runtime; surface episode count + watched progress,
         // which is the useful "info" for a season/show.
         if isContainer, let progress = detail.item.childProgress, progress.total > 0 {

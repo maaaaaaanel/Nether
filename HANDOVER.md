@@ -303,6 +303,8 @@ want a button of our own.
   - The page margin stays 20 points, not Apple's wider one: every page shares it.
 
 **Built, not yet confirmed on a device**
+- Movie and show pages: the full release date on every device (`ReleaseText`), the year when the server has no more. Apple TV had only
+  the year. In Portuguese a release is "Lançamento", never "Estreia", which is for episodes going on air.
 - Labels at the top of Home (`HeroBadges`), on all devices and for every media server:
   - **Awards.** The app downloads the whole files of [IMDb-Awards](https://github.com/Kometa-Team/IMDb-Awards) for nine awards every
     other day and keeps them in its caches folder. None of the data is in this repository: it comes from IMDb, whose terms allow
