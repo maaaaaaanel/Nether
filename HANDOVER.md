@@ -285,15 +285,8 @@ want a button of our own.
   editions of this kind.
 - Nether 8 as a whole (engine 7.86.0, Rivulet up to 2026-12-24): on 2026-12-25 the owner reported that everything seems great. Only
   passthrough stayed silent, see above.
-
-**Built, not yet confirmed on a device**
-- iPhone: Play was cut off on a movie's page once Versions made five round buttons beside it. `IOSActionRowLayout` measures Play's
-  shortest label and gives Play a line of its own when it does not fit.
-- Home's first picture stayed empty after some launches until another slide was opened (seen on Apple TV). Found by reading the code:
-  `HeroBackdropView` kept the address of a picture that failed to load, and ignored every request for the same one. Now a failed picture
-  is asked for again after 1, 2, 4 and up to 60 s, when Home appears, and when the server's address or token changes
-  (`HeroBackdropRetry`, `retryHeroBackdropIfMissing`). iPad and iPhone retry the hero's picture too (`IOSPlexImage`).
-- iPhone and iPad: the top of Home after Apple's TV app, which the owner gave as the reference (`IOSHeroLayout`, `IOSHeroArtwork`).
+- iPhone and iPad: the top of Home after Apple's TV app, which the owner gave as the reference (`IOSHeroLayout`,
+  `IOSHeroArtwork`). On 2026-12-25 the owner reported that it looks amazing on both.
   - Wide screen: the 16:9 picture whole, up to 83% of the height. Upright screen, iPad too: up to 71%, with Plex's `backgroundSquare`.
     An upright iPhone has "Home" in large letters over it, gone once the page scrolls.
   - Plex sends the square picture only with a title's full metadata, so it comes with the request for the logo (`PlexLogoResolver.square`).
@@ -305,6 +298,14 @@ want a button of our own.
     top. Apple TV keeps its colored page: the owner wants each as Apple's own app is on that device. A title's page keeps its color.
   - Beside the white Play, Details is a round button with only an "i", where Apple has a plus for its watchlist. The owner wants it so.
   - The page margin stays 20 points, not Apple's wider one: every page shares it.
+
+**Built, not yet confirmed on a device**
+- iPhone: Play was cut off on a movie's page once Versions made five round buttons beside it. `IOSActionRowLayout` measures Play's
+  shortest label and gives Play a line of its own when it does not fit.
+- Home's first picture stayed empty after some launches until another slide was opened (seen on Apple TV). Found by reading the code:
+  `HeroBackdropView` kept the address of a picture that failed to load, and ignored every request for the same one. Now a failed picture
+  is asked for again after 1, 2, 4 and up to 60 s, when Home appears, and when the server's address or token changes
+  (`HeroBackdropRetry`, `retryHeroBackdropIfMissing`). iPad and iPhone retry the hero's picture too (`IOSPlexImage`).
 - One info line on all devices, `HeroInfo`: movie or TV show, two genres, year, then the age rating.
 - The description at the top of Home. On Apple TV it was cut at the first full stop, so "Dr. Grace wakes up" became "Dr.". Rivulet
   has this bug too. It now fills up to three lines and ends in "…" (`HeroDescription`). iPad has it in two lines. iPhone has none,
@@ -323,6 +324,8 @@ want a button of our own.
 **Open**
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
   wants to test it fully first.
+- iPhone and iPad: movie and show pages differ from Apple's TV app in places. The owner prefers some of ours and may look at it later.
+  Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
 
