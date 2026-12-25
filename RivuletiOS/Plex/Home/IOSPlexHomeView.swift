@@ -35,7 +35,7 @@ struct IOSPlexHomeView: View {
                 .refreshable { await browse.refresh() }
             }
         }
-        .iosPlexHeroChrome(hero: hero, title: String(localized: "Home"))
+        .iosPlexHeroChrome(hero: hero, title: String(localized: "Home"), alwaysBlack: true)
         .toolbar {
             IOSAccountToolbarItem()
         }

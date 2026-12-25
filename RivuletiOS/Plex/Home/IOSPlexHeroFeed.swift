@@ -71,7 +71,7 @@ struct IOSPlexHeroFeed<Below: View>: View {
                 toldLaunch = true
                 launchHeroReady()
             }
-            // Nether: no colored wash behind the rows. The hero fades into a plain page, as in Apple's TV app on these devices.
+            // Nether: no colored wash behind the rows. The page is black (`IOSBlackPage`), as in Apple's TV app on these devices.
         }
         .loadsYearInReview(into: $yearInReviewOnHome, when: showsYearInReview)
         // The pages' full-screen backdrops are slow the first time; load them before they open.
@@ -127,8 +127,10 @@ extension IOSPlexHeroFeed where Below == EmptyView {
 
 extension View {
     /// With a hero the title goes and the bar turns clear over the artwork.
-    func iosPlexHeroChrome(hero: Bool, title: String) -> some View {
-        navigationTitle(hero ? "" : title)
+    /// Nether: a page with a hero is black, and Home always is.
+    func iosPlexHeroChrome(hero: Bool, title: String, alwaysBlack: Bool = false) -> some View {
+        modifier(IOSBlackPage(isOn: hero || alwaysBlack))
+            .navigationTitle(hero ? "" : title)
             .navigationBarTitleDisplayMode(hero ? .inline : .large)
             .toolbar(removing: hero ? .title : nil)
             .toolbarBackgroundVisibility(hero ? .hidden : .automatic, for: .navigationBar)

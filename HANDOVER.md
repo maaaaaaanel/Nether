@@ -297,7 +297,7 @@ want a button of our own.
   up to 82% of the height. An upright one is up to 68% and shows Plex's `backgroundSquare`, which fades to black under the title. Plex sends
   that only with a title's full metadata, so it comes with the request for the logo (`PlexLogoResolver.square`). Without one, and on
   Jellyfin and Emby, the wide picture is cropped. How many titles have a square one is unknown; older ones may need Refresh Metadata.
-  The page behind it is plain, black in dark mode, while Apple TV keeps its colored one: the owner wants each as Apple's own app is on
+  The page behind it is black, in light mode too (`IOSBlackPage`), while Apple TV keeps its colored one: the owner wants each as Apple's own app is on
   that device. A title's page keeps the color everywhere. The page margin stays 20 points, not Apple's wider one: every page shares it.
 - One info line on all devices, `HeroInfo`: movie or TV show, two genres, year, then the age rating.
 - The description at the top of Home. On Apple TV it was cut at the first full stop, so "Dr. Grace wakes up" became "Dr.". Rivulet
