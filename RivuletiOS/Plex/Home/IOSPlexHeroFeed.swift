@@ -71,7 +71,7 @@ struct IOSPlexHeroFeed<Below: View>: View {
                 toldLaunch = true
                 launchHeroReady()
             }
-            .iosPlexAmbient(hero ? heroItems.first { $0.ref == heroSelection } ?? heroItems.first : nil)
+            // Nether: no colored wash behind the rows. The hero fades into a plain page, as in Apple's TV app on these devices.
         }
         .loadsYearInReview(into: $yearInReviewOnHome, when: showsYearInReview)
         // The pages' full-screen backdrops are slow the first time; load them before they open.

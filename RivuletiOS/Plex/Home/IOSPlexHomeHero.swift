@@ -5,8 +5,8 @@ import SwiftUI
 
 /// Edge-to-edge paging hero. Advances every 7 s; a swipe restarts the wait.
 /// Only the artwork pages, with a parallax lag like the tvOS detail carousel; the title
-/// crossfades and the buttons stay put. Nether: the artwork ends in a clean edge, as on
-/// Apple TV, above the page's ambient wash, which follows `selection`.
+/// crossfades and the buttons stay put. Nether: the artwork darkens toward a plain
+/// page, as in Apple's TV app.
 struct IOSPlexHomeHero: View {
     let items: [MediaItem]
     /// Screen size including the area under the navigation bar.
@@ -56,8 +56,8 @@ struct IOSPlexHomeHero: View {
                             // Nether: almost black at the bottom, as in Apple's TV app.
                             .init(color: .clear, location: 0.42),
                             .init(color: .black.opacity(0.4), location: 0.65),
-                            .init(color: .black.opacity(0.75), location: 0.85),
-                            .init(color: .black.opacity(0.92), location: 1)
+                            .init(color: .black.opacity(0.68), location: 0.85),
+                            .init(color: .black.opacity(0.8), location: 1)
                         ],
                         startPoint: .top,
                         endPoint: .bottom

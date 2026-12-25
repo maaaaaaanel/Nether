@@ -21,6 +21,7 @@ enum NetherChangelog {
               tv: ["Descriptions at the top of Home are no longer cut off after a word like \"Dr.\"",
                    "Passthrough Formats shows TrueHD greyed out, and says why it is not available"],
               mobile: ["The top of Home is taller and looks like the Apple TV app's: the whole picture on iPad, a square one from Plex on iPhone",
+                       "Home's background is plain black in dark mode",
                        "Its page dot fills until the next title comes, and titles show their age rating",
                        "On iPad, the top of Home has a short description, as on Apple TV",
                        "On a movie's page, Play moves to its own line when the buttons beside it leave too little room for its label"]),
