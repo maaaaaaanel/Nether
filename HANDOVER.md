@@ -426,12 +426,14 @@ want a button of our own.
   Select (or Tap) a Title, with Apple TV's Preview Card. Four places: episodes in Continue Watching, movies in Continue Watching, episodes
   in any other row, a grid or Search, and the episode list of a show's or season's page. Play, the title's page, or the show's page,
   where each makes sense.
-  - Nothing changes until something is chosen. Continue Watching plays on Apple TV and opens the page on iPhone and iPad, as before.
+  - Until something is chosen, Continue Watching plays on Apple TV and opens the page on iPhone and iPad, as before. An episode in another
+    row opens its page, which on Apple TV is the episode's own since Nether 21.
   - On Apple TV they replace Rivulet's Instant Resume row. Its stored value is still read as the starting choice
     (`playsContinueWatching`), so put its row back never: it would do nothing once a choice is made.
   - Apple TV: Episode Page opens the episode's own page, since Nether 21. Show Page opens the show, with its
     preview card if that is on. In the card a row's episodes are their shows, one card for each (`ShowCards`).
-  - Left alone: movies outside Continue Watching and shows always open their page, and a playlist's entries do what they did.
+  - Left alone: movies outside Continue Watching and shows always open their page. So do a playlist's entries
+    on Apple TV, whatever is chosen.
   - iPhone and iPad: rows, grids and Search go through `IOSSelectLink`. Its long press menu has Details when a tap does not open the page.
 - Nether 18: iPhone and iPad settings have Apple TV's pages, groups and order, which the owner asked for. `IOSAppearanceSettingsView` joins
   Rivulet's Home, Tabs, Library and App Icon entries, `IOSServersSettingsView` the servers, iCloud Sync and signing out of Plex, and
