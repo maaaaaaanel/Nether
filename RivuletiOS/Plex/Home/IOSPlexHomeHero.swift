@@ -261,7 +261,8 @@ private struct IOSPlexHeroControls: View {
                 maxHeight: isWide ? 84 : 80,
                 fallbackFont: .largeTitle.bold(),
                 alignment: isWide ? .bottomLeading : .bottom,
-                textAlignment: isWide ? .leading : .center
+                textAlignment: isWide ? .leading : .center,
+                hugsLogo: true
             )
             ViewThatFits(in: .horizontal) {
                 infoRow(genres: 2)

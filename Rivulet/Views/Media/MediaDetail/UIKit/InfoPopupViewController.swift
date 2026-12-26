@@ -381,14 +381,14 @@ enum InfoPopupContent {
             stack.setCustomSpacing(22, after: placeholder)
         }
         stack.addArrangedSubview(metaRow(detail))
-        if let source = detail.primarySource { stack.addArrangedSubview(tagRow(DetailTags(source))) }
+        if let source = detail.shownSource { stack.addArrangedSubview(tagRow(DetailTags(source))) }
         if !detail.ratings.isEmpty {
             let meta = stack.arrangedSubviews.last!
             stack.setCustomSpacing(30, after: meta)
             stack.addArrangedSubview(RatingsGridView.row(detail.ratings))
         }
 
-        let source = detail.primarySource
+        let source = detail.shownSource
         let isContainer = detail.item.kind == .season || detail.item.kind == .show
 
         // Information

@@ -4,7 +4,7 @@ import UIKit
 
 /// The first critic's words on the About card row of a movie's or show's page. Select opens the scores with every review.
 final class CriticReviewsCard: UIView {
-    private let mark = UIImageView()
+    private let mark = UILabel()
     private let byline = UILabel()
     private let excerpt = UILabel()
 
@@ -19,8 +19,7 @@ final class CriticReviewsCard: UIView {
         byline.font = .systemFont(ofSize: 25, weight: .bold)
         byline.textColor = .white
         byline.numberOfLines = 1
-        mark.contentMode = .scaleAspectFit
-        mark.preferredSymbolConfiguration = .init(pointSize: 21, weight: .semibold)
+        mark.font = .systemFont(ofSize: 23)
         mark.setContentHuggingPriority(.required, for: .horizontal)
         mark.setContentCompressionResistancePriority(.required, for: .horizontal)
         // The card sets the width, never the text: a long byline must not push past its edge.
@@ -55,8 +54,7 @@ final class CriticReviewsCard: UIView {
     func configure(_ review: CriticReview?) {
         mark.isHidden = review?.verdict == nil
         if let verdict = review?.verdict {
-            mark.image = UIImage(systemName: verdict.symbol)
-            mark.tintColor = verdict == .fresh ? .systemGreen : .systemRed
+            mark.text = verdict.emoji
             mark.isAccessibilityElement = true
             mark.accessibilityLabel = verdict.label
         }

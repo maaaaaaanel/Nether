@@ -60,6 +60,9 @@ struct MediaItemDetail: Sendable {
     /// detail lists them. `VersionPicker.loadVersions` asks.
     var versionLoader: MediaItemRef? = nil
 
+    /// Nether: on a show or season, which has no file of its own, the file of the episode Play starts. See `shownSource`.
+    var episodeSource: MediaSource? = nil
+
     /// The YouTube trailer the Trailers & Extras row offers, only when the title has no trailer of its own.
     var youTubeTrailerID: String? {
         guard !extras.contains(where: \.isTrailer) else { return nil }

@@ -73,6 +73,34 @@ final class BelowFoldContentLoaderTests: XCTestCase {
         XCTAssertEqual(stub.relatedKinds, [.movie])
     }
 
+    /// Nether: a show has no file, so its information is about the episode Play starts.
+    func test_showInformationIsAboutThePlayEpisodesFile() async {
+        let stub = StubMediaProvider()
+        let episode = item("e2", .episode, parent: "s1")
+        let show = detail(item("show", .show, parent: nil), next: episode)
+        let file = MediaSource(id: "file", container: "mkv", duration: 60, bitrate: nil, fileSize: nil, fileName: nil,
+                               videoResolution: nil, videoTracks: [], audioTracks: [], subtitleTracks: [],
+                               streamKind: .directPlay, streamURL: nil)
+        let answers = ["show": show, "e2": detail(episode, sources: [file])]
+        stub.detailResultFor = { ref in
+            guard let answer = answers[ref.itemID] else { throw MediaProviderError.notFound }
+            return answer
+        }
+
+        let source = await EpisodePicker.playTargetSource(for: show.item, provider: stub)
+        XCTAssertEqual(source?.id, "file")
+
+        var shown = show
+        XCTAssertNil(shown.shownSource)
+        shown.episodeSource = source
+        XCTAssertEqual(shown.shownSource?.id, "file")
+    }
+
+    private func detail(_ item: MediaItem, next: MediaItem? = nil, sources: [MediaSource] = []) -> MediaItemDetail {
+        MediaItemDetail(item: item, tagline: nil, genres: [], studios: [], cast: [], directors: [], writers: [], chapters: [],
+                        mediaSources: sources, trailerURL: nil, contentRating: nil, nextEpisode: next, collections: [])
+    }
+
     private func item(_ id: String, _ kind: MediaKind, parent: String?) -> MediaItem {
         MediaItem(
             ref: MediaItemRef(providerID: "stub", itemID: id),

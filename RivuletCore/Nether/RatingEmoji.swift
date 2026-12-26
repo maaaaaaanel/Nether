@@ -14,3 +14,8 @@ nonisolated extension MediaRating {
         }
     }
 }
+
+nonisolated extension CriticReview.Verdict {
+    /// Drawn before a critic's name, on every device.
+    var emoji: String { self == .fresh ? "🍅" : "🤢" }
+}

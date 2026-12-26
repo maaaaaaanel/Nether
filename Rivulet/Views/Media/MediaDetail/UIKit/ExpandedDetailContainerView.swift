@@ -609,6 +609,7 @@ final class ExpandedDetailContainerView: UIView {
 
     /// Shows the logo in a box fitted to it, so the pills and rows follow its bottom edge.
     private func setSmallLogo(_ image: UIImage?) {
+        let image = image?.trimmedLogo
         smallTitleLogo.image = image
         let max = Self.smallLogoMaxSize
         let height = image.map { $0.size.width > 0 ? min(max.height, max.width * $0.size.height / $0.size.width) : max.height }

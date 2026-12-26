@@ -49,12 +49,14 @@ final class ReviewStripView: UIView {
         header.alignment = .center
         header.spacing = 8
         if let verdict = review.verdict {
-            let mark = UIImageView(image: UIImage(systemName: verdict.symbol))
-            mark.tintColor = verdict == .fresh ? .systemGreen : .systemRed
-            mark.contentMode = .scaleAspectFit
+            // Nether: the emoji of the scores, as on iPhone and iPad.
+            let mark = UILabel()
+            mark.text = verdict.emoji
+            mark.font = .systemFont(ofSize: 22)
             mark.isAccessibilityElement = true
             mark.accessibilityLabel = verdict.label
             mark.setContentHuggingPriority(.required, for: .horizontal)
+            mark.setContentCompressionResistancePriority(.required, for: .horizontal)
             header.addArrangedSubview(mark)
         }
         if let byline = review.byline {

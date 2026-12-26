@@ -144,6 +144,8 @@ struct IOSPlexResolvedLogo: View {
     /// Sizes the logo to this area by its own aspect, as tvOS cards do, so wide
     /// and tall logos read the same weight. Nil fills the max box.
     var targetArea: CGFloat?
+    /// Nether: only as tall as the logo is drawn, without the file's own margin, so what is above it sits right on it.
+    var hugsLogo = false
 
     @EnvironmentObject private var browse: BrowseStore
     @State private var loaded: (identity: String, image: UIImage)?
@@ -154,7 +156,8 @@ struct IOSPlexResolvedLogo: View {
 
     var body: some View {
         let cached = browse.cachedLogoURL(for: item).flatMap(IOSArtworkCache.shared.cachedImage(for:))
-        let logo = cached ?? (loaded?.identity == sourceIdentity ? loaded?.image : nil)
+        let file = cached ?? (loaded?.identity == sourceIdentity ? loaded?.image : nil)
+        let logo = hugsLogo ? file?.trimmedLogo : file
         ZStack(alignment: alignment) {
             if let logo {
                 let size = logoSize(logo)
@@ -177,7 +180,7 @@ struct IOSPlexResolvedLogo: View {
                     .transition(.identity)
             }
         }
-        .frame(maxWidth: maxWidth, maxHeight: maxHeight, alignment: alignment)
+        .frame(maxWidth: maxWidth, maxHeight: hugsLogo ? logo.map { logoSize($0).height } ?? maxHeight : maxHeight, alignment: alignment)
         .animation(.easeInOut(duration: 0.2), value: logo != nil)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(fallbackTitle)
@@ -193,6 +196,10 @@ struct IOSPlexResolvedLogo: View {
     }
 
     private func logoSize(_ image: UIImage) -> CGSize {
+        if hugsLogo, image.size.width > 0, image.size.height > 0 {
+            let scale = min(maxWidth / image.size.width, maxHeight / image.size.height)
+            return CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        }
         guard let targetArea, image.size.height > 0 else { return CGSize(width: maxWidth, height: maxHeight) }
         let ratio = image.size.width / image.size.height
         return CGSize(width: min((targetArea * ratio).squareRoot(), maxWidth),

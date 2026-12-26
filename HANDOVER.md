@@ -50,7 +50,7 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
 
 ### Change something
 
-1. Branch from `main`. Look in `CLAUDE.md` for the screen you are changing: many odd-looking things there are deliberate.
+1. Branch from `main`, with a name that says what the work is (`claude/hero-labels`), never one a tool made up. Look in `CLAUDE.md` for the screen you are changing: many odd-looking things there are deliberate.
 2. Make the change for Apple TV, iPad and iPhone unless it can only exist on one. Shared logic goes in `RivuletCore/`.
 3. Add a line to `RivuletCore/Nether/NetherChangelog.swift` if the owner can notice it.
 4. Run what works anywhere:
@@ -394,6 +394,17 @@ want a button of our own.
   now takes the nearest stream), and a failed request was not repeated. Both are in the diagnostics log as `[tracks]`. If it comes back,
   find out whether the title's subtitles are in the file or beside it, whether another version of the title is shown in Plex, and whether
   something else changes the selection on the server afterwards.
+- Nether 16, Apple TV: a show's information columns and its information window have the video, languages and accessibility of the episode Play
+  starts, as iPhone and iPad had. The tags at the top already did. A show has no file of its own, so the columns said "Unknown". Both read
+  `shownSource` (`RivuletCore/Nether/EpisodeSource.swift`). The columns ask again after watching, and keep their focus card when they change.
+  The information window of a season's own page has them too, from the season's episode that Play starts.
+- Nether 16, Apple TV: critics' reviews have the tomato and the green face of the scores, as iPhone and iPad had. They were a green and a
+  red thumb (`CriticReview.Verdict.emoji`).
+- Nether 16: the owner saw a gap between a logo and the label above it, on some titles. The code had one cause for sure: a wide logo stood in
+  a box of full height, in its middle on Apple TV's Home and at its bottom on iPhone and iPad. The view is now as tall as the logo is drawn
+  (`HeroLogoView`, `hugsLogo`). The other is transparent margins in the logo files, which `LogoTrim` cuts at Home's top, on a title's
+  page and in the small logo over Apple TV's episodes. Whether the owner's files have such margins was not looked at. Continue Watching's cards
+  and the pause screen are left alone. A logo that had a margin is now drawn larger.
 
 **Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
