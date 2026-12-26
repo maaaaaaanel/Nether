@@ -469,6 +469,11 @@ want a button of our own.
 **Built, not yet confirmed on a device**
 - Nether 23: an episode's menu leaves out the page it is held on, the same on every device. On a show's page: Details and Go to Season. On
   a season's page: Details and Go to Show. Elsewhere all three. The rule is `EpisodeMenuPlace` in `RivuletCore/Nether`.
+- Nether 23 also has engine 7.87.0 (2026-12-26) and Rivulet up to 2026-12-25. What to try: TrueHD in step with the picture from the start,
+  after a seek and after a resume; full FEL, Atmos and DTS:X as before; on iPhone and iPad, Picture in Picture closed from the Home
+  Screen. The one new option is on the Engine Options screen (`embeddedClosedCaptionPreference`). Known in 7.87.0: `nativeVideoFrameRecovery`
+  does not notice a picture that shows only its keyframes. The engine's next version, 8.0.0, fixes that. It also takes FFmpeg from another
+  package, `FFmpegBuild-SPM`, so `Package.resolved` and the source link in `OpenSourceLicenses.swift` have to follow.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
