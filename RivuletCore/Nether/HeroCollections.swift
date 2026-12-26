@@ -19,10 +19,23 @@ final class HeroCollections: ObservableObject {
     @Published private(set) var groups: [Group] = []
     /// False until the servers have answered once.
     @Published private(set) var hasLoaded = false
+    /// The ids of the chosen ones (`Pin.id`), published so a row redraws when it is switched.
+    @Published private(set) var chosenIDs: Set<String> = []
     private var loadTask: Task<Void, Never>?
+    private var changes: AnyCancellable?
+
+    private init() {
+        readChosen()
+        changes = NotificationCenter.default.publisher(for: HomePlaylistPins.changedNotification)
+            .sink { [weak self] _ in self?.readChosen() }
+    }
+
+    private func readChosen() { chosenIDs = Set(Self.chosen.map(\.id)) }
 
     /// Asks every server again. One that fails leaves its libraries out; what is chosen stays (`unlisted`).
     func load(from providers: [any MediaProvider]) async {
+        // Another profile, or another device through iCloud, may have changed the choice.
+        readChosen()
         loadTask?.cancel()
         let task = Task {
             var found: [Group] = []

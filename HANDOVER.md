@@ -347,8 +347,7 @@ want a button of our own.
   URLs that reach the hero, and connections of their own with a 12 s limit for pictures that fill the screen
   (`ImageCacheManager.fullSession`).
 
-**Built, not yet confirmed on a device**
-- Nether 13: movie and show pages after Apple's TV app, on every device. Built for all. Confirmed on iPhone and iPad; the owner has it on Apple TV too, not confirmed as a whole yet. The owner gave Apple's pages as the reference and approved mockups. The
+- Nether 13: movie and show pages after Apple's TV app, on every device. The owner gave Apple's pages as the reference and approved mockups. The
   condition was to lose nothing Rivulet or Nether showed, so Apple's look carries our tags, scores, reviews and file details.
   - **Top:** the label from Home (`HeroBadges`), the logo, type and genres, the description, then year, length, score and age rating, then
     the tags. A wide screen adds the stars and, for a movie, the director at the trailing edge.
@@ -369,9 +368,6 @@ want a button of our own.
   - Rivulet's files hold the frame, our parts are new files: `IOSDetail*.swift` in `RivuletiOS/Nether`, and `DetailPageMenu`,
     `DetailHeroLabel`, `VersionCardCell` and `CriticReviewsCard` in `Rivulet/Nether`. Rivulet changes to `IOSPlexDetailView` or
     `MediaDetailChromeView` will conflict and need reading.
-- Nether 14 is what the owner asked for after trying 13. No device has tried it yet: collections at the top of Home, the information
-  columns, the rating icons under About (Apple TV), and on iPhone and iPad the shorter episode cards, the white season's name and a show's
-  changed background on Home.
 - Apple TV: the ratings under About have the icons of the page's top (`MediaRating.emoji`), as iPhone and iPad already had.
 - A page's information: the video line has Dolby Vision, HDR10 or HDR10+ too, and the aspect ratio is gone, as the owner sees no use for it.
   Languages go through `LanguageCode.display`: Plex sends a name, not a code, which Rivulet's Apple TV page wrote in capitals.
@@ -383,6 +379,11 @@ want a button of our own.
   still named the old background, and Plex answers an old address with the resized copy it made then. Clearing the app's cache could not
   help. Home now asks for the show's current backgrounds (`HeroBackdrops`), in the request that finds the logo, and waits up to 1.5 s for
   them. Apple TV loads the original file and did not have this. The cause fits all the owner saw but was not measured on the server.
+
+**Built, not yet confirmed on a device**
+- Nether 15: on iPhone and iPad, a collection's check in the hero's settings changes at once. It only did after leaving the screen: SwiftUI
+  does not draw a library's rows again while its list of collections is the same. Each row now watches the choice itself
+  (`HeroCollections.chosenIDs`). The owner asked to merge this without a test.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

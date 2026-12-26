@@ -50,9 +50,17 @@ struct IOSHeroCollectionsView: View {
     }
 
     private func rows(_ pins: [HomePlaylistPins.Pin]) -> some View {
-        ForEach(pins, id: \.id) { pin in
-            let on = HeroCollections.isOn(pin)
-            IOSEditableRow(isOn: on, toggle: { HeroCollections.set(pin, on: !on) }) { Text(verbatim: pin.title) }
-        }
+        ForEach(pins, id: \.id) { IOSHeroCollectionRow(pin: $0) }
+    }
+}
+
+/// Watches the choice itself. The list above does not draw a library's rows again while its collections are the same.
+private struct IOSHeroCollectionRow: View {
+    let pin: HomePlaylistPins.Pin
+    @ObservedObject private var collections = HeroCollections.shared
+
+    var body: some View {
+        let on = collections.chosenIDs.contains(pin.id)
+        IOSEditableRow(isOn: on, toggle: { HeroCollections.set(pin, on: !on) }) { Text(verbatim: pin.title) }
     }
 }

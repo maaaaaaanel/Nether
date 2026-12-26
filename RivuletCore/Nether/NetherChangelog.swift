@@ -15,6 +15,8 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 15",
+              mobile: ["Turning a collection on or off for the top of Home shows in the list at once"]),
         Entry(version: "Nether 14",
               all: ["The top of Home can mix in collections from your server. Choose them in Settings, under the Home hero",
                     "A page's information names Dolby Vision, HDR10 or HDR10+ with the video, and no longer lists the aspect ratio",
