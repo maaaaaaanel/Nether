@@ -16,8 +16,9 @@ struct MediaItemDetail: Sendable {
     let item: MediaItem
 
     let tagline: String?
-    let genres: [String]
-    let studios: [String]
+    // Nether: `var`, so that an episode can take them from its show (`filled(from:)`).
+    var genres: [String]
+    var studios: [String]
     let cast: [MediaPerson]
     let directors: [MediaPerson]
     let writers: [MediaPerson]
@@ -25,7 +26,7 @@ struct MediaItemDetail: Sendable {
     let mediaSources: [MediaSource]
     /// Plex: a server file URL. Jellyfin and Emby: the first YouTube link in `RemoteTrailers`.
     let trailerURL: URL?
-    let contentRating: String?
+    var contentRating: String?
     var regionOfOrigin: String? = nil   // e.g. "United Kingdom" (Plex Country), if present
     /// Review scores in display order (`MediaRating.ordered`). The ratings
     /// worker's Metacritic / Letterboxd scores are merged in after load.

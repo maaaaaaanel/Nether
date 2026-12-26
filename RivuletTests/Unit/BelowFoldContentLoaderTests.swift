@@ -96,6 +96,25 @@ final class BelowFoldContentLoaderTests: XCTestCase {
         XCTAssertEqual(shown.shownSource?.id, "file")
     }
 
+    /// Nether: servers keep the studio, genres and region on the show. What the episode says itself wins.
+    func test_episodeTakesFromItsShowOnlyWhatItLacks() {
+        var show = detail(item("show", .show, parent: nil))
+        show.studios = ["Studio"]
+        show.genres = ["Drama"]
+        show.regionOfOrigin = "Portugal"
+        show.contentRating = "TV-MA"
+        var episode = detail(item("e1", .episode, parent: "s1"))
+        episode.contentRating = "TV-14"
+
+        let filled = episode.filled(from: show)
+        XCTAssertEqual(filled.studios, ["Studio"])
+        XCTAssertEqual(filled.genres, ["Drama"])
+        XCTAssertEqual(filled.regionOfOrigin, "Portugal")
+        XCTAssertEqual(filled.contentRating, "TV-14")
+        XCTAssertEqual(episode.filled(from: nil).studios, [])
+        XCTAssertEqual(detail(item("m1", .movie, parent: nil)).filled(from: show).studios, [])
+    }
+
     private func detail(_ item: MediaItem, next: MediaItem? = nil, sources: [MediaSource] = []) -> MediaItemDetail {
         MediaItemDetail(item: item, tagline: nil, genres: [], studios: [], cast: [], directors: [], writers: [], chapters: [],
                         mediaSources: sources, trailerURL: nil, contentRating: nil, nextEpisode: next, collections: [])

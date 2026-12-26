@@ -1213,6 +1213,7 @@ private struct IOSPlexPlayerScreen: View {
         }
         .sheet(isPresented: $showsDetails) {
             IOSPlayerDetailsPane { PlaybackDetails.sections(for: session.request, host: player.detailsHost, stats: player.advancedStats()) }
+                .equatable()
         }
         .onChange(of: showsChapters || showsPlaylist || showsDetails || showsWatchTogether || subtitleSearch != nil) { _, open in
             session.holdCountdowns(.sheet, open)
