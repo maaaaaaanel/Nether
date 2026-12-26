@@ -292,8 +292,8 @@ private struct IOSPlexActionHost: ViewModifier {
 
 extension View {
     /// Long-press menu shared by every poster, card and row, with an art preview.
-    func plexContextMenu(_ item: MediaItem, showsDetails: Bool = false) -> some View {
-        modifier(IOSPlexContextMenu(item: item, showsDetails: showsDetails))
+    func plexContextMenu(_ item: MediaItem, showsDetails: Bool = false, place: EpisodeMenuPlace = .elsewhere) -> some View {
+        modifier(IOSPlexContextMenu(item: item, showsDetails: showsDetails, place: place))
     }
 }
 
@@ -301,6 +301,7 @@ extension View {
 private struct IOSPlexContextMenu: ViewModifier {
     let item: MediaItem
     let showsDetails: Bool
+    let place: EpisodeMenuPlace
     @EnvironmentObject private var browse: BrowseStore
 
     @ViewBuilder
@@ -310,7 +311,7 @@ private struct IOSPlexContextMenu: ViewModifier {
             content
         } else {
             content.contextMenu {
-                IOSPlexItemMenu(item: item, showsPlay: true, showsDetails: showsDetails)
+                IOSPlexItemMenu(item: item, showsPlay: true, showsDetails: showsDetails, place: place)
             } preview: {
                 IOSPlexMenuPreview(item: item).environmentObject(browse)
             }
@@ -324,6 +325,8 @@ struct IOSPlexItemMenu: View {
     let item: MediaItem
     var showsPlay = true
     var showsDetails = false
+    /// Nether: the page an episode's menu is held on, which needs no entry of its own.
+    var place = EpisodeMenuPlace.elsewhere
     /// Nether: the "…" of a title's page, which has its own buttons for Play, watched and download. No Delete: the page
     /// would be left showing what it deleted.
     var isPage = false
@@ -446,10 +449,10 @@ extension IOSPlexItemMenu {
     private var showItems: some View {
         if item.kind == .episode || item.kind == .season {
             Section {
-                if let show = item.showStub {
+                if place.offersShow, let show = item.showStub {
                     Button("Go to Show", systemImage: "tv") { actions.open(show) }
                 }
-                if let season = item.seasonStub {
+                if place.offersSeason, let season = item.seasonStub {
                     Button("Go to Season", systemImage: "list.and.film") { actions.openSeason(season) }
                 }
             }

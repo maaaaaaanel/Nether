@@ -9,10 +9,11 @@ import XCTest
 final class JellyfinBrowseSurfaceTests: XCTestCase {
     private let provider = StubMediaProvider(id: "jellyfin:srv", kind: .jellyfin)
 
-    private func menu(_ item: MediaItem, continueWatching: Bool = false) -> [[TileMenuAction]] {
+    private func menu(_ item: MediaItem, continueWatching: Bool = false, place: EpisodeMenuPlace = .elsewhere) -> [[TileMenuAction]] {
         PlexHomeViewController.providerTileMenuSections(
             for: item, provider: provider, isContinueWatching: continueWatching,
-            onWatchFromBeginning: {}, onMoreInfo: {}, onGoToShow: {}, onGoToSeason: {},
+            onWatchFromBeginning: {}, onMoreInfo: {},
+            onGoToShow: place.offersShow ? {} : nil, onGoToSeason: place.offersSeason ? {} : nil,
             onPlayVersion: {})
     }
 
@@ -69,6 +70,12 @@ final class JellyfinBrowseSurfaceTests: XCTestCase {
         let episode = JellyfinFixtures.mediaItem("ep1", kind: .episode, grandparent: "show1")
         XCTAssertEqual(menu(episode)[0].map(\.title),
                        ["Watch from Beginning", "Details", "Go to Show"])
+    }
+
+    func test_providerTileMenu_leavesOutThePageItIsHeldOn() {
+        let episode = JellyfinFixtures.mediaItem("ep1", kind: .episode, parent: "season1", grandparent: "show1")
+        XCTAssertEqual(menu(episode, place: .show)[0].map(\.title), ["Watch from Beginning", "Details", "Go to Season"])
+        XCTAssertEqual(menu(episode, place: .season)[0].map(\.title), ["Watch from Beginning", "Details", "Go to Show"])
     }
 
     func test_providerTileMenu_continueWatching_removeOnlyWhereJellyfinCanDoIt() {

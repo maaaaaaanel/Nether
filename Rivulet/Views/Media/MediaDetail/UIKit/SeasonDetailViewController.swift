@@ -326,7 +326,7 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
         cell.episodeView.onShowDetails = { [weak self] in self?.presentEpisodePage(episode) }
         cell.episodeView.onLongPress = { [weak self] frame in
             guard let self else { return }
-            EpisodeMenu.present(for: episode, from: self, sourceFrame: frame,
+            EpisodeMenu.present(for: episode, on: .season, from: self, sourceFrame: frame,
                                 play: { [weak self] sourceID, fromBeginning in
                                     self?.play(episode, sourceID: sourceID, fromBeginning: fromBeginning)
                                 },
@@ -598,11 +598,11 @@ private final class HostCell: UICollectionViewCell {
     }
 }
 
-/// The episode long-press menu on the show and season pages: Home's tile menu, less the Go to
-/// entries, which lead back to the page it opens on.
+/// The episode long-press menu on the show and season pages: Home's tile menu. Nether: less the Go to
+/// entry for the page it is held on (`EpisodeMenuPlace`). Rivulet's had none.
 @MainActor
 enum EpisodeMenu {
-    static func present(for episode: MediaItem, from host: UIViewController, sourceFrame: CGRect,
+    static func present(for episode: MediaItem, on place: EpisodeMenuPlace, from host: UIViewController, sourceFrame: CGRect,
                         play: @escaping (_ sourceID: String?, _ fromBeginning: Bool) -> Void,
                         moreInfo: @escaping () -> Void) {
         guard host.presentedViewController == nil,
@@ -610,10 +610,21 @@ enum EpisodeMenu {
         Task { @MainActor [weak host] in
             let refresh = await provider.canRefreshMetadata()
             guard let host, host.presentedViewController == nil else { return }
+            let goToShow: () -> Void = { [weak host] in
+                guard let host, let show = episode.grandparentRef else { return }
+                PreviewCarouselViewController.openShowDetail(show, from: host)
+            }
+            let goToSeason: () -> Void = { [weak host] in
+                guard let host else { return }
+                // A season that can't be read leaves the show's page open: Home's fallback is that very page.
+                SeasonDetailViewController.open(focusing: episode, from: host, fallback: {})
+            }
             var sections = PlexHomeViewController.providerTileMenuSections(
                 for: episode, provider: provider, isContinueWatching: false, canRefreshMetadata: refresh,
                 onWatchFromBeginning: { play(nil, true) },
                 onMoreInfo: moreInfo,
+                onGoToShow: place.offersShow ? goToShow : nil,
+                onGoToSeason: place.offersSeason ? goToSeason : nil,
                 onPlayVersion: { [weak host] in
                     Task { @MainActor in
                         guard let host, let detail = try? await provider.fullDetail(for: episode.ref) else { return }
