@@ -59,7 +59,7 @@ final class JellyfinBrowseSurfaceTests: XCTestCase {
     func test_providerTileMenu_matchesThePlexMenu() {
         let episode = JellyfinFixtures.mediaItem("ep1", kind: .episode, played: true, parent: "season1", grandparent: "show1")
         XCTAssertEqual(menu(episode).map { $0.map(\.title) },
-                       [["Watch from Beginning", "More Info", "Go to Show", "Go to Season", "Go to Episode"],
+                       [["Watch from Beginning", "Go to Show", "Go to Season", "Go to Episode"],
                         ["Mark as Unwatched"], ["Refresh Metadata"]])
         XCTAssertEqual(menu(JellyfinFixtures.mediaItem("m1")).map { $0.map(\.title) },
                        [["Watch from Beginning", "More Info"], ["Mark as Watched"], ["Refresh Metadata"]])
@@ -68,7 +68,7 @@ final class JellyfinBrowseSurfaceTests: XCTestCase {
     func test_providerTileMenu_withoutASeason_hasNoGoToSeason() {
         let episode = JellyfinFixtures.mediaItem("ep1", kind: .episode, grandparent: "show1")
         XCTAssertEqual(menu(episode)[0].map(\.title),
-                       ["Watch from Beginning", "More Info", "Go to Show", "Go to Episode"])
+                       ["Watch from Beginning", "Go to Show", "Go to Episode"])
     }
 
     func test_providerTileMenu_continueWatching_removeOnlyWhereJellyfinCanDoIt() {

@@ -459,14 +459,14 @@ want a button of our own.
 - Nether 20: a title's page has no shade under the top bar at first (`scrollEdgeEffectHidden` in `IOSPlexDetailView`). The owner's video
   of the iPhone showed it as a dark band with a hard edge until the slide ended. The iPad had none.
 - Nether 21: Home's details button, and what an episode opens and has in its menu, on all three devices, with the preview card on Apple TV.
-  See [Show, season and episode pages](#show-season-and-episode-pages). Nether 22 changes two things on iPhone and iPad, below.
+  See [Show, season and episode pages](#show-season-and-episode-pages). What Nether 22 changes is below.
 
 **Built, not yet confirmed on a device**
 - Nether 22, iPhone and iPad: the owner saw no shade under the top bar, even while scrolling, on Home and on a title's page. From the
   code: it stayed off until the picture was nearly gone, which is most of a screen. Home always did that, with a rule from Rivulet's smaller
   hero, and Nether 20 copied it to the title's page. It is now off only within 20 points of the top (`isAtTop`).
-- Nether 22, iPhone and iPad: Go to Episode was missing from the menus that had Details, which opened the same page, so from Continue Watching
-  with a tap set to play or to open the show. An episode's menu now has Go to Episode everywhere, and never Details.
+- Nether 22: an episode's menu has Go to Episode everywhere, and no longer More Info (Apple TV) or Details (iPhone and iPad), which opened the
+  same page. The owner found the two beside each other on Apple TV, and only Details on iPhone and iPad. Movies and shows keep theirs.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -514,8 +514,8 @@ The entries are in every episode's menu, not only Continue Watching's, in the or
 
 **To go back**
 
-- Go to entries only: `git revert 2447c45`. `NetherChangelog.swift` and `IOSPlexActions.swift` conflict. In the second, drop Go to Episode
-  and the `item.kind != .episode` beside Details.
+- Go to entries only: revert Nether 22's commit "An episode's menu: Go to Episode only" first, then `git revert 2447c45`. Expect conflicts in
+  `NetherChangelog.swift` and `IOSPlexActions.swift`. In the second, also drop the `item.kind != .episode` beside Details.
 - Home's details button only: `git revert efb1133`. `NetherChangelog.swift` and `IOSPlexHomeHero.swift` conflict. In the second, keep
   `slidesIn: true` and give Details `target` instead of `detailTarget`.
 - Both: revert `2447c45` first, then `efb1133`.
@@ -526,9 +526,7 @@ Then correct this section, the row under Decided, and the release notes.
 
 - Selecting a season's tile opens its show, on every device. Only Go to Season and, on Apple TV, a season's name on the show's page open
   a season's page.
-- Apple TV's menu keeps More Info. For an episode it opens the same page as Go to Episode.
-- iPhone and iPad: an episode's menu has Go to Episode and never Details, which would open the same page.
-- On Apple TV's show and season pages, an episode's menu has no Go to entries, as in Rivulet.
+- On Apple TV's show and season pages, an episode's menu has Go to Episode alone: the others lead back to where it opens.
 
 ## What could go to Rivulet
 

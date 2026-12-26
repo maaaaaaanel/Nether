@@ -7693,6 +7693,15 @@ extension PlexHomeViewController: UICollectionViewDelegate {
                                 onGoToEpisode: { [weak self] in self?.selectMediaItem(item) })
     }
 
+    /// Nether: More Info, except for an episode, where it opened the same page as Go to Episode. That name stays, also where
+    /// the other Go to entries are missing.
+    private static func moreInfo(for item: MediaItem, hasGoTo: Bool, handler: @escaping () -> Void) -> [TileMenuAction] {
+        guard item.kind == .episode else {
+            return [TileMenuAction(title: "More Info", systemImage: "info.circle", handler: handler)]
+        }
+        return hasGoTo ? [] : [TileMenuAction(title: "Go to Episode", systemImage: "play.rectangle", handler: handler)]
+    }
+
     /// Show, season, episode. An episode whose server names no season has no Go to Season.
     private static func goToActions(for episode: MediaItem,
                                     onGoToShow: @escaping () -> Void,
@@ -7810,7 +7819,7 @@ extension PlexHomeViewController: UICollectionViewDelegate {
 
         if isContinueWatching {
             // Same segmentation as the generic menu below: [Watch from
-            // Beginning, More Info, Go to Show, Go to Season,
+            // Beginning, More Info or Go to Show, Go to Season,
             // Go to Episode] | [watched state] |
             // [Refresh Metadata]. CW adds Remove from Continue Watching to
             // the middle group.
@@ -7819,12 +7828,10 @@ extension PlexHomeViewController: UICollectionViewDelegate {
                                systemImage: "arrow.counterclockwise") { [weak self] in
                     self?.playItem(item, fromBeginning: true)
                 },
-                TileMenuAction(title: "More Info",
-                               systemImage: "info.circle") { [weak self] in
-                    self?.selectMediaItem(item)
-                },
             ]
-            cwFirst += goToEntries(for: item)
+            let cwGoTo = goToEntries(for: item)
+            cwFirst += Self.moreInfo(for: item, hasGoTo: !cwGoTo.isEmpty) { [weak self] in self?.selectMediaItem(item) }
+            cwFirst += cwGoTo
             cwFirst += [addToPlaylistAction(for: item, tileFrame: tileFrame)].compactMap { $0 }
             if let version = Self.playVersionAction(for: item, handler: { [weak self] in
                 self?.presentVersionPicker(for: item, from: tileFrame)
@@ -7861,7 +7868,7 @@ extension PlexHomeViewController: UICollectionViewDelegate {
         }
 
         // Generic media-item menu (Recently Added, Recommendations):
-        // [Watch from Beginning, More Info, Go to Show, Go to Season, Go to Episode] | [watched state] |
+        // [Watch from Beginning, More Info or Go to Show, Go to Season, Go to Episode] | [watched state] |
         // [Refresh Metadata].
 
         // Watch from Beginning starts playback at 0:00.
@@ -7870,13 +7877,11 @@ extension PlexHomeViewController: UICollectionViewDelegate {
                            systemImage: "arrow.counterclockwise") { [weak self] in
                 self?.playItem(item, fromBeginning: true)
             },
-            TileMenuAction(title: "More Info",
-                           systemImage: "info.circle") { [weak self] in
-                self?.selectMediaItem(item)
-            },
         ]
 
-        first += goToEntries(for: item)
+        let goTo = goToEntries(for: item)
+        first += Self.moreInfo(for: item, hasGoTo: !goTo.isEmpty) { [weak self] in self?.selectMediaItem(item) }
+        first += goTo
         first += [addToPlaylistAction(for: item, tileFrame: tileFrame)].compactMap { $0 }
         if let version = Self.playVersionAction(for: item, handler: { [weak self] in
             self?.presentVersionPicker(for: item, from: tileFrame)
@@ -7939,7 +7944,7 @@ extension PlexHomeViewController: UICollectionViewDelegate {
 
     /// The Plex tile menu for an item on another server: same entries and
     /// groups, every server call through the item's provider.
-    /// [Watch from Beginning, More Info, Go to Show, Go to Season, Go to Episode] | [watched state,
+    /// [Watch from Beginning, More Info or Go to Show, Go to Season, Go to Episode] | [watched state,
     /// Remove from Continue Watching] | [Refresh Metadata].
     /// Remove is offered only where the provider can do it (`canRemoveFromContinueWatching`),
     /// Refresh Metadata only where the account may (`canRefreshMetadata`).
@@ -7958,16 +7963,17 @@ extension PlexHomeViewController: UICollectionViewDelegate {
     ) -> [[TileMenuAction]] {
         var first = [
             TileMenuAction(title: "Watch from Beginning", systemImage: "arrow.counterclockwise",
-                           handler: onWatchFromBeginning),
-            TileMenuAction(title: "More Info", systemImage: "info.circle", handler: onMoreInfo)
+                           handler: onWatchFromBeginning)
         ]
-        if let version = playVersionAction(for: item, handler: onPlayVersion) { first.insert(version, at: 1) }
-        // Unwired on the show's and season's own pages, where More Info opens the episode's.
+        // Unwired on the show's and season's own pages, where only Go to Episode is left.
+        var goTo: [TileMenuAction] = []
         if item.kind == .episode, item.grandparentRef?.itemID.isEmpty == false,
            let onGoToShow, let onGoToSeason, let onGoToEpisode {
-            first += goToActions(for: item, onGoToShow: onGoToShow, onGoToSeason: onGoToSeason,
-                                 onGoToEpisode: onGoToEpisode)
+            goTo = goToActions(for: item, onGoToShow: onGoToShow, onGoToSeason: onGoToSeason,
+                               onGoToEpisode: onGoToEpisode)
         }
+        first += moreInfo(for: item, hasGoTo: !goTo.isEmpty, handler: onMoreInfo) + goTo
+        if let version = playVersionAction(for: item, handler: onPlayVersion) { first.insert(version, at: 1) }
         if let onAddToPlaylist, PlaylistMenus.canAdd(item, provider: provider) {
             first.append(TileMenuAction(title: "Add to Playlist", systemImage: "text.badge.plus",
                                         handler: onAddToPlaylist))

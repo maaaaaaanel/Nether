@@ -16,8 +16,8 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 22",
-              mobile: ["The shade under the top bar is back as soon as Home or a title's page scrolls",
-                       "Go to Episode is in every episode's menu. Some menus called it Details"]),
+              all: ["Go to Episode is in every episode's menu. More Info and Details, which opened the same page, are gone from there"],
+              mobile: ["The shade under the top bar is back as soon as Home or a title's page scrolls"]),
         Entry(version: "Nether 21",
               all: ["The details button at the top of Home opens the show when an episode is there",
                     "An episode's menu has Go to Show, Go to Season and Go to Episode, and each opens that page"],
