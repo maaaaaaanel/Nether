@@ -606,18 +606,19 @@ final class MediaDetailChromeView: UIView {
                 ? RatingsClient.shared.ratings(for: fetched, within: 1) : []
             // An episode's own detail has no genres — fall back to the parent
             // show's genres (same as the episode detail page).
-            var genres = fetched.genres
-            if genres.isEmpty, item.kind == .episode, let showRef = item.grandparentRef,
-               let showDetail = await Self.fetchDetail(showRef) {
-                genres = showDetail.genres
+            // Nether: and to its studio and region, for the information window. A season too.
+            var show: MediaItemDetail?
+            if fetched.genres.isEmpty || fetched.studios.isEmpty, let showRef = item.showRef {
+                show = await Self.fetchDetail(showRef)
             }
             let extra = await extraRatings
             if !extra.isEmpty { fetched.ratings = MediaRating.ordered(fetched.ratings + extra) }
+            fetched = fetched.filled(from: show)
             await MainActor.run {
                 defer { self.finishLoad(token) }
                 guard self.loadToken == token else { return }
                 self.detail = fetched
-                self.resolvedGenres = genres
+                self.resolvedGenres = fetched.genres
                 self.applyDetail(item: item, detail: fetched)
                 // Nether: a movie's versions are a row under the buttons (`BelowFoldCollectionView`), except those the
                 // server holds back until it is asked. A show's or season's are its Play episode's, loaded with it.

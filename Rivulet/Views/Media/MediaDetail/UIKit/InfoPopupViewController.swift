@@ -393,6 +393,8 @@ enum InfoPopupContent {
 
         // Information
         var info: [(String, String)] = []
+        // Nether: a season's page has no information columns, so this window is where its studio and genres are.
+        if !detail.studios.isEmpty { info.append((String(localized: "Studio"), detail.studios.joined(separator: ", "))) }
         if let released = detail.item.releaseText { info.append((String(localized: "Released"), released)) }
         // Containers have no runtime; surface episode count + watched progress,
         // which is the useful "info" for a season/show.
@@ -401,6 +403,7 @@ enum InfoPopupContent {
             info.append((String(localized: "Watched"), String(localized: "\(progress.played) of \(progress.total)")))
         }
         if let rt = detail.item.runtime, rt > 0 { info.append((String(localized: "Run Time"), runtimeString(rt))) }
+        if !detail.genres.isEmpty { info.append((String(localized: "Genres"), detail.genres.joined(separator: ", "))) }
         if let r = detail.contentRating, !r.isEmpty { info.append((String(localized: "Rated"), r)) }
         if let region = detail.regionOfOrigin, !region.isEmpty { info.append((String(localized: "Region of Origin"), region)) }
         if let video = source?.videoText { info.append((String(localized: "Video"), video)) }

@@ -12,6 +12,8 @@ struct IOSPlexDetailView: View {
     @Environment(\.plexActions) private var actions
 
     @State private var detail: MediaItemDetail?
+    /// Nether: an episode's show, which has the studio, genres and region the episode lacks.
+    @State private var show: MediaItemDetail?
     @State private var seasons: [MediaItem] = []
     @State private var seasonKey: MediaItemRef?
     @State private var episodes: [MediaItem] = []
@@ -77,6 +79,7 @@ struct IOSPlexDetailView: View {
         // The whole item: playing it changes its progress, and maybe its tracks.
         .task(id: [detail?.item, playTarget]) { await versions.load(detail, playTarget: playTarget, libraries: browse.libraries) }
         .task(id: shown.ref) { await loadWatchlistState() }
+        .task(id: shown.showRef) { await loadShow() }
         .onReceive(PlexWatchlistService.shared.$watchlistItems.dropFirst()) { _ in
             Task { await loadWatchlistState() }
         }
@@ -135,8 +138,9 @@ struct IOSPlexDetailView: View {
         titles(String(localized: "Related"), related, route: related.count > 6 ? relatedRoute : nil)
         IOSPlexCastRow(item: shown, detail: detail)
         if let collection { titles(collection.title, collection.members, route: route(to: collection)) }
-        IOSAboutRow(item: shown, detail: detail)
-        IOSDetailInformation(item: shown, detail: detail, source: source).padding(.horizontal, leading)
+        let facts = detail?.filled(from: show)
+        IOSAboutRow(item: shown, detail: facts)
+        IOSDetailInformation(item: shown, detail: facts, source: source).padding(.horizontal, leading)
     }
 
     @ViewBuilder
@@ -267,6 +271,12 @@ struct IOSPlexDetailView: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    private func loadShow() async {
+        guard let ref = shown.showRef, show?.item.ref != ref else { return }
+        let loaded = try? await browse.provider(for: ref).fullDetail(for: ref)
+        if let loaded, shown.showRef == ref { show = loaded }
     }
 
     /// Selecting a new season loads it through `.task(id: seasonKey)`; the

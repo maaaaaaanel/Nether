@@ -130,6 +130,8 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     /// SHOW detail for episode/season opens (the About card describes the show);
     /// nil for movies/show-level (use `detail`).
     private var showDetail: MediaItemDetail?
+    /// Nether: the information columns are about the title itself, with what only its show has.
+    private var infoDetail: MediaItemDetail? { detail?.filled(from: showDetail) }
 
     /// Nether: the Versions row, and one that came while the rows were in use; it goes in once the page is back at its hero.
     private var versions: [VersionCard] = []
@@ -332,7 +334,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
             case .info:
                 // Sized to its rows, so a short title leaves no empty band below them.
                 let columnsWidth = env.container.contentSize.width - Self.rowLeading - Self.rowTrailing
-                let height = self.detail.map { InfoColumnsCollectionCell.height(for: $0, columnsWidth: columnsWidth) } ?? 605
+                let height = self.infoDetail.map { InfoColumnsCollectionCell.height(for: $0, columnsWidth: columnsWidth) } ?? 605
                 let section = self.fullWidthSection(height: height, band: true)
                 if self.sectionKinds.first == .about {
                     // A short footer still needs enough scrollable space to land About at the focus band.
@@ -558,7 +560,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                 return cell
             case .info:
                 let cell = cv.dequeueReusableCell(withReuseIdentifier: InfoColumnsCollectionCell.reuseID, for: indexPath) as! InfoColumnsCollectionCell
-                if let d = self.detail { cell.configure(detail: d) }
+                if let d = self.infoDetail { cell.configure(detail: d) }
                 return cell
             }
         }

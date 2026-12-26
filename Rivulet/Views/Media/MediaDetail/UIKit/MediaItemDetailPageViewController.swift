@@ -559,9 +559,9 @@ final class MediaItemDetailPageViewController: UIViewController {
             let showRef = self.showRef
             async let showFetch: MediaItemDetail? = showRef == nil ? nil : (try? await provider.fullDetail(for: showRef!))
             async let detailFetch = try? await provider.fullDetail(for: itemRef)
-            var showGenres: [String] = []
-            if let showDetail = await showFetch {
-                showGenres = showDetail.genres
+            let showDetail = await showFetch
+            let showGenres = showDetail?.genres ?? []
+            if let showDetail {
                 await MainActor.run {
                     self.show = showDetail.item
                     if (self.showTitleLabel.text ?? "").isEmpty { self.setShowTitle(showDetail.item.title) }
@@ -571,7 +571,7 @@ final class MediaItemDetailPageViewController: UIViewController {
                 if !showGenres.isEmpty { await MainActor.run { self.setGenres(showGenres) } }
                 return
             }
-            await MainActor.run { self.applyDetail(detail, fallbackGenres: showGenres) }
+            await MainActor.run { self.applyDetail(detail.filled(from: showDetail)) }
         }
     }
 
@@ -581,11 +581,11 @@ final class MediaItemDetailPageViewController: UIViewController {
         genreRatingRow.isHidden = false
     }
 
-    private func applyDetail(_ detail: MediaItemDetail, fallbackGenres: [String]) {
+    private func applyDetail(_ detail: MediaItemDetail) {
         self.detail = detail
         // The seed can be stale on open; `detail` is a fresh read, so reuse it.
         applyWatchState(from: detail.item)
-        setGenres(detail.genres.isEmpty ? fallbackGenres : detail.genres)
+        setGenres(detail.genres)
         infoColumns.configure(detail: detail)
         showExtras(detail)
         if scrollStage > 0 { setScrollStage(scrollStage) }

@@ -15,6 +15,10 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 17",
+              all: ["An episode's page has the studio, genres and region of origin of its show in the information at the bottom"],
+              tv: ["The information window has the studio and all genres, on a season's page too"],
+              mobile: ["The player's Details are drawn again only when something in them changes. This should end the stutter on iPad when scrolling them, and the crash with Dolby TrueHD Atmos"]),
         Entry(version: "Nether 16",
               all: ["Logos at the top of Home and of a title's page no longer have empty space around them, so the label above sits right over the logo"],
               tv: ["Critics' reviews have the same fresh and rotten icons as on iPhone and iPad",

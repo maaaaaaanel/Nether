@@ -478,7 +478,7 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
     }
 
     private func presentInfoPopup() {
-        guard var detail = seasonDetail ?? showDetail else { return }
+        guard var detail = seasonDetail?.filled(from: showDetail) ?? showDetail else { return }
         detail.episodeSource = episodeSource
         if detail.ratings.isEmpty { detail.ratings = scoreRatings }
         if detail.contentAdvisory == nil { detail.contentAdvisory = showDetail?.contentAdvisory }
