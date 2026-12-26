@@ -348,7 +348,7 @@ want a button of our own.
   (`ImageCacheManager.fullSession`).
 
 **Built, not yet confirmed on a device**
-- Nether 13: movie and show pages after Apple's TV app, on every device. The owner gave Apple's pages as the reference and approved mockups. The
+- Nether 13: movie and show pages after Apple's TV app, on every device. Built for all, tried on iPhone and iPad only. The owner gave Apple's pages as the reference and approved mockups. The
   condition was to lose nothing Rivulet or Nether showed, so Apple's look carries our tags, scores, reviews and file details.
   - **Top:** the label from Home (`HeroBadges`), the logo, type and genres, the description, then year, length, score and age rating, then
     the tags. A wide screen adds the stars and, for a movie, the director at the trailing edge.
