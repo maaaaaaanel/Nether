@@ -39,8 +39,8 @@ with this fork should not be reported to Rivulet's author.
 - Its own changelog in settings.
 - On Apple TV, every button under the progress bar has an icon and a name, and Speed and Quality have their own.
 - On iPhone, videos open sideways even with the rotation lock on, and a button turns them upright.
-- On iPad and iPhone, a page shows its rating at the top, as on Apple TV.
-- Titles at the top of Home and on their own page can show their biggest award, when the next episode or a finale airs, and whether all episodes are on the server.
+- Titles at the top of Home and on their own page can show their biggest award, when the next episode or a finale airs, and whether
+  all episodes are on the server.
   Awards come from IMDb and air dates from TVmaze. Each can be turned off.
 - On iPad and iPhone, the top of Home follows Apple's TV app: taller, on a black page, with the whole
   picture on a wide screen and Plex's square one on an upright screen.

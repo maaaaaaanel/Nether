@@ -212,7 +212,7 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
-| Labels at the top of Home are the one exception | Awards and air dates are not on the media server. Each has its own switch, and nothing is asked for one that is off |
+| Award and episode labels, on Home and on a title's page, are the one exception | Awards and air dates are not on the media server. Each has its own switch, and nothing is asked for one that is off |
 | Sideloading before the paid Developer Program | Test first, pay later |
 | No Picture card in the player | Rivulet's moves a wide film up or down for projectors. Its code remains in `PicturePosition` and the view model |
 | No microphone button of our own in Search | The owner wants Apple's or none |
@@ -280,7 +280,7 @@ want a button of our own.
 - Automatic skips count down on every device (`SkipCountdown`, 5 seconds by default). Apple TV always had 5; iPhone and iPad skipped at
   once. Stopping it leaves the Skip button. Credits have no automatic skip: for episodes the next episode's countdown does that.
 - iPhone and iPad: a show's or season's page has the tags of the episode its Play button starts (`episodeSource` in
-  `IOSPlexDetailView`), as Apple TV's does (`playTargetSource`). Never a mix of the seasons: that would claim every episode
+  `IOSDetailVersions`), as Apple TV's does (`playTargetSource`). Never a mix of the seasons: that would claim every episode
   has it all. Tested on iPhone.
 - Versions on a movie's page lists the movie's other editions from the same Plex library. Plex keeps each edition as a movie of its own
   with the same guid. Rivulet asked the movie's own server only when it had a second movie library (`TitleCopies.servers`). Rows start
@@ -397,10 +397,11 @@ starts from Rivulet's `main`, without Nether's names, settings or engine parts. 
 
 | Change | Fits because | Before sending |
 |---|---|---|
-| Home's first picture loads by itself | A bug, still in Rivulet: see "Built, not yet confirmed" | Confirm it on a device first |
+| Home's first picture loads by itself | A bug, still in Rivulet for a hero that shows lists. Confirmed on the owner's Apple TV | |
 | Skip and credits pickers show the new choice (iPhone, iPad, Mac) | A bug, small, confirmed on the owner's devices | Fix the Mac app too |
 | Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug, confirmed on the owner's device | |
-| Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout. Confirmed on the owner's device | |
+| Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout. Confirmed on the owner's device | Nether 13 has no such row any more: the code is in commit `dbb8fbe1` |
+| A season's slide shows the show's current background (iPhone, iPad) | A small bug: a changed background stays the old one | Confirm it on a device first |
 | Versions lists a movie's other editions | A gap in a feature Rivulet has | Ask first: it adds rows |
 | Follow the server's audio and subtitles, as an option | Asked for in [issue 943](https://github.com/l984-451/Rivulet/issues/943) | Large. Off by default there. Jellyfin and Emby untested |
 | Text subtitles in Picture in Picture (iPhone, iPad) | Missing in Rivulet | Large. Ask first |
