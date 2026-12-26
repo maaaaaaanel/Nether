@@ -45,6 +45,8 @@ struct RivuletiOSApp: App {
         PlexAPI.deviceName = isMac ? "Mac" : UIDevice.current.model   // "iPhone" / "iPad"
         // The iOS library grid lists titles; tvOS also lists a library's collections.
         MediaProviderRegistry.plexIncludesCollections = false
+        // Nether: here a tap on Continue Watching opens the title's page until Settings say otherwise.
+        SelectAction.playsContinueWatching = { false }
         // The signed-in Jellyfin and Emby servers, rebuilt from their stored accounts.
         MediaProviderRegistry.shared.populateFromCurrentAuth()
         let session = PlexSession()

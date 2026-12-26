@@ -41,9 +41,12 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
 - Signing team and bundle ID live in the git-ignored `Nether.local.json` or in GitHub Secrets, never in the project file.
 - Direct play by default.
 - Features are common to Apple TV, iPad and iPhone unless one platform cannot have them. Shared rules go in `RivuletCore`.
-- The sidebar: any row moves and hides, but one page always stays so settings can be reached. Apple TV: `SidebarRowVisibility`.
-  iPad and iPhone: `SidebarRows` and `IOSSidebarSettings`, and the iPad sidebar's own Edit, which change the
-  same lists (`sidebarSync` in `IOSRootView`). Each device kind keeps its own arrangement.
+- Settings have the same pages, groups, order and names on every device. A new one goes to the same place on all of them:
+  `SettingsPageModels` on Apple TV, `RivuletiOS/Settings` and `RivuletiOS/Nether` on iPhone and iPad. A name differs only where the
+  devices work differently, such as Select and Tap.
+- The sidebar: one page always stays so settings can be reached. Apple TV: any row moves and hides, in settings (`SidebarRowVisibility`).
+  iPhone: the tabs, in settings (`SidebarRows`, `IOSSidebarSettings`), with Search always last. iPad: only the sidebar's own Edit, for the
+  pages under Library and the top bar (`sidebarSync` in `IOSRootView`). It has no settings page, and Home, Live TV and Search stay.
 - Every change a user can notice gets a line in `RivuletCore/Nether/NetherChangelog.swift`. Add to the top entry until it has
   been installed on a device, then start the next number. Never write into Rivulet's lists.
 - Audio and subtitles follow the media server, whichever it is: play the streams it selects for that title, subtitles off when

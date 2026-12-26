@@ -3,14 +3,10 @@
 
 import SwiftUI
 
-/// Account > Home: what the hero shows, and the way into the rows. The same settings as tvOS's Home pages.
-struct IOSHomeSettingsView: View {
+/// Account > Appearance > Hero: what the hero shows. Nether: the rest of Rivulet's Home page is in `IOSAppearanceSettingsView`.
+struct IOSHomeHeroSettingsView: View {
     @EnvironmentObject private var browse: BrowseStore
     @State private var confirmingReset = false
-    @AppStorage(EasterEggs.key) private var easterEggs = true
-    @AppStorage(ThemeMusic.key) private var themeMusic = false
-    /// Nether: `MediaRating.detailSource`, the same choice as on Apple TV.
-    @AppStorage(MediaRating.detailSourceKey) private var scoreSource = MediaRating.Source.rottenTomatoes.rawValue
 
     private func title(_ source: HeroSources.Source) -> LocalizedStringKey {
         switch source {
@@ -37,8 +33,6 @@ struct IOSHomeSettingsView: View {
                         LabeledContent("Playlists") { if count > 0 { Text(count, format: .number) } }
                     }
                 }
-            } header: {
-                Text("Hero")
             } footer: {
                 Text("Choose what the hero shows. Pick more than one to mix them. It shows ten titles at most. Turn all off to hide the hero.")
             }
@@ -46,36 +40,8 @@ struct IOSHomeSettingsView: View {
             Section {
                 Button("Reset Hero", role: .destructive) { confirmingReset = true }
             }
-
-            IOSHeroBadgeSettings()
-
-            Section {
-                NavigationLink("Rows") { IOSHomeRowsSettingsView() }
-            }
-
-            Section {
-                Picker("Rating", selection: $scoreSource) {
-                    ForEach(MediaRating.Source.allCases.filter { $0 != .unknown }, id: \.rawValue) {
-                        Text(verbatim: $0.name).tag($0.rawValue)
-                    }
-                }
-            } footer: {
-                Text("The rating at the top of a movie or show's page. Rotten Tomatoes is shown when a title doesn't have the one you choose.")
-            }
-
-            Section {
-                Toggle("Theme Music", isOn: $themeMusic)
-            } footer: {
-                Text("Plays a show's theme song quietly on its details.")
-            }
-
-            Section {
-                Toggle("Easter Eggs", isOn: $easterEggs)
-            } footer: {
-                Text("Seasonal surprises on Home, like Year in Review in December.")
-            }
         }
-        .navigationTitle("Home")
+        .navigationTitle("Hero")
         .confirmationDialog("Reset the Hero?", isPresented: $confirmingReset, titleVisibility: .visible) {
             Button("Reset", role: .destructive) { HeroSources.reset() }
         } message: {
@@ -84,7 +50,7 @@ struct IOSHomeSettingsView: View {
     }
 }
 
-/// Account > Home > Hero > Playlists: the playlists the hero mixes in.
+/// Account > Appearance > Hero > Playlists: the playlists the hero mixes in.
 struct IOSHeroPlaylistsView: View {
     @EnvironmentObject private var browse: BrowseStore
 
@@ -106,7 +72,7 @@ private extension HeroSources.Source {
     var isFavorites: Bool { self == .favoriteMovies || self == .favoriteShows }
 }
 
-/// Account > Home > Rows: which rows Home shows and in what order, one list to check and drag as Music's Edit.
+/// Account > Appearance > Rows: which rows Home shows and in what order, one list to check and drag as Music's Edit.
 struct IOSHomeRowsSettingsView: View {
     @EnvironmentObject private var browse: BrowseStore
     @State private var confirmingReset = false

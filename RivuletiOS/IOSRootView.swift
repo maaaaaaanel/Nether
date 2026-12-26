@@ -206,13 +206,23 @@ struct IOSRootView: View {
         }
     }
 
-    private var mainOrder: [String] { SidebarRows.ordered(SidebarRows.main, by: rowOrder, key: { $0 }) }
+    private var mainOrder: [String] { Self.mainRows(by: rowOrder) }
+
+    /// The iPhone's tabs are arranged in settings. The iPad's stay as they are: its sidebar has its own Edit.
+    private static func mainRows(by order: [String]) -> [String] {
+        IOSSidebarSettingsView.isPad ? SidebarRows.main : SidebarRows.tabs(by: order)
+    }
+
+    /// The iPad has no tab after Home: its sidebar lists the Watchlist and every library, and Edit puts them in the top bar.
+    private func isMainRowShown(_ key: String) -> Bool {
+        IOSSidebarSettingsView.isPad ? key != SidebarRows.second : browse.isSidebarRowShown(key)
+    }
 
     /// Takes up a new order once Account, whose sheet this tab view presents, has closed.
     /// `newProfile` also takes up the order of pages that have not loaded yet.
     private func applyRowOrder(newProfile: Bool = false) {
         guard newProfile || !showingAccount else { return }
-        let main = SidebarRows.ordered(SidebarRows.main, by: browse.libraryOrder, key: { $0 })
+        let main = Self.mainRows(by: browse.libraryOrder)
         // On iPhone the libraries are not tabs: their order alone rebuilds nothing.
         guard main != mainOrder || arranged(by: browse.libraryOrder) != shownArrangement
                 || (newProfile && IOSSidebarSettingsView.isPad && browse.libraryOrder != rowOrder) else { return }
@@ -235,7 +245,7 @@ struct IOSRootView: View {
         return SidebarRows.ordered(allSidebarPages, by: order, key: tab(for:))
     }
 
-    /// Keeps the sidebar's own Edit and Account > Sidebar showing the same thing. The profile's lists in
+    /// Keeps the sidebar's own Edit and the lists shared with the Library tab in step. The profile's lists in
     /// `browse` are what counts: Edit writes to them, and they are written back to the sidebar.
     private func sidebarSync(_ content: some View) -> some View {
         content
@@ -281,7 +291,7 @@ struct IOSRootView: View {
 
     /// The first tab: Home, or with Home hidden the first one shown, before Search.
     private var startTab: String {
-        if browse.isSidebarRowShown(SidebarArrangement.home) { return "home" }
+        if isMainRowShown(SidebarArrangement.home) { return "home" }
         for key in mainOrder {
             if key == SidebarRows.second, showsSecondTab { return "discover" }
             if key == SidebarArrangement.liveTV, showsLiveTV { return "live-tv" }
@@ -292,8 +302,8 @@ struct IOSRootView: View {
 
     /// Leaves a tab that was just hidden.
     private func leaveHiddenTab() {
-        if (selectedTab == "home" && !browse.isSidebarRowShown(SidebarArrangement.home))
-            || (selectedTab == "search" && !browse.isSidebarRowShown(SidebarArrangement.search)) {
+        if (selectedTab == "home" && !isMainRowShown(SidebarArrangement.home))
+            || (selectedTab == "search" && !isMainRowShown(SidebarArrangement.search)) {
             selectedTab = startTab
         }
     }
@@ -307,7 +317,7 @@ struct IOSRootView: View {
         }
         .customizationID("home")
         .customizationBehavior(.disabled, for: .sidebar, .tabBar)
-        .hidden(!browse.isSidebarRowShown(SidebarArrangement.home))
+        .hidden(!isMainRowShown(SidebarArrangement.home))
     }
 
     @TabContentBuilder<String>
@@ -369,7 +379,7 @@ struct IOSRootView: View {
         }
         .customizationID("search")
         .customizationBehavior(.disabled, for: .sidebar, .tabBar)
-        .hidden(!browse.isSidebarRowShown(SidebarArrangement.search))
+        .hidden(!isMainRowShown(SidebarArrangement.search))
     }
 
     /// What keeps the library tabs and the Library tab's selection in step with the libraries and the window.
@@ -542,14 +552,14 @@ struct IOSRootView: View {
     /// Home is on screen: its own tab, or a stored tab this window does not have (a tab from an
     /// older build, or a library not loaded yet), for which the tab view shows its first tab, Home.
     private var showsHome: Bool {
-        browse.isSidebarRowShown(SidebarArrangement.home) && (selectedTab == "home" || !(["library", "search"] + (showsSecondTab ? ["discover"] : [])
+        isMainRowShown(SidebarArrangement.home) && (selectedTab == "home" || !(["library", "search"] + (showsSecondTab ? ["discover"] : [])
             + (showsLiveTV ? ["live-tv"] : []) + sidebarTabs).contains(selectedTab))
     }
 
     /// TMDB's rows, offered with Plex signed in, as on tvOS.
     private var showsDiscover: Bool { plex.isSignedIn }
 
-    private var showsLiveTV: Bool { !liveTV.sources.isEmpty && browse.isSidebarRowShown(SidebarArrangement.liveTV) }
+    private var showsLiveTV: Bool { !liveTV.sources.isEmpty && isMainRowShown(SidebarArrangement.liveTV) }
 
     /// The library picked for the tab after Home, once loaded and not hidden.
     private var secondLibrary: MediaLibrary? {
@@ -568,7 +578,7 @@ struct IOSRootView: View {
     }
 
     private var showsSecondTab: Bool {
-        browse.isSidebarRowShown(SidebarRows.second) && (secondLibrary != nil || secondTabWaiting || showsDiscover)
+        isMainRowShown(SidebarRows.second) && (secondLibrary != nil || secondTabWaiting || showsDiscover)
     }
 
     /// The Watchlist picked for the tab, with Plex signed in; signed out, Discover's rule hides the tab.

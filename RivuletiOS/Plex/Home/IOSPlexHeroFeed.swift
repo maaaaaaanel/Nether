@@ -21,8 +21,8 @@ struct IOSPlexHeroFeed<Below: View>: View {
     @EnvironmentObject private var browse: BrowseStore
     @Environment(\.displayScale) private var displayScale
     @Environment(\.launchHeroReady) private var launchHeroReady
-    /// While the hero sits under the bar, the bar's scroll edge blur stays off.
-    @State private var heroUnderBar = true
+    /// Nether: the bar's scroll edge shade is off only until the page scrolls. Rivulet kept it off until the hero was nearly
+    /// gone, which is most of a screen with Nether's taller one.
     @State private var isAtTop = true
     @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.verticalSizeClass) private var heightClass
@@ -63,12 +63,9 @@ struct IOSPlexHeroFeed<Below: View>: View {
                 .padding(.bottom, 24)
             }
             .onScrollGeometryChange(for: Bool.self) { scroll in
-                scroll.contentOffset.y + scroll.contentInsets.top < IOSPlexHomeHero.height(for: fullSize(proxy)) - 120
-            } action: { _, under in heroUnderBar = under }
-            .onScrollGeometryChange(for: Bool.self) { scroll in
                 scroll.contentOffset.y + scroll.contentInsets.top < 20
             } action: { _, top in withAnimation(.easeInOut(duration: 0.2)) { isAtTop = top } }
-            .scrollEdgeEffectHidden(hero && heroUnderBar, for: .top)
+            .scrollEdgeEffectHidden(hero && isAtTop, for: .top)
             .refreshable { await refresh() }
             .task(id: hero ? heroItems.map { "\($0.ref.providerID)|\($0.ref.itemID)" } + ["\(heroPageWidth(proxy))|\(fullSize(proxy).height)"] : []) {
                 if hero { await prefetchHero(width: heroPageWidth(proxy), size: fullSize(proxy)) }

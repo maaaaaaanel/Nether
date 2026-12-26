@@ -39,7 +39,7 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
     private let blurFade = BlurFadeTransitioningDelegate()
     private var refreshObservers = Set<AnyCancellable>()
     private var loadToken: UInt64 = 0
-    /// Go to Episode's episode: focused once its row exists, then forgotten.
+    /// Go to Season's episode: focused once its row exists, then forgotten.
     private var pendingFocusEpisodeID: String?
 
     private static let headerID = "header"
@@ -64,7 +64,7 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    /// Go to Episode: the episode's season page, opened on it. `fallback` runs when the season can't be read.
+    /// Go to Season: the episode's season page, opened on it. `fallback` runs when the season can't be read.
     static func open(focusing episode: MediaItem, from presenter: UIViewController, fallback: @escaping () -> Void) {
         guard let seasonRef = episode.parentRef, !seasonRef.itemID.isEmpty,
               let provider = MediaProviderRegistry.shared.provider(for: episode.ref.providerID) else { return fallback() }
@@ -315,7 +315,14 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
 
     private func configure(_ cell: SeasonEpisodeCell, with episode: MediaItem) {
         cell.episodeView.configure(episode: episode)
-        cell.episodeView.onPlay = { [weak self] in self?.play(episode, fromBeginning: false) }
+        // Nether: or its page, as Playback settings say.
+        cell.episodeView.onPlay = { [weak self] in
+            if SelectAction.Place.showPageEpisode.action == .page {
+                self?.presentEpisodePage(episode)
+            } else {
+                self?.play(episode, fromBeginning: false)
+            }
+        }
         cell.episodeView.onShowDetails = { [weak self] in self?.presentEpisodePage(episode) }
         cell.episodeView.onLongPress = { [weak self] frame in
             guard let self else { return }

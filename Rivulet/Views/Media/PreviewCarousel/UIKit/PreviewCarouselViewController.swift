@@ -277,9 +277,13 @@ final class PreviewCarouselViewController: UIViewController {
             let content = InfoPopupContent.advisory(advisory)
             self?.present(InfoPopupViewController(content: content, width: 720, scrollable: true), animated: true)
         }
-        // Episode thumb Select → play the episode.
+        // Episode thumb Select → play the episode. Nether: or its page, as Playback settings say.
         expandedDetail.onPlayEpisode = { [weak self] episode in
-            self?.playMediaItem(episode)
+            if SelectAction.Place.showPageEpisode.action == .page {
+                self?.presentEpisodePage(episode)
+            } else {
+                self?.playMediaItem(episode)
+            }
         }
         // Nether: version Select → play that file, on this title or on another copy of it.
         expandedDetail.onPlayVersion = { [weak self] option, movie in
@@ -982,6 +986,8 @@ final class PreviewCarouselViewController: UIViewController {
                 || PlexHomeViewController.openPlaylistIfNeeded(item, from: self, onDismiss: restore)
             return
         }
+        // Nether: an episode has one page, wherever it is opened from.
+        if item.kind == .episode { return presentEpisodePage(item) }
         // Over full screen, so viewDidAppear never fires on return; restore from onDismiss.
         let detail = PreviewCarouselViewController(
             items: [item],
@@ -1013,6 +1019,9 @@ final class PreviewCarouselViewController: UIViewController {
             }
             guard var top = presenter, let resolved else { return }
             while let presented = top.presentedViewController { top = presented }
+            // Nether: a second press while the show was being fetched must not stack a second page.
+            if let open = top as? PreviewCarouselViewController, open.items.indices.contains(open.selectedIndex),
+               open.items[open.selectedIndex].ref == resolved.ref { return }
             top.present(PreviewCarouselViewController(
                 items: [resolved], selectedIndex: 0, sourceFrame: .zero, sourceTarget: nil,
                 standaloneDetail: true, onDismiss: { _ in }), animated: true)
@@ -1096,7 +1105,9 @@ final class PreviewCarouselViewController: UIViewController {
             item: episode,
             seriesTitle: nil,
             onPlay: { [weak self] ep, sourceID in self?.playMediaItem(ep, sourceID: sourceID) })
-        present(page, animated: true)
+        var top: UIViewController = self
+        while let presented = top.presentedViewController { top = presented }
+        top.present(page, animated: true)
     }
 
     /// The Plex server the item on screen lives on, which may not be the selected one (#87).

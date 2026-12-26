@@ -117,12 +117,16 @@ struct IOSDetailHero: View {
             .lineLimit(2)
     }
 
-    /// "Movie · Sci-Fi · Action", an episode's "TV Show · S4, E10 · Being Alive", and the server when there are several.
+    /// "Movie · Sci-Fi · Action", a season's "TV Show · Season 2", an episode's "TV Show · S4, E10 · Being Alive", and the
+    /// server when there are several.
     private var typeLine: String {
-        let line = item.kind == .movie || item.kind == .show
-            ? HeroInfo.line(type: HeroInfo.type(of: item.kind),
-                            genres: Array((detail?.genres.nilIfEmpty ?? item.genres ?? []).prefix(2)), year: nil)
-            : HeroInfo.line(for: item)
+        let line = switch item.kind {
+        case .movie, .show:
+            HeroInfo.line(type: HeroInfo.type(of: item.kind),
+                          genres: Array((detail?.genres.nilIfEmpty ?? item.genres ?? []).prefix(2)), year: nil)
+        case .season: HeroInfo.line(type: HeroInfo.type(of: .season), genres: [item.seasonLabel], year: nil)
+        default: HeroInfo.line(for: item)
+        }
         return [line, browse.labels.badge(providerID: item.ref.providerID)].compactMap { $0 }.joined(separator: " · ")
     }
 

@@ -75,7 +75,7 @@ enum SettingsPage: Hashable, CaseIterable {
         case .emby: return String(localized: "Emby Server")
         case .jellyfinAddUser, .embyAddUser: return String(localized: "Add User")
         case .jellyfinRemoveUser, .embyRemoveUser: return String(localized: "Remove User")
-        case .iptv: return String(localized: "Live TV Sources")
+        case .iptv: return String(localized: "Sources")
         case .liveTVSourceDetail: return String(localized: "Source Details")
         case .liveTVFavorites: return String(localized: "Favorites")
         case .addLiveTVSource: return String(localized: "Add a Source")

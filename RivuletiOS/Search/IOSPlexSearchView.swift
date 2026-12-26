@@ -72,7 +72,9 @@ struct IOSPlexSearchView: View {
                 ForEach(groups) { group in
                     Section(title(of: group)) {
                         ForEach(group.items) { item in
-                            NavigationLink(value: item) { IOSPlexSearchRow(item: item) }
+                            IOSSelectLink(item: item) {
+                                IOSPlexSearchRow(item: item).frame(maxWidth: .infinity, alignment: .leading)
+                            }
                         }
                         ForEach(group.people) { person in
                             NavigationLink(value: person) { IOSPlexSearchPersonRow(person: person) }

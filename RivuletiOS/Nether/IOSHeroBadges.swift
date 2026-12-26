@@ -51,23 +51,17 @@ struct IOSHeroAwardBadge: View {
     }
 }
 
-/// Account > Home: which labels the top of Home has. The same settings as on Apple TV.
+/// Account > Appearance: which labels the top of Home has. The same settings as on Apple TV.
 struct IOSHeroBadgeSettings: View {
     @AppStorage(HeroBadgeSettings.awardsKey) private var awards = HeroBadgeSettings.Awards.all.rawValue
     @AppStorage(HeroBadgeSettings.newEpisodesKey) private var newEpisodes = true
     @AppStorage(HeroBadgeSettings.allEpisodesKey) private var allEpisodes = true
 
     var body: some View {
-        Section {
-            Picker("Award Badges", selection: $awards) {
-                ForEach(HeroBadgeSettings.Awards.allCases, id: \.rawValue) { Text(verbatim: $0.title).tag($0.rawValue) }
-            }
-            Toggle("New Episode Dates", isOn: $newEpisodes)
-            Toggle("All Episodes Available", isOn: $allEpisodes)
-        } header: {
-            Text("Hero Labels")
-        } footer: {
-            Text("Shown with a title at the top of Home: its biggest award, when its next episode airs, and whether your server has every episode of a finished season. Awards come from IMDb, and air dates from TVmaze.")
+        Picker("Award Badges", selection: $awards) {
+            ForEach(HeroBadgeSettings.Awards.allCases, id: \.rawValue) { Text(verbatim: $0.title).tag($0.rawValue) }
         }
+        Toggle("New Episode Dates", isOn: $newEpisodes)
+        Toggle("All Episodes Available", isOn: $allEpisodes)
     }
 }

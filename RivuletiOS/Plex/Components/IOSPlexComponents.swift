@@ -646,7 +646,8 @@ struct IOSPlexShelfView: View {
         if route.isContinueWatching || hub.isContinueWatchingFamily {
             // The merged row spans every server, so no badge.
             IOSPlexRail(title: hub.title, route: route, kind: .landscape, items: items,
-                        badge: route.isContinueWatching ? nil : browse.labels.badge(providerID: hub.providerID)) { item, width in
+                        badge: route.isContinueWatching ? nil : browse.labels.badge(providerID: hub.providerID),
+                        isContinueWatching: true) { item, width in
                 IOSPlexContinueCard(item: item, width: width)
                     .task(id: width) { await prefetchAhead(of: item, width: width) }
             }
@@ -671,6 +672,7 @@ struct IOSPlexShelfView: View {
 }
 
 /// Titled row of items; each tile pushes its detail and has the item menu.
+/// Nether: or plays, as Playback settings say (`IOSSelectLink`).
 struct IOSPlexRail<Tile: View>: View {
     let title: String
     var route: IOSPlexHubRoute?
@@ -679,6 +681,7 @@ struct IOSPlexRail<Tile: View>: View {
     var badge: String? = nil
     /// The item a tile opens; Discover opens your own copy of a TMDB title.
     var destination: (MediaItem) -> MediaItem = { $0 }
+    var isContinueWatching = false
     @ViewBuilder let tile: (MediaItem, CGFloat) -> Tile
 
     /// Each rail owns its zoom sources; an item can sit in several rows.
@@ -688,9 +691,10 @@ struct IOSPlexRail<Tile: View>: View {
         IOSShelfRow(kind: kind, items: items) {
             IOSPlexShelfHeader(title: title, route: route, badge: badge)
         } tile: { item, width in
-            NavigationLink(value: IOSPlexDetailRoute(item: destination(item), scope: zoomScope, source: item)) { tile(item, width) }
-                .buttonStyle(.plain)
-                .plexContextMenu(item)
+            IOSSelectLink(item: item, destination: destination(item), isContinueWatching: isContinueWatching, scope: zoomScope) {
+                tile(item, width)
+            }
+            .buttonStyle(.plain)
         }
         .environment(\.plexZoomScope, zoomScope)
     }
@@ -701,6 +705,8 @@ struct IOSPlexRail<Tile: View>: View {
 struct IOSPlexPosterGrid: View {
     let slots: [MediaItem?]
     var slotAppeared: ((Int) -> Void)?
+    /// Nether: See All of Continue Watching, whose taps have settings of their own.
+    var isContinueWatching = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @ScaledMetric(relativeTo: .body) private var minimumWidth: CGFloat = 104
     /// While iPhone Duo's fold runs down the grid's middle: the adaptive count rounded down to even.
@@ -713,8 +719,9 @@ struct IOSPlexPosterGrid: View {
     }
 
     /// A fully loaded list that pages by calling `loadMore` when the last tile appears.
-    init(items: [MediaItem], loadMore: (() -> Void)?) {
+    init(items: [MediaItem], isContinueWatching: Bool = false, loadMore: (() -> Void)?) {
         slots = items
+        self.isContinueWatching = isContinueWatching
         slotAppeared = { [count = items.count] index in
             if index == count - 1 { loadMore?() }
         }
@@ -728,9 +735,10 @@ struct IOSPlexPosterGrid: View {
             ForEach(slots.indices, id: \.self) { index in
                 Group {
                     if let item = slots[index] {
-                        NavigationLink(value: item) { IOSPlexPosterCard(item: item, imageWidth: columnWidth) }
-                            .buttonStyle(.plain)
-                            .plexContextMenu(item)
+                        IOSSelectLink(item: item, isContinueWatching: isContinueWatching) {
+                            IOSPlexPosterCard(item: item, imageWidth: columnWidth)
+                        }
+                        .buttonStyle(.plain)
                     } else {
                         IOSPlexPosterPlaceholder()
                     }

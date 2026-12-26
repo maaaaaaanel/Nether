@@ -208,6 +208,7 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | Audio and subtitles follow the media server, with one setting for every server | The owner uses several Plex apps and wants the same choice in all of them. Per-server settings make no sense to them |
 | Jellyfin and Emby support stays | The owner may change media server one day |
 | Original quality at home and away | The owner does not want Auto to convert a video unasked |
+| Settings have the same pages, names and order on every device, unless a device works differently | The owner found Home on iPhone and Appearance on Apple TV confusing |
 | The language is chosen in Apple's own Settings, on every device | The owner wants it there, not in the app |
 | Portuguese is kept outside Rivulet's string catalogs, for now | Updates merge without conflicts. See [Languages](#languages) |
 | Subtitle size and style come from the system settings | That is how native apps do it |
@@ -216,6 +217,7 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
 | Award and episode labels, on Home and on a title's page, are the one exception | Awards and air dates are not on the media server. Each has its own switch, and nothing is asked for one that is off |
+| Details at the top of Home opens the show, and a Go to entry opens the page it names | The owner took Rivulet's show page with an episode in it for a second show page. See [Show, season and episode pages](#show-season-and-episode-pages) |
 | Sideloading before the paid Developer Program | Test first, pay later |
 | No Picture card in the player | Rivulet's moves a wide film up or down for projectors. Its code remains in `PicturePosition` and the view model |
 | No microphone button of our own in Search | The owner wants Apple's or none |
@@ -411,13 +413,58 @@ want a button of our own.
   Seasons lack the same things and take them from the show too: on iPhone and iPad at the bottom of the page, on Apple TV in the
   information window, because a season's page there has no information columns. That window never listed the studio, and only the first
   genre, for any title; it now has a row for each.
-  On Apple TV that page opens with Go to Episode in an episode's menu, or Select on a season's name on the show's page. The owner is fine
-  with the menu's name.
+  How to open that page: [Show, season and episode pages](#show-season-and-episode-pages).
 - Nether 17, iPhone and iPad: on the owner's iPad, scrolling the player's Details stuttered, and with a TrueHD Atmos file it crashed. Neither
   happened on iPhone. From the code: the player's screen is drawn again at every tick of its clock, about 20 times a second, and the sheet's
   `List` was rebuilt with it. The sheet now reads once a second, is drawn only when a row changes, and is plain rows instead of a `List`.
   That explains the stutter. Both are gone on the owner's iPad. What crashed is not known: the guess is that the list failed on rows
   changing under the finger, and no crash report was seen. Do not put a `List` back there.
+- Nether 18, iPhone and iPad: a tap on the picture at the top of Home opens the title's page, as in Apple's TV app (`pageLink` in
+  `IOSPlexHomeHero`). An episode or season opens its show, and since Nether 21 Details does too. It is a clear link over each
+  page of the pager, so a swipe still pages. The library pages' hero is the same view. Apple TV has no touch, so nothing changes there.
+- Nether 18: what selecting a title does is a setting (`SelectAction` in `RivuletCore/Nether`), in Appearance on every device, under When You
+  Select (or Tap) a Title, with Apple TV's Preview Card. Four places: episodes in Continue Watching, movies in Continue Watching, episodes
+  in any other row, a grid or Search, and the episode list of a show's or season's page. Play, the title's page, or the show's page,
+  where each makes sense.
+  - Until something is chosen, Continue Watching plays on Apple TV and opens the page on iPhone and iPad, as before. An episode in another
+    row opens its page, which on Apple TV is the episode's own since Nether 21.
+  - On Apple TV they replace Rivulet's Instant Resume row. Its stored value is still read as the starting choice
+    (`playsContinueWatching`), so put its row back never: it would do nothing once a choice is made.
+  - Apple TV: Episode Page opens the episode's own page, since Nether 21. Show Page opens the show, with its
+    preview card if that is on. In the card a row's episodes are their shows, one card for each (`ShowCards`).
+  - Left alone: movies outside Continue Watching and shows always open their page. So do a playlist's entries
+    on Apple TV, whatever is chosen.
+  - iPhone and iPad: rows, grids and Search go through `IOSSelectLink`. Its long press menu always has Details, for the title's page,
+    except a season's, which has Go to Show and Go to Season.
+- Nether 18: iPhone and iPad settings have Apple TV's pages, groups and order, which the owner asked for. `IOSAppearanceSettingsView` joins
+  Rivulet's Home, Tabs, Library and App Icon entries, `IOSServersSettingsView` the servers, iCloud Sync and signing out of Plex, and
+  `IOSAboutSettingsView` is a page. Rivulet's pages hold the parts: the hero, the shortcut tab's picker, the library switches.
+  - Names match too: Intros, Recaps, Commercials, Community Markers, Sources and Licenses. Three differ on purpose: Select and Tap, Sidebar
+    and Tabs (iPhone), Remote and Skip Buttons.
+  - iPhone: Tabs also has Shortcut Tab, which was Second Tab: what the tab after Home opens. Search cannot be moved, because the system
+    puts a search tab at the trailing end whatever its place in the list (`SidebarRows.tabs`).
+  - iPad: the owner found a Sidebar page pointless beside the sidebar's own Edit, so it is gone, with the tab after Home, which repeated a page
+    under Library. Edit cannot move or hide Home, Live TV and Search, so they always show, in their first order (`isMainRowShown`, `mainRows` in
+    `IOSRootView`). What was stored for them is ignored on iPad.
+  - Only on iPhone and iPad, as before: Shortcut Tab (iPhone), the Playlists and Favorites switches, Crossfade and Downloads.
+  - Only on Apple TV, as before: Profile Picker, Match Apple TV User, Top Shelf, Titles Under Posters, Preview Card, Personalized
+    Recommendations, the library page's rows, Generated Subtitles, Passthrough Formats, Start & Pause, Before Movies, Content Filtering, Combine
+    Sources, Force Refresh Libraries and the remote's tests.
+- Nether 19, iPhone and iPad: the owner found that taps on the right side of the picture at the top of Home did nothing. From the code: the
+  parallax holds the next page's artwork over that side, and `clipped()` hides it but does not stop it from taking taps. The artwork now takes
+  none, only the link over it does.
+- Nether 19, iPhone and iPad: a page opened from there, by the picture or Details, slides in from the right as in Apple's TV app
+  (`IOSPlexDetailRoute(slidesIn:)`). Rivulet's zoom looked jarring to the owner from a picture that fills the screen. Rows keep the zoom.
+- Nether 20: a title's page has no shade under the top bar at first (`scrollEdgeEffectHidden` in `IOSPlexDetailView`). The owner's video
+  of the iPhone showed it as a dark band with a hard edge until the slide ended. The iPad had none.
+- Nether 21: Home's details button, and what an episode opens and has in its menu, on all three devices, with the preview card on Apple TV.
+  See [Show, season and episode pages](#show-season-and-episode-pages). What Nether 22 changes is below.
+- Nether 22, iPhone and iPad: the owner saw no shade under the top bar, even while scrolling, on Home and on a title's page. From the
+  code: it stayed off until the picture was nearly gone, which is most of a screen. Home always did that, with a rule from Rivulet's smaller
+  hero, and Nether 20 copied it to the title's page. It is now off only within 20 points of the top (`isAtTop`).
+- Nether 22: a title's menu has Details, which opens its page, on every device, and an episode's also has Go to Show and Go to Season. Go to
+  Episode is gone, because Details opens the same page, and the owner wants episodes and movies alike. Apple TV's More Info is now Details,
+  a text Rivulet already has in every language. In Russian it reads "about the file", which Rivulet's own iPhone menu has too.
 
 **Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
@@ -432,11 +479,58 @@ want a button of our own.
 - Most of the sound settings, one by one.
 
 **Open**
+- For the next build, asked for by the owner on 2026-12-26: an episode's menu should depend on the page it is held on, the same on every
+  device. On a show's page: Details and Go to Season. On a season's page: Details and Go to Show. Elsewhere all three. Today iPhone and
+  iPad show all three on both pages (`IOSEpisodeCard`, `showItems` in `IOSPlexActions.swift`), and Apple TV only Details (`EpisodeMenu` in
+  `SeasonDetailViewController.swift`, used by both pages, passes no `onGoToShow` or `onGoToSeason`, and `providerTileMenuSections` needs both).
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
   wants to test it fully first.
   Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
+
+## Show, season and episode pages
+
+Changed in Nether 21, [pull request 41](https://github.com/maaaaaaanel/Nether/pull/41), merged through [pull request 40](https://github.com/maaaaaaanel/Nether/pull/40), on 2026-12-26, because the owner could not tell the pages apart.
+
+| Page | Apple TV | iPhone and iPad (`IOSPlexDetailView`) |
+|---|---|---|
+| Show | `PreviewCarouselViewController`, all episodes in one row | The show, with a season picker |
+| Season | `SeasonDetailViewController`, the poster and a list of its episodes | The season alone, only with `opensSeason: true` |
+| Episode | `MediaItemDetailPageViewController`, no other episodes | The episode, no other episodes |
+
+**What changed, and what it was in Rivulet**
+
+| | Rivulet, until Nether 20 | Nether 21 | Commit |
+|---|---|---|---|
+| Details at the top of Home, for an episode or a season, Apple TV | The show page's layout with the episode or season in it. For an episode it looked like the show, but Play and Mark as Watched were about the episode alone | The show (`presentHeroDetail`) | `efb1133` |
+| The same for an episode, iPhone and iPad | The episode's page | The show (`detailTarget` in `IOSPlexHomeHero`) | `efb1133` |
+| Go to Episode, Apple TV | The season's page | The episode's page | `2447c45` |
+| Go to Season, Apple TV | Did not exist | The season's page, on the episode (`goToSeason`) | `2447c45` |
+| Go to Season, iPhone and iPad | The show's page: every season was taken to its show | A page of the season alone (`openSeason`) | `2447c45` |
+| Go to Episode, iPhone and iPad | Did not exist | The episode's page | `2447c45` |
+| Selecting an episode, Apple TV: Continue Watching, other rows, libraries, Search, a playlist | The preview card, then the show page's layout with the episode in it | The episode's page (`presentEpisodePage`), or the show's preview card with Show Page | In pull request 40 |
+
+The owner first wanted to leave that last one, then asked for it on 2026-12-26: there must be only one page for an episode, as on iPhone
+and iPad. The owner likes the preview card, so Show Page opens the show's.
+
+Nether 22 took Go to Episode out again, on every device: Details in the same menu opens the episode's page, as it does a movie's. The
+menus are Details, Go to Show, Go to Season, in every row, not only Continue Watching's.
+
+**To go back**
+
+- Go to entries: `git revert 2447c45` conflicts with Nether 22's menus, so change by hand: `goToActions` and its callers in
+  `PlexHomeViewController`, `showItems` and Details in `IOSPlexActions.swift`, and the menu tests in `JellyfinBrowseSurfaceTests`.
+- Home's details button only: `git revert efb1133`. `NetherChangelog.swift` and `IOSPlexHomeHero.swift` conflict. In the second, keep
+  `slidesIn: true` and give Details `target` instead of `detailTarget`.
+
+Then correct this section, the row under Decided, and the release notes.
+
+**Left as it was**
+
+- Selecting a season's tile opens its show, on every device. Only Go to Season and, on Apple TV, a season's name on the show's page open
+  a season's page.
+- On Apple TV's show and season pages, an episode's menu has Details alone, as in Rivulet. The owner wants that changed: see Open, above.
 
 ## What could go to Rivulet
 

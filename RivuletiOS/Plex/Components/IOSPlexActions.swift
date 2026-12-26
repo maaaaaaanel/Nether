@@ -21,6 +21,8 @@ struct IOSPlexActions {
     /// Adds to `playlist`, or asks for a name and makes a new one seeded with the item when nil.
     var addToPlaylist: (MediaItem, MediaPlaylist?) -> Void = { _, _ in }
     var open: (MediaItem) -> Void = { _ in }
+    /// Nether: a season's own page. `open` takes a season to its show.
+    var openSeason: (MediaItem) -> Void = { _ in }
     var setWatched: (MediaItem, Bool) -> Void = { _, _ in }
     var removeFromContinueWatching: (MediaItem) -> Void = { _ in }
     var setWatchlisted: (MediaItem, Bool) -> Void = { _, _ in }
@@ -52,13 +54,19 @@ extension View {
     }
 }
 
+/// Nether: a page a menu opens.
+private struct IOSPlexPush: Hashable {
+    let item: MediaItem
+    var opensSeason = false
+}
+
 private struct IOSPlexActionHost: ViewModifier {
     @EnvironmentObject private var plex: PlexSession
     @EnvironmentObject private var browse: BrowseStore
     @EnvironmentObject private var playback: IOSPlaybackController
     @EnvironmentObject private var downloads: DownloadCenter
     @State private var preparingID: String?
-    @State private var pushed: MediaItem?
+    @State private var pushed: IOSPlexPush?
     @State private var failure: (title: String, message: String)?
     @State private var newPlaylistSeed: MediaItem?
     @State private var newPlaylistName = ""
@@ -92,7 +100,8 @@ private struct IOSPlexActionHost: ViewModifier {
                         newPlaylistSeed = item
                     }
                 },
-                open: { pushed = $0 },
+                open: { pushed = IOSPlexPush(item: $0) },
+                openSeason: { pushed = IOSPlexPush(item: $0, opensSeason: true) },
                 setWatched: { item, watched in
                     run(String(localized: "Couldn't Update")) { try await browse.setWatched(watched, for: item) }
                 },
@@ -115,7 +124,9 @@ private struct IOSPlexActionHost: ViewModifier {
                 },
                 preparingID: preparingID
             ))
-            .navigationDestination(item: $pushed) { IOSPlexDetailView(item: $0).iosPlexActionHost() }
+            .navigationDestination(item: $pushed) {
+                IOSPlexDetailView(item: $0.item, opensSeason: $0.opensSeason).iosPlexActionHost()
+            }
             .alert("New Playlist", isPresented: Binding(get: { newPlaylistSeed != nil },
                                                         set: { if !$0 { newPlaylistSeed = nil } })) {
                 TextField("Playlist Name", text: $newPlaylistName)
@@ -370,7 +381,8 @@ struct IOSPlexItemMenu: View {
         if showsPlay, canPlay, item.kind == .show {
             Button("Shuffle", systemImage: "shuffle") { actions.shuffleShow(item) }
         }
-        if showsDetails {
+        // Nether: not for a season, whose show is behind Go to Show.
+        if showsDetails, item.kind != .season {
             Button("Details", systemImage: "info.circle") { actions.open(item) }
         }
         Section {
@@ -427,6 +439,9 @@ extension IOSPlexItemMenu {
         }
     }
 
+    /// Nether: each entry opens the page it names, in Apple TV's order (`PlexHomeViewController.goToActions`). Rivulet's
+    /// Go to Season opened the show's page. Details opens the episode's. HANDOVER.md, "Show, season and episode pages",
+    /// says why and how to go back.
     @ViewBuilder
     private var showItems: some View {
         if item.kind == .episode || item.kind == .season {
@@ -435,7 +450,7 @@ extension IOSPlexItemMenu {
                     Button("Go to Show", systemImage: "tv") { actions.open(show) }
                 }
                 if let season = item.seasonStub {
-                    Button("Go to Season", systemImage: "square.stack") { actions.open(season) }
+                    Button("Go to Season", systemImage: "list.and.film") { actions.openSeason(season) }
                 }
             }
         }

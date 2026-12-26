@@ -29,15 +29,22 @@ struct IOSPlexDetailView: View {
     /// Asked of the server for the page's title; nil until it answers.
     @State private var onWatchlist: Bool?
 
+    /// Nether: not scrolled yet.
+    @State private var isAtTop = true
+
     private var shown: MediaItem { detail?.item ?? item }
 
-    /// A season opens its show: only the season picker shows one season.
-    init(item: MediaItem) { self.item = item.seasonShow ?? item }
+    /// A season opens its show, where the season picker shows one season. Nether: unless `opensSeason`, which Go to Season
+    /// sets, asks for the season's own page.
+    init(item: MediaItem, opensSeason: Bool = false) {
+        self.item = opensSeason ? item : item.seasonShow ?? item
+    }
     private var isSeries: Bool { shown.kind == .show || shown.kind == .season }
     private var source: MediaSource? { detail?.primarySource ?? versions.episodeSource }
 
     var body: some View {
         GeometryReader { proxy in
+            let size = CGSize(width: proxy.size.width, height: proxy.size.height + proxy.safeAreaInsets.top)
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) {
                     IOSDetailHero(
@@ -46,7 +53,7 @@ struct IOSPlexDetailView: View {
                         playTarget: playTarget,
                         isLoading: detail == nil && error == nil,
                         source: source,
-                        size: CGSize(width: proxy.size.width, height: proxy.size.height + proxy.safeAreaInsets.top)
+                        size: size
                     )
                     if detail == nil, let error {
                         IOSPlexErrorView(title: "Couldn't Load", message: error) { await load() }
@@ -57,6 +64,11 @@ struct IOSPlexDetailView: View {
                 .padding(.bottom, 32)
             }
             .ignoresSafeArea(edges: .top)
+            // Nether: no shade under the top bar until the page scrolls, as on Home. An iPhone drew it as a dark band while the page slid in.
+            .onScrollGeometryChange(for: Bool.self) { scroll in
+                scroll.contentOffset.y + scroll.contentInsets.top < 20
+            } action: { _, top in withAnimation(.easeInOut(duration: 0.2)) { isAtTop = top } }
+            .scrollEdgeEffectHidden(isAtTop, for: .top)
             .refreshable { await load() }
         }
         // Nether: black in both modes, as in Apple's TV app.

@@ -30,6 +30,11 @@ enum SidebarRows {
         return result
     }
 
+    /// The iPhone's tabs in the user's order. Search is always last: the system puts it at the trailing end by itself.
+    static func tabs(by order: [String]) -> [String] {
+        ordered(main.filter { $0 != SidebarArrangement.search }, by: order, key: { $0 }) + [SidebarArrangement.search]
+    }
+
     /// `order` with `keys` in their new sequence, in the places they already held. The rest does not move.
     static func rearranged(_ keys: [String], in order: [String]) -> [String] {
         let moved = Set(keys)

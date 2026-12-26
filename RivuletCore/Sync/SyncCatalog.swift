@@ -37,7 +37,8 @@ nonisolated enum SyncCatalog {
         "showLibraryRecommendations", "enablePersonalizedRecommendations", "showDiscoverTab", "showWatchlistTab", "showFavoritesTab", "showWatchTogetherTab",
         // Playback
         "autoplayLimit", "autoplayCountdown", "atTheCredits", "promptResumeOrRestart",
-        "continueWatchingInstantResume", "pauseScreen", "hidePlaybackControlsOnStart", ChapterMarks.key, "themeMusic", "skipPreviewCarousel", "showPosterTitles", "useIntroDB", "cinemaTrailersCount", "playMoviePreRolls",
+        "continueWatchingInstantResume", SelectAction.Place.continueWatchingEpisode.rawValue, SelectAction.Place.continueWatchingMovie.rawValue,
+        SelectAction.Place.episode.rawValue, SelectAction.Place.showPageEpisode.rawValue, "pauseScreen", "hidePlaybackControlsOnStart", ChapterMarks.key, "themeMusic", "skipPreviewCarousel", "showPosterTitles", "useIntroDB", "cinemaTrailersCount", "playMoviePreRolls",
         "detailRatingSource", "generatedSubtitlesFallback",
         "showSkipIntro", "showSkipRecap", "showSkipAds",
         "autoSkipIntro", "autoSkipRecap", "autoSkipAds", SkipCountdown.storageKey,

@@ -263,9 +263,21 @@ enum SettingsDescriptorStore {
             icon: "pause.rectangle",
             description: "While paused, dims the picture and shows the title's details, then its artwork."
         ),
-        "instantResume": SettingDescriptor(
+        SelectAction.Place.continueWatchingEpisode.rawValue: SettingDescriptor(
             icon: "play.rectangle.on.rectangle",
-            description: "Selecting a Continue Watching tile resumes it at once."
+            description: "Play resumes the episode at once. Episode Page opens its details, and Show Page those of its show."
+        ),
+        SelectAction.Place.continueWatchingMovie.rawValue: SettingDescriptor(
+            icon: "play.rectangle.on.rectangle",
+            description: "Play resumes the movie at once. Movie Page opens its details."
+        ),
+        SelectAction.Place.episode.rawValue: SettingDescriptor(
+            icon: "rectangle.stack",
+            description: "For episodes in the other rows, in libraries and in Search. Play starts the episode, Episode Page opens its details, and Show Page those of its show."
+        ),
+        SelectAction.Place.showPageEpisode.rawValue: SettingDescriptor(
+            icon: "list.and.film",
+            description: "What an episode's picture does on a show's or season's page. Its text always opens the episode's page."
         ),
         "homeStreamingQuality": SettingDescriptor(
             icon: "house.fill",

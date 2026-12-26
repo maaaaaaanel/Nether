@@ -31,7 +31,9 @@ struct IOSPlexHubGridView: View {
                 IOSPlexErrorView(title: "Couldn't Load", message: error) { await reload() }
             } else {
                 ScrollView {
-                    IOSPlexPosterGrid(items: shown, loadMore: loadMore)
+                    IOSPlexPosterGrid(items: shown,
+                                      isContinueWatching: route.isContinueWatching || route.hub.isContinueWatchingFamily,
+                                      loadMore: loadMore)
                     if isLoading { ProgressView().padding() }
                 }
                 .refreshable {
