@@ -15,6 +15,8 @@ nonisolated enum HomePlaylistPins {
         let playlistID: String
         /// The title at pin time; Home prefers the server's current one.
         var title: String
+        /// Nether: a collection, which only the hero can show (`HeroCollections`). Nil for a playlist.
+        var isCollection: Bool?
 
         var id: String { "\(providerID)/\(playlistID)" }
     }

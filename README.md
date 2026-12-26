@@ -44,6 +44,7 @@ with this fork should not be reported to Rivulet's author.
   Awards come from IMDb and air dates from TVmaze. Each can be turned off.
 - On iPad and iPhone, the top of Home follows Apple's TV app: taller, on a black page, with the whole
   picture on a wide screen and Plex's square one on an upright screen.
+- The top of Home can mix in any collection from the server. It shows ten titles at most.
 - On iPad and iPhone, one downloads screen shows progress and sizes, and deletes with a swipe or a menu.
 - On iPad and iPhone, Picture in Picture shows text subtitles.
 - Automatic skips of intros, recaps and commercials wait for a countdown you can set and stop.

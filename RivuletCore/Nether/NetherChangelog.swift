@@ -15,6 +15,11 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 14",
+              all: ["The top of Home can mix in collections from your server. Choose them in Settings, under the Home hero"],
+              mobile: ["Episode cards on a show's page are shorter, like those of Apple's TV app",
+                       "The season's name above the episodes is white",
+                       "The top of Home shows a show's new background after you change it in Plex"]),
         Entry(version: "Nether 13",
               all: ["Movie and show pages have a new layout after Apple's TV app",
                     "A movie with more than one version shows them in a row of cards, with the picture, sound and size of each. Select one to play it",
@@ -23,7 +28,6 @@ enum NetherChangelog {
               tv: ["The page names the stars and, for a movie, the director at the top",
                    "Critics' reviews have a card of their own beside the ratings"],
               mobile: ["Movie and show pages are black, with a taller picture",
-                       "The top of Home shows a show's new background after you change it in Plex",
                        "On iPhone, the tags for picture, sound and subtitles stay on one line that scrolls sideways",
                        "Marking a whole show as watched asks first, as on Apple TV",
                        "Collections are on the page too, as on Apple TV"]),

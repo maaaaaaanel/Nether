@@ -133,6 +133,11 @@ protocol MediaProvider: Sendable, Identifiable {
     /// The library's collections (Plex collections, Jellyfin box sets), in
     /// the server's order. Default: none.
     func collections(in library: MediaLibrary) async throws -> [MediaItem]
+    /// Nether: the collections Settings offers for Home's hero. Default: `collections(in:)`, which Plex leaves empty
+    /// because its library page lists them itself.
+    func listedCollections(in library: MediaLibrary) async throws -> [MediaItem]
+    /// Nether: a collection's titles, in its own order. Default: its children.
+    func collectionItems(_ ref: MediaItemRef, limit: Int) async throws -> [MediaItem]
     /// Title counts per first letter of the sort title, "#" first then A to Z,
     /// for the library's A to Z bar. Default: none, which hides the bar.
     func letterCounts(in library: MediaLibrary) async throws -> [PlexFirstCharacter]
@@ -301,6 +306,10 @@ extension MediaProvider {
     func filmography(of person: MediaPerson) async throws -> [FilmographyEntry] { [] }
     func biography(of person: MediaPerson) async -> String? { nil }
     func collections(in library: MediaLibrary) async throws -> [MediaItem] { [] }
+    func listedCollections(in library: MediaLibrary) async throws -> [MediaItem] { try await collections(in: library) }
+    func collectionItems(_ ref: MediaItemRef, limit: Int) async throws -> [MediaItem] {
+        Array(try await children(of: ref).prefix(limit))
+    }
     func sortOptions(for kind: MediaLibrary.LibraryKind) -> [LibrarySortOption] {
         LibrarySortOption.expressible(for: kind)
     }

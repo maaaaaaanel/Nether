@@ -369,6 +369,10 @@ want a button of our own.
   - Rivulet's files hold the frame, our parts are new files: `IOSDetail*.swift` in `RivuletiOS/Nether`, and `DetailPageMenu`,
     `DetailHeroLabel`, `VersionCardCell` and `CriticReviewsCard` in `Rivulet/Nether`. Rivulet changes to `IOSPlexDetailView` or
     `MediaDetailChromeView` will conflict and need reading.
+- Collections at the top of Home, on every device and server (Settings, the hero, Collections). A chosen one is kept with the hero's playlists
+  (`HomePlaylistPins`, `isCollection`), so sync and reset cover it. `HeroCollections` lists them by library. Watched titles are left out, as
+  for the watchlist. Home's limit of ten, taken in turn from each list, is Rivulet's (`HomeHero.cap`) and stays: the owner wants a limit and
+  is fine with that one. Rivulet's reset text said "Trending only", which is not what Nether's reset does, so it is replaced.
 - iPhone and iPad: a show's picture at the top of Home was the old one after the owner had changed it in Plex. A season's address in a Home row
   still named the old background, and Plex answers an old address with the resized copy it made then. Clearing the app's cache could not
   help. Home now asks for the show's current backgrounds (`HeroBackdrops`), in the request that finds the logo, and waits up to 1.5 s for
