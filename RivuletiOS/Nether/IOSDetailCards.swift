@@ -47,8 +47,8 @@ struct IOSEpisodeCard: View {
     let isNextUp: Bool
     let width: CGFloat
     @Environment(\.plexActions) private var actions
-    /// Room for the number, the title, three lines and the last row, at any text size.
-    @ScaledMetric(relativeTo: .caption) private var textHeight: CGFloat = 132
+    /// What the number, the title, three lines and the last row take, at any text size.
+    @ScaledMetric(relativeTo: .caption) private var textHeight: CGFloat = 108
 
     private var canPlay: Bool { IOSPlaybackGate.canPlay(episode.ref) }
     private var number: String? { episode.episodeNumber.map { String(localized: "Episode \($0)") } }
@@ -82,8 +82,11 @@ struct IOSEpisodeCard: View {
     }
 
     private var card: some View {
-        let still = width * 9 / 16
-        return IOSBlurredCard(width: width, height: max(width * 1.14, still * 0.8 + textHeight), fade: 0.34...0.5) {
+        // Apple's card is 0.89 as tall as it is wide (measured on its iPhone app); larger text makes it taller.
+        let height = max(width * 0.89, width * 0.4 + textHeight)
+        // The picture gives way where the text starts.
+        let textTop = (height - textHeight) / height
+        return IOSBlurredCard(width: width, height: height, fade: (textTop - 0.12)...(textTop + 0.03)) {
             IOSItemArtwork(item: episode, kind: .thumb, width: $0, aspectRatio: 16 / 9)
         } content: {
             VStack(alignment: .leading, spacing: 2) {

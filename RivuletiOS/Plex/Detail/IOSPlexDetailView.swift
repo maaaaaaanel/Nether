@@ -199,9 +199,10 @@ struct IOSPlexDetailView: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(title).font(.title3.bold())
-                    Image(systemName: "chevron.up.chevron.down").font(.footnote.bold()).foregroundStyle(.secondary)
+                    Image(systemName: "chevron.up.chevron.down").font(.footnote.bold()).foregroundStyle(Color.white.opacity(0.55))
                 }
-                .foregroundStyle(.primary)
+                // Nether: white as in Apple's TV app. `.primary` in a menu's label is the app's tint.
+                .foregroundStyle(Color.white)
             }
             .accessibilityLabel("Season, \(title)")
         } else {

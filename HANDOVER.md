@@ -357,6 +357,8 @@ want a button of our own.
     information button. A show asks before it marks all of its episodes (`ShowWatchPrompt`, Rivulet's, now shared).
   - **iPhone tags** stay on one line that scrolls sideways, with the subtitles as a speech bubble and a language code
     (`LanguageCode`): in two lines they looked untidy to the owner. iPad and Apple TV have the full text.
+  - An episode's card on iPhone and iPad is 0.89 as tall as it is wide, measured on Apple's iPhone app. The first try was 1.14, which the owner
+    found too tall. The rest of the pages the owner found right on iPhone and iPad.
   - **Versions** are a row of cards under the top (`VersionCard`), only when there is a choice, with a check on the one Play uses. A show's
     are its next episode's, so they are in the "…" instead. On Apple TV, copies found late are added only while the page rests at its top,
     so no row moves under the remote.
