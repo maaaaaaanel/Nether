@@ -23,6 +23,9 @@ final class CriticReviewsCard: UIView {
         mark.preferredSymbolConfiguration = .init(pointSize: 21, weight: .semibold)
         mark.setContentHuggingPriority(.required, for: .horizontal)
         mark.setContentCompressionResistancePriority(.required, for: .horizontal)
+        // The card sets the width, never the text: a long byline must not push past its edge.
+        for label in [title, byline, excerpt] { label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal) }
+        byline.lineBreakMode = .byTruncatingTail
         let head = UIStackView(arrangedSubviews: [mark, byline])
         head.spacing = 8
         head.alignment = .center

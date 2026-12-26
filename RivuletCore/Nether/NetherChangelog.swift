@@ -16,6 +16,7 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 15",
+              tv: ["A critic's long name no longer pushes a review out of its card on a movie's or show's page"],
               mobile: ["Turning a collection on or off for the top of Home shows in the list at once"]),
         Entry(version: "Nether 14",
               all: ["The top of Home can mix in collections from your server. Choose them in Settings, under the Home hero",

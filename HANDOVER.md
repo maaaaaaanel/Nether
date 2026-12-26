@@ -382,7 +382,8 @@ want a button of our own.
 **Built, not yet confirmed on a device**
 - Nether 15: on iPhone and iPad, a collection's check in the hero's settings changes at once. It only did after leaving the screen: SwiftUI
   does not draw a library's rows again while its list of collections is the same. Each row now watches the choice itself
-  (`HeroCollections.chosenIDs`). The owner asked to merge this without a test.
+  (`HeroCollections.chosenIDs`). On Apple TV, a critic's long byline no longer pushes the review out of its card (`CriticReviewsCard`):
+  the card's edge had the same layout priority as the text. The owner asked to merge both without a test.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

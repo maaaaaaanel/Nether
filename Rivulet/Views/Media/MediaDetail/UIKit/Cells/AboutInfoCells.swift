@@ -154,7 +154,7 @@ final class AboutCollectionCell: UICollectionViewCell {
 
         // Below required: a hidden card has no width.
         let reviewsTrailing = reviewsContent.trailingAnchor.constraint(equalTo: reviewsCard.trailingAnchor, constant: -Self.cardPad)
-        reviewsTrailing.priority = .defaultHigh
+        reviewsTrailing.priority = UILayoutPriority(999)
 
         NSLayoutConstraint.activate([
             header.topAnchor.constraint(equalTo: contentView.topAnchor),
