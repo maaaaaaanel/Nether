@@ -15,16 +15,14 @@ struct IOSAppearanceSettingsView: View {
     var body: some View {
         Form {
             Section {
-                NavigationLink { IOSSidebarSettingsView() } label: {
-                    if IOSSidebarSettingsView.isPad { Text("Sidebar") } else { Text("Tabs") }
+                // The iPad's sidebar has its own Edit, for the top bar too.
+                if !IOSSidebarSettingsView.isPad {
+                    NavigationLink("Tabs") { IOSSidebarSettingsView() }
                 }
-                IOSSecondTabPicker()
                 Picker("App Icon", selection: Binding(get: { appIcon }, set: { appIcon = $0; $0.apply() })) {
                     ForEach(AppIcon.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.navigationLink)
-            } footer: {
-                Text("Second Tab is the tab next to Home: your Watchlist or any of your libraries.")
             }
 
             IOSSelectActionSettings()

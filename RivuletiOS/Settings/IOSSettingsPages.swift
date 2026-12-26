@@ -3,7 +3,7 @@
 
 import SwiftUI
 
-/// Account > Appearance: the tab next to Home. Nether: a picker of its own, from Rivulet's Library page.
+/// Account > Appearance > Tabs: what the tab after Home opens, on iPhone. Nether: a picker of its own, from Rivulet's Library page.
 struct IOSSecondTabPicker: View {
     @EnvironmentObject private var browse: BrowseStore
     @ObservedObject private var music = MusicLibraries.shared
@@ -28,7 +28,7 @@ struct IOSSecondTabPicker: View {
     }
 
     var body: some View {
-        Picker("Second Tab", selection: secondTabChoice) {
+        Picker("Shortcut Tab", selection: secondTabChoice) {
             if Nether.offersDiscover { Text("Discover").tag(IOSSecondTab.discover) }
             Text("Watchlist").tag(IOSSecondTab.watchlist)
             ForEach(tabLibraries, id: \.self) { library in

@@ -436,11 +436,16 @@ want a button of our own.
   - Left alone: movies outside Continue Watching and shows always open their page, and a playlist's entries do what they did.
   - iPhone and iPad: rows, grids and Search go through `IOSSelectLink`. Its long press menu has Details when a tap does not open the page.
 - Nether 18: iPhone and iPad settings have Apple TV's pages, groups and order, which the owner asked for. `IOSAppearanceSettingsView` joins
-  Rivulet's Home, Sidebar or Tabs, Library and App Icon entries, `IOSServersSettingsView` the servers, iCloud Sync and signing out of Plex, and
-  `IOSAboutSettingsView` is a page. Rivulet's pages hold the parts: the hero, the second tab's picker, the library switches.
+  Rivulet's Home, Tabs, Library and App Icon entries, `IOSServersSettingsView` the servers, iCloud Sync and signing out of Plex, and
+  `IOSAboutSettingsView` is a page. Rivulet's pages hold the parts: the hero, the shortcut tab's picker, the library switches.
   - Names match too: Intros, Recaps, Commercials, Community Markers, Sources and Licenses. Three differ on purpose: Select and Tap, Sidebar
     and Tabs (iPhone), Remote and Skip Buttons.
-  - Only on iPhone and iPad, as before: Second Tab, the Playlists and Favorites switches, Crossfade and Downloads.
+  - iPhone: Tabs also has Shortcut Tab, which was Second Tab: what the tab after Home opens. Search cannot be moved, because the system
+    puts a search tab at the trailing end whatever its place in the list (`SidebarRows.tabs`).
+  - iPad: the owner found a Sidebar page pointless beside the sidebar's own Edit, so it is gone, with the tab after Home, which repeated a page
+    under Library. Edit cannot move or hide Home, Live TV and Search, so they always show, in their first order (`isMainRowShown`, `mainRows` in
+    `IOSRootView`). What was stored for them is ignored on iPad.
+  - Only on iPhone and iPad, as before: Shortcut Tab (iPhone), the Playlists and Favorites switches, Crossfade and Downloads.
   - Only on Apple TV, as before: Profile Picker, Match Apple TV User, Top Shelf, Titles Under Posters, Preview Card, Personalized
     Recommendations, the library page's rows, Generated Subtitles, Passthrough Formats, Start & Pause, Before Movies, Content Filtering, Combine
     Sources, Force Refresh Libraries and the remote's tests.

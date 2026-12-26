@@ -28,7 +28,8 @@ with this fork should not be reported to Rivulet's author.
 
 **Interface**
 - In European Portuguese as well as Rivulet's languages. The choice is in the system's own Settings, on Apple TV too.
-- Any row of the sidebar can be moved, and all but a few hidden. On iPhone the same goes for the tabs.
+- On Apple TV, any row of the sidebar can be moved, and all but a few hidden. On iPhone the same goes for the tabs, with Search always
+  last. On iPad, the sidebar's own Edit arranges the libraries and the top bar.
 - The progress bar shows chapters.
 - Movie and show pages follow Apple's TV app, with every tag, score and file detail kept. A movie's versions are a row of cards.
 - A movie's edition, such as IMAX, is a tag on its page, and Apple TV posters always show it. Versions lists the movie's other

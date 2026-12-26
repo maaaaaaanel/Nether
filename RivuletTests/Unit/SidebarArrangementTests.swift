@@ -27,6 +27,9 @@ final class SidebarArrangementTests: XCTestCase {
         XCTAssertEqual(ordered([]), natural)
         XCTAssertEqual(ordered(["b", "a"]), ["d", "f", "b", "a", "p"])
         XCTAssertEqual(ordered(["a", "p", "d", "f", "b"]), ["a", "p", "d", "f", "b"])
+        // Search is the last tab wherever an older order had it.
+        XCTAssertEqual(SidebarRows.tabs(by: [SidebarArrangement.search, SidebarRows.library, SidebarArrangement.home]).last, SidebarArrangement.search)
+        XCTAssertEqual(SidebarRows.tabs(by: [SidebarArrangement.search, SidebarRows.library, SidebarArrangement.home]).count, SidebarRows.main.count)
         XCTAssertEqual(SidebarRows.rearranged(["b", "a", "c"], in: ["x", "a", "y", "b"]), ["x", "b", "y", "a", "c"])
     }
 
