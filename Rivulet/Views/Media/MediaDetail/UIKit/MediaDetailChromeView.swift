@@ -155,7 +155,7 @@ final class MediaDetailChromeView: UIView {
     }()
 
     private let titleLogoImageView: UIImageView = {
-        let v = UIImageView()
+        let v = HeroLogoView()
         v.translatesAutoresizingMaskIntoConstraints = false
         v.contentMode = .scaleAspectFit
         return v
@@ -436,6 +436,7 @@ final class MediaDetailChromeView: UIView {
 
     /// See `logoAspectConstraint`.
     private func installLogoAspectConstraint(for image: UIImage) {
+        let image = image.trimmedLogo
         guard image.size.height > 0 else { return }
         let aspect = image.size.width / image.size.height
         let c = titleLogoImageView.widthAnchor.constraint(

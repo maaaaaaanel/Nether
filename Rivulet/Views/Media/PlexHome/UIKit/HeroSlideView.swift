@@ -11,7 +11,7 @@ final class HeroSlideView: UIView {
 
     // MARK: - Subviews
 
-    private let logoImageView = UIImageView()
+    private let logoImageView = HeroLogoView()
     private let fallbackTitleLabel = UILabel()
     private let metadataLabel = UILabel()
     private let ratingBadge = HeroRatingBadgeView()

@@ -101,7 +101,7 @@ struct IOSAboutRow: View {
         card {
             HStack(spacing: 6) {
                 if let verdict = review.verdict {
-                    Text(verbatim: verdict == .fresh ? "🍅" : "🤢").accessibilityLabel(Text(verbatim: verdict.label))
+                    Text(verbatim: verdict.emoji).accessibilityLabel(Text(verbatim: verdict.label))
                 }
                 Text(verbatim: review.byline ?? "").font(.subheadline.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
             }

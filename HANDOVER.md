@@ -399,6 +399,13 @@ want a button of our own.
 - Nether 16, Apple TV: a show's information columns and its information window have the video, languages and accessibility of the episode Play
   starts, as iPhone and iPad had. The tags at the top already did. A show has no file of its own, so the columns said "Unknown". Both read
   `shownSource` (`RivuletCore/Nether/EpisodeSource.swift`). The columns ask again after watching, and keep their focus card when they change.
+- Nether 16, Apple TV: critics' reviews have the tomato and the green face of the scores, as iPhone and iPad had. They were a green and a
+  red thumb (`CriticReview.Verdict.emoji`).
+- Nether 16: the owner saw a gap between a logo and the label above it, on some titles. The code had one cause for sure: a wide logo stood in
+  a box of full height, in its middle on Apple TV's Home and at its bottom on iPhone and iPad. The view is now as tall as the logo is drawn
+  (`HeroLogoView`, `hugsLogo`). The other is transparent margins in the logo files, which `LogoTrim` cuts at Home's top, on a title's
+  page and in the small logo over Apple TV's episodes. Whether the owner's files have such margins was not looked at. Continue Watching's cards
+  and the pause screen are left alone. A logo that had a margin is now drawn larger.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

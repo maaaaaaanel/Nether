@@ -107,7 +107,8 @@ struct IOSDetailHero: View {
             maxHeight: isRoomy ? 96 : 80,
             fallbackFont: .largeTitle.bold(),
             alignment: isWide ? .bottomLeading : .bottom,
-            textAlignment: isWide ? .leading : .center
+            textAlignment: isWide ? .leading : .center,
+            hugsLogo: true
         )
         Text(verbatim: typeLine)
             .font(.subheadline)
