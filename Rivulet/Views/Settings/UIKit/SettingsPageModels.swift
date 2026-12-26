@@ -623,12 +623,18 @@ enum SettingsContent {
         rows += AudioSettings.rows
         rows += [
             toggle("stereoWithSubwoofer", "Stereo with Subwoofer", key: StereoWithSubwoofer.key, default: false),
+            // Nether: in place of Rivulet's Instant Resume, which was Continue Watching's choice alone.
+            .header("When You Select a Title"),
+            selectAction("Episodes in Continue Watching", .continueWatchingEpisode),
+            selectAction("Movies in Continue Watching", .continueWatchingMovie),
+            selectAction("Episodes in Other Rows", .episode),
+            selectAction("Episodes on a Show's Page", .showPageEpisode),
             .header("Start & Pause"),
-            toggle("instantResume", "Instant Resume", key: "continueWatchingInstantResume", default: true),
-            // The prompt only has anything to interrupt while a Continue
-            // Watching tile plays on Select, so it dims with Instant Resume off.
+            // The prompt only has anything to interrupt while a tile plays on Select.
             toggle("promptResumeOrRestart", "Resume or Restart Prompt", key: "promptResumeOrRestart", default: false,
-                   enabledWhen: { SettingsStore.bool("continueWatchingInstantResume", default: true) }),
+                   enabledWhen: {
+                       [SelectAction.Place.continueWatchingEpisode, .continueWatchingMovie, .episode].contains { $0.action == .play }
+                   }),
             SettingsRowItem(id: UniversalPlayerViewModel.hidePlaybackControlsOnStartKey, title: "Startup Controls",
                             kind: .cycle(value: {
                                 UniversalPlayerViewModel.hidePlaybackControlsOnStart
@@ -1886,6 +1892,13 @@ enum SettingsContent {
 
     private static func cinemaTrailersTitle(_ count: Int) -> String {
         count == 0 ? String(localized: "Off") : "\(count)"
+    }
+
+    /// Nether: a row that goes through what Select can do at one place. Its description has the key's name.
+    private static func selectAction(_ title: String.LocalizationValue, _ place: SelectAction.Place) -> SettingsRowItem {
+        SettingsRowItem(id: place.rawValue, title: title, kind: .cycle(
+            value: { place.action.title(at: place) },
+            next: { place.action = place.next }))
     }
 
     private static func toggle(_ id: String, _ title: String.LocalizationValue, key: String, default def: Bool,

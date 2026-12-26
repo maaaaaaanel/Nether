@@ -4416,11 +4416,9 @@ final class PlexHomeViewController: UIViewController {
                 presentLiveCardMenu(card, sourceFrame: tileFrameInWindow(at: IndexPath(item: itemIndex, section: sectionIndex)))
             }
         case .continueWatching:
-            // Instant Resume on: a CW tile resumes straight away. Off: it
-            // behaves like every other shelf row and opens the preview carousel.
-            if SettingsStore.bool("continueWatchingInstantResume", default: true) {
-                playItem(section.items[itemIndex])
-            } else {
+            // Nether: plays or opens a page, as Playback settings say (`followSelectAction`). Rivulet's Instant Resume
+            // is the choice until one is made.
+            if !followSelectAction(section.items[itemIndex], isContinueWatching: true) {
                 presentPreview(forSection: section, indexPath: IndexPath(item: itemIndex, section: sectionIndex))
             }
         case .recentlyAdded, .recommendations:
@@ -6369,6 +6367,21 @@ final class PlexHomeViewController: UIViewController {
         presentResumeChoice(forMediaItem: item, offsetSec: offsetSec, onChoice: play)
     }
 
+    /// Nether: Select on an episode or a Continue Watching title, as chosen in Playback settings. False when the title's
+    /// own page is to open, which the caller does with the preview card and its animation.
+    private func followSelectAction(_ item: MediaItem, isContinueWatching: Bool) -> Bool {
+        switch SelectAction.Place(item, isContinueWatching: isContinueWatching)?.action {
+        case .play where !item.isMetadataOnly:
+            playItem(item)
+            return true
+        case .show where item.showRef != nil:
+            openShowDetail(of: item)
+            return true
+        default:
+            return false
+        }
+    }
+
     private func presentPreview(forSection section: HomeSectionData, indexPath: IndexPath) {
         guard indexPath.item < section.items.count else { return }
         // Grid taps, every shelf row (handleShelfTap) and search
@@ -6380,6 +6393,9 @@ final class PlexHomeViewController: UIViewController {
         }
         // Nor does music: the carousel is a video surface.
         if openMusicIfNeeded(section.items[indexPath.item]) { return }
+        // A playlist's entries keep opening here: Play on one alone would drop the rest of the list.
+        if case .playlist = mode {} else if section.kind != .continueWatching,
+            followSelectAction(section.items[indexPath.item], isContinueWatching: false) { return }
         // The library grid is sparse (unloaded slots are placeholders), so the
         // carousel gets only what has loaded, with the tapped slot remapped to
         // its index in that list. Every other section maps 1:1 and keeps its

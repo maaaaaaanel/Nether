@@ -16,6 +16,7 @@ struct IOSPlexHomeHero: View {
     @Binding var selection: MediaItemRef?
     /// A page's artwork is on screen.
     var onPageShown: ((MediaItemRef) -> Void)?
+    @Environment(\.heroCopies) private var copies
     /// iPhone Duo's fold runs down the middle, so the dots sit at the leading margin.
     @State private var dotsLeading = false
     /// Video plays only while the hero is on screen and its page is at rest.
@@ -109,6 +110,7 @@ struct IOSPlexHomeHero: View {
                             .containerRelativeFrame(.horizontal)
                             .frame(height: heroHeight)
                             .clipped()
+                            .overlay { pageLink(item) }
                             .plexZoomSource(item)
                             .environment(\.plexZoomScope, "hero")
                             .id(item.id)
@@ -130,6 +132,16 @@ struct IOSPlexHomeHero: View {
             }
         }
         .accessibilityHidden(true)
+    }
+
+    /// Nether: a tap on the picture opens the title's page, as in Apple's TV app: an episode's or season's show, where
+    /// Details opens the episode. A swipe still pages.
+    private func pageLink(_ item: MediaItem) -> some View {
+        let target = copies[item.ref] ?? item
+        return NavigationLink(value: IOSPlexDetailRoute(item: target.showStub ?? target, scope: "hero", source: item)) {
+            Color.clear.contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var pageDots: some View {

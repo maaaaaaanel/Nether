@@ -315,7 +315,14 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
 
     private func configure(_ cell: SeasonEpisodeCell, with episode: MediaItem) {
         cell.episodeView.configure(episode: episode)
-        cell.episodeView.onPlay = { [weak self] in self?.play(episode, fromBeginning: false) }
+        // Nether: or its page, as Playback settings say.
+        cell.episodeView.onPlay = { [weak self] in
+            if SelectAction.Place.showPageEpisode.action == .page {
+                self?.presentEpisodePage(episode)
+            } else {
+                self?.play(episode, fromBeginning: false)
+            }
+        }
         cell.episodeView.onShowDetails = { [weak self] in self?.presentEpisodePage(episode) }
         cell.episodeView.onLongPress = { [weak self] frame in
             guard let self else { return }

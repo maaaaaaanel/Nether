@@ -97,6 +97,8 @@ struct IOSPlaybackSettingsView: View {
                 Text("Plays surround soundtracks as stereo with the subwoofer channel mixed into left and right, for 2.1 speakers on a stereo connection.")
             }
 
+            IOSSelectActionSettings()
+
             Section {
                 Picker(String(localized: "streaming.home", defaultValue: "Home"), selection: $homeQuality) { qualityOptions }
                 Picker("Away", selection: $awayQuality) { qualityOptions }

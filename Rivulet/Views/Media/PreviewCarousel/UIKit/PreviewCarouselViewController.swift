@@ -277,9 +277,13 @@ final class PreviewCarouselViewController: UIViewController {
             let content = InfoPopupContent.advisory(advisory)
             self?.present(InfoPopupViewController(content: content, width: 720, scrollable: true), animated: true)
         }
-        // Episode thumb Select → play the episode.
+        // Episode thumb Select → play the episode. Nether: or its page, as Playback settings say.
         expandedDetail.onPlayEpisode = { [weak self] episode in
-            self?.playMediaItem(episode)
+            if SelectAction.Place.showPageEpisode.action == .page {
+                self?.presentEpisodePage(episode)
+            } else {
+                self?.playMediaItem(episode)
+            }
         }
         // Nether: version Select → play that file, on this title or on another copy of it.
         expandedDetail.onPlayVersion = { [weak self] option, movie in

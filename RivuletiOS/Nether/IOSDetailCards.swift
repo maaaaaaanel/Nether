@@ -41,22 +41,27 @@ private struct IOSBlurredCard<Picture: View, Content: View>: View {
     }
 }
 
-/// An episode in a show's row. Tapping it plays; the "…" and a long press have the rest.
+/// An episode in a show's row. Tapping it plays, or opens its page if Playback settings say so; the "…" and a long press
+/// have the rest.
 struct IOSEpisodeCard: View {
     let episode: MediaItem
     let isNextUp: Bool
     let width: CGFloat
     @Environment(\.plexActions) private var actions
+    /// Observed, so a change in Settings reaches a page that is open.
+    @AppStorage(SelectAction.Place.showPageEpisode.rawValue) private var tapChoice = ""
     /// What the number, the title, three lines and the last row take, at any text size.
     @ScaledMetric(relativeTo: .caption) private var textHeight: CGFloat = 108
 
-    private var canPlay: Bool { IOSPlaybackGate.canPlay(episode.ref) }
+    private var plays: Bool {
+        SelectAction.Place.showPageEpisode.resolve(tapChoice) == .play && IOSPlaybackGate.canPlay(episode.ref)
+    }
     private var number: String? { episode.episodeNumber.map { String(localized: "Episode \($0)") } }
     private var length: String? { episode.timeLeftText ?? episode.runtimeText }
 
     var body: some View {
         // A server the gate refuses opens the episode's page instead (`IOSPlaybackGate`).
-        Button { canPlay ? actions.play(episode) : actions.open(episode) } label: { card }
+        Button { plays ? actions.play(episode) : actions.open(episode) } label: { card }
             .buttonStyle(.plain)
             .plexContextMenu(episode, showsDetails: true)
             .accessibilityElement(children: .ignore)
@@ -64,7 +69,7 @@ struct IOSEpisodeCard: View {
             .accessibilityLabel([isNextUp ? String(localized: "Up Next") : nil, number, episode.displayTitle, length]
                 .compactMap { $0 }.joined(separator: ", "))
             .accessibilityValue(episode.watchStateDescription)
-            .accessibilityHint(canPlay ? LocalizedStringKey("Plays the episode") : LocalizedStringKey("Opens the episode"))
+            .accessibilityHint(plays ? LocalizedStringKey("Plays the episode") : LocalizedStringKey("Opens the episode"))
             .overlay(alignment: .bottomTrailing) {
                 // Beside the button, not in it: a menu inside a button's label never opens.
                 Menu {
