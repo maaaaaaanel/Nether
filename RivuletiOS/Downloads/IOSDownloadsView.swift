@@ -194,16 +194,12 @@ struct IOSDownloadButton: View {
             } label: {
                 icon(record).frame(width: 22, height: 22)
             }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
             .accessibilityLabel("Download")
             .accessibilityValue([record.statusText, record.percentText].compactMap { $0 }.joined(separator: ", "))
         } else {
             Button { actions.download(item) } label: {
                 Image(systemName: "arrow.down").frame(width: 22, height: 22)
             }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
             .disabled(!browse.canDownload(item))
             .accessibilityLabel("Download")
         }

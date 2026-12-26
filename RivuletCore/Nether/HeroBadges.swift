@@ -57,6 +57,13 @@ final class HeroBadges {
         return (ref, item.kind != .movie)
     }
 
+    /// Forgets every answer (Settings, Clear All Cache). They are asked for again as titles come up.
+    func clear() async {
+        facts = [:]
+        await awards.clear()
+        await airings.clear()
+    }
+
     /// What earlier questions found, so a label can be there from the first frame.
     func known(_ ref: MediaItemRef) -> Badges? {
         facts[ref].map(badges)
@@ -186,6 +193,16 @@ private actor HeroAwardFiles {
         return (all[imdb], isComplete)
     }
 
+    func clear() {
+        all = [:]
+        expires = .distantPast
+        for event in HeroAward.Event.allCases { try? FileManager.default.removeItem(at: Self.file(event)) }
+    }
+
+    private nonisolated static func file(_ event: HeroAward.Event) -> URL {
+        HeroBadgeFetch.folder.appending(path: "awards-\(event.rawValue).json")
+    }
+
     private func load() async {
         var merged: [String: HeroAward.Best] = [:]
         var gotAll = true
@@ -203,7 +220,7 @@ private actor HeroAwardFiles {
 
     /// Nil only when it can't be reached and was never read before.
     private nonisolated static func event(_ event: HeroAward.Event) async -> [String: HeroAward.Best]? {
-        let file = HeroBadgeFetch.folder.appending(path: "awards-\(event.rawValue).json")
+        let file = Self.file(event)
         let saved = (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([String: HeroAward.Best].self, from: $0) }
         let written = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
         if let saved, let written, Date().timeIntervalSince(written) < maxAge { return saved }
@@ -265,6 +282,11 @@ private actor HeroAirings {
             }
         }
         return .unknown
+    }
+
+    func clear() {
+        saved = [:]
+        try? FileManager.default.removeItem(at: Self.file)
     }
 
     private func load() -> [String: Saved] {

@@ -127,12 +127,17 @@ protocol MediaProvider: Sendable, Identifiable {
     /// May ask the server, since list responses often carry none. Default: what the item already holds.
     func logoURL(for item: MediaItem) async -> URL?
 
-    /// Nether: a square background without a title, for a tall screen. Nil where the server has none.
-    func squareBackdropURL(for item: MediaItem) async -> URL?
+    /// Nether: the current backgrounds of the item's movie or show. Nil where the item's own are all there is.
+    func heroBackdrops(for item: MediaItem) async -> HeroBackdrops?
 
     /// The library's collections (Plex collections, Jellyfin box sets), in
     /// the server's order. Default: none.
     func collections(in library: MediaLibrary) async throws -> [MediaItem]
+    /// Nether: the collections Settings offers for Home's hero. Default: `collections(in:)`, which Plex leaves empty
+    /// because its library page lists them itself.
+    func listedCollections(in library: MediaLibrary) async throws -> [MediaItem]
+    /// Nether: a collection's titles, in its own order. Default: its children.
+    func collectionItems(_ ref: MediaItemRef, limit: Int) async throws -> [MediaItem]
     /// Title counts per first letter of the sort title, "#" first then A to Z,
     /// for the library's A to Z bar. Default: none, which hides the bar.
     func letterCounts(in library: MediaLibrary) async throws -> [PlexFirstCharacter]
@@ -261,7 +266,7 @@ extension MediaProvider {
     func themeVideoURL(for itemRef: MediaItemRef) async throws -> URL? { nil }
     func themeSong(for itemRef: MediaItemRef) async throws -> ThemeSong? { nil }
 
-    func squareBackdropURL(for item: MediaItem) async -> URL? { nil }
+    func heroBackdrops(for item: MediaItem) async -> HeroBackdrops? { nil }
 
     func resolveStream(for itemRef: MediaItemRef, sourceID: String?, maxBitrate: Int?,
                        startTime: TimeInterval) async throws -> StreamInfo {
@@ -301,6 +306,10 @@ extension MediaProvider {
     func filmography(of person: MediaPerson) async throws -> [FilmographyEntry] { [] }
     func biography(of person: MediaPerson) async -> String? { nil }
     func collections(in library: MediaLibrary) async throws -> [MediaItem] { [] }
+    func listedCollections(in library: MediaLibrary) async throws -> [MediaItem] { try await collections(in: library) }
+    func collectionItems(_ ref: MediaItemRef, limit: Int) async throws -> [MediaItem] {
+        Array(try await children(of: ref).prefix(limit))
+    }
     func sortOptions(for kind: MediaLibrary.LibraryKind) -> [LibrarySortOption] {
         LibrarySortOption.expressible(for: kind)
     }

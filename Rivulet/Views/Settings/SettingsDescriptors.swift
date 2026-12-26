@@ -48,6 +48,7 @@ enum SettingsDescriptorStore {
         if id.hasPrefix("dv7_") { return descriptors["dolbyVision"] }
         if id.hasPrefix("sm_") { return descriptors["subtitleMode"] }
         if id.hasPrefix("ai_") { return descriptors["appIcon"] }
+        if id.hasPrefix("hc_") { return descriptors["heroCollections"] }
         if id.hasPrefix("hh_") { return descriptors["homeHero"] }
         if id.hasPrefix("dr_") { return descriptors["detailRating"] }
         if id.hasPrefix("alim_") { return descriptors["autoplayLimit"] }
@@ -175,11 +176,15 @@ enum SettingsDescriptorStore {
         ),
         "resetHomeHero": SettingDescriptor(
             icon: "arrow.counterclockwise",
-            description: "Put the hero back to Trending only, with no playlists."
+            description: "Put the hero back to Recently Added only, with no playlists or collections."
         ),
         "homeHero": SettingDescriptor(
             icon: "sparkles.rectangle.stack",
-            description: "Choose what the hero shows. Pick more than one to mix them. Turn all off to hide the hero."
+            description: "Choose what the hero shows. Pick more than one to mix them. It shows ten titles at most. Turn all off to hide the hero."
+        ),
+        "heroCollections": SettingDescriptor(
+            icon: "rectangle.stack",
+            description: "Mixes the titles of a collection into the hero, in the collection's order. Titles you have watched are left out."
         ),
         "heroAwards": SettingDescriptor(
             icon: "laurel.leading",
@@ -793,6 +798,7 @@ enum SettingsDescriptorStore {
         case .cache: return ("internaldrive", .systemGray)
         case .appIconPicker: return ("app.badge", .systemPurple)
         case .homeHeroPicker: return ("sparkles.rectangle.stack", .systemPurple)
+        case .heroCollections: return ("rectangle.stack", .systemPurple)
         case .detailRatingPicker: return ("star.leadinghalf.filled", .systemYellow)
         case .autoplayCountdownPicker: return ("forward.end.alt", .systemPurple)
         case .profilePickerPicker: return ("person.2.circle", .systemBlue)

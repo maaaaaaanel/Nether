@@ -396,6 +396,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// What the menu's On turns on: the showing track, else the saved language's full track.
     var subtitleOnTrackId: Int? {
         if let currentSubtitleTrackId { return currentSubtitleTrackId }
+        // Nether: what was showing before, not a saved language.
+        if followsServerTracks, let track = ServerTracks.trackToTurnOn(last: lastShownSubtitle, in: subtitleTracks) { return track.id }
         let language = TrackIntentStore.effectiveSubtitleIntent.language ?? TrackLanguage.device
         let full = SubtitleIntent.track(language: language, forced: false, hearingImpaired: false, codec: nil)
         return TrackIntentResolver.resolveSubtitle(intent: full, in: subtitleTracks)?.id
@@ -4187,8 +4189,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             return TrackPicks(audio: audio, subtitle: .off)
         }
         // A track the server can't name leaves its choice alone.
-        let subtitle = TrackMerge.serverID(forEngine: subtitleId, engine: subtitleTracks,
-                                           server: plexSubtitleTracksFromMetadata())
+        let subtitle = ServerTracks.streamID(forSubtitle: subtitleId, engine: aetherPlayer?.subtitleTracks ?? subtitleTracks,
+                                             server: plexSubtitleTracksFromMetadata())
         return TrackPicks(audio: audio, subtitle: subtitle.map(SubtitlePick.track))
     }
 
@@ -5260,6 +5262,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         }
         guard !isPlayingCinemaExtra else { return }
         if followsServerTracks {
+            noteShownSubtitle(id)
             // On a Plex transcode the reload saves the pick.
             if aetherPlayer != nil || isProviderItem, let pick = currentPlexTrackIDs().subtitle { saveServerSubtitle(pick) }
             return
@@ -5521,6 +5524,15 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
 
     private var followsServerTracks: Bool { ServerTracks.follows }
 
+    /// The subtitle picked or opened with last, for turning subtitles back on. Off keeps it.
+    private var lastShownSubtitle: MediaTrack?
+
+    private func noteShownSubtitle(_ id: Int?) {
+        guard let id, let track = subtitleTracks.first(where: { $0.id == id }) else { return }
+        lastShownSubtitle = track
+        ServerTracks.lastSubtitle = SubtitleIntent(from: track)
+    }
+
     private var isProviderItem: Bool {
         if case .provider = source { true } else { false }
     }
@@ -5540,6 +5552,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                                             isPlexList: aetherPlayer == nil)
             noteCaptions("the server's choice \(selected): " + (track.map { describeSubtitle($0.id) } ?? "off"))
             selectSubtitleTrackWithoutSaving(id: track?.id)
+            noteShownSubtitle(track?.id)
             return
         }
         // 2. Global subtitle intent, read only: no match means off for this

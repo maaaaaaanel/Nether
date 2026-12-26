@@ -3,7 +3,7 @@
 import Foundation
 
 nonisolated extension MediaRating {
-    /// Drawn before the score at the top of a page, on every device; nil shows the source's name instead.
+    /// Drawn before the score at the top of a page and under About, on every device; nil where the source's name has to do.
     var emoji: String? {
         switch source {
         case .rottenTomatoes: value >= 6 ? "🍅" : "🤢"

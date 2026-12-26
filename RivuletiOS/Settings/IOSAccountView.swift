@@ -76,6 +76,11 @@ struct IOSAccountView: View {
                     } label: {
                         Label("Downloads", systemImage: "arrow.down.circle")
                     }
+                    NavigationLink {
+                        IOSStorageSettingsView()
+                    } label: {
+                        Label("Cache & Storage", systemImage: "internaldrive")
+                    }
                     Picker(selection: Binding(get: { appIcon }, set: { appIcon = $0; $0.apply() })) {
                         ForEach(AppIcon.allCases) { Text($0.title).tag($0) }
                     } label: {

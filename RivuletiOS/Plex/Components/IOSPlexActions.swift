@@ -313,10 +313,11 @@ struct IOSPlexItemMenu: View {
     let item: MediaItem
     var showsPlay = true
     var showsDetails = false
-    var showsWatchlist = true
-    /// The title page has its own heart and passes false.
-    var showsFavorite = true
-    var showsDelete = true
+    /// Nether: the "…" of a title's page, which has its own buttons for Play, watched and download. No Delete: the page
+    /// would be left showing what it deleted.
+    var isPage = false
+    /// What the server says of the watchlist, once a page has asked it.
+    var onWatchlist: Bool?
     @Environment(\.plexActions) private var actions
     @EnvironmentObject private var browse: BrowseStore
     @EnvironmentObject private var downloads: DownloadCenter
@@ -328,9 +329,33 @@ struct IOSPlexItemMenu: View {
         // A catalog title (TMDB) is on no server: the Plex watchlist is all it has.
         if item.isMetadataOnly {
             watchlistButton
+        } else if isPage {
+            pageItems
         } else {
             serverItems
         }
+    }
+
+    @ViewBuilder
+    private var pageItems: some View {
+        Section {
+            watchlistButton
+            favoriteButton
+        }
+        Section {
+            if isTitle, canPlay {
+                Button("Watch from Beginning", systemImage: "arrow.counterclockwise") { actions.playFromBeginning(item) }
+            }
+            if canPlay, item.kind == .show {
+                Button("Shuffle", systemImage: "shuffle") { actions.shuffleShow(item) }
+            }
+            playlistMenu
+        }
+        showItems
+        if browse.canRemoveFromContinueWatching(item) {
+            Button("Remove from Continue Watching", systemImage: "xmark.circle") { actions.removeFromContinueWatching(item) }
+        }
+        refreshItem
     }
 
     @ViewBuilder
@@ -358,14 +383,36 @@ struct IOSPlexItemMenu: View {
                 Button("Remove from Continue Watching", systemImage: "xmark.circle") { actions.removeFromContinueWatching(item) }
             }
             watchlistButton
-            if showsFavorite, FavoritesFeed.canFavorite(item) {
-                let isFavorite = browse.isFavorite(item)
-                Button(
-                    isFavorite ? "Remove from Favorites" : "Add to Favorites",
-                    systemImage: isFavorite ? "heart.slash" : "heart"
-                ) { actions.setFavorite(item, !isFavorite) }
+            favoriteButton
+        }
+        playlistMenu
+        downloadItems
+        showItems
+        refreshItem
+        if browse.canDelete(item) {
+            Section {
+                Button("Delete", systemImage: "trash", role: .destructive) { actions.delete(item) }
             }
         }
+    }
+}
+
+extension IOSPlexItemMenu {
+    private var isTitle: Bool { item.kind.plexType != nil }
+
+    @ViewBuilder
+    private var favoriteButton: some View {
+        if FavoritesFeed.canFavorite(item) {
+            let isFavorite = browse.isFavorite(item)
+            Button(
+                isFavorite ? "Remove from Favorites" : "Add to Favorites",
+                systemImage: isFavorite ? "heart.slash" : "heart"
+            ) { actions.setFavorite(item, !isFavorite) }
+        }
+    }
+
+    @ViewBuilder
+    private var playlistMenu: some View {
         if browse.supportsPlaylists(item) {
             Menu("Add to Playlist", systemImage: "text.badge.plus") {
                 Button("New Playlist", systemImage: "plus") { actions.addToPlaylist(item, nil) }
@@ -378,7 +425,10 @@ struct IOSPlexItemMenu: View {
                 }
             }
         }
-        downloadItems
+    }
+
+    @ViewBuilder
+    private var showItems: some View {
         if item.kind == .episode || item.kind == .season {
             Section {
                 if let show = item.showStub {
@@ -389,27 +439,22 @@ struct IOSPlexItemMenu: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private var refreshItem: some View {
         if isTitle, browse.canRefreshMetadata(item) {
             Section {
                 Button("Refresh Metadata", systemImage: "arrow.clockwise") { actions.refreshMetadata(item) }
             }
         }
-        if showsDelete, browse.canDelete(item) {
-            Section {
-                Button("Delete", systemImage: "trash", role: .destructive) { actions.delete(item) }
-            }
-        }
     }
-}
-
-extension IOSPlexItemMenu {
-    private var isTitle: Bool { item.kind.plexType != nil }
 
     /// An episode or season stands for its show, whose guid the Plex mapper carries.
     @ViewBuilder
     private var watchlistButton: some View {
-        if showsWatchlist, WatchlistMembership.canAnswer(item), browse.supportsWatchlist(item) {
-            let onList = browse.isOnWatchlist(item)
+        if WatchlistMembership.canAnswer(item), browse.supportsWatchlist(item) {
+            let onList = onWatchlist ?? browse.isOnWatchlist(item)
             let standsForShow = item.kind == .episode || item.kind == .season
             Button(
                 onList ? "Remove from Watchlist" : (standsForShow ? "Add Show to Watchlist" : "Add to Watchlist"),

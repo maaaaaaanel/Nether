@@ -222,6 +222,7 @@ enum SettingsContent {
         case .about:       return about
         case .appIconPicker:          return appIconPicker
         case .homeHeroPicker:         return homeHeroPicker
+        case .heroCollections:        return heroCollections
         case .detailRatingPicker:     return detailRatingPicker
         case .autoplayCountdownPicker: return autoplayCountdownPicker
         case .profilePickerPicker:    return profilePickerPicker
@@ -277,7 +278,7 @@ enum SettingsContent {
         }
         var rows = [SettingsRowItem(id: "resetHomeHero", title: "Reset", kind: .action(destructive: true, handler: { vc in
             presentConfirm(on: vc, title: "Reset the Hero?",
-                           message: "The hero shows Trending only, with no playlists.",
+                           message: "The hero shows Recently Added only, with no playlists or collections.",
                            confirmTitle: "Reset", destructive: true) {
                 HeroSources.reset()
                 (vc as? SettingsPageViewController)?.reloadRows()
@@ -288,6 +289,8 @@ enum SettingsContent {
                 get: { HeroSources.isOn(source) },
                 set: { HeroSources.set(source, on: $0) }))
         }
+        rows.append(SettingsRowItem(id: "heroCollections", title: "Collections", kind: .navigationValue(
+            .heroCollections, value: { HeroCollections.chosen.isEmpty ? String(localized: "Off") : "\(HeroCollections.chosen.count)" })))
         let playlists = homePlaylists()
         if !playlists.isEmpty { rows.append(.header("Playlists")) }
         for entry in playlists {
@@ -303,6 +306,26 @@ enum SettingsContent {
                         HomePlaylistPins.unpin(ref, in: .hero)
                     }
                 })))
+        }
+        return rows
+    }
+
+    /// Nether: every server's collections, by library, each a toggle for the hero.
+    private static var heroCollections: [SettingsRowItem] {
+        let collections = HeroCollections.shared
+        let row = { (pin: HomePlaylistPins.Pin) in
+            SettingsRowItem(id: "hc_\(pin.id)", verbatim: pin.title, kind: .toggle(
+                get: { HeroCollections.isOn(pin) }, set: { HeroCollections.set(pin, on: $0) }))
+        }
+        var rows = collections.hasLoaded ? collections.unlisted.map(row) : []
+        for group in collections.groups {
+            rows.append(.header(verbatim: serverLabeled(group.library, providerID: group.providerID)))
+            rows += group.pins.map(row)
+        }
+        if rows.isEmpty {
+            // An action, so the page always has something to focus.
+            let text = collections.hasLoaded ? String(localized: "No collections found.") : String(localized: "Loading…")
+            rows.append(SettingsRowItem(id: "hc_empty", verbatim: text, kind: .action(destructive: false, handler: { _ in })))
         }
         return rows
     }
@@ -1500,6 +1523,7 @@ enum SettingsContent {
                         ContinueWatchingCardCompositor.clearDisk()
                         ArtworkTitleCheck.clearDisk()
                         LetterboxReadingStore.shared.clear()
+                        await HeroBadges.shared.clear()
                         await CacheManager.shared.clearAllCache()
                         await reloadFromServer()
                         measureStorage { (vc as? SettingsPageViewController)?.reloadRows() }
@@ -1678,6 +1702,11 @@ enum SettingsContent {
             reload()
         case .cache:
             measureStorage(reload: reload)
+        case .heroCollections:
+            Task { @MainActor in
+                await HeroCollections.shared.load(from: PersonalHomeRows.providers)
+                reload()
+            }
         case .plex where PlexAuthManager.shared.isAuthenticated:
             loadPlexServers(reload: reload)
         case .liveTVFavorites where LiveTVDataStore.shared.channels.isEmpty:

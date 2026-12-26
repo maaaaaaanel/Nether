@@ -212,7 +212,7 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
-| Labels at the top of Home are the one exception | Awards and air dates are not on the media server. Each has its own switch, and nothing is asked for one that is off |
+| Award and episode labels, on Home and on a title's page, are the one exception | Awards and air dates are not on the media server. Each has its own switch, and nothing is asked for one that is off |
 | Sideloading before the paid Developer Program | Test first, pay later |
 | No Picture card in the player | Rivulet's moves a wide film up or down for projectors. Its code remains in `PicturePosition` and the view model |
 | No microphone button of our own in Search | The owner wants Apple's or none |
@@ -280,7 +280,7 @@ want a button of our own.
 - Automatic skips count down on every device (`SkipCountdown`, 5 seconds by default). Apple TV always had 5; iPhone and iPad skipped at
   once. Stopping it leaves the Skip button. Credits have no automatic skip: for episodes the next episode's countdown does that.
 - iPhone and iPad: a show's or season's page has the tags of the episode its Play button starts (`episodeSource` in
-  `IOSPlexDetailView`), as Apple TV's does (`playTargetSource`). Never a mix of the seasons: that would claim every episode
+  `IOSDetailVersions`), as Apple TV's does (`playTargetSource`). Never a mix of the seasons: that would claim every episode
   has it all. Tested on iPhone.
 - Versions on a movie's page lists the movie's other editions from the same Plex library. Plex keeps each edition as a movie of its own
   with the same guid. Rivulet asked the movie's own server only when it had a second movie library (`TitleCopies.servers`). Rows start
@@ -292,17 +292,17 @@ want a button of our own.
   `IOSHeroArtwork`). On 2026-12-25 the owner reported that it looks amazing on both.
   - Wide screen: the 16:9 picture whole, up to 83% of the height. Upright screen, iPad too: up to 71%, with Plex's `backgroundSquare`.
     An upright iPhone has "Home" in large letters over it, gone once the page scrolls.
-  - Plex sends the square picture only with a title's full metadata, so it comes with the request for the logo (`PlexLogoResolver.square`).
+  - Plex sends the square picture only with a title's full metadata, so it comes with the request for the logo (`PlexLogoResolver.backdrops`).
     Without one, and on Jellyfin and Emby, the wide picture is cropped. How many titles have a square one is unknown; older ones may
     need Refresh Metadata.
   - Shade (`IOSHeroScrim`): on a wide screen about half dark at the bottom edge, on an upright one black below the logo. Measured on the
     owner's screenshots of Apple's app. Measure on a bright picture: a dark one makes the shade look stronger than it is.
   - The page behind it is black, in light mode too (`IOSBlackPage`), and so are library, Discover and Favorites pages with such a picture at the
-    top. Apple TV keeps its colored page: the owner wants each as Apple's own app is on that device. A title's page keeps its color.
+    top. Apple TV keeps its colored page: the owner wants each as Apple's own app is on that device. A title's page is black too since Nether 13.
   - Beside the white Play, Details is a round button with only an "i" in a circle, as on Apple TV, where Apple has a plus for its watchlist. The owner wants it so.
   - The page margin stays 20 points, not Apple's wider one: every page shares it.
 
-**Built, not yet confirmed on a device**
+**Confirmed by the owner on 2026-12-26, with the reasons**
 - Movie and show pages: the full release date on every device (`ReleaseText`), the year when the server has no more. Apple TV had only
   the year. In Portuguese a release is "Lançamento", never "Estreia", which is for episodes going on air.
 - iPhone and iPad list what Apple TV did about the file: video, original audio, region of origin, SDH and audio description
@@ -328,16 +328,70 @@ want a button of our own.
 - Engine Options in English, in the engine authors' words. Choices keep their stored values, which are the older names (`names` in
   `EngineOptions.values` maps them), so choices made before still apply. The Line Art warning compared with a wrong stored value and
   always showed; fixed.
-- iPhone: Play was cut off on a movie's page once Versions made five round buttons beside it. `IOSActionRowLayout` measures Play's
-  shortest label and gives Play a line of its own when it does not fit.
-- Home's first picture stayed empty after some launches until another slide was opened (seen on Apple TV). Found by reading the code:
-  `HeroBackdropView` kept the address of a picture that failed to load, and ignored every request for the same one. Now a failed picture
-  is asked for again after 1, 2, 4 and up to 60 s, when Home appears, and when the server's address or token changes
-  (`HeroBackdropRetry`, `retryHeroBackdropIfMissing`). iPad and iPhone retry the hero's picture too (`IOSPlexImage`).
 - One info line on all devices, `HeroInfo`: movie or TV show, two genres, year, then the age rating.
 - The description at the top of Home. On Apple TV it was cut at the first full stop, so "Dr. Grace wakes up" became "Dr.". Rivulet
-  has this bug too. It now fills up to three lines and ends in "…" (`HeroDescription`). iPad has it in two lines. iPhone has none,
+  has this bug too. It now fills up to three lines and ends in "…" (`HeroDescription`).
+  Never a tagline: Nether 9 to 11 preferred the server's, which was in English for titles whose description was in Portuguese. iPad has it in two lines. iPhone has none,
   on purpose, as in Apple's TV app.
+- iPhone and iPad: Settings > Cache & Storage (`IOSStorageSettingsView`). Rivulet has it on Apple TV and Mac only. Clearing also forgets the
+  labels at the top of Home, on Apple TV too. Downloads stay.
+- iPhone and iPad posters: a movie's edition is left of the watched check, in one row (`plexWatchState`). It was pushed below it.
+  Apple TV has the check in another corner.
+- SDH and audio description are explained in full on every device (`MediaSource.accessibilityRows`). Apple TV's columns had a short text.
+- Home's first picture stayed empty after some launches on Apple TV until another slide was opened. The cause:
+  when Home's rows are not ready at launch, Rivulet looks for trending titles for the hero (`selectHeroItemsIfNeeded`). Nether has none, so
+  the search ends empty, by then often after the slides from Recently Added are up, and `resolveHeroWithHubFallback` cleared their
+  picture. The slides had not changed, so nothing asked for it again. It now keeps the picture of the slide on screen, and
+  `revendHomeMediaHeroIfChanged` asks again when a picture is gone and its slides are not. The bug is Rivulet's too, for a hero that shows lists.
+  The earlier fixes did not solve it and stay because each closes a real gap: asking again after a failure (`HeroBackdropRetry`, Nether 9), changed
+  URLs that reach the hero, and connections of their own with a 12 s limit for pictures that fill the screen
+  (`ImageCacheManager.fullSession`).
+- Nether 13: movie and show pages after Apple's TV app, on every device. The owner gave Apple's pages as the reference and approved mockups. The
+  condition was to lose nothing Rivulet or Nether showed, so Apple's look carries our tags, scores, reviews and file details.
+  - **Top:** the label from Home (`HeroBadges`), the logo, type and genres, the description, then year, length, score and age rating, then
+    the tags. A wide screen adds the stars and, for a movie, the director at the trailing edge.
+  - **Buttons:** Play and mark as watched, which the owner wanted in the place of Apple's watchlist button. The watchlist comes first in the
+    "…", then favorites, playing from the start, playlists and refreshing (`IOSPlexItemMenu`, `DetailPageMenu`). Apple TV keeps its
+    information button. A show asks before it marks all of its episodes (`ShowWatchPrompt`, Rivulet's, now shared).
+  - **iPhone tags** stay on one line that scrolls sideways, with the subtitles as a speech bubble and a language code
+    (`LanguageCode`): in two lines they looked untidy to the owner. iPad and Apple TV have the full text.
+  - An episode's card on iPhone and iPad is 0.89 as tall as it is wide, measured on Apple's iPhone app. The first try was 1.14, which the owner
+    found too tall. The rest of the pages the owner found right on iPhone and iPad.
+  - **Versions** are a row of cards under the top (`VersionCard`), only when there is a choice, with a check on the one Play uses. A show's
+    are its next episode's, so they are in the "…" instead. On Apple TV, copies found late are added only while the page rests at its top,
+    so no row moves under the remote.
+  - **Order of the rows:** versions, episodes, trailers, extras, related, cast, collection, about, then the information columns.
+  - iPhone and iPad pages are black in light mode too, Apple TV's stay colored, each as in Apple's app.
+  - Left out from Apple's pages: sharing, where to watch, purchases, provider icons and content warnings. The server has none of it.
+  - Apple TV's page for a single episode keeps Rivulet's layout.
+  - Rivulet's files hold the frame, our parts are new files: `IOSDetail*.swift` in `RivuletiOS/Nether`, and `DetailPageMenu`,
+    `DetailHeroLabel`, `VersionCardCell` and `CriticReviewsCard` in `Rivulet/Nether`. Rivulet changes to `IOSPlexDetailView` or
+    `MediaDetailChromeView` will conflict and need reading.
+- Apple TV: the ratings under About have the icons of the page's top (`MediaRating.emoji`), as iPhone and iPad already had.
+- A page's information: the video line has Dolby Vision, HDR10 or HDR10+ too, and the aspect ratio is gone, as the owner sees no use for it.
+  Languages go through `LanguageCode.display`: Plex sends a name, not a code, which Rivulet's Apple TV page wrote in capitals.
+- Collections at the top of Home, on every device and server (Settings, the hero, Collections). A chosen one is kept with the hero's playlists
+  (`HomePlaylistPins`, `isCollection`), so sync and reset cover it. `HeroCollections` lists them by library. Watched titles are left out, as
+  for the watchlist. Home's limit of ten, taken in turn from each list, is Rivulet's (`HomeHero.cap`) and stays: the owner wants a limit and
+  is fine with that one. Rivulet's reset text said "Trending only", which is not what Nether's reset does, so it is replaced.
+- iPhone and iPad: a show's picture at the top of Home was the old one after the owner had changed it in Plex. A season's address in a Home row
+  still named the old background, and Plex answers an old address with the resized copy it made then. Clearing the app's cache could not
+  help. Home now asks for the show's current backgrounds (`HeroBackdrops`), in the request that finds the logo, and waits up to 1.5 s for
+  them. Apple TV loads the original file and did not have this. The cause fits all the owner saw but was not measured on the server.
+
+**Built, not yet confirmed on a device**
+- Nether 15: on iPhone and iPad, a collection's check in the hero's settings changes at once. It only did after leaving the screen: SwiftUI
+  does not draw a library's rows again while its list of collections is the same. Each row now watches the choice itself
+  (`HeroCollections.chosenIDs`). On Apple TV, a critic's long byline no longer pushes the review out of its card (`CriticReviewsCard`):
+  the card's edge had the same layout priority as the text. The owner asked to merge both without a test.
+- Nether 15, Apple TV: turning subtitles off and on gave English instead of the Portuguese track that Plex had selected. The menu's On used
+  Rivulet's saved language, which Nether does not write while it follows the server. It now goes by the last subtitle shown
+  (`ServerTracks.trackToTurnOn`), or the device's language when there is none. iPhone and iPad list the tracks and have no such switch.
+- Nether 15: the owner reported that a subtitle picked while playing did not reach Plex. **The cause is not certain.** Two gaps are closed: a
+  pick was dropped without a word when the player's list and Plex's differ, such as a subtitle file that did not load (`ServerTracks.streamID`
+  now takes the nearest stream), and a failed request was not repeated. Both are in the diagnostics log as `[tracks]`. If it still happens,
+  find out whether the title's subtitles are in the file or beside it, whether another version of the title is shown in Plex, and whether
+  something else changes the selection on the server afterwards.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -352,7 +406,6 @@ want a button of our own.
 **Open**
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
   wants to test it fully first.
-- iPhone and iPad: movie and show pages differ from Apple's TV app in places. The owner prefers some of ours and may look at it later.
   Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
@@ -365,10 +418,11 @@ starts from Rivulet's `main`, without Nether's names, settings or engine parts. 
 
 | Change | Fits because | Before sending |
 |---|---|---|
-| Home's first picture loads again after a failure | A bug, still in Rivulet's `HeroBackdropView` | Confirm it on a device first |
+| Home's first picture loads by itself | A bug, still in Rivulet for a hero that shows lists. Confirmed on the owner's Apple TV | |
 | Skip and credits pickers show the new choice (iPhone, iPad, Mac) | A bug, small, confirmed on the owner's devices | Fix the Mac app too |
-| Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug | Confirm it on a device first |
-| Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout | Confirm it on a device first |
+| Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug, confirmed on the owner's device | |
+| Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout. Confirmed on the owner's device | Nether 13 has no such row any more: the code is in commit `dbb8fbe1` |
+| A season's slide shows the show's current background (iPhone, iPad) | A small bug: a changed background stays the old one | Confirm it on a device first |
 | Versions lists a movie's other editions | A gap in a feature Rivulet has | Ask first: it adds rows |
 | Follow the server's audio and subtitles, as an option | Asked for in [issue 943](https://github.com/l984-451/Rivulet/issues/943) | Large. Off by default there. Jellyfin and Emby untested |
 | Text subtitles in Picture in Picture (iPhone, iPad) | Missing in Rivulet | Large. Ask first |

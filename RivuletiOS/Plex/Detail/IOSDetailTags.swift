@@ -2,46 +2,77 @@
 
 import SwiftUI
 
-/// `DetailTags` on one line where it fits, else the picture above the sound and subtitles. The movie's edition
-/// comes first, as it is named in Plex. As on Apple TV, the picture and the edition are filled, the rest outlined.
+/// `DetailTags`. The movie's edition comes first, as it is named in Plex. As on Apple TV, the picture and the edition are
+/// filled, the rest outlined. On an iPhone (`short`) they are smaller, always on one line, which scrolls when it is too
+/// long, and the subtitles are a speech bubble with the language's code.
 struct IOSDetailTags: View {
     let edition: String?
     let tags: DetailTags?
-    let centered: Bool
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) {
-                if !picture.isEmpty { row(picture, filled: true) }
-                if !tracks.isEmpty { row(tracks, filled: false) }
-            }
-            VStack(alignment: centered ? .center : .leading, spacing: 6) {
-                if !picture.isEmpty { row(picture, filled: true) }
-                if !tracks.isEmpty { row(tracks, filled: false) }
-            }
-        }
-        .lineLimit(1)
-    }
+    let short: Bool
 
     private var picture: [String] { [edition].compactMap { $0 } + (tags?.picture ?? []) }
-    private var tracks: [String] { tags?.tracks ?? [] }
 
-    private func row(_ texts: [String], filled: Bool) -> some View {
-        HStack(spacing: 6) {
-            ForEach(texts, id: \.self) { tag($0, filled: filled) }
+    var body: some View {
+        if short {
+            ScrollView(.horizontal) {
+                HStack(spacing: 5) {
+                    filled(picture)
+                    if let sound = tags?.sound { outlined { Text(verbatim: sound) } }
+                    if let language = tags?.shortSubtitles {
+                        outlined {
+                            HStack(spacing: 3) {
+                                Image(systemName: "text.bubble")
+                                Text(verbatim: language)
+                            }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text(verbatim: tags?.subtitles ?? language))
+                    }
+                }
+            }
+            .contentMargins(.horizontal, IOSShelfGeometry.leading, for: .scrollContent)
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .lineLimit(1)
+        } else {
+            // On two lines where one is too short.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    filled(picture)
+                    outlinedTracks
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    if !picture.isEmpty { HStack(spacing: 6) { filled(picture) } }
+                    HStack(spacing: 6) { outlinedTracks }
+                }
+            }
+            .lineLimit(1)
         }
     }
 
-    @ViewBuilder private func tag(_ text: String, filled: Bool) -> some View {
-        if filled {
+    private var font: Font { short ? .caption2.bold() : .caption.bold() }
+
+    private var outlinedTracks: some View {
+        ForEach(tags?.tracks ?? [], id: \.self) { text in outlined { Text(verbatim: text) } }
+    }
+
+    private func filled(_ texts: [String]) -> some View {
+        ForEach(texts, id: \.self) { text in
             Text(verbatim: text)
-                .font(.caption.bold())
+                .font(font)
                 .foregroundStyle(.black)
-                .padding(.horizontal, 6)
+                .padding(.horizontal, short ? 5 : 6)
                 .padding(.vertical, 2)
                 .background(.white.opacity(0.8), in: .rect(cornerRadius: 4))
-        } else {
-            Text(verbatim: text).plexPill().foregroundStyle(.white.opacity(0.8))
         }
+    }
+
+    private func outlined(@ViewBuilder _ content: () -> some View) -> some View {
+        content()
+            .font(font)
+            .foregroundStyle(.white.opacity(0.8))
+            .padding(.horizontal, short ? 5 : 6)
+            .padding(.vertical, 2)
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(.white.opacity(0.5), lineWidth: 1))
     }
 }

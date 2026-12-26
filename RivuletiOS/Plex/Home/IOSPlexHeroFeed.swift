@@ -113,18 +113,17 @@ struct IOSPlexHeroFeed<Below: View>: View {
     private func prefetchHero(width: CGFloat, size: CGSize) async {
         let isWide = IOSHeroLayout.isWide(size)
         let height = IOSHeroLayout.height(for: size)
-        // Nether: a tall hero shows square pictures where the server has them.
-        if !isWide {
-            let browse = self.browse
-            await withTaskGroup(of: Void.self) { group in
-                for item in heroItems { group.addTask { _ = await browse.squareBackdropURL(for: item) } }
-            }
+        // Nether: which pictures the pages will show (`IOSHeroArtwork`).
+        let browse = self.browse
+        await withTaskGroup(of: Void.self) { group in
+            for item in heroItems { group.addTask { _ = await browse.findHeroBackdrops(for: item) } }
         }
         let wideWidth = IOSHeroLayout.wideWidth(isWide: isWide, pageWidth: width, heroHeight: height)
         await browse.prefetchArtwork(heroItems.map { item in
             let square = isWide ? nil : IOSHeroLayout.squareURL(browse, item: item, pageWidth: width, heroHeight: height, scale: displayScale)
             return (item, square ?? IOSItemArtwork.url(browse, item: item, kind: .backdrop, width: wideWidth,
-                                                       aspectRatio: 16 / 9, scale: displayScale))
+                                                       aspectRatio: 16 / 9, scale: displayScale,
+                                                       picture: browse.heroBackdrops(for: item)?.wide))
         })
     }
 

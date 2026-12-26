@@ -166,7 +166,12 @@ nonisolated enum PersonalRows {
             let id = playlistRowID(providerID: pin.providerID, playlistID: pin.playlistID)
             do {
                 let ref = MediaItemRef(providerID: pin.providerID, itemID: pin.playlistID)
-                let items = try await provider.playlistEntries(ref).entries.prefix(rowLimit).map(\.item)
+                let items: [MediaItem]
+                if pin.isCollection == true {
+                    items = try await provider.collectionItems(ref, limit: rowLimit)
+                } else {
+                    items = try await provider.playlistEntries(ref).entries.prefix(rowLimit).map(\.item)
+                }
                 guard !items.isEmpty else { continue }
                 next.append(PersonalRow(id: id, providerID: pin.providerID, title: currentTitle(pin) ?? pin.title,
                                         identifier: id, libraryKey: nil, items: items, accountID: provider.accountID))
@@ -205,9 +210,11 @@ nonisolated enum PersonalRows {
         rows.filter { $0.identifier == favoritesIdentifier(kind) }.map(\.items)
     }
 
-    /// A hero playlist's items.
+    /// A hero playlist's or collection's items.
     static func playlistItems(_ rows: [PersonalRow], _ pin: HomePlaylistPins.Pin) -> [MediaItem] {
         let id = playlistRowID(providerID: pin.providerID, playlistID: pin.playlistID)
-        return rows.first { $0.id == id }?.items ?? []
+        let items = rows.first { $0.id == id }?.items ?? []
+        // Nether: like the watchlist, a collection leaves out what is already watched.
+        return pin.isCollection == true ? items.filter(HomeHero.isUnwatched) : items
     }
 }

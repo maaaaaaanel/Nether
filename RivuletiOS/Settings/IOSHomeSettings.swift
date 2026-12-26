@@ -30,6 +30,7 @@ struct IOSHomeSettingsView: View {
                     let on = HeroSources.isOn(source)
                     IOSEditableRow(isOn: on, toggle: { HeroSources.set(source, on: !on) }) { Text(title(source)) }
                 }
+                IOSHeroCollectionsLink()
                 if !browse.playlistEntries.isEmpty {
                     NavigationLink { IOSHeroPlaylistsView() } label: {
                         let count = browse.playlistEntries.filter { HomePlaylistPins.isPinned(MediaItemRef(providerID: $0.providerID, itemID: $0.playlistID), in: .hero) }.count
@@ -39,7 +40,7 @@ struct IOSHomeSettingsView: View {
             } header: {
                 Text("Hero")
             } footer: {
-                Text("Choose what the hero shows. Pick more than one to mix them. Turn all off to hide the hero.")
+                Text("Choose what the hero shows. Pick more than one to mix them. It shows ten titles at most. Turn all off to hide the hero.")
             }
 
             Section {
@@ -78,7 +79,7 @@ struct IOSHomeSettingsView: View {
         .confirmationDialog("Reset the Hero?", isPresented: $confirmingReset, titleVisibility: .visible) {
             Button("Reset", role: .destructive) { HeroSources.reset() }
         } message: {
-            Text("The hero shows Trending only, with no playlists.")
+            Text("The hero shows Recently Added only, with no playlists or collections.")
         }
     }
 }

@@ -99,7 +99,7 @@ struct IOSPlexHomeHero: View {
                 HStack(spacing: 0) {
                     ForEach(items) { item in
                         // Pages take the pager's own width, so they always match its paging step.
-                        IOSHeroArtwork(item: item, isWide: isWide, pageWidth: pageWidth, heroHeight: heroHeight)
+                        IOSHeroArtwork(item: item, isWide: isWide, pageWidth: pageWidth, heroHeight: heroHeight, asksFirst: true)
                             .environment(\.onArtworkShown, onPageShown.map { report in { report(item.id) } })
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .clipped()
@@ -178,7 +178,7 @@ private struct IOSPlexHeroControls: View {
     /// Nether: iPad only. An iPhone's hero has none, as in the Apple TV app.
     private var description: String? {
         guard isRoomy else { return nil }
-        return HeroDescription.text(tagline: item.tagline, summary: item.overview)
+        return HeroDescription.text(item.overview)
     }
 
     /// What Play and Details reach: your copy of a Discover title when a server has it.
@@ -287,7 +287,7 @@ extension EnvironmentValues {
 }
 
 /// A TMDB title's main button (Discover's hero): it has nothing to play, as on its page.
-private struct IOSHeroWatchlistButton: View {
+struct IOSHeroWatchlistButton: View {
     let item: MediaItem
     @EnvironmentObject private var browse: BrowseStore
     @Environment(\.plexActions) private var actions

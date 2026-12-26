@@ -3,98 +3,6 @@
 
 import SwiftUI
 
-/// One episode: a full-width row on compact width, a card in a horizontal
-/// rail on regular width. Tapping plays; the menu has Details.
-struct IOSPlexEpisodeCell: View {
-    enum Layout { case row, card(CGFloat) }
-
-    let episode: MediaItem
-    let isNextUp: Bool
-    let layout: Layout
-    @Environment(\.plexActions) private var actions
-    @ScaledMetric(relativeTo: .body) private var rowStillWidth: CGFloat = 150
-
-    private var title: String {
-        episode.episodeNumber.map { "\($0). \(episode.displayTitle)" } ?? episode.displayTitle
-    }
-
-    private var detail: String? {
-        episode.timeLeftText ?? episode.runtimeText
-    }
-
-    var body: some View {
-        // A server the gate refuses opens the episode's page instead (`IOSPlaybackGate`).
-        Button { IOSPlaybackGate.canPlay(episode.ref) ? actions.play(episode) : actions.open(episode) } label: {
-            switch layout {
-            case .row: row
-            case .card(let width): card(width: width)
-            }
-        }
-        .buttonStyle(.plain)
-        .plexContextMenu(episode, showsDetails: true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel([isNextUp ? String(localized: "Up Next") : nil, title, detail].compactMap { $0 }.joined(separator: ", "))
-        .accessibilityValue(episode.watchStateDescription)
-        .accessibilityHint(IOSPlaybackGate.canPlay(episode.ref) ? LocalizedStringKey("Plays the episode") : LocalizedStringKey("Opens the episode"))
-    }
-
-    private func still(width: CGFloat) -> some View {
-        IOSItemArtwork(item: episode, kind: .thumb, width: width, aspectRatio: 16 / 9)
-            .frame(width: width, height: width * 9 / 16)
-            .plexWatchState(episode)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay {
-                if actions.preparingID == episode.ref.actionKey { ProgressView().tint(.white) }
-            }
-            .tileHover(cornerRadius: 10)
-    }
-
-    private var heading: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if isNextUp {
-                Text("Up Next").font(.caption.bold()).foregroundStyle(.tint)
-            }
-            Text(title).font(.subheadline.weight(.semibold)).lineLimit(2)
-            if let detail {
-                Text(detail).font(.caption).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var row: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 12) {
-                still(width: min(rowStillWidth, 220))
-                heading
-                Spacer(minLength: 0)
-            }
-            if let summary = episode.overview, !summary.isEmpty {
-                Text(summary)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(3)
-            }
-        }
-        .contentShape(Rectangle())
-    }
-
-    private func card(width: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            still(width: width)
-            heading
-            if let summary = episode.overview, !summary.isEmpty {
-                Text(summary)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(3)
-            }
-        }
-        .frame(width: width, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-}
-
 /// Cast & Crew: actors, then directors.
 struct IOSPlexCastRow: View {
     let item: MediaItem
@@ -113,7 +21,7 @@ struct IOSPlexCastRow: View {
     private var people: [Person] {
         guard let detail else { return [] }
         let cast = detail.cast.prefix(20).map { (name: $0.name, role: $0.role, image: $0.imageURL, source: $0) }
-        let directors = detail.directors.map { (name: $0.name, role: Optional("Director"), image: $0.imageURL, source: $0) }
+        let directors = detail.directors.map { (name: $0.name, role: Optional(String(localized: "Director")), image: $0.imageURL, source: $0) }
         return (cast + directors).filter { !$0.name.isEmpty }.enumerated().map {
             Person(id: $0.offset, name: $0.element.name, role: $0.element.role, image: $0.element.image, source: $0.element.source)
         }
@@ -144,11 +52,12 @@ struct IOSPlexCastRow: View {
                             }
                             .frame(width: width, height: width)
                             .clipShape(Circle())
-                        Text(person.name).font(.caption.weight(.semibold)).lineLimit(1)
+                        Text(person.name).font(.caption.weight(.semibold)).lineLimit(2)
                         if let role = person.role {
                             Text(role).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                         }
                     }
+                    .multilineTextAlignment(.center)
                     .frame(width: width)
                     .accessibilityElement(children: .combine)
                 }
@@ -158,12 +67,10 @@ struct IOSPlexCastRow: View {
     }
 }
 
-/// Extras and trailers from the full detail; tapping one plays it (`IOSPlaybackGate`).
+/// Trailers and, under them, the other extras from the full detail; tapping one plays it (`IOSPlaybackGate`).
 struct IOSPlexExtrasRow: View {
     let detail: MediaItemDetail?
     @Environment(\.plexActions) private var actions
-    @EnvironmentObject private var browse: BrowseStore
-    @Environment(\.displayScale) private var displayScale
     @Environment(\.openURL) private var openURL
     /// The YouTube trailer awaiting its confirm.
     @State private var youTubeID: String?
@@ -201,35 +108,25 @@ struct IOSPlexExtrasRow: View {
 
     var body: some View {
         let extras = self.extras
-        if !extras.isEmpty {
-            IOSShelfRow(kind: .landscape, items: extras) {
-                IOSPlexShelfHeader(title: String(localized: "Extras"))
-            } tile: { extra, width in
-                Button { tapped(extra) } label: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        IOSPlexImage(url: browse.imageURL(extra.thumbnailURL, providerID: extra.providerID,
-                                                          width: Int(width * displayScale), height: Int(width * displayScale * 9 / 16)))
-                            .frame(width: width, height: width * 9 / 16)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .overlay {
-                                if actions.preparingID == extra.id { ProgressView().tint(.white) }
-                            }
-                            .tileHover(cornerRadius: 10)
-                        Text(extra.title).font(.footnote.weight(.semibold)).lineLimit(1)
-                        if let runtime = extra.runtimeText {
-                            Text(runtime).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(width: width, alignment: .leading)
-                }
-                .buttonStyle(.plain)
-            }
+        row(String(localized: "Trailers"), extras.filter(\.isTrailer))
             .confirmationDialog(String(localized: "Open in YouTube"), isPresented: Binding(
                 get: { youTubeID != nil }, set: { if !$0 { youTubeID = nil } }), titleVisibility: .visible) {
                 Button(String(localized: "Open in YouTube")) { youTubeID.map(openYouTube) }
                 Button(String(localized: "Cancel"), role: .cancel) {}
             } message: {
                 Text("This trailer plays in the YouTube app.")
+            }
+        row(String(localized: "Extras"), extras.filter { !$0.isTrailer })
+    }
+
+    @ViewBuilder
+    private func row(_ title: String, _ extras: [MediaItemDetail.Extra]) -> some View {
+        if !extras.isEmpty {
+            IOSShelfRow(kind: .landscape, items: extras) {
+                IOSPlexShelfHeader(title: title)
+            } tile: { extra, width in
+                Button { tapped(extra) } label: { IOSExtraCard(extra: extra, length: extra.runtimeText, width: width) }
+                    .buttonStyle(.plain)
             }
         }
     }
@@ -241,145 +138,5 @@ private extension MediaItemDetail.Extra {
         guard let duration, duration > 0 else { return nil }
         let minutes = Int(duration / 60)
         return minutes >= 60 ? String(localized: "\(minutes / 60)h \(minutes % 60)m") : String(localized: "\(minutes)m")
-    }
-}
-
-/// Studio, genres, rating, release date, languages: whatever the item has.
-struct IOSPlexInformationSection: View {
-    let item: MediaItem
-    let detail: MediaItemDetail?
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    /// With iPhone Duo's fold down its middle, four columns instead of three so none sits on it.
-    @State private var crossesFold = false
-
-    private func language(_ code: String?) -> String? {
-        code.flatMap { $0.isEmpty ? nil : LanguageLabel.display($0) }
-    }
-
-    /// Nether: the version Play starts, and the same details as on Apple TV.
-    private var source: MediaSource? { detail?.primarySource }
-
-    private var rows: [(String, String)] {
-        return [
-            (String(localized: "Studio"), detail?.studios.joined(separator: ", ")),
-            (String(localized: "Genre"), (detail?.genres.nilIfEmpty ?? item.genres)?.joined(separator: ", ")),
-            (String(localized: "Rated"), detail?.contentRating ?? item.contentRating),
-            (String(localized: "Released"), item.releaseText),
-            (String(localized: "Runtime"), item.runtimeText),
-            (String(localized: "Region of Origin"), detail?.regionOfOrigin),
-            (String(localized: "Video"), source?.videoText),
-            (String(localized: "Aspect Ratio"), source?.aspectRatioLabel),
-            (String(localized: "Original Audio"), language(source?.audioTracks.first?.language)),
-            (String(localized: "Audio"), AudioLanguageSummary.text(source?.audioTracks ?? [], name: { LanguageLabel.display($0) })),
-            (String(localized: "Subtitles"), source?.subtitleLanguagesText(name: language))
-        ].compactMap { label, value in
-            guard let value, !value.isEmpty else { return nil }
-            return (label, value)
-        }
-    }
-
-    /// Nether: subtitles for the deaf and audio description, when the file has them.
-    private var accessibilityRows: [(String, String)] {
-        var rows: [(String, String)] = []
-        if source?.hasSDH == true {
-            rows.append(("SDH", String(localized: "Subtitles for the deaf and hard of hearing (SDH) refer to subtitles in the original language with the addition of relevant non-dialogue information.")))
-        }
-        if source?.hasAudioDescription == true {
-            rows.append(("AD", String(localized: "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.")))
-        }
-        return rows
-    }
-
-    var body: some View {
-        if let ratings = detail?.ratings, !ratings.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Ratings").font(.title3.bold()).accessibilityAddTraits(.isHeader)
-                ScrollView(.horizontal) {
-                    HStack(alignment: .top, spacing: 24) {
-                        ForEach(ratings, id: \.source) { rating in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: rating.badgeText + (rating.scale ?? "")).font(.title3.weight(.semibold))
-                                Text(verbatim: rating.name).font(.subheadline).foregroundStyle(.secondary)
-                            }
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                }
-                .scrollIndicators(.hidden)
-            }
-            .padding(.bottom, 16)
-        }
-        if let reviews = detail?.reviews, !reviews.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Critic Reviews").font(.title3.bold()).accessibilityAddTraits(.isHeader)
-                ScrollView(.horizontal) {
-                    HStack(alignment: .top, spacing: 12) {
-                        ForEach(reviews, id: \.self) { IOSReviewCard(review: $0) }
-                    }
-                }
-                .scrollIndicators(.hidden)
-            }
-            .padding(.bottom, 16)
-        }
-        if !rows.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Information").font(.title3.bold()).accessibilityAddTraits(.isHeader)
-                LazyVGrid(
-                    columns: Array(
-                        repeating: GridItem(.flexible(), alignment: .topLeading),
-                        count: crossesFold ? 4 : sizeClass == .regular ? 3 : 2
-                    ),
-                    alignment: .leading,
-                    spacing: 14
-                ) {
-                    ForEach(rows, id: \.0) { label, value in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(label).font(.subheadline.weight(.semibold))
-                            Text(value).font(.subheadline).foregroundStyle(.secondary)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-                .onGeometryChange(for: Bool.self) { $0.duoFoldDividesMiddle() } action: { crossesFold = $0 }
-            }
-        }
-        if !accessibilityRows.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Accessibility").font(.title3.bold()).accessibilityAddTraits(.isHeader)
-                ForEach(accessibilityRows, id: \.0) { label, value in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: label).font(.subheadline.weight(.semibold))
-                        Text(verbatim: value).font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: 700, alignment: .leading)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .padding(.top, 16)
-        }
-    }
-}
-
-/// One critic excerpt in the inline reviews row (server text, shown verbatim).
-private struct IOSReviewCard: View {
-    let review: CriticReview
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 6) {
-                if let verdict = review.verdict {
-                    Image(systemName: verdict.symbol)
-                        .foregroundStyle(verdict == .fresh ? Color.green : Color.red)
-                        .accessibilityLabel(verdict.label)
-                }
-                if let byline = review.byline {
-                    Text(verbatim: byline).font(.subheadline.weight(.semibold)).lineLimit(1)
-                }
-            }
-            Text(verbatim: review.excerpt).font(.subheadline).foregroundStyle(.secondary).lineLimit(4)
-        }
-        .frame(width: 280, alignment: .topLeading)
-        .padding(14)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
     }
 }

@@ -2548,7 +2548,11 @@ final class PlexHomeViewController: UIViewController {
     /// no server/token needed).
     private func updateBackdrop(forMediaItem item: MediaItem, paging: HeroPageDirection? = nil) {
         if paging != nil { heroBackdropFailures = 0 }
-        askForHeroBackdrop = { [weak self] in self?.updateBackdrop(forMediaItem: item) }
+        // Nether: Home's list may have come again since, with the server's new address or token in its pictures' URLs.
+        askForHeroBackdrop = { [weak self] in
+            guard let self else { return }
+            self.updateBackdrop(forMediaItem: self.listHeroItems.first { $0.ref == item.ref } ?? item)
+        }
         guard showHomeHero else {
             setHeroBackdrop(url: nil)
             return
@@ -3715,6 +3719,8 @@ final class PlexHomeViewController: UIViewController {
     /// Home's MediaItem hero slides as last drawn (the other servers', both
     /// servers' mixed, or one of Home's lists).
     private var homeMediaHeroRefs: [MediaItemRef] = []
+    /// Nether: their pictures as last drawn. A URL holds the server's address and token, so it can change for the same slide.
+    private var homeMediaHeroPictures: [URL?] = []
 
     /// What the hero shows (`HeroSources`), as a value that changes with any choice.
     static var heroSourcesSignature: [String] {
@@ -3828,14 +3834,26 @@ final class PlexHomeViewController: UIViewController {
     /// fallback landing in the mixed list, a sign-in or sign-out.
     private func revendHomeMediaHeroIfChanged(_ sections: [HomeSectionData]) {
         guard case .home = mode else { return }
-        let refs = sections.first(where: { $0.kind == .hero })?.heroMediaItems.map(\.ref) ?? []
+        let slides = sections.first(where: { $0.kind == .hero })?.heroMediaItems ?? []
+        let refs = slides.map(\.ref)
+        let pictures = slides.map { $0.heroBackdropRequest().backdropURL ?? $0.heroBackdropRequest().thumbnailURL }
+        let picturesChanged = pictures != homeMediaHeroPictures
+        homeMediaHeroPictures = pictures
         let labels = ServerDataStore.shared.labelsServers
         let labelsChanged = labels != homeMediaHeroLabels
         homeMediaHeroLabels = labels
         guard refs != homeMediaHeroRefs else {
             // Same slides, other server count (Plex signed out under a
             // list of other servers only): only the badges change.
-            if labelsChanged { reconfigureHeroCell() }
+            if labelsChanged || picturesChanged { reconfigureHeroCell() }
+            // Nether: the cached slides' pictures may point to an address or token that is no longer good.
+            if picturesChanged {
+                heroBackdropFailures = 0
+                updateBackdropForCurrentHeroItem()
+            } else if askForHeroBackdrop == nil, !refs.isEmpty {
+                // Nether: something cleared the picture and left the slides.
+                updateBackdropForCurrentHeroItem()
+            }
             return
         }
         homeMediaHeroRefs = refs
@@ -5913,7 +5931,9 @@ final class PlexHomeViewController: UIViewController {
             // and release the splash's backdrop wait.
             homeUIKitLog.debug("[Hero] no trending matches and no hub fallback; hero unavailable")
             heroState = .unavailable
-            clearHeroBackdrop()
+            // Nether: a list may have taken the hero while the search for trending ran. Its slide keeps its picture;
+            // without slides this clears it.
+            updateBackdropForCurrentHeroItem()
             applySnapshot(animated: false)
         }
         // else: hubs still loading — stay on the placeholder; the hubsVersion

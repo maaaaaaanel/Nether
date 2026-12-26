@@ -504,9 +504,9 @@ final class PlexProvider: MediaProvider, @unchecked Sendable {
     }
 
     /// Nether: comes with the logo's request.
-    func squareBackdropURL(for item: MediaItem) async -> URL? {
+    func heroBackdrops(for item: MediaItem) async -> HeroBackdrops? {
         guard let key = Self.artworkOwner(of: item) else { return nil }
-        return await logoResolver.square(serverURL: serverURL, token: authToken, network: networkManager, sourceKey: key)
+        return await logoResolver.backdrops(serverURL: serverURL, token: authToken, network: networkManager, sourceKey: key)
     }
 
     /// The rating key of the movie or show whose logo and background an item wears.
