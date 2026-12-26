@@ -3,7 +3,7 @@
 import SwiftUI
 
 /// A title in a row, a grid or Search. A tap does what Appearance settings say for it (`SelectAction`); a long press has
-/// the rest, with the title's page when the tap does not open it.
+/// the rest, always with Details for the title's page, as on Apple TV.
 struct IOSSelectLink<Label: View>: View {
     private let item: MediaItem
     private let destination: MediaItem
@@ -50,7 +50,7 @@ struct IOSSelectLink<Label: View>: View {
                 NavigationLink(value: IOSPlexDetailRoute(item: page, scope: scope, source: item)) { label }
             }
         }
-        .plexContextMenu(item, showsDetails: action != .page)
+        .plexContextMenu(item, showsDetails: true)
     }
 }
 

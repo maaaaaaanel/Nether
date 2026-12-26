@@ -381,8 +381,8 @@ struct IOSPlexItemMenu: View {
         if showsPlay, canPlay, item.kind == .show {
             Button("Shuffle", systemImage: "shuffle") { actions.shuffleShow(item) }
         }
-        // Nether: an episode's page is behind Go to Episode, below.
-        if showsDetails, item.kind != .episode {
+        // Nether: not for a season, whose show is behind Go to Show.
+        if showsDetails, item.kind != .season {
             Button("Details", systemImage: "info.circle") { actions.open(item) }
         }
         Section {
@@ -440,7 +440,7 @@ extension IOSPlexItemMenu {
     }
 
     /// Nether: each entry opens the page it names, in Apple TV's order (`PlexHomeViewController.goToActions`). Rivulet's
-    /// Go to Season opened the show's page, and there was no Go to Episode. HANDOVER.md, "Show, season and episode pages",
+    /// Go to Season opened the show's page. Details opens the episode's. HANDOVER.md, "Show, season and episode pages",
     /// says why and how to go back.
     @ViewBuilder
     private var showItems: some View {
@@ -451,10 +451,6 @@ extension IOSPlexItemMenu {
                 }
                 if let season = item.seasonStub {
                     Button("Go to Season", systemImage: "list.and.film") { actions.openSeason(season) }
-                }
-                // Not on the episode's own page.
-                if item.kind == .episode, !isPage {
-                    Button("Go to Episode", systemImage: "play.rectangle") { actions.open(item) }
                 }
             }
         }
