@@ -338,6 +338,14 @@ want a button of our own.
 - iPhone and iPad posters: a movie's edition is left of the watched check, in one row (`plexWatchState`). It was pushed below it.
   Apple TV has the check in another corner.
 - SDH and audio description are explained in full on every device (`MediaSource.accessibilityRows`). Apple TV's columns had a short text.
+- Home's first picture stayed empty after some launches on Apple TV until another slide was opened. The cause:
+  when Home's rows are not ready at launch, Rivulet looks for trending titles for the hero (`selectHeroItemsIfNeeded`). Nether has none, so
+  the search ends empty, by then often after the slides from Recently Added are up, and `resolveHeroWithHubFallback` cleared their
+  picture. The slides had not changed, so nothing asked for it again. It now keeps the picture of the slide on screen, and
+  `revendHomeMediaHeroIfChanged` asks again when a picture is gone and its slides are not. The bug is Rivulet's too, for a hero that shows lists.
+  The earlier fixes did not solve it and stay because each closes a real gap: asking again after a failure (`HeroBackdropRetry`, Nether 9), changed
+  URLs that reach the hero, and connections of their own with a 12 s limit for pictures that fill the screen
+  (`ImageCacheManager.fullSession`).
 
 **Built, not yet confirmed on a device**
 - Nether 13: movie and show pages after Apple's TV app, on every device. The owner gave Apple's pages as the reference and approved mockups. The
@@ -363,14 +371,6 @@ want a button of our own.
   still named the old background, and Plex answers an old address with the resized copy it made then. Clearing the app's cache could not
   help. Home now asks for the show's current backgrounds (`HeroBackdrops`), in the request that finds the logo, and waits up to 1.5 s for
   them. Apple TV loads the original file and did not have this. The cause fits all the owner saw but was not measured on the server.
-- Home's first picture stayed empty after some launches on Apple TV until another slide was opened. Reading the code, this is the cause:
-  when Home's rows are not ready at launch, Rivulet looks for trending titles for the hero (`selectHeroItemsIfNeeded`). Nether has none, so
-  the search ends empty, by then often after the slides from Recently Added are up, and `resolveHeroWithHubFallback` cleared their
-  picture. The slides had not changed, so nothing asked for it again. It now keeps the picture of the slide on screen, and
-  `revendHomeMediaHeroIfChanged` asks again when a picture is gone and its slides are not. The bug is Rivulet's too, for a hero that shows lists.
-  The earlier fixes did not solve it and stay because each closes a real gap: asking again after a failure (`HeroBackdropRetry`, Nether 9), changed
-  URLs that reach the hero, and connections of their own with a 12 s limit for pictures that fill the screen
-  (`ImageCacheManager.fullSession`).
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
