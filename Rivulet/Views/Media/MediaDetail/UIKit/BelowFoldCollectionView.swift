@@ -662,6 +662,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                 self.retryEntryFocus(allowRowFallback: !hadRows)
             }
             self.loadRatings(token: token)
+            self.loadEpisodeSource()
             // Chained after ingest, which would otherwise overwrite it with the partial detail.
             let advisory = await self.loader.loadAdvisory(for: item)
             guard self.loadToken == token, let advisory else { return }
@@ -719,6 +720,31 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
         }
     }
 
+    /// Nether: a show has no file, so its columns are about the episode Play starts, as the tags at the top of the page are.
+    /// Runs after the rows are up, and again when that episode or its tracks may have changed.
+    private func loadEpisodeSource() {
+        guard detail != nil, let item = configuredItem, item.kind == .show || item.kind == .season,
+              let provider = MediaProviderRegistry.shared.provider(for: item.ref.providerID) else { return }
+        episodeSourceToken &+= 1
+        let request = episodeSourceToken
+        let load = loadToken
+        Task { [weak self] in
+            let source = await EpisodePicker.playTargetSource(for: item, provider: provider)
+            // No answer keeps what is shown.
+            guard let self, self.loadToken == load, self.episodeSourceToken == request,
+                  let source, self.detail != nil, self.detail?.episodeSource != source else { return }
+            self.detail?.episodeSource = source
+            var snapshot = self.dataSource.snapshot()
+            guard snapshot.sectionIdentifiers.contains(.info) else { return }
+            snapshot.reconfigureItems([.info])
+            await self.dataSource.apply(snapshot, animatingDifferences: false)
+            // The band is as tall as its rows, which only the layout measures.
+            self.collectionView.collectionViewLayout.invalidateLayout()
+        }
+    }
+
+    private var episodeSourceToken: UInt64 = 0
+
     /// Episodes-only load for the carousel-stable peek (per page) — skips the
     /// heavier cast/related fetch until expand.
     func configureEpisodesOnly(item: MediaItem) {
@@ -775,6 +801,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     /// A re-apply is an empty diff and never redraws; reconfiguring keeps focus.
     func refreshWatchState() {
         guard let item = configuredItem else { return }
+        loadEpisodeSource()
         let showRef: MediaItemRef?
         switch item.kind {
         case .show: showRef = item.ref

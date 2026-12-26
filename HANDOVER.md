@@ -396,6 +396,9 @@ want a button of our own.
   something else changes the selection on the server afterwards.
 
 **Built, not yet confirmed on a device**
+- Nether 16, Apple TV: a show's information columns and its information window have the video, languages and accessibility of the episode Play
+  starts, as iPhone and iPad had. The tags at the top already did. A show has no file of its own, so the columns said "Unknown". Both read
+  `shownSource` (`RivuletCore/Nether/EpisodeSource.swift`). The columns ask again after watching, and keep their focus card when they change.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

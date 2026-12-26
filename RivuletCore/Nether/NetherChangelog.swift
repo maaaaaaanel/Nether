@@ -15,6 +15,8 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 16",
+              tv: ["A show's information, at the bottom of its page and behind the information button, has the video, audio and subtitles of the episode Play starts, as on iPhone and iPad"]),
         Entry(version: "Nether 15",
               all: ["A subtitle you pick while playing is saved to your server in cases where it was lost, and a failed save is tried again"],
               tv: ["Turning subtitles off and on again brings back the same subtitles, not another language",

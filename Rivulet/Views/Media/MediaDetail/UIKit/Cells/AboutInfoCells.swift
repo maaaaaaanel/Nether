@@ -486,11 +486,11 @@ final class InfoColumnsView: UIView {
         if !detail.genres.isEmpty { info.append((String(localized: "Genres"), detail.genres.prefix(4).joined(separator: ", "))) }
         if let r = detail.contentRating, !r.isEmpty { info.append((String(localized: "Rated"), r)) }
         if let region = detail.regionOfOrigin, !region.isEmpty { info.append((String(localized: "Region of Origin"), region)) }
-        if let video = detail.primarySource?.videoText { info.append((String(localized: "Video"), video)) }
+        if let video = detail.shownSource?.videoText { info.append((String(localized: "Video"), video)) }
         information.configure(title: String(localized: "Information"), rows: info, style: style)
 
         // Languages — from the first media source's tracks.
-        let source = detail.primarySource
+        let source = detail.shownSource
         var langs: [(String, String)] = []
         if let original = source?.audioTracks.first.flatMap({ Self.languageName($0.language) }) {
             langs.append((String(localized: "Original Audio"), original))
@@ -607,8 +607,11 @@ final class InfoColumnView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    /// Nether: the rows inside the focus card, kept so that new rows never take the card from under the remote.
+    private var cardRows: UIStackView?
+
     func configure(title: String, rows: [(String, String)], style: Style = .standard) {
-        stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        (cardRows ?? stack).arrangedSubviews.forEach { $0.removeFromSuperview() }
         let header = UILabel()
         header.font = style.headerFont
         header.textColor = style.headerColor
@@ -621,7 +624,9 @@ final class InfoColumnView: UIView {
         stackTrailing.constant = outset
 
         let rowStack: UIStackView
-        if style.focusCard {
+        if let cardRows {
+            rowStack = cardRows
+        } else if style.focusCard {
             let headerBox = Self.inset(header, by: .init(top: 0, left: outset, bottom: 0, right: outset))
             rowStack = UIStackView()
             rowStack.axis = .vertical
@@ -639,6 +644,7 @@ final class InfoColumnView: UIView {
                 rowStack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -outset),
                 rowStack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -outset),
             ])
+            cardRows = rowStack
             stack.addArrangedSubview(headerBox)
             stack.setCustomSpacing(style.headerGap - outset, after: headerBox)
             stack.addArrangedSubview(card)

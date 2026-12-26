@@ -850,7 +850,8 @@ final class MediaDetailChromeView: UIView {
 
         let info = makeCircleButton(systemImage: "text.page")     // open details popup
         info.onPrimaryAction = { [weak self] in
-            guard let self, let detail = self.detail else { return }
+            guard let self, var detail = self.detail else { return }
+            detail.episodeSource = self.playTargetSource
             self.onShowFullDescription?(detail)
         }
 
