@@ -447,13 +447,15 @@ want a button of our own.
   - Only on Apple TV, as before: Profile Picker, Match Apple TV User, Top Shelf, Titles Under Posters, Preview Card, Personalized
     Recommendations, the library page's rows, Generated Subtitles, Passthrough Formats, Start & Pause, Before Movies, Content Filtering, Combine
     Sources, Force Refresh Libraries and the remote's tests.
-
-**Built, not yet confirmed on a device**
 - Nether 19, iPhone and iPad: the owner found that taps on the right side of the picture at the top of Home did nothing. From the code: the
   parallax holds the next page's artwork over that side, and `clipped()` hides it but does not stop it from taking taps. The artwork now takes
   none, only the link over it does.
 - Nether 19, iPhone and iPad: a page opened from there, by the picture or Details, slides in from the right as in Apple's TV app
   (`IOSPlexDetailRoute(slidesIn:)`). Rivulet's zoom looked jarring to the owner from a picture that fills the screen. Rows keep the zoom.
+
+**Built, not yet confirmed on a device**
+- Nether 20: a title's page has no shade under the top bar while its picture is there (`scrollEdgeEffectHidden` in `IOSPlexDetailView`), as
+  Home already had. The owner's video of the iPhone showed it as a dark band with a hard edge until the slide ended. The iPad had none.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

@@ -15,6 +15,8 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 20",
+              mobile: ["No dark band at the top while a title's page slides in"]),
         Entry(version: "Nether 19",
               mobile: ["Tapping the picture at the top of Home opens the title's page wherever you tap it. The right side did nothing",
                        "A page opened from the top of Home slides in from the right, as in Apple's TV app"]),

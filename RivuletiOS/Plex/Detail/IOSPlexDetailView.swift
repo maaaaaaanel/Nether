@@ -29,6 +29,9 @@ struct IOSPlexDetailView: View {
     /// Asked of the server for the page's title; nil until it answers.
     @State private var onWatchlist: Bool?
 
+    /// Nether: the picture reaches under the top bar.
+    @State private var heroUnderBar = true
+
     private var shown: MediaItem { detail?.item ?? item }
 
     /// A season opens its show: only the season picker shows one season.
@@ -38,6 +41,7 @@ struct IOSPlexDetailView: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let size = CGSize(width: proxy.size.width, height: proxy.size.height + proxy.safeAreaInsets.top)
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) {
                     IOSDetailHero(
@@ -46,7 +50,7 @@ struct IOSPlexDetailView: View {
                         playTarget: playTarget,
                         isLoading: detail == nil && error == nil,
                         source: source,
-                        size: CGSize(width: proxy.size.width, height: proxy.size.height + proxy.safeAreaInsets.top)
+                        size: size
                     )
                     if detail == nil, let error {
                         IOSPlexErrorView(title: "Couldn't Load", message: error) { await load() }
@@ -57,6 +61,11 @@ struct IOSPlexDetailView: View {
                 .padding(.bottom, 32)
             }
             .ignoresSafeArea(edges: .top)
+            // Nether: no shade under the top bar over the picture, as on Home. An iPhone drew it as a dark band while the page slid in.
+            .onScrollGeometryChange(for: Bool.self) { scroll in
+                scroll.contentOffset.y + scroll.contentInsets.top < IOSHeroLayout.height(for: size) - 120
+            } action: { _, under in heroUnderBar = under }
+            .scrollEdgeEffectHidden(heroUnderBar, for: .top)
             .refreshable { await load() }
         }
         // Nether: black in both modes, as in Apple's TV app.
