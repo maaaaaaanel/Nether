@@ -8,15 +8,15 @@ import os
 /// Hits and misses are kept per server and key; concurrent asks for one key share a request.
 /// A miss is Plex answering that the title has no clear logo: a failed or cancelled fetch is asked again.
 nonisolated final class PlexLogoResolver: @unchecked Sendable {
-    /// What one metadata fetch found. Nether: the square background comes with it, from the same request.
-    private enum Outcome { case found(logo: URL?, square: URL?), failed }
+    /// What one metadata fetch found. Nether: the backgrounds come with it, from the same request.
+    private enum Outcome { case found(logo: URL?, backdrops: HeroBackdrops), failed }
+    /// Nether: how long the backgrounds are believed, so a new one shows after Home is refreshed.
+    private static let backdropLifetime: TimeInterval = 60
 
     private struct State {
         var urls: [String: URL] = [:]
         var misses: Set<String> = []
-        var squares: [String: URL] = [:]
-        /// Fetched titles, so one without a square background is not asked again.
-        var fetched: Set<String> = []
+        var backdrops: [String: (found: HeroBackdrops, at: Date)] = [:]
         var tasks: [String: Task<Outcome, Never>] = [:]
         /// Bumped by `reset()`, so a fetch started before it writes nothing into the state after it.
         var generation = 0
@@ -48,18 +48,18 @@ nonisolated final class PlexLogoResolver: @unchecked Sendable {
         }
     }
 
-    /// Nether: the square background of the title that owns the logo.
-    func square(serverURL: String, token: String, network: PlexNetworkManager, sourceKey: String) async -> URL? {
+    /// Nether: the backgrounds of the title that owns the logo. Nil when the server did not answer.
+    func backdrops(serverURL: String, token: String, network: PlexNetworkManager, sourceKey: String) async -> HeroBackdrops? {
         let key = "\(serverURL)|\(sourceKey)"
-        enum Step { case done(URL?), wait(Task<Outcome, Never>) }
+        enum Step { case done(HeroBackdrops), wait(Task<Outcome, Never>) }
         let step = state.withLock { state -> Step in
-            if state.fetched.contains(key) { return .done(state.squares[key]) }
+            if let known = state.backdrops[key], Date.now.timeIntervalSince(known.at) < Self.backdropLifetime { return .done(known.found) }
             return .wait(fetchTask(key, in: &state, serverURL: serverURL, token: token, network: network, sourceKey: sourceKey))
         }
         switch step {
-        case .done(let url): return url
+        case .done(let found): return found
         case .wait(let task):
-            if case .found(_, let square) = await task.value { return square }
+            if case .found(_, let backdrops) = await task.value { return backdrops }
             return nil
         }
     }
@@ -82,7 +82,8 @@ nonisolated final class PlexLogoResolver: @unchecked Sendable {
         guard let metadata = try? await network.getMetadata(serverURL: serverURL, authToken: token, ratingKey: sourceKey)
         else { return .failed }
         return .found(logo: directURL(serverURL: serverURL, token: token, path: metadata.clearLogoPath),
-                      square: directURL(serverURL: serverURL, token: token, path: metadata.squareBackdropPath))
+                      backdrops: HeroBackdrops(square: directURL(serverURL: serverURL, token: token, path: metadata.squareBackdropPath),
+                                               wide: directURL(serverURL: serverURL, token: token, path: metadata.art)))
     }
 
     private func settle(_ key: String, _ outcome: Outcome, generation: Int) {
@@ -90,10 +91,9 @@ nonisolated final class PlexLogoResolver: @unchecked Sendable {
             guard state.generation == generation else { return }
             state.tasks[key] = nil
             switch outcome {
-            case .found(let logo, let square):
+            case .found(let logo, let backdrops):
                 if let logo { state.urls[key] = logo } else if state.urls[key] == nil { state.misses.insert(key) }
-                state.squares[key] = square
-                state.fetched.insert(key)
+                state.backdrops[key] = (backdrops, .now)
             case .failed: break
             }
         }

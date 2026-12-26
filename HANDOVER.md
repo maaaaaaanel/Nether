@@ -292,7 +292,7 @@ want a button of our own.
   `IOSHeroArtwork`). On 2026-12-25 the owner reported that it looks amazing on both.
   - Wide screen: the 16:9 picture whole, up to 83% of the height. Upright screen, iPad too: up to 71%, with Plex's `backgroundSquare`.
     An upright iPhone has "Home" in large letters over it, gone once the page scrolls.
-  - Plex sends the square picture only with a title's full metadata, so it comes with the request for the logo (`PlexLogoResolver.square`).
+  - Plex sends the square picture only with a title's full metadata, so it comes with the request for the logo (`PlexLogoResolver.backdrops`).
     Without one, and on Jellyfin and Emby, the wide picture is cropped. How many titles have a square one is unknown; older ones may
     need Refresh Metadata.
   - Shade (`IOSHeroScrim`): on a wide screen about half dark at the bottom edge, on an upright one black below the logo. Measured on the
@@ -359,6 +359,10 @@ want a button of our own.
   - Rivulet's files hold the frame, our parts are new files: `IOSDetail*.swift` in `RivuletiOS/Nether`, and `DetailPageMenu`,
     `DetailHeroLabel`, `VersionCardCell` and `CriticReviewsCard` in `Rivulet/Nether`. Rivulet changes to `IOSPlexDetailView` or
     `MediaDetailChromeView` will conflict and need reading.
+- iPhone and iPad: a show's picture at the top of Home was the old one after the owner had changed it in Plex. A season's address in a Home row
+  still named the old background, and Plex answers an old address with the resized copy it made then. Clearing the app's cache could not
+  help. Home now asks for the show's current backgrounds (`HeroBackdrops`), in the request that finds the logo, and waits up to 1.5 s for
+  them. Apple TV loads the original file and did not have this. The cause fits all the owner saw but was not measured on the server.
 - Home's first picture stayed empty after some launches on Apple TV until another slide was opened. Reading the code, this is the cause:
   when Home's rows are not ready at launch, Rivulet looks for trending titles for the hero (`selectHeroItemsIfNeeded`). Nether has none, so
   the search ends empty, by then often after the slides from Recently Added are up, and `resolveHeroWithHubFallback` cleared their

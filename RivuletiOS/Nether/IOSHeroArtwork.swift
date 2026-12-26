@@ -26,7 +26,7 @@ enum IOSHeroLayout {
 
     /// The square picture at the size a page draws it, once `BrowseStore` knows it.
     static func squareURL(_ browse: BrowseStore, item: MediaItem, pageWidth: CGFloat, heroHeight: CGFloat, scale: CGFloat) -> URL? {
-        guard let url = browse.cachedSquareBackdropURL(for: item) else { return nil }
+        guard let url = browse.heroBackdrops(for: item)?.square else { return nil }
         let side = max(pageWidth, pictureHeight(square: true, pageWidth: pageWidth, heroHeight: heroHeight))
         let pixels = max(1, Int((side * scale / 120).rounded(.up))) * 120
         return browse.imageURL(url, providerID: item.ref.providerID, width: pixels, height: pixels)
@@ -39,34 +39,46 @@ struct IOSHeroArtwork: View {
     let isWide: Bool
     let pageWidth: CGFloat
     let heroHeight: CGFloat
+    /// Home's rows can name an old picture, so the server is asked before a wide one shows, for a moment at most.
+    var asksFirst = false
     @EnvironmentObject private var browse: BrowseStore
     @Environment(\.displayScale) private var displayScale
-    /// The server was asked for a square picture, so its absence is an answer.
-    @State private var askedForSquare = false
+    /// The server was asked, so the absence of a square picture is an answer.
+    @State private var asked = false
+    @State private var waited = false
+    /// Redraws the page when a refresh finds another picture.
+    @State private var found: HeroBackdrops?
 
     var body: some View {
+        let known = found ?? browse.heroBackdrops(for: item)
         ZStack(alignment: .top) {
             Color.black
             if isWide {
-                widePicture.frame(height: heroHeight)
+                if !asksFirst || known != nil || asked || waited { widePicture(known?.wide).frame(height: heroHeight) }
             } else if let url = IOSHeroLayout.squareURL(browse, item: item, pageWidth: pageWidth, heroHeight: heroHeight,
                                                         scale: displayScale) {
                 fading(IOSPlexImage(url: url, retries: true), square: true)
-            } else if askedForSquare {
-                fading(widePicture, square: false)
+            } else if asked {
+                fading(widePicture(known?.wide), square: false)
             }
         }
-        .task(id: isWide) {
-            guard !isWide, !askedForSquare else { return }
-            _ = await browse.squareBackdropURL(for: item)
-            if !Task.isCancelled { askedForSquare = true }
+        .task(id: browse.heroRefreshes) {
+            let answer = await browse.findHeroBackdrops(for: item)
+            guard !Task.isCancelled else { return }
+            if let answer { found = answer }
+            asked = true
+        }
+        .task {
+            guard asksFirst else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            if !Task.isCancelled { waited = true }
         }
     }
 
-    private var widePicture: some View {
+    private func widePicture(_ picture: URL?) -> some View {
         IOSItemArtwork(item: item, kind: .backdrop,
                        width: IOSHeroLayout.wideWidth(isWide: isWide, pageWidth: pageWidth, heroHeight: heroHeight),
-                       aspectRatio: 16 / 9, swapsTitledBackdrop: true)
+                       aspectRatio: 16 / 9, swapsTitledBackdrop: true, picture: picture)
     }
 
     /// A picture that ends before `IOSHeroScrim` is black fades out by itself, or its edge would show.

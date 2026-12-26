@@ -127,8 +127,8 @@ protocol MediaProvider: Sendable, Identifiable {
     /// May ask the server, since list responses often carry none. Default: what the item already holds.
     func logoURL(for item: MediaItem) async -> URL?
 
-    /// Nether: a square background without a title, for a tall screen. Nil where the server has none.
-    func squareBackdropURL(for item: MediaItem) async -> URL?
+    /// Nether: the current backgrounds of the item's movie or show. Nil where the item's own are all there is.
+    func heroBackdrops(for item: MediaItem) async -> HeroBackdrops?
 
     /// The library's collections (Plex collections, Jellyfin box sets), in
     /// the server's order. Default: none.
@@ -261,7 +261,7 @@ extension MediaProvider {
     func themeVideoURL(for itemRef: MediaItemRef) async throws -> URL? { nil }
     func themeSong(for itemRef: MediaItemRef) async throws -> ThemeSong? { nil }
 
-    func squareBackdropURL(for item: MediaItem) async -> URL? { nil }
+    func heroBackdrops(for item: MediaItem) async -> HeroBackdrops? { nil }
 
     func resolveStream(for itemRef: MediaItemRef, sourceID: String?, maxBitrate: Int?,
                        startTime: TimeInterval) async throws -> StreamInfo {

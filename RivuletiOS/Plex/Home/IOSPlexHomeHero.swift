@@ -99,7 +99,7 @@ struct IOSPlexHomeHero: View {
                 HStack(spacing: 0) {
                     ForEach(items) { item in
                         // Pages take the pager's own width, so they always match its paging step.
-                        IOSHeroArtwork(item: item, isWide: isWide, pageWidth: pageWidth, heroHeight: heroHeight)
+                        IOSHeroArtwork(item: item, isWide: isWide, pageWidth: pageWidth, heroHeight: heroHeight, asksFirst: true)
                             .environment(\.onArtworkShown, onPageShown.map { report in { report(item.id) } })
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .clipped()

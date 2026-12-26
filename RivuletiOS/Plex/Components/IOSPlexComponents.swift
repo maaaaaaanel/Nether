@@ -93,11 +93,15 @@ struct IOSItemArtwork: View {
     let aspectRatio: CGFloat
     /// The Home hero: a backdrop with the title baked in is swapped for a textless TMDB one (#450).
     var swapsTitledBackdrop = false
+    /// Nether: this picture instead of the item's own.
+    var picture: URL?
     @EnvironmentObject private var browse: BrowseStore
     @Environment(\.displayScale) private var displayScale
     @State private var textless: (from: URL, to: URL)?
 
-    private var url: URL? { Self.url(browse, item: item, kind: kind, width: width, aspectRatio: aspectRatio, scale: displayScale) }
+    private var url: URL? {
+        Self.url(browse, item: item, kind: kind, width: width, aspectRatio: aspectRatio, scale: displayScale, picture: picture)
+    }
 
     var body: some View {
         let url = url
@@ -118,8 +122,11 @@ struct IOSItemArtwork: View {
     /// The exact URL this view requests, so a prefetch warms the same cache entry.
     /// Widths round up to 120px steps so nearby tile sizes share one cache entry.
     static func url(_ browse: BrowseStore, item: MediaItem, kind: BrowseStore.ArtworkKind,
-                    width: CGFloat, aspectRatio: CGFloat, scale: CGFloat) -> URL? {
+                    width: CGFloat, aspectRatio: CGFloat, scale: CGFloat, picture: URL? = nil) -> URL? {
         let pixels = max(1, Int((width * scale / 120).rounded(.up))) * 120
+        if let picture {
+            return browse.imageURL(picture, providerID: item.ref.providerID, width: pixels, height: Int(CGFloat(pixels) / aspectRatio))
+        }
         return browse.artworkURL(for: item, kind: kind, width: pixels, height: Int(CGFloat(pixels) / aspectRatio))
     }
 }

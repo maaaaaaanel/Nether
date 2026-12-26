@@ -23,6 +23,7 @@ enum NetherChangelog {
               tv: ["The page names the stars and, for a movie, the director at the top",
                    "Critics' reviews have a card of their own beside the ratings"],
               mobile: ["Movie and show pages are black, with a taller picture",
+                       "The top of Home shows a show's new background after you change it in Plex",
                        "On iPhone, the tags for picture, sound and subtitles stay on one line that scrolls sideways",
                        "Marking a whole show as watched asks first, as on Apple TV",
                        "Collections are on the page too, as on Apple TV"]),
