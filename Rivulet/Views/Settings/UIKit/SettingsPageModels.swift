@@ -527,11 +527,18 @@ enum SettingsContent {
             SettingsRowItem(id: "topShelfStyle", title: "Top Shelf",
                             kind: .cycle(value: { TopShelfCache.shared.fullScreen ? String(localized: "Full Screen") : String(localized: "Posters") },
                                          next: { TopShelfCache.shared.fullScreen.toggle() })),
+            toggle("posterTitles", "Titles Under Posters", key: MediaRowMetrics.posterTitlesKey, default: MediaRowMetrics.posterTitlesDefault),
+
+            // Nether: in place of Rivulet's Instant Resume, which was Continue Watching's choice alone.
+            .header("When You Select a Title"),
+            selectAction("Episodes in Continue Watching", .continueWatchingEpisode),
+            selectAction("Movies in Continue Watching", .continueWatchingMovie),
+            selectAction("Episodes in Other Rows", .episode),
+            selectAction("Episodes on a Show's Page", .showPageEpisode),
             // Stored inverted: the key is from when this row was Skip Preview.
             SettingsRowItem(id: "previewCard", title: "Preview Card", kind: .toggle(
                 get: { !SettingsStore.bool("skipPreviewCarousel", default: false) },
                 set: { SettingsStore.setBool("skipPreviewCarousel", !$0) })),
-            toggle("posterTitles", "Titles Under Posters", key: MediaRowMetrics.posterTitlesKey, default: MediaRowMetrics.posterTitlesDefault),
 
             // Titles drop whatever their caption already says ("Home Hero" under
             // HOME reads as "Home Home Hero"), the way Apple TV Settings puts a
@@ -623,12 +630,6 @@ enum SettingsContent {
         rows += AudioSettings.rows
         rows += [
             toggle("stereoWithSubwoofer", "Stereo with Subwoofer", key: StereoWithSubwoofer.key, default: false),
-            // Nether: in place of Rivulet's Instant Resume, which was Continue Watching's choice alone.
-            .header("When You Select a Title"),
-            selectAction("Episodes in Continue Watching", .continueWatchingEpisode),
-            selectAction("Movies in Continue Watching", .continueWatchingMovie),
-            selectAction("Episodes in Other Rows", .episode),
-            selectAction("Episodes on a Show's Page", .showPageEpisode),
             .header("Start & Pause"),
             // The prompt only has anything to interrupt while a tile plays on Select.
             toggle("promptResumeOrRestart", "Resume or Restart Prompt", key: "promptResumeOrRestart", default: false,
@@ -663,14 +664,14 @@ enum SettingsContent {
                             })),
             // Nether: Credits sits with the other markers, in the order the iPhone and iPad app has them.
             .header("Intros & Credits"),
-            skipModeRow("autoSkipIntro", "Intro", marker: "intro"),
-            skipModeRow("autoSkipRecap", "Recap", marker: "recap"),
-            skipModeRow("autoSkipAds", "Ads", marker: "commercial"),
+            skipModeRow("autoSkipIntro", "Intros", marker: "intro"),
+            skipModeRow("autoSkipRecap", "Recaps", marker: "recap"),
+            skipModeRow("autoSkipAds", "Commercials", marker: "commercial"),
             SettingsRowItem(id: "atTheCredits", title: "Credits",
                             kind: .navigationValue(.creditsPicker, value: { CreditsBehavior.current().label })),
             SettingsRowItem(id: "skipCountdown", title: "Skip Countdown",
                             kind: .navigationValue(.skipCountdownPicker, value: { SkipCountdown.current.description })),
-            toggle("useIntroDB", "Community Marker Database", key: "useIntroDB", default: false),
+            toggle("useIntroDB", "Community Markers", key: "useIntroDB", default: false),
             .header("Autoplay"),
             SettingsRowItem(id: "autoplayCountdown", title: "Countdown",
                             kind: .navigationValue(.autoplayCountdownPicker, value: {
@@ -840,7 +841,7 @@ enum SettingsContent {
     /// Appearance page's "Live TV" group; this page keeps sources and playback.
     private static var liveTV: [SettingsRowItem] {
         [
-            SettingsRowItem(id: "liveTVSources", title: "Live TV Sources", kind: .navigation(.iptv)),
+            SettingsRowItem(id: "liveTVSources", title: "Sources", kind: .navigation(.iptv)),
             SettingsRowItem(id: "liveTVFavorites", title: "Favorites", kind: .navigation(.liveTVFavorites)),
         ] + liveTVLookRows + [
             toggle("combineSources", "Combine Sources", key: "combineLiveTVSources", default: true)
@@ -1746,7 +1747,7 @@ enum SettingsContent {
                 presentChangelog(on: vc)
             })),
         ] + yearInReviewRows + [
-            SettingsRowItem(id: "licensesLegal", title: "Licenses & Legal", kind: .action(destructive: false, handler: { vc in
+            SettingsRowItem(id: "licensesLegal", title: "Licenses", kind: .action(destructive: false, handler: { vc in
                 presentAcknowledgements(on: vc)
             })),
             // Writes through InputProbe rather than SettingsStore directly so

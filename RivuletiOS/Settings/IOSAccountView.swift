@@ -8,15 +8,8 @@ import SwiftUI
 struct IOSAccountView: View {
     @EnvironmentObject private var plex: PlexSession
     @ObservedObject private var profiles = PlexUserProfileManager.shared
-    @ObservedObject private var sync = CloudSync.shared
     @Environment(\.dismiss) private var dismiss
     @State private var showingSignIn = false
-    @State private var confirmingSignOut = false
-    @State private var appIcon = AppIcon.current
-    /// Bumped when the sheet shows again, so the server rows re-read their stored accounts.
-    @State private var serverRevision = 0
-    @State private var yearInReview: YearInReviewSession?
-    @AppStorage(EasterEggs.key) private var easterEggs = true
 
     var body: some View {
         NavigationStack {
@@ -27,39 +20,34 @@ struct IOSAccountView: View {
                     signedOutSection
                 }
 
-                // Server accounts are the owner's, not a restricted profile's.
-                if !profiles.isRestrictedProfile {
-                    serversSection
-                }
-
                 if Nether.offersWatchTogether, plex.isSignedIn {
                     IOSWatchTogetherJoinSection()
                 }
 
+                // Nether: Apple TV's pages, in its order.
                 Section("Settings") {
                     NavigationLink {
-                        IOSHomeSettingsView()
+                        IOSAppearanceSettingsView()
                     } label: {
-                        Label("Home", systemImage: "house")
-                    }
-                    NavigationLink {
-                        IOSSidebarSettingsView()
-                    } label: {
-                        if IOSSidebarSettingsView.isPad {
-                            Label("Sidebar", systemImage: "sidebar.left")
-                        } else {
-                            Label("Tabs", systemImage: "square.grid.2x2")
-                        }
-                    }
-                    NavigationLink {
-                        IOSLibrarySettingsView()
-                    } label: {
-                        Label("Library", systemImage: "rectangle.stack")
+                        Label("Appearance", systemImage: "paintbrush")
                     }
                     NavigationLink {
                         IOSPlaybackSettingsView()
                     } label: {
                         Label("Playback", systemImage: "play.rectangle")
+                    }
+                    // Sources and server choice are the owner's, not a restricted profile's.
+                    if !profiles.isRestrictedProfile {
+                        NavigationLink {
+                            IOSServersSettingsView()
+                        } label: {
+                            Label("Servers", systemImage: "server.rack")
+                        }
+                        NavigationLink {
+                            IOSLiveTVSettingsView()
+                        } label: {
+                            Label("Live TV", systemImage: "play.tv")
+                        }
                     }
                     NavigationLink {
                         IOSMusicSettingsView()
@@ -81,65 +69,13 @@ struct IOSAccountView: View {
                     } label: {
                         Label("Cache & Storage", systemImage: "internaldrive")
                     }
-                    Picker(selection: Binding(get: { appIcon }, set: { appIcon = $0; $0.apply() })) {
-                        ForEach(AppIcon.allCases) { Text($0.title).tag($0) }
+                    NavigationLink {
+                        IOSAboutSettingsView()
                     } label: {
-                        Label("App Icon", systemImage: "app.badge")
-                    }
-                    .pickerStyle(.navigationLink)
-                    // Sources and server choice are the owner's, not a restricted profile's.
-                    if !profiles.isRestrictedProfile {
-                        NavigationLink {
-                            IOSLiveTVSettingsView()
-                        } label: {
-                            Label("Live TV", systemImage: "play.tv")
-                        }
-                    }
-                }
-
-                // Sources and server choice are the owner's, not a restricted profile's.
-                // A build signed without iCloud (a free Apple ID) cannot sync.
-                if !profiles.isRestrictedProfile && SyncCatalog.cloudAvailable {
-                    Section {
-                        Toggle("iCloud Sync", isOn: Binding(get: { sync.isEnabled }, set: { sync.setEnabled($0) }))
-                    } footer: {
-                        Text(sync.status == .noAccount
-                             ? "Sign in to iCloud in the Settings app to sync."
-                             : sync.status == .on && sync.blockedAccountIDs.contains(PlexAuthManager.syncID)
-                             ? "iCloud has a different Plex account."
-                             : "Keeps your settings, servers and Live TV sources the same on your Apple TV, iPhone and iPad. Sign-ins are stored encrypted in iCloud. Watch progress comes from your servers and is not part of this.")
-                    }
-                }
-
-                Section("About") {
-                    LabeledContent("Version", value: IOSChangelog.currentVersion)
-                    NavigationLink("Changelog") { IOSChangelogView() }
-                    // Home's Year in Review, also after it was removed from Home.
-                    if easterEggs, let latest = YearInReviewStore.latest {
-                        Button("Year in Review") { yearInReview = latest }
-                    }
-                    NavigationLink("Licenses") { IOSLicensesView() }
-                }
-
-                if plex.isSignedIn, !profiles.isRestrictedProfile {
-                    Section {
-                        Button("Sign Out", role: .destructive) { confirmingSignOut = true }
-                            .confirmationDialog("Sign out of Plex?", isPresented: $confirmingSignOut, titleVisibility: .visible) {
-                                if sync.isSynced(accountID: PlexAuthManager.syncID) {
-                                    Button("This Device Only") { plex.signOut(scope: .thisDevice) }
-                                    Button("All Devices", role: .destructive) { plex.signOut(scope: .everywhere) }
-                                } else {
-                                    Button("Sign Out", role: .destructive) { plex.signOut() }
-                                }
-                            } message: {
-                                Text(sync.isSynced(accountID: PlexAuthManager.syncID)
-                                     ? "Your Plex sign-in is shared through iCloud. Sign out of this device only, or of every device?"
-                                     : "You can sign back in at any time.")
-                            }
+                        Label("About", systemImage: "info.circle")
                     }
                 }
             }
-            .onAppear { serverRevision += 1 }
             .navigationTitle("Account")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -149,9 +85,6 @@ struct IOSAccountView: View {
             }
         }
         .sheet(isPresented: $showingSignIn) { IOSPlexConnectionSheet().iosSessionObjects(plex) }
-        .fullScreenCover(item: $yearInReview) { session in
-            YearInReviewPages(session: session) { IOSPlexImage(url: $0) }
-        }
     }
 
     @ViewBuilder
@@ -171,40 +104,12 @@ struct IOSAccountView: View {
             .accessibilityElement(children: .combine)
         }
 
-        Section {
-            if profiles.hasMultipleProfiles {
+        if profiles.hasMultipleProfiles {
+            Section {
                 NavigationLink {
                     IOSProfilePicker().navigationTitle("Switch Profile")
                 } label: {
                     Label("Switch Profile", systemImage: "person.2")
-                }
-            }
-            if !profiles.isRestrictedProfile {
-                NavigationLink {
-                    IOSServerPicker()
-                } label: {
-                    LabeledContent {
-                        Text(plex.serversSummary ?? "")
-                    } label: {
-                        Label("Servers", systemImage: "server.rack")
-                    }
-                }
-            }
-        }
-    }
-
-    private var serversSection: some View {
-        Section("Servers") {
-            let _ = serverRevision
-            ForEach(OtherServerKind.all, id: \.kind) { server in
-                NavigationLink {
-                    IOSServerSignInView(server: server)
-                } label: {
-                    LabeledContent {
-                        Text(server.account()?.name ?? "")
-                    } label: {
-                        Label("\(server.kind.displayName) Server", systemImage: "server.rack")
-                    }
                 }
             }
         }
@@ -229,8 +134,10 @@ struct IOSAccountView: View {
 }
 
 /// Every server on the account; the ones checked show their content. A click turns one on or off.
-private struct IOSServerPicker: View {
+/// Nether: with Sign Out below them, as on Apple TV.
+struct IOSServerPicker: View {
     @EnvironmentObject private var plex: PlexSession
+    @Environment(\.dismiss) private var dismiss
     @State private var servers: [PlexDevice]?
     @State private var loadError: String?
     @State private var connectingID: String?
@@ -239,16 +146,22 @@ private struct IOSServerPicker: View {
     @State private var revision = 0
 
     var body: some View {
-        List(servers ?? []) { server in
-            Button { toggle(server) } label: {
-                let _ = revision
-                IOSServerRow(
-                    server: server,
-                    isCurrent: connectingID == nil && plex.isServerEnabled(server),
-                    isConnecting: connectingID == server.id
-                )
+        List {
+            Section {
+                ForEach(servers ?? []) { server in
+                    Button { toggle(server) } label: {
+                        let _ = revision
+                        IOSServerRow(
+                            server: server,
+                            isCurrent: connectingID == nil && plex.isServerEnabled(server),
+                            isConnecting: connectingID == server.id
+                        )
+                    }
+                    .disabled(connectingID != nil)
+                }
             }
-            .disabled(connectingID != nil)
+            // Only once the list is settled, so it never moves under a finger.
+            if servers != nil || loadError != nil { IOSPlexSignOutSection() }
         }
         .overlay {
             if let loadError {
@@ -257,7 +170,8 @@ private struct IOSServerPicker: View {
                 ProgressView()
             }
         }
-        .navigationTitle("Servers")
+        .navigationTitle(Text(verbatim: "Plex"))
+        .onChange(of: plex.isSignedIn) { _, signedIn in if !signedIn { dismiss() } }
         .task { await load() }
         .refreshable { await load() }
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {

@@ -657,7 +657,7 @@ enum InfoPopupContent {
     /// license text. Present with `scrollable: true`.
     static func acknowledgements() -> UIView {
         let stack = verticalStack(spacing: 12)
-        stack.addArrangedSubview(label(String(localized: "Licenses & Legal"), size: 40, weight: .bold, color: .white, lines: 1))
+        stack.addArrangedSubview(label(String(localized: "Licenses"), size: 40, weight: .bold, color: .white, lines: 1))
 
         let app = label(OpenSourceLicenses.appLicense, size: 24, weight: .regular, color: .white.withAlphaComponent(0.85), lines: 0)
         stack.setCustomSpacing(18, after: stack.arrangedSubviews[0])

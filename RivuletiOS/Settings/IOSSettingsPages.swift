@@ -3,18 +3,13 @@
 
 import SwiftUI
 
-/// Account > Library.
-struct IOSLibrarySettingsView: View {
+/// Account > Appearance: the tab next to Home. Nether: a picker of its own, from Rivulet's Library page.
+struct IOSSecondTabPicker: View {
     @EnvironmentObject private var browse: BrowseStore
     @ObservedObject private var music = MusicLibraries.shared
-    @AppStorage(IOSLibrarySettingsView.showPlaylistsKey) private var showPlaylists = true
-    /// The tvOS sidebar's key, so sync and a shared profile agree.
-    @AppStorage("showFavoritesTab") private var showFavorites = false
     @AppStorage(IOSSecondTab.key) private var secondTab = IOSSecondTab.watchlist
     @AppStorage(IOSSecondTab.titleKey) private var secondTabTitle = ""
     @AppStorage(IOSSecondTab.iconKey) private var secondTabIcon = ""
-
-    static let showPlaylistsKey = "iosShowPlaylists"
 
     /// The libraries not hidden, music included, in the Library tab's order.
     private var tabLibraries: [MediaLibrary] {
@@ -33,37 +28,45 @@ struct IOSLibrarySettingsView: View {
     }
 
     var body: some View {
-        Form {
-            Section {
-                Picker("Second Tab", selection: secondTabChoice) {
-                    if Nether.offersDiscover { Text("Discover").tag(IOSSecondTab.discover) }
-                    Text("Watchlist").tag(IOSSecondTab.watchlist)
-                    ForEach(tabLibraries, id: \.self) { library in
-                        Text(verbatim: browse.labels.title(library.title, providerID: library.providerID))
-                            .tag(IOSSecondTab.id(library))
-                    }
-                    // A library that is hidden or not loaded yet stays named until another is picked.
-                    if secondTab != IOSSecondTab.discover, secondTab != IOSSecondTab.watchlist, !tabLibraries.contains(where: { IOSSecondTab.id($0) == secondTab }) {
-                        Text(verbatim: secondTabTitle).tag(secondTab)
-                    }
-                }
-            } footer: {
-                Text("The tab next to Home: your Watchlist or any of your libraries.")
+        Picker("Second Tab", selection: secondTabChoice) {
+            if Nether.offersDiscover { Text("Discover").tag(IOSSecondTab.discover) }
+            Text("Watchlist").tag(IOSSecondTab.watchlist)
+            ForEach(tabLibraries, id: \.self) { library in
+                Text(verbatim: browse.labels.title(library.title, providerID: library.providerID))
+                    .tag(IOSSecondTab.id(library))
             }
-            Section {
-                Toggle("Playlists", isOn: $showPlaylists)
-            } footer: {
-                Text("Lists each server's video playlists under Library.")
-            }
-            if browse.offersFavorites {
-                Section {
-                    Toggle("Favorites", isOn: $showFavorites)
-                } footer: {
-                    Text("Lists your favorite movies and shows from every server under Library.")
-                }
+            // A library that is hidden or not loaded yet stays named until another is picked.
+            if secondTab != IOSSecondTab.discover, secondTab != IOSSecondTab.watchlist, !tabLibraries.contains(where: { IOSSecondTab.id($0) == secondTab }) {
+                Text(verbatim: secondTabTitle).tag(secondTab)
             }
         }
-        .navigationTitle("Library")
+    }
+}
+
+/// Account > Appearance: what the Library tab lists.
+struct IOSLibrarySettingsView: View {
+    @EnvironmentObject private var browse: BrowseStore
+    @AppStorage(IOSLibrarySettingsView.showPlaylistsKey) private var showPlaylists = true
+    /// The tvOS sidebar's key, so sync and a shared profile agree.
+    @AppStorage("showFavoritesTab") private var showFavorites = false
+
+    static let showPlaylistsKey = "iosShowPlaylists"
+
+    var body: some View {
+        Section {
+            Toggle("Playlists", isOn: $showPlaylists)
+        } header: {
+            Text("Library")
+        } footer: {
+            Text("Lists each server's video playlists under Library.")
+        }
+        if browse.offersFavorites {
+            Section {
+                Toggle("Favorites", isOn: $showFavorites)
+            } footer: {
+                Text("Lists your favorite movies and shows from every server under Library.")
+            }
+        }
     }
 }
 
@@ -97,7 +100,11 @@ struct IOSPlaybackSettingsView: View {
                 Text("Plays surround soundtracks as stereo with the subwoofer channel mixed into left and right, for 2.1 speakers on a stereo connection.")
             }
 
-            IOSSelectActionSettings()
+            Section {
+                Toggle("Chapter Markers", isOn: $showsChapterMarks)
+            } footer: {
+                Text("Splits the player's progress bar into the title's chapters.")
+            }
 
             Section {
                 Picker(String(localized: "streaming.home", defaultValue: "Home"), selection: $homeQuality) { qualityOptions }
@@ -109,10 +116,10 @@ struct IOSPlaybackSettingsView: View {
             }
 
             Section {
-                Picker("Skip Back", selection: $skipBackwardSeconds) {
+                Picker("Skip Forward", selection: $skipForwardSeconds) {
                     ForEach(SkipLengthKeys.options, id: \.self) { Text("\($0) seconds").tag($0) }
                 }
-                Picker("Skip Forward", selection: $skipForwardSeconds) {
+                Picker("Skip Back", selection: $skipBackwardSeconds) {
                     ForEach(SkipLengthKeys.options, id: \.self) { Text("\($0) seconds").tag($0) }
                 }
             } header: {
@@ -158,18 +165,6 @@ struct IOSPlaybackSettingsView: View {
                 Text("Countdown is how long the next episode's card waits before it plays. Without a credits marker, the card opens that long before the end. Limit stops autoplay after that many episodes in a row.")
             }
 
-            Section {
-                Toggle("Chapter Markers", isOn: $showsChapterMarks)
-            } footer: {
-                Text("Splits the player's progress bar into the title's chapters.")
-            }
-
-            Section {
-                Toggle("Upscale SD and 720p", isOn: $upscales)
-            } footer: {
-                Text("Sharpens video smaller than your screen with Apple's machine learning upscaler. Uses more power, and stops on its own if the device can't keep up. HDR and Dolby Vision play as before.")
-            }
-
             if AetherPlayer.displaySupportsDolbyVision {
                 Section {
                     Picker("Dolby Vision", selection: $dolbyVisionMode) {
@@ -178,6 +173,12 @@ struct IOSPlaybackSettingsView: View {
                 } footer: {
                     Text("Dual Layer combines both layers of Profile 7. FEL Curves adds the enhancement layer's brightness to Profile 7, Standard plays it as Profile 8.1, and HDR10 plays its HDR10 base layer.")
                 }
+            }
+
+            Section {
+                Toggle("Upscale SD and 720p", isOn: $upscales)
+            } footer: {
+                Text("Sharpens video smaller than your screen with Apple's machine learning upscaler. Uses more power, and stops on its own if the device can't keep up. HDR and Dolby Vision play as before.")
             }
 
             Section {

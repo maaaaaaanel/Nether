@@ -2,7 +2,7 @@
 
 import SwiftUI
 
-/// Account > Home > Hero: the way into the collections, with how many are on.
+/// Account > Appearance > Hero: the way into the collections, with how many are on.
 struct IOSHeroCollectionsLink: View {
     /// Redraws the count when a choice changes.
     @EnvironmentObject private var browse: BrowseStore

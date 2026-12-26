@@ -2,7 +2,7 @@
 
 import SwiftUI
 
-/// A title in a row, a grid or Search. A tap does what Playback settings say for it (`SelectAction`); a long press has
+/// A title in a row, a grid or Search. A tap does what Appearance settings say for it (`SelectAction`); a long press has
 /// the rest, with the title's page when the tap does not open it.
 struct IOSSelectLink<Label: View>: View {
     private let item: MediaItem
@@ -54,7 +54,7 @@ struct IOSSelectLink<Label: View>: View {
     }
 }
 
-/// Playback settings: what a tap on an episode or a movie does.
+/// Appearance settings: what a tap on an episode or a movie does.
 struct IOSSelectActionSettings: View {
     var body: some View {
         Section {
