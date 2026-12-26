@@ -369,6 +369,8 @@ want a button of our own.
   - Rivulet's files hold the frame, our parts are new files: `IOSDetail*.swift` in `RivuletiOS/Nether`, and `DetailPageMenu`,
     `DetailHeroLabel`, `VersionCardCell` and `CriticReviewsCard` in `Rivulet/Nether`. Rivulet changes to `IOSPlexDetailView` or
     `MediaDetailChromeView` will conflict and need reading.
+- A page's information: the video line has Dolby Vision, HDR10 or HDR10+ too, and the aspect ratio is gone, as the owner sees no use for it.
+  Languages go through `LanguageCode.display`: Plex sends a name, not a code, which Rivulet's Apple TV page wrote in capitals.
 - Collections at the top of Home, on every device and server (Settings, the hero, Collections). A chosen one is kept with the hero's playlists
   (`HomePlaylistPins`, `isCollection`), so sync and reset cover it. `HeroCollections` lists them by library. Watched titles are left out, as
   for the watchlist. Home's limit of ten, taken in turn from each list, is Rivulet's (`HomeHero.cap`) and stays: the owner wants a limit and

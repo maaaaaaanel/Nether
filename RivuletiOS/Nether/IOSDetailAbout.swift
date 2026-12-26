@@ -124,7 +124,7 @@ struct IOSDetailInformation: View {
     private typealias Row = (label: String, value: String)
 
     private func language(_ code: String?) -> String? {
-        code.flatMap { $0.isEmpty ? nil : LanguageLabel.display($0) }
+        LanguageCode.display(code)
     }
 
     private func rows(_ all: [(String, String?)]) -> [Row] {
@@ -142,15 +142,14 @@ struct IOSDetailInformation: View {
             (String(localized: "Genre"), (detail?.genres.nilIfEmpty ?? item.genres)?.joined(separator: ", ")),
             (String(localized: "Rated"), detail?.contentRating ?? item.contentRating),
             (String(localized: "Region of Origin"), detail?.regionOfOrigin),
-            (String(localized: "Video"), source?.videoText),
-            (String(localized: "Aspect Ratio"), source?.aspectRatioLabel)
+            (String(localized: "Video"), source?.videoText)
         ])
     }
 
     private var languages: [Row] {
         rows([
             (String(localized: "Original Audio"), language(source?.audioTracks.first?.language)),
-            (String(localized: "Audio"), AudioLanguageSummary.text(source?.audioTracks ?? [], name: { LanguageLabel.display($0) })),
+            (String(localized: "Audio"), AudioLanguageSummary.text(source?.audioTracks ?? [], name: { language($0) })),
             (String(localized: "Subtitles"), source?.subtitleLanguagesText(name: language))
         ])
     }

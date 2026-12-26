@@ -7,7 +7,15 @@ import Foundation
 extension MediaSource {
     /// "4K · HEVC".
     var videoText: String? {
-        let parts = [resolutionBadge, videoTracks.first.flatMap { VersionPicker.codecName($0.codec) }].compactMap { $0 }
+        let ranges = rangeBadges.map { badge in
+            switch badge {
+            case "DV": "Dolby Vision"
+            case "HDR": "HDR10"
+            default: badge
+            }
+        }
+        let codec = videoTracks.first.flatMap { VersionPicker.codecName($0.codec) }
+        let parts = [resolutionBadge].compactMap { $0 } + ranges + [codec].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 

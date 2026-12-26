@@ -16,7 +16,9 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 14",
-              all: ["The top of Home can mix in collections from your server. Choose them in Settings, under the Home hero"],
+              all: ["The top of Home can mix in collections from your server. Choose them in Settings, under the Home hero",
+                    "A page's information names Dolby Vision, HDR10 or HDR10+ with the video, and no longer lists the aspect ratio",
+                    "Audio and subtitle languages on a page are in the app's language, and no longer in capitals on Apple TV"],
               tv: ["The ratings under About have the same icons as at the top of the page"],
               mobile: ["Episode cards on a show's page are shorter, like those of Apple's TV app",
                        "The season's name above the episodes is white",

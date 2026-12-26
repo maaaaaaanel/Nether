@@ -487,7 +487,6 @@ final class InfoColumnsView: UIView {
         if let r = detail.contentRating, !r.isEmpty { info.append((String(localized: "Rated"), r)) }
         if let region = detail.regionOfOrigin, !region.isEmpty { info.append((String(localized: "Region of Origin"), region)) }
         if let video = detail.primarySource?.videoText { info.append((String(localized: "Video"), video)) }
-        if let ratio = detail.primarySource?.aspectRatioLabel { info.append((String(localized: "Aspect Ratio"), ratio)) }
         information.configure(title: String(localized: "Information"), rows: info, style: style)
 
         // Languages — from the first media source's tracks.
@@ -519,9 +518,7 @@ final class InfoColumnsView: UIView {
     }
 
     static func languageName(_ code: String?) -> String? {
-        guard let code, !code.isEmpty else { return nil }
-        if let name = Locale.current.localizedString(forLanguageCode: code) { return name.capitalized }
-        return code.uppercased()
+        LanguageCode.display(code)
     }
 }
 
