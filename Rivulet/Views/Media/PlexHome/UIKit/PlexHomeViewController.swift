@@ -6384,18 +6384,20 @@ final class PlexHomeViewController: UIViewController {
         presentResumeChoice(forMediaItem: item, offsetSec: offsetSec, onChoice: play)
     }
 
-    /// Nether: Select on an episode or a Continue Watching title, as chosen in Appearance settings. False when the title's
-    /// own page is to open, which `presentPreview` does.
+    /// Nether: Select on an episode or a Continue Watching title, as chosen in Appearance settings. False when a movie's or
+    /// a show's page is to open, which `presentPreview` does, with the preview card if that is on.
     private func followSelectAction(_ item: MediaItem, isContinueWatching: Bool) -> Bool {
         switch SelectAction.Place(item, isContinueWatching: isContinueWatching)?.action {
         case .play where !item.isMetadataOnly:
             playItem(item)
             return true
         case .show where item.showRef != nil:
-            openShowDetail(of: item)
-            return true
-        default:
             return false
+        default:
+            guard item.kind == .episode else { return false }
+            // The one Go to Episode opens, as on iPhone and iPad. Rivulet opened the show page's layout with the episode in it.
+            presentEpisodePage(item)
+            return true
         }
     }
 
@@ -6415,9 +6417,7 @@ final class PlexHomeViewController: UIViewController {
         let isPlaylist = if case .playlist = mode { true } else { false }
         if !isPlaylist, section.kind != .continueWatching,
            followSelectAction(section.items[indexPath.item], isContinueWatching: false) { return }
-        // Nether: an episode opens its own page, the one Go to Episode opens, as on iPhone and iPad. Rivulet opened the show
-        // page's layout with the episode in it.
-        if section.items[indexPath.item].kind == .episode {
+        if isPlaylist, section.items[indexPath.item].kind == .episode {
             presentEpisodePage(section.items[indexPath.item])
             return
         }
@@ -6427,9 +6427,15 @@ final class PlexHomeViewController: UIViewController {
         // nil index map, which the shelf entry morph reads as "all tiles".
         let allIDs = sourceItemIDs(for: section)
         // A Titles grid can hold collection tiles (the library's Collections setting); paging onto one
-        // in the carousel would offer to play it. Nether: nor an episode, whose page is not the carousel's.
-        let loaded = section.items.indices.filter {
-            !section.items[$0].isGridPlaceholder && section.items[$0].kind != .collection && section.items[$0].kind != .episode
+        // in the carousel would offer to play it. Nether: nor a playlist's episode, whose page is not the carousel's.
+        var loaded = section.items.indices.filter {
+            !section.items[$0].isGridPlaceholder && section.items[$0].kind != .collection
+                && !(isPlaylist && section.items[$0].kind == .episode)
+        }
+        // Nether: elsewhere an episode's card is its show's, once for each show.
+        let hasEpisodes = loaded.contains { section.items[$0].kind == .episode }
+        if hasEpisodes, let tapped = loaded.firstIndex(of: indexPath.item) {
+            loaded = ShowCards.rows(loaded.map { section.items[$0] }, tapped: tapped).map { loaded[$0] }
         }
         guard let selected = loaded.firstIndex(of: indexPath.item) else { return }
         var indexMap: [Int: Int]?
@@ -6439,16 +6445,37 @@ final class PlexHomeViewController: UIViewController {
             indexMap = Dictionary(uniqueKeysWithValues: loaded.enumerated().map { ($1, $0) })
         }
 
-        presentPreviewOverlay(
-            items: loaded.map { section.items[$0] },
-            selectedIndex: selected,
-            sourceRowID: section.id.raw,
-            sourceItemID: allIDs[indexPath.item],
-            sourceIndexPath: indexPath,
-            sourceIndexMap: indexMap,
-            sourceItemIDs: loaded.map { allIDs[$0] }
-        )
+        let items = loaded.map { section.items[$0] }
+        let (rowMap, rowIDs) = (indexMap, loaded.map { allIDs[$0] })
+        let openCards: ([MediaItem]) -> Void = { [weak self] cards in
+            self?.presentPreviewOverlay(
+                items: cards,
+                selectedIndex: selected,
+                sourceRowID: section.id.raw,
+                sourceItemID: allIDs[indexPath.item],
+                sourceIndexPath: indexPath,
+                sourceIndexMap: rowMap,
+                sourceItemIDs: rowIDs
+            )
+        }
+        guard hasEpisodes else { return openCards(items) }
+        // A second press while the shows are read must not open a second card.
+        guard !isReadingShowCards else { return }
+        isReadingShowCards = true
+        let below = presentedViewController
+        // Without the preview card only the selected title is seen.
+        let neighbours = SettingsStore.bool("skipPreviewCarousel", default: false) ? 0 : 8
+        Task { @MainActor [weak self] in
+            let cards = await ShowCards.shows(for: items, tapped: selected, neighbours: neighbours)
+            guard let self else { return }
+            isReadingShowCards = false
+            // The page was left, or something else opened, meanwhile.
+            guard view.window != nil, presentedViewController === below else { return }
+            openCards(cards)
+        }
     }
+
+    private var isReadingShowCards = false
 
     /// Number of entries either side of the tapped one that get mapped for the
     /// preview carousel. Mapping is per-entry network (a TMDB detail for

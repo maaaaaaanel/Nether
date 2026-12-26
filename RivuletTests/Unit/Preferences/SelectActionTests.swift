@@ -47,4 +47,14 @@ final class SelectActionTests: XCTestCase {
         }
         XCTAssertEqual(seen, [.show, .play, .page])
     }
+
+    func testAShowHasOneCardAndTheTappedTitleKeepsItsOwn() {
+        func episode(_ id: String, of show: String) -> MediaItem {
+            JellyfinFixtures.mediaItem(id, kind: .episode, grandparent: show)
+        }
+        let row = [episode("1", of: "a"), JellyfinFixtures.mediaItem("m", kind: .movie), episode("2", of: "a"), episode("3", of: "b")]
+        XCTAssertEqual(ShowCards.rows(row, tapped: 2), [1, 2, 3])
+        XCTAssertEqual(ShowCards.rows(row, tapped: 1), [0, 1, 3])
+        XCTAssertEqual(ShowCards.rows(row, tapped: 9), [])
+    }
 }
