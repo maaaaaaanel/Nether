@@ -252,33 +252,42 @@ struct IOSPlexInformationSection: View {
     /// With iPhone Duo's fold down its middle, four columns instead of three so none sits on it.
     @State private var crossesFold = false
 
-    /// A release date as the server wrote it ("2020-01-31", or with a time after it), long form.
-    nonisolated static func formattedDate(_ isoDay: String) -> String? {
-        guard let date = try? Date(String(isoDay.prefix(10)), strategy: .iso8601.year().month().day().dateSeparator(.dash)) else { return nil }
-        return date.formatted(date: .long, time: .omitted)
+    private func language(_ code: String?) -> String? {
+        code.flatMap { $0.isEmpty ? nil : LanguageLabel.display($0) }
     }
 
-    private func languages(_ codes: [String?]) -> String? {
-        var seen = Set<String>()
-        let names = codes.compactMap { $0 }.map { LanguageLabel.display($0) }.filter { seen.insert($0).inserted }
-        return names.isEmpty ? nil : names.joined(separator: ", ")
-    }
+    /// Nether: the version Play starts, and the same details as on Apple TV.
+    private var source: MediaSource? { detail?.primarySource }
 
     private var rows: [(String, String)] {
-        let source = detail?.mediaSources.first
         return [
             (String(localized: "Studio"), detail?.studios.joined(separator: ", ")),
             (String(localized: "Genre"), (detail?.genres.nilIfEmpty ?? item.genres)?.joined(separator: ", ")),
             (String(localized: "Rated"), detail?.contentRating ?? item.contentRating),
-            (String(localized: "Released"), item.releaseDate.flatMap(Self.formattedDate)),
+            (String(localized: "Released"), item.releaseText),
             (String(localized: "Runtime"), item.runtimeText),
+            (String(localized: "Region of Origin"), detail?.regionOfOrigin),
+            (String(localized: "Video"), source?.videoText),
             (String(localized: "Aspect Ratio"), source?.aspectRatioLabel),
+            (String(localized: "Original Audio"), language(source?.audioTracks.first?.language)),
             (String(localized: "Audio"), AudioLanguageSummary.text(source?.audioTracks ?? [], name: { LanguageLabel.display($0) })),
-            (String(localized: "Subtitles"), languages(source?.subtitleTracks.map(\.language) ?? []))
+            (String(localized: "Subtitles"), source?.subtitleLanguagesText(name: language))
         ].compactMap { label, value in
             guard let value, !value.isEmpty else { return nil }
             return (label, value)
         }
+    }
+
+    /// Nether: subtitles for the deaf and audio description, when the file has them.
+    private var accessibilityRows: [(String, String)] {
+        var rows: [(String, String)] = []
+        if source?.hasSDH == true {
+            rows.append(("SDH", String(localized: "Subtitles for the deaf and hard of hearing (SDH) refer to subtitles in the original language with the addition of relevant non-dialogue information.")))
+        }
+        if source?.hasAudioDescription == true {
+            rows.append(("AD", String(localized: "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.")))
+        }
+        return rows
     }
 
     var body: some View {
@@ -333,6 +342,20 @@ struct IOSPlexInformationSection: View {
                 }
                 .onGeometryChange(for: Bool.self) { $0.duoFoldDividesMiddle() } action: { crossesFold = $0 }
             }
+        }
+        if !accessibilityRows.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Accessibility").font(.title3.bold()).accessibilityAddTraits(.isHeader)
+                ForEach(accessibilityRows, id: \.0) { label, value in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: label).font(.subheadline.weight(.semibold))
+                        Text(verbatim: value).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: 700, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.top, 16)
         }
     }
 }

@@ -299,10 +299,18 @@ want a button of our own.
     owner's screenshots of Apple's app. Measure on a bright picture: a dark one makes the shade look stronger than it is.
   - The page behind it is black, in light mode too (`IOSBlackPage`), and so are library, Discover and Favorites pages with such a picture at the
     top. Apple TV keeps its colored page: the owner wants each as Apple's own app is on that device. A title's page keeps its color.
-  - Beside the white Play, Details is a round button with only an "i", where Apple has a plus for its watchlist. The owner wants it so.
+  - Beside the white Play, Details is a round button with only an "i" in a circle, as on Apple TV, where Apple has a plus for its watchlist. The owner wants it so.
   - The page margin stays 20 points, not Apple's wider one: every page shares it.
 
 **Built, not yet confirmed on a device**
+- Movie and show pages: the full release date on every device (`ReleaseText`), the year when the server has no more. Apple TV had only
+  the year. In Portuguese a release is "Lançamento", never "Estreia", which is for episodes going on air.
+- iPhone and iPad list what Apple TV did about the file: video, original audio, region of origin, SDH and audio description
+  (`DetailFacts`, used by both). "Original Audio" is the file's first audio track, as Rivulet has it: servers don't give the real one.
+  Left different on purpose: Apple TV has the episode counts in its pop-up, and shows at most 4 genres and 2 studios for lack of room.
+- The opening animation left a jagged line on the N's first leg. Rivulet gives each spot to the nearest stretch of the line, so the
+  diagonal took part of the leg. `brand.py` now paints as a round brush does, and `LaunchSplashAnimation.slices` closes the gaps
+  between parts drawn at different times.
 - Labels at the top of Home (`HeroBadges`), on all devices and for every media server:
   - **Awards.** The app downloads the whole files of [IMDb-Awards](https://github.com/Kometa-Team/IMDb-Awards) for nine awards every
     other day and keeps them in its caches folder. None of the data is in this repository: it comes from IMDb, whose terms allow

@@ -188,18 +188,29 @@ def welcome():
 
 
 def arrivals():
-    """How far along the line each part of the N is reached. Format: tools/launch-splash/main.swift."""
+    """How far along the line each part of the N is reached. Format: tools/launch-splash/main.swift.
+    As a round brush paints it: a spot is reached when the brush first touches it, not when the line is nearest. Else the
+    diagonal would claim part of the first leg, which then showed a notch until the line came back past it."""
     width, height = -(-ART[0] // 4), -(-ART[1] // 4)
     points, lengths, anchors = curve()
     Y, X = np.mgrid[0:height, 0:width].astype(float)
     X, Y = (X + 0.5) * 4, (Y + 0.5) * 4
-    best, at = np.full(X.shape, 1e9), np.zeros(X.shape)
+    solid, value = np.zeros(X.shape, bool), np.zeros(X.shape)
     for (x, y), length in zip(points, lengths):
         distance = np.hypot(X - x, Y - y)
-        closer = distance < best
-        best[closer], at[closer] = distance[closer], length
-    solid = best < WEIGHT / 2 + 5
-    value = (at + best * 0.2) / lengths[-1]
+        first = (distance < WEIGHT / 2 + 1) & ~solid
+        # Within the first dab, from its middle outward.
+        value[first] = (length + distance[first] * 0.2) / lengths[-1]
+        solid |= first
+    # The art's soft edge lies a little outside the brush: it comes with the spot beside it.
+    for _ in range(3):
+        beside = np.full(X.shape, np.inf)
+        for axis in (0, 1):
+            for step in (1, -1):
+                beside = np.minimum(beside, np.roll(np.where(solid, value, np.inf), step, axis))
+        edge = ~solid & np.isfinite(beside)
+        value[edge] = beside[edge]
+        solid |= edge
     low, high = value[solid].min(), value[solid].max()
     out = np.full(X.shape, 255, np.uint8)
     out[solid] = np.clip((value[solid] - low) / (high - low) * 254, 0, 254).astype(np.uint8)
