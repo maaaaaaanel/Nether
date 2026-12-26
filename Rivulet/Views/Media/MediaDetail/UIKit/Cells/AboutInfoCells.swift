@@ -759,7 +759,14 @@ final class RatingsGridView: UIView {
                 attributes: [.font: UIFont.systemFont(ofSize: scaleSize, weight: .semibold),
                              .foregroundColor: UIColor.white.withAlphaComponent(0.6)]))
         }
+        score.accessibilityLabel = text.string
+        // Nether: the source's glyph before the score, as on iPhone and iPad.
+        if let emoji = rating.emoji {
+            text.insert(NSAttributedString(string: emoji + " ", attributes: [.font: UIFont.systemFont(ofSize: scoreSize * 0.8)]), at: 0)
+        }
         score.attributedText = text
+        score.adjustsFontSizeToFitWidth = true
+        score.minimumScaleFactor = 0.7
 
         let name = UILabel()
         name.text = rating.name

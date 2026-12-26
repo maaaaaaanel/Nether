@@ -17,6 +17,7 @@ enum NetherChangelog {
     private static let list = [
         Entry(version: "Nether 14",
               all: ["The top of Home can mix in collections from your server. Choose them in Settings, under the Home hero"],
+              tv: ["The ratings under About have the same icons as at the top of the page"],
               mobile: ["Episode cards on a show's page are shorter, like those of Apple's TV app",
                        "The season's name above the episodes is white",
                        "The top of Home shows a show's new background after you change it in Plex"]),
