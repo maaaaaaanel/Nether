@@ -216,6 +216,7 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
 | Award and episode labels, on Home and on a title's page, are the one exception | Awards and air dates are not on the media server. Each has its own switch, and nothing is asked for one that is off |
+| Details at the top of Home opens the show, and a Go to entry opens the page it names | The owner took Rivulet's show page with an episode in it for a second show page. See [Show, season and episode pages](#show-season-and-episode-pages) |
 | Sideloading before the paid Developer Program | Test first, pay later |
 | No Picture card in the player | Rivulet's moves a wide film up or down for projectors. Its code remains in `PicturePosition` and the view model |
 | No microphone button of our own in Search | The owner wants Apple's or none |
@@ -411,8 +412,7 @@ want a button of our own.
   Seasons lack the same things and take them from the show too: on iPhone and iPad at the bottom of the page, on Apple TV in the
   information window, because a season's page there has no information columns. That window never listed the studio, and only the first
   genre, for any title; it now has a row for each.
-  On Apple TV that page opens with Go to Episode in an episode's menu, or Select on a season's name on the show's page. The owner is fine
-  with the menu's name.
+  How to open that page: [Show, season and episode pages](#show-season-and-episode-pages).
 - Nether 17, iPhone and iPad: on the owner's iPad, scrolling the player's Details stuttered, and with a TrueHD Atmos file it crashed. Neither
   happened on iPhone. From the code: the player's screen is drawn again at every tick of its clock, about 20 times a second, and the sheet's
   `List` was rebuilt with it. The sheet now reads once a second, is drawn only when a row changes, and is plain rows instead of a `List`.
@@ -420,6 +420,8 @@ want a button of our own.
   changing under the finger, and no crash report was seen. Do not put a `List` back there.
 
 **Built, not yet confirmed on a device**
+- Nether 18: Home's details button, and Go to Show, Season and Episode in an episode's menu, on all three devices. See
+  [Show, season and episode pages](#show-season-and-episode-pages).
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -437,6 +439,47 @@ want a button of our own.
   Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
+
+## Show, season and episode pages
+
+Changed in Nether 18, [pull request 41](https://github.com/maaaaaaanel/Nether/pull/41), on 2026-12-26, because the owner could not tell the pages apart.
+
+| Page | Apple TV | iPhone and iPad (`IOSPlexDetailView`) |
+|---|---|---|
+| Show | `PreviewCarouselViewController`, all episodes in one row | The show, with a season picker |
+| Season | `SeasonDetailViewController`, the poster and a list of its episodes | The season alone, only with `opensSeason: true` |
+| Episode | `MediaItemDetailPageViewController`, no other episodes | The episode, no other episodes |
+
+**What changed, and what it was in Rivulet**
+
+| | Rivulet, until Nether 17 | Nether 18 | Commit |
+|---|---|---|---|
+| Details at the top of Home, for an episode or a season, Apple TV | The show page's layout with the episode or season in it. For an episode it looked like the show, but Play and Mark as Watched were about the episode alone | The show (`presentHeroDetail`) | `efb1133` |
+| The same for an episode, iPhone and iPad | The episode's page | The show (`detailTarget` in `IOSPlexHomeHero`) | `efb1133` |
+| Go to Episode, Apple TV | The season's page | The episode's page | `2447c45` |
+| Go to Season, Apple TV | Did not exist | The season's page, on the episode (`goToSeason`) | `2447c45` |
+| Go to Season, iPhone and iPad | The show's page: every season was taken to its show | A page of the season alone (`openSeason`) | `2447c45` |
+| Go to Episode, iPhone and iPad | Did not exist | The episode's page | `2447c45` |
+
+The entries are in every episode's menu, not only Continue Watching's, in the order show, season, episode.
+
+**To go back**
+
+- Go to entries only: `git revert 2447c45`. It applies cleanly.
+- Home's details button only: `git revert efb1133`. Only `NetherChangelog.swift` conflicts, since both commits wrote to the same entry.
+- Both: revert `2447c45` first, then `efb1133`.
+
+Then correct this section, the row under Decided, and the release notes.
+
+**Left as it was, on purpose**
+
+- Selecting an episode's tile in a row such as Recently Added still opens the show page's layout with the episode in it on Apple TV. The
+  owner was asked and wants to leave it.
+- Selecting a season's tile opens its show, on every device. Only Go to Season and, on Apple TV, a season's name on the show's page open
+  a season's page.
+- Apple TV's menu keeps More Info. For an episode it opens the same page as Go to Episode.
+- iPhone and iPad: where a menu has Details, Go to Episode is left out, for the same reason.
+- On Apple TV's show and season pages, an episode's menu has no Go to entries, as in Rivulet.
 
 ## What could go to Rivulet
 
