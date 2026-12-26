@@ -399,6 +399,7 @@ want a button of our own.
 - Nether 16, Apple TV: a show's information columns and its information window have the video, languages and accessibility of the episode Play
   starts, as iPhone and iPad had. The tags at the top already did. A show has no file of its own, so the columns said "Unknown". Both read
   `shownSource` (`RivuletCore/Nether/EpisodeSource.swift`). The columns ask again after watching, and keep their focus card when they change.
+  The information window of a season's own page has them too, from the season's episode that Play starts.
 - Nether 16, Apple TV: critics' reviews have the tomato and the green face of the scores, as iPhone and iPad had. They were a green and a
   red thumb (`CriticReview.Verdict.emoji`).
 - Nether 16: the owner saw a gap between a logo and the label above it, on some titles. The code had one cause for sure: a wide logo stood in
@@ -418,7 +419,6 @@ want a button of our own.
 - Most of the sound settings, one by one.
 
 **Open**
-- Apple TV: the information window of a season's own page does not have the file details a show's has since Nether 16. Offered to the owner.
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
   wants to test it fully first.
   Change nothing there without asking.

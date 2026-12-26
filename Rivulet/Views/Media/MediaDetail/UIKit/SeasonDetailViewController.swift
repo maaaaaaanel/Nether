@@ -16,6 +16,8 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
     private var seasonDetail: MediaItemDetail?
     private var showDetail: MediaItemDetail?
     private var ageRating: String?
+    /// Nether: the file of the episode Play starts, for the information window. A season has none of its own.
+    private var episodeSource: MediaSource?
     private var provider: MediaProvider? { MediaProviderRegistry.shared.provider(for: season.ref.providerID) }
 
     private let background = UIImageView()
@@ -394,6 +396,17 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
             }
             self.loadLogo()
             if self.ageRating == nil, let showRef { self.loadAgeRating(showRef) }
+            self.loadEpisodeSource(token: token)
+        }
+    }
+
+    /// After the page is up, and again after watching. No answer keeps the last one.
+    private func loadEpisodeSource(token: UInt64) {
+        guard let provider, let episode = EpisodePicker.firstUnplayed(in: episodes) else { return }
+        Task { [weak self] in
+            let source = (try? await provider.fullDetail(for: episode.ref))?.primarySource
+            guard let self, self.loadToken == token, let source else { return }
+            self.episodeSource = source
         }
     }
 
@@ -466,6 +479,7 @@ final class SeasonDetailViewController: UIViewController, UICollectionViewDelega
 
     private func presentInfoPopup() {
         guard var detail = seasonDetail ?? showDetail else { return }
+        detail.episodeSource = episodeSource
         if detail.ratings.isEmpty { detail.ratings = scoreRatings }
         if detail.contentAdvisory == nil { detail.contentAdvisory = showDetail?.contentAdvisory }
         let show = showDetail
