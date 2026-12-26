@@ -29,13 +29,20 @@ extension View {
 /// A detail push that remembers its source tile, so push and pop zoom from the tile tapped.
 struct IOSPlexDetailRoute: Hashable {
     let item: MediaItem
-    let sourceID: String
+    /// Nil slides the page in from the trailing edge instead.
+    let sourceID: String?
 
     /// `source` is the tile tapped when it shows a different item from the one the page opens (Discover's
     /// TMDB tile for your own copy), so the zoom still starts from it.
     init(item: MediaItem, scope: String, source: MediaItem? = nil) {
         self.item = item
         sourceID = Self.sourceID(source ?? item, scope: scope)
+    }
+
+    /// Nether: the hero's, as in Apple's TV app. A zoom out of a picture that fills the screen looked abrupt.
+    init(item: MediaItem, slidesIn: Bool) {
+        self.item = item
+        sourceID = slidesIn ? nil : Self.sourceID(item, scope: "")
     }
 
     static func sourceID(_ item: MediaItem, scope: String) -> String {
@@ -100,10 +107,10 @@ private struct IOSPlexDestinations: ViewModifier {
     }
 
     @ViewBuilder
-    private func detail(_ item: MediaItem, sourceID: String) -> some View {
+    private func detail(_ item: MediaItem, sourceID: String?) -> some View {
         if let album = item.musicAlbum {
             IOSAlbumPage(album: album)
-        } else if let namespace {
+        } else if let namespace, let sourceID {
             IOSPlexDetailView(item: item)
                 .iosPlexActionHost()
                 .navigationTransition(.zoom(sourceID: sourceID, in: namespace))

@@ -110,9 +110,10 @@ struct IOSPlexHomeHero: View {
                             .containerRelativeFrame(.horizontal)
                             .frame(height: heroHeight)
                             .clipped()
+                            // Nether: clipping hides the next page's artwork, which the parallax holds over this page's
+                            // trailing side, but it still took the taps there.
+                            .allowsHitTesting(false)
                             .overlay { pageLink(item) }
-                            .plexZoomSource(item)
-                            .environment(\.plexZoomScope, "hero")
                             .id(item.id)
                     }
                 }
@@ -138,7 +139,7 @@ struct IOSPlexHomeHero: View {
     /// Details opens the episode. A swipe still pages.
     private func pageLink(_ item: MediaItem) -> some View {
         let target = copies[item.ref] ?? item
-        return NavigationLink(value: IOSPlexDetailRoute(item: target.showStub ?? target, scope: "hero", source: item)) {
+        return NavigationLink(value: IOSPlexDetailRoute(item: target.showStub ?? target, slidesIn: true)) {
             Color.clear.contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -228,7 +229,7 @@ private struct IOSPlexHeroControls: View {
                 } else if target.isMetadataOnly {
                     IOSHeroWatchlistButton(item: item)
                 }
-                NavigationLink(value: IOSPlexDetailRoute(item: target, scope: "hero", source: item)) {
+                NavigationLink(value: IOSPlexDetailRoute(item: target, slidesIn: true)) {
                     Label("Details", systemImage: "info.circle").labelStyle(.iconOnly).frame(width: 22, height: 22)
                 }
                 .buttonStyle(.glass)

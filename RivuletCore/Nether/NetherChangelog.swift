@@ -15,6 +15,9 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 19",
+              mobile: ["Tapping the picture at the top of Home opens the title's page wherever you tap it. The right side did nothing",
+                       "A page opened from the top of Home slides in from the right, as in Apple's TV app"]),
         Entry(version: "Nether 18",
               all: ["Choose what an episode or a movie does when you select it: play, open its page or open its show. Continue Watching, the other rows and a show's page each have their own choice, in Appearance settings",
                     "Settings have the same names on Apple TV, iPhone and iPad"],
