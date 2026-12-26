@@ -3388,7 +3388,7 @@ final class PlexHomeViewController: UIViewController {
                         if isDiscover { self?.discoverHeroPlay(item) } else { self?.playResolvingEpisode(item) }
                     },
                     onInfo: { [weak self] item in
-                        if isDiscover { self?.discoverHeroInfo(item) } else { self?.presentStandaloneExpandedDetail(item) }
+                        if isDiscover { self?.discoverHeroInfo(item) } else { self?.presentHeroDetail(item) }
                     },
                     onVersions: { [weak self] item, frame in
                         guard let self else { return }
@@ -6177,7 +6177,18 @@ final class PlexHomeViewController: UIViewController {
 
     /// Hero Info: the full expanded detail, presented standalone (one item, Menu dismisses).
     private func presentDetailPage(for meta: PlexMetadata) {
-        if let item = mediaItem(for: meta) { presentStandaloneExpandedDetail(item) }
+        if let item = mediaItem(for: meta) { presentHeroDetail(item) }
+    }
+
+    /// Nether: an episode or season at the top of Home opens its show. Rivulet gave the episode itself to the show page's
+    /// layout, which looked like the show but played and marked the episode alone. HANDOVER.md, "Show, season and episode
+    /// pages", says why and how to go back.
+    private func presentHeroDetail(_ item: MediaItem) {
+        if let showRef = item.showRef {
+            PreviewCarouselViewController.openShowDetail(showRef, from: self)
+        } else {
+            presentStandaloneExpandedDetail(item)
+        }
     }
 
     /// A hero slide of the selected Plex server as the item the shared surfaces take.

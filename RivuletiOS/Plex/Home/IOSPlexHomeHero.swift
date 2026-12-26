@@ -183,6 +183,11 @@ private struct IOSPlexHeroControls: View {
 
     /// What Play and Details reach: your copy of a Discover title when a server has it.
     private var target: MediaItem { copies[item.ref] ?? item }
+    /// Nether: Details of an episode opens its show, as on Apple TV (HANDOVER.md, "Show, season and episode pages").
+    /// Rivulet opened the episode's page. A season already opens its show.
+    private var detailTarget: MediaItem {
+        target.kind == .episode && target.showRef != nil ? target.showStub ?? target : target
+    }
 
     private func infoRow(genres: Int) -> some View {
         HStack(spacing: 8) {
@@ -216,7 +221,7 @@ private struct IOSPlexHeroControls: View {
                 } else if target.isMetadataOnly {
                     IOSHeroWatchlistButton(item: item)
                 }
-                NavigationLink(value: IOSPlexDetailRoute(item: target, scope: "hero", source: item)) {
+                NavigationLink(value: IOSPlexDetailRoute(item: detailTarget, scope: "hero", source: item)) {
                     Label("Details", systemImage: "info.circle").labelStyle(.iconOnly).frame(width: 22, height: 22)
                 }
                 .buttonStyle(.glass)

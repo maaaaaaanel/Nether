@@ -1013,6 +1013,9 @@ final class PreviewCarouselViewController: UIViewController {
             }
             guard var top = presenter, let resolved else { return }
             while let presented = top.presentedViewController { top = presented }
+            // Nether: a second press while the show was being fetched must not stack a second page.
+            if let open = top as? PreviewCarouselViewController, open.items.indices.contains(open.selectedIndex),
+               open.items[open.selectedIndex].ref == resolved.ref { return }
             top.present(PreviewCarouselViewController(
                 items: [resolved], selectedIndex: 0, sourceFrame: .zero, sourceTarget: nil,
                 standaloneDetail: true, onDismiss: { _ in }), animated: true)
