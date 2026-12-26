@@ -17,7 +17,7 @@ enum NetherChangelog {
     private static let list = [
         Entry(version: "Nether 12",
               all: ["The top of Home always shows the description, in your server's language, and no longer a tagline that may be in English"],
-              tv: ["The first picture at the top of Home loads sooner after opening the app, and follows a change of the server's address",
+              tv: ["The first picture at the top of Home no longer disappears after opening the app",
                    "Movie and show pages explain SDH and audio description in full, as on iPhone and iPad"],
               mobile: ["Settings has Cache & Storage, to see how much is stored and clear it",
                        "On a watched movie's poster, the edition is beside the check mark instead of below it"]),

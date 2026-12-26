@@ -3850,6 +3850,9 @@ final class PlexHomeViewController: UIViewController {
             if picturesChanged {
                 heroBackdropFailures = 0
                 updateBackdropForCurrentHeroItem()
+            } else if askForHeroBackdrop == nil, !refs.isEmpty {
+                // Nether: something cleared the picture and left the slides.
+                updateBackdropForCurrentHeroItem()
             }
             return
         }
@@ -5928,7 +5931,9 @@ final class PlexHomeViewController: UIViewController {
             // and release the splash's backdrop wait.
             homeUIKitLog.debug("[Hero] no trending matches and no hub fallback; hero unavailable")
             heroState = .unavailable
-            clearHeroBackdrop()
+            // Nether: a list may have taken the hero while the search for trending ran. Its slide keeps its picture;
+            // without slides this clears it.
+            updateBackdropForCurrentHeroItem()
             applySnapshot(animated: false)
         }
         // else: hubs still loading — stay on the placeholder; the hubsVersion

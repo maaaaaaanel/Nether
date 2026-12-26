@@ -335,22 +335,21 @@ want a button of our own.
   has this bug too. It now fills up to three lines and ends in "…" (`HeroDescription`).
   Never a tagline: Nether 9 to 11 preferred the server's, which was in English for titles whose description was in Portuguese. iPad has it in two lines. iPhone has none,
   on purpose, as in Apple's TV app.
-
-**Built, not yet confirmed on a device**
-- Home's first picture stayed empty after some launches on Apple TV until another slide was opened. Asking again after a failure
-  (`HeroBackdropRetry`, Nether 9) did not solve it for the owner. The cause was never seen, only read from the code. Two more
-  weak spots are fixed in Nether 12:
-  - Home first draws the slides it saved, with the server's address and token of last time in each picture's URL. When the fresh list had
-    the same titles, the hero kept the old URLs, and every retry asked for them. Now changed URLs reach the hero
-    (`revendHomeMediaHeroIfChanged`).
-  - The picture shared the six connections a server gets with all the posters below, so it waited for them, and a dead connection was given
-    up after 30 s only. Pictures that fill the screen now have connections of their own and 12 s (`ImageCacheManager.fullSession`).
-  - If it still happens, ask how long the picture stays away and whether the logo and text of the slide are there.
 - iPhone and iPad: Settings > Cache & Storage (`IOSStorageSettingsView`). Rivulet has it on Apple TV and Mac only. Clearing also forgets the
   labels at the top of Home, on Apple TV too. Downloads stay.
 - iPhone and iPad posters: a movie's edition is left of the watched check, in one row (`plexWatchState`). It was pushed below it.
   Apple TV has the check in another corner.
 - SDH and audio description are explained in full on every device (`MediaSource.accessibilityRows`). Apple TV's columns had a short text.
+
+**Built, not yet confirmed on a device**
+- Home's first picture stayed empty after some launches on Apple TV until another slide was opened. Reading the code, this is the cause:
+  when Home's rows are not ready at launch, Rivulet looks for trending titles for the hero (`selectHeroItemsIfNeeded`). Nether has none, so
+  the search ends empty, by then often after the slides from Recently Added are up, and `resolveHeroWithHubFallback` cleared their
+  picture. The slides had not changed, so nothing asked for it again. It now keeps the picture of the slide on screen, and
+  `revendHomeMediaHeroIfChanged` asks again when a picture is gone and its slides are not. The bug is Rivulet's too, for a hero that shows lists.
+  The earlier fixes did not solve it and stay because each closes a real gap: asking again after a failure (`HeroBackdropRetry`, Nether 9), changed
+  URLs that reach the hero, and connections of their own with a 12 s limit for pictures that fill the screen
+  (`ImageCacheManager.fullSession`).
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -378,7 +377,7 @@ starts from Rivulet's `main`, without Nether's names, settings or engine parts. 
 
 | Change | Fits because | Before sending |
 |---|---|---|
-| Home's first picture loads by itself | A bug, still in Rivulet | Not solved for sure yet. Confirm it on a device first |
+| Home's first picture loads by itself | A bug, still in Rivulet: see "Built, not yet confirmed" | Confirm it on a device first |
 | Skip and credits pickers show the new choice (iPhone, iPad, Mac) | A bug, small, confirmed on the owner's devices | Fix the Mac app too |
 | Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug, confirmed on the owner's device | |
 | Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout. Confirmed on the owner's device | |
