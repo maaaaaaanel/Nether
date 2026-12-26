@@ -455,19 +455,18 @@ want a button of our own.
   none, only the link over it does.
 - Nether 19, iPhone and iPad: a page opened from there, by the picture or Details, slides in from the right as in Apple's TV app
   (`IOSPlexDetailRoute(slidesIn:)`). Rivulet's zoom looked jarring to the owner from a picture that fills the screen. Rows keep the zoom.
-
 - Nether 20: a title's page has no shade under the top bar at first (`scrollEdgeEffectHidden` in `IOSPlexDetailView`). The owner's video
   of the iPhone showed it as a dark band with a hard edge until the slide ended. The iPad had none.
 - Nether 21: Home's details button, and what an episode opens and has in its menu, on all three devices, with the preview card on Apple TV.
   See [Show, season and episode pages](#show-season-and-episode-pages). What Nether 22 changes is below.
-
-**Built, not yet confirmed on a device**
 - Nether 22, iPhone and iPad: the owner saw no shade under the top bar, even while scrolling, on Home and on a title's page. From the
   code: it stayed off until the picture was nearly gone, which is most of a screen. Home always did that, with a rule from Rivulet's smaller
   hero, and Nether 20 copied it to the title's page. It is now off only within 20 points of the top (`isAtTop`).
 - Nether 22: a title's menu has Details, which opens its page, on every device, and an episode's also has Go to Show and Go to Season. Go to
   Episode is gone, because Details opens the same page, and the owner wants episodes and movies alike. Apple TV's More Info is now Details,
   a text Rivulet already has in every language. In Russian it reads "about the file", which Rivulet's own iPhone menu has too.
+
+**Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -480,6 +479,10 @@ want a button of our own.
 - Most of the sound settings, one by one.
 
 **Open**
+- For the next build, asked for by the owner on 2026-12-26: an episode's menu should depend on the page it is held on, the same on every
+  device. On a show's page: Details and Go to Season. On a season's page: Details and Go to Show. Elsewhere all three. Today iPhone and
+  iPad show all three on both pages (`IOSEpisodeCard`, `showItems` in `IOSPlexActions.swift`), and Apple TV only Details (`EpisodeMenu` in
+  `SeasonDetailViewController.swift`, used by both pages, passes no `onGoToShow` or `onGoToSeason`, and `providerTileMenuSections` needs both).
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
   wants to test it fully first.
   Change nothing there without asking.
@@ -488,7 +491,7 @@ want a button of our own.
 
 ## Show, season and episode pages
 
-Changed in Nether 21, [pull request 41](https://github.com/maaaaaaanel/Nether/pull/41), merged through pull request 40, on 2026-12-26, because the owner could not tell the pages apart.
+Changed in Nether 21, [pull request 41](https://github.com/maaaaaaanel/Nether/pull/41), merged through [pull request 40](https://github.com/maaaaaaanel/Nether/pull/40), on 2026-12-26, because the owner could not tell the pages apart.
 
 | Page | Apple TV | iPhone and iPad (`IOSPlexDetailView`) |
 |---|---|---|
@@ -523,11 +526,11 @@ menus are Details, Go to Show, Go to Season, in every row, not only Continue Wat
 
 Then correct this section, the row under Decided, and the release notes.
 
-**Left as it was, on purpose**
+**Left as it was**
 
 - Selecting a season's tile opens its show, on every device. Only Go to Season and, on Apple TV, a season's name on the show's page open
   a season's page.
-- On Apple TV's show and season pages, an episode's menu has Details alone: the Go to entries lead back to where it opens.
+- On Apple TV's show and season pages, an episode's menu has Details alone, as in Rivulet. The owner wants that changed: see Open, above.
 
 ## What could go to Rivulet
 
