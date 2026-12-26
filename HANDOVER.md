@@ -429,8 +429,7 @@ want a button of our own.
   - Nothing changes until something is chosen. Continue Watching plays on Apple TV and opens the page on iPhone and iPad, as before.
   - On Apple TV they replace Rivulet's Instant Resume row. Its stored value is still read as the starting choice
     (`playsContinueWatching`), so put its row back never: it would do nothing once a choice is made.
-  - Apple TV: Episode Page opens what Select always opened there, with the preview card if that is on: the episode at the top and its show's
-    seasons below. The show page's list is the exception, where the picture opens the page its text opens.
+  - Apple TV: Episode Page opens the episode's own page, since Nether 21. The preview card is for movies and shows only.
   - Left alone: movies outside Continue Watching and shows always open their page, and a playlist's entries do what they did.
   - iPhone and iPad: rows, grids and Search go through `IOSSelectLink`. Its long press menu has Details when a tap does not open the page.
 - Nether 18: iPhone and iPad settings have Apple TV's pages, groups and order, which the owner asked for. `IOSAppearanceSettingsView` joins
@@ -496,6 +495,10 @@ Changed in Nether 21, [pull request 41](https://github.com/maaaaaaanel/Nether/pu
 | Go to Season, Apple TV | Did not exist | The season's page, on the episode (`goToSeason`) | `2447c45` |
 | Go to Season, iPhone and iPad | The show's page: every season was taken to its show | A page of the season alone (`openSeason`) | `2447c45` |
 | Go to Episode, iPhone and iPad | Did not exist | The episode's page | `2447c45` |
+| Selecting an episode, Apple TV: Continue Watching, other rows, libraries, Search, a playlist | The preview card, then the show page's layout with the episode in it | The episode's page (`presentEpisodePage`) | In pull request 40 |
+
+The owner first wanted to leave that last one, then asked for it on 2026-12-26: there must be only one page for an episode, as on iPhone
+and iPad. So the preview card skips the episodes of a row: browsing Continue Watching from a movie goes from movie to movie.
 
 The entries are in every episode's menu, not only Continue Watching's, in the order show, season, episode.
 
@@ -510,8 +513,6 @@ Then correct this section, the row under Decided, and the release notes.
 
 **Left as it was, on purpose**
 
-- Unless Appearance settings say otherwise (`SelectAction`), selecting an episode's tile in a row such as Recently Added opens the show page's layout with the episode in it on Apple TV. The
-  owner was asked and wants to leave it.
 - Selecting a season's tile opens its show, on every device. Only Go to Season and, on Apple TV, a season's name on the show's page open
   a season's page.
 - Apple TV's menu keeps More Info. For an episode it opens the same page as Go to Episode.

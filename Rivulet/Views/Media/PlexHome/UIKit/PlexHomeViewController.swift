@@ -4416,7 +4416,7 @@ final class PlexHomeViewController: UIViewController {
                 presentLiveCardMenu(card, sourceFrame: tileFrameInWindow(at: IndexPath(item: itemIndex, section: sectionIndex)))
             }
         case .continueWatching:
-            // Nether: plays or opens a page, as Playback settings say (`followSelectAction`). Rivulet's Instant Resume
+            // Nether: plays or opens a page, as Appearance settings say (`followSelectAction`). Rivulet's Instant Resume
             // is the choice until one is made.
             if !followSelectAction(section.items[itemIndex], isContinueWatching: true) {
                 presentPreview(forSection: section, indexPath: IndexPath(item: itemIndex, section: sectionIndex))
@@ -6162,15 +6162,19 @@ final class PlexHomeViewController: UIViewController {
     private func selectMediaItem(_ item: MediaItem) {
         if item.kind == .season, let showRef = item.parentRef {
             PreviewCarouselViewController.openShowDetail(showRef, from: self)
-        } else if item.kind == .episode {
-            let page = MediaItemDetailPageViewController(
-                item: item,
-                seriesTitle: nil,
-                onPlay: { [weak self] target, sourceID in self?.playResolvingEpisode(target, sourceID: sourceID) })
-            present(page, animated: true)
         } else {
             presentStandaloneExpandedDetail(item)
         }
+    }
+
+    private func presentEpisodePage(_ episode: MediaItem, from presenter: UIViewController? = nil) {
+        let page = MediaItemDetailPageViewController(
+            item: episode,
+            seriesTitle: nil,
+            onPlay: { [weak self] target, sourceID in self?.playResolvingEpisode(target, sourceID: sourceID) })
+        var top: UIViewController = presenter ?? self
+        while let presented = top.presentedViewController { top = presented }
+        top.present(page, animated: true)
     }
 
     /// Hero Info: the full expanded detail, presented standalone (one item, Menu dismisses).
@@ -6210,6 +6214,8 @@ final class PlexHomeViewController: UIViewController {
     /// Standalone expanded detail (mirror of PreviewCarouselViewController's
     /// presentStandaloneDetail, hoisted for the hero Info buttons).
     private func presentStandaloneExpandedDetail(_ item: MediaItem, from presenter: UIViewController? = nil) {
+        // Nether: an episode has one page, wherever it is opened from.
+        if item.kind == .episode { return presentEpisodePage(item, from: presenter) }
         let detail = PreviewCarouselViewController(
             items: [item],
             selectedIndex: 0,
@@ -6378,8 +6384,8 @@ final class PlexHomeViewController: UIViewController {
         presentResumeChoice(forMediaItem: item, offsetSec: offsetSec, onChoice: play)
     }
 
-    /// Nether: Select on an episode or a Continue Watching title, as chosen in Playback settings. False when the title's
-    /// own page is to open, which the caller does with the preview card and its animation.
+    /// Nether: Select on an episode or a Continue Watching title, as chosen in Appearance settings. False when the title's
+    /// own page is to open, which `presentPreview` does.
     private func followSelectAction(_ item: MediaItem, isContinueWatching: Bool) -> Bool {
         switch SelectAction.Place(item, isContinueWatching: isContinueWatching)?.action {
         case .play where !item.isMetadataOnly:
@@ -6409,17 +6415,29 @@ final class PlexHomeViewController: UIViewController {
         let isPlaylist = if case .playlist = mode { true } else { false }
         if !isPlaylist, section.kind != .continueWatching,
            followSelectAction(section.items[indexPath.item], isContinueWatching: false) { return }
+        // Nether: an episode opens its own page, the one Go to Episode opens, as on iPhone and iPad. Rivulet opened the show
+        // page's layout with the episode in it.
+        if section.items[indexPath.item].kind == .episode {
+            presentEpisodePage(section.items[indexPath.item])
+            return
+        }
         // The library grid is sparse (unloaded slots are placeholders), so the
         // carousel gets only what has loaded, with the tapped slot remapped to
         // its index in that list. Every other section maps 1:1 and keeps its
         // nil index map, which the shelf entry morph reads as "all tiles".
         let allIDs = sourceItemIDs(for: section)
         // A Titles grid can hold collection tiles (the library's Collections setting); paging onto one
-        // in the carousel would offer to play it.
+        // in the carousel would offer to play it. Nether: nor an episode, whose page is not the carousel's.
         let loaded = section.items.indices.filter {
-            !section.items[$0].isGridPlaceholder && section.items[$0].kind != .collection
+            !section.items[$0].isGridPlaceholder && section.items[$0].kind != .collection && section.items[$0].kind != .episode
         }
         guard let selected = loaded.firstIndex(of: indexPath.item) else { return }
+        var indexMap: [Int: Int]?
+        if section.kind == .grid {
+            indexMap = [indexPath.item: selected]
+        } else if loaded.count < section.items.count {
+            indexMap = Dictionary(uniqueKeysWithValues: loaded.enumerated().map { ($1, $0) })
+        }
 
         presentPreviewOverlay(
             items: loaded.map { section.items[$0] },
@@ -6427,7 +6445,7 @@ final class PlexHomeViewController: UIViewController {
             sourceRowID: section.id.raw,
             sourceItemID: allIDs[indexPath.item],
             sourceIndexPath: indexPath,
-            sourceIndexMap: section.kind == .grid ? [indexPath.item: selected] : nil,
+            sourceIndexMap: indexMap,
             sourceItemIDs: loaded.map { allIDs[$0] }
         )
     }

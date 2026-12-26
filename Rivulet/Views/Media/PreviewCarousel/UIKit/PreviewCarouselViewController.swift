@@ -986,6 +986,8 @@ final class PreviewCarouselViewController: UIViewController {
                 || PlexHomeViewController.openPlaylistIfNeeded(item, from: self, onDismiss: restore)
             return
         }
+        // Nether: an episode has one page, wherever it is opened from.
+        if item.kind == .episode { return presentEpisodePage(item) }
         // Over full screen, so viewDidAppear never fires on return; restore from onDismiss.
         let detail = PreviewCarouselViewController(
             items: [item],
@@ -1103,7 +1105,9 @@ final class PreviewCarouselViewController: UIViewController {
             item: episode,
             seriesTitle: nil,
             onPlay: { [weak self] ep, sourceID in self?.playMediaItem(ep, sourceID: sourceID) })
-        present(page, animated: true)
+        var top: UIViewController = self
+        while let presented = top.presentedViewController { top = presented }
+        top.present(page, animated: true)
     }
 
     /// The Plex server the item on screen lives on, which may not be the selected one (#87).

@@ -3,7 +3,7 @@
 import Foundation
 
 /// What selecting an episode or a movie does: play it, open its page, or open its show's page.
-/// One choice for each `Place`, in Playback settings on every device.
+/// One choice for each `Place`, in Appearance settings on every device.
 nonisolated enum SelectAction: String, CaseIterable, Sendable {
     case play, page, show
 
