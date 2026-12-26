@@ -78,7 +78,8 @@ final class MediaDetailChromeView: UIView {
     var onPlayVersion: ((String) -> Void)?
     /// Plays a file of another item: another copy of this title, or a show's Play episode.
     var onPlayCopy: ((MediaItem, String) -> Void)?
-    var onToggleWatchlist: (() -> Void)?
+    /// Nether: "…", Watch from Beginning.
+    var onPlayFromBeginning: (() -> Void)?
     var onShowFullDescription: ((MediaItemDetail) -> Void)?
 
     /// The Play pill (rebuilt per item). Exposed so the host cell can point the
@@ -223,7 +224,7 @@ final class MediaDetailChromeView: UIView {
         return v
     }()
 
-    /// Left cluster — Play pill + Watched / Watchlist / Info circles.
+    /// Left cluster: Play pill, then Watched, Info and "…" circles.
     private let actionButtonsStack: UIStackView = {
         let s = UIStackView()
         s.translatesAutoresizingMaskIntoConstraints = false
@@ -233,6 +234,12 @@ final class MediaDetailChromeView: UIView {
         return s
     }()
 
+    /// Nether: news about the title or its award, above the logo.
+    private let titleLabel = DetailHeroLabel()
+    /// Where it sits while there is a logo; the title as text is lower.
+    private lazy var labelOverLogo = titleLabel.view.bottomAnchor.constraint(equalTo: titleLogoImageView.topAnchor, constant: -16)
+    private lazy var labelOverText = titleLabel.view.bottomAnchor.constraint(equalTo: titleFallbackLabel.topAnchor, constant: -16)
+
     /// "Starring …" in a 410pt box on the trailing margin, left-aligned, its
     /// bottom on the buttons' bottom. The names are brighter than the label.
     private let castLabel: UILabel = {
@@ -240,7 +247,7 @@ final class MediaDetailChromeView: UIView {
         l.translatesAutoresizingMaskIntoConstraints = false
         l.font = MediaDetailChromeView.captionFont
         l.textColor = .white
-        l.numberOfLines = 3
+        l.numberOfLines = 4
         l.textAlignment = .natural
         l.lineBreakMode = .byTruncatingTail
         return l
@@ -264,6 +271,8 @@ final class MediaDetailChromeView: UIView {
 
         logoSlotView.addSubview(titleLogoImageView)
         logoSlotView.addSubview(titleFallbackLabel)
+        titleLabel.view.translatesAutoresizingMaskIntoConstraints = false
+        logoSlotView.addSubview(titleLabel.view)
 
         addSubview(chromeStack)
 
@@ -329,6 +338,9 @@ final class MediaDetailChromeView: UIView {
             titleFallbackLabel.leadingAnchor.constraint(equalTo: logoSlotView.leadingAnchor),
             titleFallbackLabel.trailingAnchor.constraint(lessThanOrEqualTo: logoSlotView.trailingAnchor),
             titleFallbackLabel.bottomAnchor.constraint(equalTo: logoSlotView.bottomAnchor),
+
+            titleLabel.view.leadingAnchor.constraint(equalTo: logoSlotView.leadingAnchor),
+            labelOverText,
 
             descMaxWidth,
 
@@ -402,8 +414,8 @@ final class MediaDetailChromeView: UIView {
         }
         titleLogoImageView.image = nil
         titleFallbackLabel.text = nil
-        titleLogoImageView.isHidden = false
-        titleFallbackLabel.isHidden = false
+        showLogo(false)
+        titleLabel.show(nil)
         descriptionLabel.text = nil
         genreRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
@@ -411,6 +423,15 @@ final class MediaDetailChromeView: UIView {
         actionButtonsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         playButton = nil
         castLabel.text = nil
+    }
+
+    /// The logo, or the title as text until there is one.
+    private func showLogo(_ shows: Bool) {
+        titleLogoImageView.isHidden = !shows
+        titleFallbackLabel.isHidden = shows
+        // Off first: both at once would conflict.
+        (shows ? labelOverText : labelOverLogo).isActive = false
+        (shows ? labelOverLogo : labelOverText).isActive = true
     }
 
     /// See `logoAspectConstraint`.
@@ -503,6 +524,7 @@ final class MediaDetailChromeView: UIView {
         rebuildGenreRow(item: item, detail: nil)
         rebuildQualityRow(item: item, detail: nil)
         rebuildActionButtons(item: item)
+        titleLabel.show(item)
         resolvePlayTarget(for: item, token: token, countsTowardReady: true)
 
         // Clear any aspect constraint from the previous item — a stale
@@ -516,14 +538,12 @@ final class MediaDetailChromeView: UIView {
         let cachedLogo = item.artwork.logo.flatMap { ImageCacheManager.shared.cachedImage(for: $0) }
         if let cachedLogo {
             titleLogoImageView.image = cachedLogo
-            titleLogoImageView.isHidden = false
-            titleFallbackLabel.isHidden = true
+            showLogo(true)
             titleFallbackLabel.text = nil
             installLogoAspectConstraint(for: cachedLogo)
         } else {
             titleFallbackLabel.text = item.title
-            titleFallbackLabel.isHidden = false
-            titleLogoImageView.isHidden = true
+            showLogo(false)
             titleLogoImageView.image = nil
             if let logoURL = item.artwork.logo {
                 pendingLoads += 1
@@ -535,8 +555,7 @@ final class MediaDetailChromeView: UIView {
                         guard self.loadToken == token else { return }
                         guard let image else { return }
                         self.titleLogoImageView.image = image
-                        self.titleLogoImageView.isHidden = false
-                        self.titleFallbackLabel.isHidden = true
+                        self.showLogo(true)
                         self.installLogoAspectConstraint(for: image)
                     }
                 }
@@ -557,8 +576,7 @@ final class MediaDetailChromeView: UIView {
                         guard self.loadToken == token else { return }
                         guard let image else { return }
                         self.titleLogoImageView.image = image
-                        self.titleLogoImageView.isHidden = false
-                        self.titleFallbackLabel.isHidden = true
+                        self.showLogo(true)
                         self.installLogoAspectConstraint(for: image)
                     }
                 }
@@ -600,8 +618,11 @@ final class MediaDetailChromeView: UIView {
                 self.detail = fetched
                 self.resolvedGenres = genres
                 self.applyDetail(item: item, detail: fetched)
-                // A show's or season's Versions are its Play episode's, loaded with that episode.
-                if item.kind != .show, item.kind != .season { self.loadCopies(of: fetched, token: token) }
+                // Nether: a movie's versions are a row under the buttons (`BelowFoldCollectionView`), except those the
+                // server holds back until it is asked. A show's or season's are its Play episode's, loaded with it.
+                if item.kind != .show, item.kind != .season, item.kind != .movie || fetched.versionLoader != nil {
+                    self.loadCopies(of: fetched, token: token)
+                }
             }
         }
     }
@@ -626,16 +647,14 @@ final class MediaDetailChromeView: UIView {
             if self.playTargetDetail?.item.ref != episode.ref {
                 self.playTargetDetail = nil
                 self.dropCopies()
-                self.refreshVersionsButton()
             }
             // One fetch for all three: the episode's file names the badges, its overview fills a bare list
             // item's, and its files are the show's Versions.
             let episodeDetail = await Self.fetchDetail(episode.ref)
             // A later resolve may have moved the target while this one fetched.
             guard self.loadToken == token, self.playTargetRef == episode.ref else { return }
-            // A failed fetch leaves no Versions button rather than another episode's.
+            // A failed fetch leaves no Versions rather than another episode's.
             self.playTargetDetail = episodeDetail
-            self.refreshVersionsButton()
             if let episodeDetail { self.loadCopies(of: episodeDetail, token: token) }
             // A failed fetch keeps the badges already shown.
             if let source = episodeDetail?.primarySource { self.playTargetSource = source }
@@ -673,18 +692,26 @@ final class MediaDetailChromeView: UIView {
         rebuildGenreRow(item: item, detail: detail)
         rebuildQualityRow(item: item, detail: detail)
         renderDescription(item: item, detail: detail)
-        let topCast = detail.cast.prefix(3).map { $0.name }
-        if !topCast.isEmpty {
-            let attr = NSMutableAttributedString(string: String(localized: "Starring "), attributes: [
-                .foregroundColor: UIColor.white.withAlphaComponent(Self.rolesLabelAlpha)])
-            attr.append(NSAttributedString(string: topCast.joined(separator: ", ")))
-            attr.addAttribute(.paragraphStyle, value: Self.paragraphStyle(lineHeight: Self.castLineHeight),
-                              range: NSRange(location: 0, length: attr.length))
-            castLabel.attributedText = attr
-        } else {
-            castLabel.attributedText = nil
+        castLabel.attributedText = Self.credits(of: detail)
+    }
+
+    /// "Starring …", and under it a movie's director.
+    private static func credits(of detail: MediaItemDetail) -> NSAttributedString? {
+        var rows: [(role: String, names: String)] = []
+        let cast = detail.cast.prefix(3).map(\.name).joined(separator: ", ")
+        if !cast.isEmpty { rows.append((String(localized: "Starring "), cast)) }
+        let directors = detail.directors.prefix(2).map(\.name).joined(separator: ", ")
+        if detail.item.kind == .movie, !directors.isEmpty { rows.append((String(localized: "Director") + " ", directors)) }
+        guard !rows.isEmpty else { return nil }
+        let text = NSMutableAttributedString()
+        for (index, row) in rows.enumerated() {
+            text.append(NSAttributedString(string: (index == 0 ? "" : "\n") + row.role,
+                                           attributes: [.foregroundColor: UIColor.white.withAlphaComponent(rolesLabelAlpha)]))
+            text.append(NSAttributedString(string: row.names))
         }
-        refreshVersionsButton()
+        text.addAttribute(.paragraphStyle, value: paragraphStyle(lineHeight: castLineHeight),
+                          range: NSRange(location: 0, length: text.length))
+        return text
     }
 
     private func renderDescription(item: MediaItem, detail: MediaItemDetail) {
@@ -745,34 +772,25 @@ final class MediaDetailChromeView: UIView {
         return (loadedVersions?.item.ref == subject.item.ref ? loadedVersions ?? subject : subject, isPlayTarget)
     }
 
-    /// Versions button after Info while there is a choice (`VersionPicker.isOffered`);
-    /// removed when a change leaves fewer.
-    private func refreshVersionsButton() {
-        guard let subject = versionSubject?.detail, VersionPicker.isOffered(for: subject, copies: otherCopies) else {
-            versionsButton?.removeFromSuperview()
-            versionsButton = nil
-            return
-        }
-        guard versionsButton == nil, let info = infoButton,
-              let index = actionButtonsStack.arrangedSubviews.firstIndex(of: info) else { return }
-        let button = makeCircleButton(systemImage: "square.stack")
-        button.onPrimaryAction = { [weak self, weak button] in
-            guard let self, let button, let host = self.hostViewController,
-                  let subject = self.versionSubject, let shown = self.item else { return }
-            let target = subject.detail.item
-            let title = subject.isPlayTarget
-                ? EpisodePicker.playTitle(for: target, on: shown.kind) : String(localized: "Play Version")
-            VersionPicker.present(for: subject.detail, copies: self.otherCopies, title: title, from: host,
-                                  sourceFrame: button.convert(button.bounds, to: nil),
-                                  onLoaded: { [weak self] in self?.loadedVersions = $0 }) { [weak self] option in
-                switch VersionPicker.pick(option, playTarget: subject.isPlayTarget ? target : nil, shown: target) {
-                case .version(let id): self?.onPlayVersion?(id)
-                case .item(let item, let id): self?.onPlayCopy?(item, id)
-                }
+    /// Nether: the versions "…" offers: a show's or season's, and those the server holds back until it is asked.
+    private var offersVersions: Bool {
+        guard let subject = versionSubject,
+              item?.kind != .movie || detail?.versionLoader != nil else { return false }
+        return VersionPicker.isOffered(for: subject.detail, copies: otherCopies)
+    }
+
+    private func presentVersions(from sourceFrame: CGRect) {
+        guard let host = hostViewController, let subject = versionSubject, let shown = item else { return }
+        let target = subject.detail.item
+        let title = subject.isPlayTarget
+            ? EpisodePicker.playTitle(for: target, on: shown.kind) : String(localized: "Play Version")
+        VersionPicker.present(for: subject.detail, copies: otherCopies, title: title, from: host, sourceFrame: sourceFrame,
+                              onLoaded: { [weak self] in self?.loadedVersions = $0 }) { [weak self] option in
+            switch VersionPicker.pick(option, playTarget: subject.isPlayTarget ? target : nil, shown: target) {
+            case .version(let id): self?.onPlayVersion?(id)
+            case .item(let item, let id): self?.onPlayCopy?(item, id)
             }
         }
-        actionButtonsStack.insertArrangedSubview(button, at: index + 1)
-        versionsButton = button
     }
 
     /// Versions' other copies of `subject`: the movie or episode itself, or a show's Play episode.
@@ -794,7 +812,6 @@ final class MediaDetailChromeView: UIView {
               let subject = versionSubject, Self.copiesKey(subject.detail.item.ref) == key else { return }
         if found.complete { otherCopiesKey = key }
         otherCopies = found.copies
-        refreshVersionsButton()
     }
 
     private static func copiesKey(_ ref: MediaItemRef) -> String { ref.providerID + "/" + ref.itemID }
@@ -822,62 +839,45 @@ final class MediaDetailChromeView: UIView {
         updateWatchedIcon()
         watched.onPrimaryAction = { [weak self] in self?.toggleWatched(item) }
 
-        let watchlist = makeCircleButton(systemImage: "plus")     // add to watchlist
-        watchlistButton = watchlist
         heroOnWatchlist = false
-        updateWatchlistIcon()
         let ref = item.ref
         Task { [weak self] in
             guard let p = MediaProviderRegistry.shared.provider(for: ref.providerID) else { return }
             let on = await p.isOnWatchlist(ref)
-            await MainActor.run { self?.heroOnWatchlist = on; self?.updateWatchlistIcon() }
+            await MainActor.run { if self?.item?.ref == ref { self?.heroOnWatchlist = on } }
         }
-        watchlist.onPrimaryAction = { [weak self] in self?.toggleWatchlist(item) }
-
-        // Movies and shows on a server that keeps favorites.
-        let favorite: FocusableActionButton? = FavoritesFeed.canFavorite(item) ? makeCircleButton(systemImage: "heart") : nil
-        favoriteButton = favorite
         heroFavorite = item.userState.isFavorite
-        updateFavoriteIcon()
-        favorite?.onPrimaryAction = { [weak self] in self?.toggleFavorite(item) }
 
         let info = makeCircleButton(systemImage: "text.page")     // open details popup
-        infoButton = info
         info.onPrimaryAction = { [weak self] in
             guard let self, let detail = self.detail else { return }
             self.onShowFullDescription?(detail)
         }
 
         actionButtonsStack.addArrangedSubview(play)
-        // A show shuffles every episode.
-        if item.kind == .show {
-            let shuffle = makeCircleButton(systemImage: "shuffle")
-            shuffle.accessibilityLabel = String(localized: "Shuffle")
-            shuffle.onPrimaryAction = { [weak self] in
-                guard let self, let host = self.hostViewController else { return }
-                ShufflePlayback.shuffle(show: item, from: host)
-            }
-            actionButtonsStack.addArrangedSubview(shuffle)
-        }
         actionButtonsStack.addArrangedSubview(watched)
-        // Jellyfin has no watchlist: its add throws, so the button would flip
-        // and snap back. Nil provider keeps today's behaviour.
-        if MediaProviderRegistry.shared.provider(for: item.ref.providerID)?.supportsWatchlist ?? true {
-            actionButtonsStack.addArrangedSubview(watchlist)
-        }
-        if let favorite { actionButtonsStack.addArrangedSubview(favorite) }
         actionButtonsStack.addArrangedSubview(info)
-        // An episode's Watched acts on the episode alone; the whole show is
-        // marked from the show's own page, which this opens.
-        if item.kind == .episode, let showRef = item.grandparentRef, !showRef.itemID.isEmpty {
-            let goToShow = makeCircleButton(systemImage: "tv")
-            goToShow.onPrimaryAction = { [weak self] in
-                guard let self, let host = self.hostViewController else { return }
-                PreviewCarouselViewController.openShowDetail(showRef, from: host)
-            }
-            actionButtonsStack.addArrangedSubview(goToShow)
+        // Nether: the rest is in one menu, as on iPhone and iPad.
+        let more = makeCircleButton(systemImage: "ellipsis")
+        more.accessibilityLabel = String(localized: "More")
+        more.onPrimaryAction = { [weak self, weak more] in
+            guard let self, let more else { return }
+            self.presentMore(from: more)
         }
+        actionButtonsStack.addArrangedSubview(more)
         playButton = play
+    }
+
+    private func presentMore(from button: UIView) {
+        guard let host = hostViewController, let item else { return }
+        let frame = button.convert(button.bounds, to: nil)
+        DetailPageMenu(
+            item: item, onWatchlist: heroOnWatchlist, isFavorite: heroFavorite,
+            toggleWatchlist: { [weak self] in self?.toggleWatchlist(item) },
+            toggleFavorite: { [weak self] in self?.toggleFavorite(item) },
+            playFromBeginning: { [weak self] in self?.onPlayFromBeginning?() },
+            chooseVersion: offersVersions ? { [weak self] in self?.presentVersions(from: frame) } : nil
+        ).present(from: host, sourceFrame: frame)
     }
 
     private var hostViewController: UIViewController? {
@@ -964,12 +964,8 @@ final class MediaDetailChromeView: UIView {
     }
 
     private weak var watchedButton: FocusableActionButton?
-    private weak var watchlistButton: FocusableActionButton?
-    private weak var infoButton: FocusableActionButton?
-    private weak var versionsButton: FocusableActionButton?
     private var heroWatched = false
     private var heroOnWatchlist = false
-    private weak var favoriteButton: FocusableActionButton?
     private var heroFavorite = false
 
     private func toggleWatched(_ item: MediaItem) {
@@ -1008,7 +1004,6 @@ final class MediaDetailChromeView: UIView {
 
     private func toggleWatchlist(_ item: MediaItem) {
         heroOnWatchlist.toggle()
-        updateWatchlistIcon()
         let target = heroOnWatchlist
         Task { [weak self] in
             guard let p = MediaProviderRegistry.shared.provider(for: item.ref.providerID) else { return }
@@ -1021,7 +1016,6 @@ final class MediaDetailChromeView: UIView {
                 await MainActor.run {
                     guard let self else { return }
                     self.heroOnWatchlist = !target
-                    self.updateWatchlistIcon()
                 }
             }
         }
@@ -1029,7 +1023,6 @@ final class MediaDetailChromeView: UIView {
 
     private func toggleFavorite(_ item: MediaItem) {
         heroFavorite.toggle()
-        updateFavoriteIcon()
         let target = heroFavorite
         Task { [weak self] in
             do {
@@ -1040,24 +1033,15 @@ final class MediaDetailChromeView: UIView {
                 await MainActor.run {
                     guard let self else { return }
                     self.heroFavorite = !target
-                    self.updateFavoriteIcon()
                 }
             }
         }
     }
 
-    private func updateFavoriteIcon() {
-        Self.setCircleIcon(favoriteButton, heroFavorite ? "heart.fill" : "heart")
-        favoriteButton?.accessibilityLabel = heroFavorite
-            ? String(localized: "Remove from Favorites") : String(localized: "Add to Favorites")
-    }
-
-    // Distinct active glyphs so watched ≠ watchlist when both are on.
     private func updateWatchedIcon() {
         Self.setCircleIcon(watchedButton, heroWatched ? "checkmark.circle.fill" : "checkmark")
-    }
-    private func updateWatchlistIcon() {
-        Self.setCircleIcon(watchlistButton, heroOnWatchlist ? "bookmark.fill" : "plus")
+        watchedButton?.accessibilityLabel = heroWatched
+            ? String(localized: "Mark as Unwatched") : String(localized: "Mark as Watched")
     }
     static func setCircleIcon(_ button: FocusableActionButton?, _ name: String) {
         (button?.subviews.compactMap { $0 as? UIImageView }.first)?.image = UIImage(systemName: name)
@@ -1375,32 +1359,5 @@ final class MediaDetailChromeView: UIView {
             label.centerYAnchor.constraint(equalTo: container.centerYAnchor)
         ])
         return container
-    }
-}
-
-/// What the show page's Watched prompt says: the watched count, and only the
-/// choices that would change an episode. Without counts it offers both.
-struct ShowWatchPrompt: Equatable {
-    struct Choice: Equatable {
-        let title: String
-        let markWatched: Bool
-    }
-
-    static let markWatched = Choice(title: String(localized: "Mark All Watched"), markWatched: true)
-    static let markUnwatched = Choice(title: String(localized: "Mark All Unwatched"), markWatched: false)
-
-    let message: String?
-    let choices: [Choice]
-
-    init(progress: ChildProgress?) {
-        guard let progress, progress.total > 0, progress.unplayedOnly != true else {
-            message = nil
-            choices = [Self.markWatched, Self.markUnwatched]
-            return
-        }
-        let total = progress.total
-        let played = min(max(progress.played, 0), total)
-        message = String(localized: "\(played) of \(total) episodes watched.")
-        choices = (played < total ? [Self.markWatched] : []) + (played > 0 ? [Self.markUnwatched] : [])
     }
 }

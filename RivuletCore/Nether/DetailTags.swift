@@ -7,30 +7,49 @@ import Foundation
 struct DetailTags: Equatable {
     /// "4K", "Dolby Vision P7", "HDR10+".
     var picture: [String]
-    /// "TrueHD 7.1 Atmos", "Subtitles: Dutch".
-    var tracks: [String]
+    /// "TrueHD 7.1 Atmos".
+    var sound: String?
+    /// "Subtitles: Dutch".
+    var subtitles: String?
+    /// "NL", for an iPhone, which draws a speech bubble before it.
+    var shortSubtitles: String?
+
+    var tracks: [String] { [sound, subtitles].compactMap { $0 } }
 
     var all: [String] { picture + tracks }
 
     init(_ source: MediaSource) {
         picture = [source.definitionBadge].compactMap { $0 } + Self.range(source.videoTracks.first)
         let audio = Self.audio(in: source.audioTracks)
-        tracks = [audio?.qualityLabel, Self.subtitles(in: source.subtitleTracks, audio: audio)].compactMap { $0 }
+        sound = audio?.qualityLabel
+        guard !source.subtitleTracks.isEmpty else {
+            subtitles = String(localized: "No Subtitles")
+            shortSubtitles = String(localized: "None")
+            return
+        }
+        guard let playing = Self.subtitles(in: source.subtitleTracks, audio: audio) else {
+            subtitles = String(localized: "Subtitles Off")
+            shortSubtitles = String(localized: "Off")
+            return
+        }
+        let language = playing.language ?? playing.title
+        subtitles = Self.subtitleName(language, forced: playing.isForced, hearingImpaired: playing.isHearingImpaired)
+        shortSubtitles = Self.named(language.map { LanguageCode.short($0) ?? $0 }, forced: playing.isForced,
+                                    hearingImpaired: playing.isHearingImpaired)
     }
 
     /// What is playing now. The engine has read the file by then, so it can tell a full from a minimal enhancement layer.
     init(playing source: MediaSource, layer: DolbyVisionLayerType?, audio: MediaTrack?, subtitles: SubtitlePick,
          in subtitleTracks: [MediaTrack]) {
         picture = [source.definitionBadge].compactMap { $0 } + Self.range(source.videoTracks.first, layer: layer)
-        let subtitleTag: String?
+        sound = audio?.audioFormat
         if let id = subtitles.trackID {
-            subtitleTag = subtitleTracks.first { $0.id == id }.map {
+            self.subtitles = subtitleTracks.first { $0.id == id }.map {
                 Self.subtitleName($0.language ?? $0.name, forced: $0.isForced, hearingImpaired: $0.isHearingImpaired)
             }
         } else {
-            subtitleTag = subtitleTracks.isEmpty ? String(localized: "No Subtitles") : String(localized: "Subtitles Off")
+            self.subtitles = subtitleTracks.isEmpty ? String(localized: "No Subtitles") : String(localized: "Subtitles Off")
         }
-        tracks = [audio?.audioFormat, subtitleTag].compactMap { $0 }
     }
 
     /// The Dolby Vision profile is what the server read from the file. It can't tell a full from a minimal enhancement
@@ -60,24 +79,21 @@ struct DetailTags: Equatable {
         return tracks.first { Int($0.id) == id } ?? tracks.first
     }
 
-    static func subtitles(in tracks: [SubtitleTrack], audio: AudioTrack?) -> String? {
-        guard !tracks.isEmpty else { return String(localized: "No Subtitles") }
-        let playing: SubtitleTrack?
-        if ServerTracks.follows {
-            playing = tracks.first(where: \.isSelected)
-        } else {
-            let id = TrackIntentResolver.resolveSubtitle(intent: TrackIntentStore.effectiveSubtitleIntent,
-                                                         in: tracks.map { MediaTrack(from: $0) }, audioLanguage: audio?.language)?.id
-            playing = id.flatMap { id in tracks.first { Int($0.id) == id } }
-        }
-        guard let playing else { return String(localized: "Subtitles Off") }
-        return subtitleName(playing.language ?? playing.title, forced: playing.isForced, hearingImpaired: playing.isHearingImpaired)
+    /// The subtitles the player starts with; nil is off.
+    static func subtitles(in tracks: [SubtitleTrack], audio: AudioTrack?) -> SubtitleTrack? {
+        if ServerTracks.follows { return tracks.first(where: \.isSelected) }
+        let id = TrackIntentResolver.resolveSubtitle(intent: TrackIntentStore.effectiveSubtitleIntent,
+                                                     in: tracks.map { MediaTrack(from: $0) }, audioLanguage: audio?.language)?.id
+        return id.flatMap { id in tracks.first { Int($0.id) == id } }
     }
 
     private static func subtitleName(_ language: String?, forced: Bool, hearingImpaired: Bool) -> String {
-        let name = [language ?? String(localized: "Unknown Language"),
-                    forced ? String(localized: "Forced") : nil,
-                    hearingImpaired ? "SDH" : nil].compactMap { $0 }.joined(separator: " ")
-        return String(localized: "Subtitles: \(name)")
+        String(localized: "Subtitles: \(named(language, forced: forced, hearingImpaired: hearingImpaired))")
+    }
+
+    private static func named(_ language: String?, forced: Bool, hearingImpaired: Bool) -> String {
+        [language ?? String(localized: "Unknown Language"),
+         forced ? String(localized: "Forced") : nil,
+         hearingImpaired ? "SDH" : nil].compactMap { $0 }.joined(separator: " ")
     }
 }

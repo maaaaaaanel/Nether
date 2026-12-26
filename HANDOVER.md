@@ -298,7 +298,7 @@ want a button of our own.
   - Shade (`IOSHeroScrim`): on a wide screen about half dark at the bottom edge, on an upright one black below the logo. Measured on the
     owner's screenshots of Apple's app. Measure on a bright picture: a dark one makes the shade look stronger than it is.
   - The page behind it is black, in light mode too (`IOSBlackPage`), and so are library, Discover and Favorites pages with such a picture at the
-    top. Apple TV keeps its colored page: the owner wants each as Apple's own app is on that device. A title's page keeps its color.
+    top. Apple TV keeps its colored page: the owner wants each as Apple's own app is on that device. A title's page is black too since Nether 13.
   - Beside the white Play, Details is a round button with only an "i" in a circle, as on Apple TV, where Apple has a plus for its watchlist. The owner wants it so.
   - The page margin stays 20 points, not Apple's wider one: every page shares it.
 
@@ -328,8 +328,6 @@ want a button of our own.
 - Engine Options in English, in the engine authors' words. Choices keep their stored values, which are the older names (`names` in
   `EngineOptions.values` maps them), so choices made before still apply. The Line Art warning compared with a wrong stored value and
   always showed; fixed.
-- iPhone: Play was cut off on a movie's page once Versions made five round buttons beside it. `IOSActionRowLayout` measures Play's
-  shortest label and gives Play a line of its own when it does not fit.
 - One info line on all devices, `HeroInfo`: movie or TV show, two genres, year, then the age rating.
 - The description at the top of Home. On Apple TV it was cut at the first full stop, so "Dr. Grace wakes up" became "Dr.". Rivulet
   has this bug too. It now fills up to three lines and ends in "…" (`HeroDescription`).
@@ -342,6 +340,25 @@ want a button of our own.
 - SDH and audio description are explained in full on every device (`MediaSource.accessibilityRows`). Apple TV's columns had a short text.
 
 **Built, not yet confirmed on a device**
+- Nether 13: movie and show pages after Apple's TV app, on every device. The owner gave Apple's pages as the reference and approved mockups. The
+  condition was to lose nothing Rivulet or Nether showed, so Apple's look carries our tags, scores, reviews and file details.
+  - **Top:** the label from Home (`HeroBadges`), the logo, type and genres, the description, then year, length, score and age rating, then
+    the tags. A wide screen adds the stars and, for a movie, the director at the trailing edge.
+  - **Buttons:** Play and mark as watched, which the owner wanted in the place of Apple's watchlist button. The watchlist comes first in the
+    "…", then favorites, playing from the start, playlists and refreshing (`IOSPlexItemMenu`, `DetailPageMenu`). Apple TV keeps its
+    information button. A show asks before it marks all of its episodes (`ShowWatchPrompt`, Rivulet's, now shared).
+  - **iPhone tags** stay on one line that scrolls sideways, with the subtitles as a speech bubble and a language code
+    (`LanguageCode`): in two lines they looked untidy to the owner. iPad and Apple TV have the full text.
+  - **Versions** are a row of cards under the top (`VersionCard`), only when there is a choice, with a check on the one Play uses. A show's
+    are its next episode's, so they are in the "…" instead. On Apple TV, copies found late are added only while the page rests at its top,
+    so no row moves under the remote.
+  - **Order of the rows:** versions, episodes, trailers, extras, related, cast, collection, about, then the information columns.
+  - iPhone and iPad pages are black in light mode too, Apple TV's stay colored, each as in Apple's app.
+  - Left out from Apple's pages: sharing, where to watch, purchases, provider icons and content warnings. The server has none of it.
+  - Apple TV's page for a single episode keeps Rivulet's layout.
+  - Rivulet's files hold the frame, our parts are new files: `IOSDetail*.swift` in `RivuletiOS/Nether`, and `DetailPageMenu`,
+    `DetailHeroLabel`, `VersionCardCell` and `CriticReviewsCard` in `Rivulet/Nether`. Rivulet changes to `IOSPlexDetailView` or
+    `MediaDetailChromeView` will conflict and need reading.
 - Home's first picture stayed empty after some launches on Apple TV until another slide was opened. Reading the code, this is the cause:
   when Home's rows are not ready at launch, Rivulet looks for trending titles for the hero (`selectHeroItemsIfNeeded`). Nether has none, so
   the search ends empty, by then often after the slides from Recently Added are up, and `resolveHeroWithHubFallback` cleared their
@@ -364,7 +381,6 @@ want a button of our own.
 **Open**
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
   wants to test it fully first.
-- iPhone and iPad: movie and show pages differ from Apple's TV app in places. The owner prefers some of ours and may look at it later.
   Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.

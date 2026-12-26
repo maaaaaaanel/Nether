@@ -10,6 +10,8 @@ import UIKit
 // nonisolated + Sendable: required to be diffable identifiers under the
 // project's SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor (matches HomeSectionID).
 nonisolated enum BelowFoldSectionKind: Hashable, Sendable {
+    /// Nether: a movie's versions, when there is a choice.
+    case versions
     case episodes
     case trailers
     case extras
@@ -25,6 +27,7 @@ nonisolated enum BelowFoldItem: Hashable, Sendable {
     /// Boundary marker between seasons in the flat rail, keyed by the season
     /// ref itemID it introduces. Structural only — never a focus stop.
     case seasonDivider(String)
+    case version(Int)
     case trailer(String)
     case extra(String)
     /// The whole Related row as ONE item — a ShelfRowCell hosting its own
@@ -72,6 +75,8 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     var onEpisodeFocused: ((MediaItem?) -> Void)?
     /// Episode thumb Select → play the episode.
     var onPlayEpisode: ((MediaItem) -> Void)?
+    /// Nether: version Select → play that file of the movie.
+    var onPlayVersion: ((VersionPicker.Option, MediaItem) -> Void)?
     /// Trailer / extra Select → play that video (by Plex ratingKey).
     var onPlayTrailer: ((BelowFoldTrailer) -> Void)?
     /// Related or collection-row poster Select (the trailing collection tile
@@ -126,6 +131,10 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     /// nil for movies/show-level (use `detail`).
     private var showDetail: MediaItemDetail?
 
+    /// Nether: the Versions row, and one that came while the rows were in use; it goes in once the page is back at its hero.
+    private var versions: [VersionCard] = []
+    private var lateVersions: [VersionCard]?
+
     private struct CastEntry { let person: MediaPerson; let subtitle: String? }
 
     // MARK: - Init
@@ -155,6 +164,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
         collectionView.register(EpisodeCollectionCell.self, forCellWithReuseIdentifier: EpisodeCollectionCell.trailerReuseID)
         collectionView.register(SeasonDividerCell.self, forCellWithReuseIdentifier: SeasonDividerCell.reuseID)
         collectionView.register(TrailerCollectionCell.self, forCellWithReuseIdentifier: TrailerCollectionCell.reuseID)
+        collectionView.register(VersionCardCell.self, forCellWithReuseIdentifier: VersionCardCell.reuseID)
         collectionView.register(ShelfRowCell.self, forCellWithReuseIdentifier: ShelfRowCell.reuseID)
         collectionView.register(CastCollectionCell.self, forCellWithReuseIdentifier: CastCollectionCell.reuseID)
         collectionView.register(AboutCollectionCell.self, forCellWithReuseIdentifier: AboutCollectionCell.reuseID)
@@ -258,6 +268,18 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                     topInset: isPrimary ? (titled ? max(0, peek - 8) : peek) : 0,
                     sectionBottomInset: 36,
                     header: titled
+                )
+            case .versions:
+                // Placed as the trailers are.
+                return self.shelfSection(
+                    itemW: VersionCardCell.width,
+                    itemH: VersionCardCell.height(for: self.versions),
+                    gap: MediaRowMetrics.tileGap,
+                    header: true,
+                    topInset: isPrimary ? max(0, peek - 8) : 0,
+                    headerTopInset: 8,
+                    headerHeight: 44,
+                    sectionBottomInset: 91.5 - VersionCardCell.reserve
                 )
             case .trailers:
                 return self.shelfSection(
@@ -487,6 +509,10 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                 let cell = cv.dequeueReusableCell(withReuseIdentifier: SeasonDividerCell.reuseID, for: indexPath) as! SeasonDividerCell
                 cell.configure(label: self.railDividerLabels[seasonID] ?? "·")
                 return cell
+            case .version(let id):
+                let cell = cv.dequeueReusableCell(withReuseIdentifier: VersionCardCell.reuseID, for: indexPath) as! VersionCardCell
+                if let version = self.versions[safe: id] { cell.configure(version) }
+                return cell
             case .trailer(let id):
                 // Trailers reuse the EpisodeCollectionCell so they match episodes
                 // exactly (TVCardView thumbnail + sheen + frosted focus panel).
@@ -543,6 +569,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
             let header = cv.dequeueReusableSupplementaryView(
                 ofKind: kind, withReuseIdentifier: BelowFoldSectionHeader.reuseID, for: indexPath) as! BelowFoldSectionHeader
             switch self.sectionKinds[indexPath.section] {
+            case .versions: header.configure(title: String(localized: "Versions"))
             case .trailers: header.configure(title: String(localized: "Trailers"))
             case .extras:  header.configure(title: String(localized: "Extras"))
             case .related: header.configure(title: String(localized: "Related"))
@@ -627,6 +654,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
             guard self.loadToken == token else { return }
             let hadRows = !self.sectionKinds.isEmpty
             self.ingest(content)
+            self.loadVersions(token: token)
             self.applySnapshot()
             // The load can finish after the user entered the rail; don't move it under them.
             if self.focusedRowPath == nil {
@@ -887,7 +915,39 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
         trailersByID = [:]; extrasByID = [:]; castEntriesByID = [:]
         cachedTrailers = []; cachedExtras = []; cachedRelated = []; cachedCastOrder = []
         collectionRow = nil; shelfOffsets = [:]
+        versions = []; lateVersions = nil
         detail = nil
+    }
+
+    /// Nether: a movie's own files at once, and its copies in other libraries and on other servers when they answer.
+    /// Versions a server holds back until it is asked stay in the page's "…" menu.
+    private func loadVersions(token: UInt64) {
+        versions = []
+        lateVersions = nil
+        guard let detail, detail.item.kind == .movie, detail.versionLoader == nil else { return }
+        versions = VersionCard.all(for: detail, copies: [])
+        let servers = TitleCopies.servers(for: detail.item)
+        guard !servers.isEmpty else { return }
+        Task { [weak self] in
+            let found = await TitleCopies.versions(of: detail, on: servers)
+            guard let self, self.loadToken == token, !found.copies.isEmpty else { return }
+            self.lateVersions = VersionCard.all(for: detail, copies: found.copies)
+            self.placeLateVersions()
+        }
+    }
+
+    /// Only at the hero, with focus on its buttons: a row that arrives on top would push the others away under the user.
+    private func placeLateVersions() {
+        guard let late = lateVersions, detail != nil, offsetLink == nil, scrollOffsetFromHero < 1,
+              focusedRowPath == nil else { return }
+        lateVersions = nil
+        versions = late
+        applySnapshot()
+        var snapshot = dataSource.snapshot()
+        guard snapshot.sectionIdentifiers.contains(.versions) else { return }
+        // Card 0 may now be another file under the same number.
+        snapshot.reconfigureItems(snapshot.itemIdentifiers(inSection: .versions))
+        dataSource.apply(snapshot, animatingDifferences: false)
     }
 
     private var focusedRowPath: IndexPath? {
@@ -1004,15 +1064,15 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
         func add(_ kind: BelowFoldSectionKind, _ items: [BelowFoldItem]) {
             snapshot.appendSections([kind]); snapshot.appendItems(items, toSection: kind); sectionKinds.append(kind)
         }
-        // TV-show order, minus whatever's absent. The FIRST section (Episodes for
-        // shows, Trailers for movies) is the primary peek row (gets the big peek
-        // inset in makeLayout). Related is always a normal row below Trailers.
+        // Minus whatever's absent. The FIRST section (Episodes for shows, Versions or Trailers for movies) is
+        // the primary peek row (gets the big peek inset in makeLayout). Nether: the order of Apple's own pages.
+        if !versions.isEmpty { add(.versions, versions.map { .version($0.id) }) }
         if !cachedEpisodes.isEmpty { add(.episodes, cachedEpisodes) }
         if !cachedTrailers.isEmpty { add(.trailers, cachedTrailers) }
         if !cachedExtras.isEmpty { add(.extras, cachedExtras) }
-        if let row = collectionRow, !row.members.isEmpty { add(.collection, [.collectionShelf]) }
         if !cachedRelated.isEmpty { add(.related, cachedRelated) }
         if !cachedCastOrder.isEmpty { add(.cast, cachedCastOrder.map { $0.1 }) }
+        if let row = collectionRow, !row.members.isEmpty { add(.collection, [.collectionShelf]) }
         // About + Information/Languages/Accessibility — only when the full detail
         // is present (the episodes-only peek load has no detail).
         if detail != nil {
@@ -1131,6 +1191,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     func resetScroll() {
         cancelSlide()
         collectionView.setContentOffset(CGPoint(x: 0, y: -detailsTopY), animated: false)
+        placeLateVersions()
     }
 
     private static let logoTop = ExpandedDetailContainerView.smallLogoTop
@@ -1152,7 +1213,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
 
     private func isTitledShelf(_ kind: BelowFoldSectionKind) -> Bool {
         switch kind {
-        case .trailers, .extras: return true
+        case .versions, .trailers, .extras: return true
         case .episodes: return singleSeasonTitle != nil
         default: return false
         }
@@ -1173,7 +1234,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     var detailsTopY: CGFloat {
         let reserve = MediaRowMetrics.focusGrowth / 2
         switch sectionKinds.first {
-        case .trailers?, .extras?:
+        case .versions?, .trailers?, .extras?:
             return Self.logoTop + logoHeight + 134 - reserve
         case .episodes? where singleSeasonTitle != nil:
             return Self.logoTop + logoHeight + 134 - reserve
@@ -1266,7 +1327,10 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
     /// peek rest (drives the reverse choreography). Completion fires at the end.
     func slideToHeroRest(animated: Bool, travelDistance: CGFloat? = nil, completion: (() -> Void)? = nil) {
         collectionView.cancelFocusScroll()
-        animateOffsetY(to: .hero, animated: animated, travelDistance: travelDistance, completion: completion)
+        animateOffsetY(to: .hero, animated: animated, travelDistance: travelDistance) { [weak self] in
+            completion?()
+            self?.placeLateVersions()
+        }
     }
 
     // MARK: - One-clock vertical scroll (CADisplayLink)
@@ -1516,6 +1580,10 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
         if case let .cast(id) = dataSource.itemIdentifier(for: indexPath),
            let entry = castEntriesByID[id] {
             onSelectPerson?(entry.person)
+        }
+        if case let .version(id) = dataSource.itemIdentifier(for: indexPath),
+           let version = versions[safe: id], let item = detail?.item {
+            onPlayVersion?(version.option, item)
         }
     }
 

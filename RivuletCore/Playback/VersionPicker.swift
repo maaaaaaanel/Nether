@@ -185,7 +185,7 @@ enum VersionPicker {
     }
 
     /// The version's name by line, or none when it only repeats the resolution.
-    private static func nameLines(_ source: MediaSource) -> [String] {
+    static func nameLines(_ source: MediaSource) -> [String] {
         let lines = (source.versionName ?? "").split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         return lines.count == 1 && isResolutionName(lines[0]) ? [] : lines
@@ -226,12 +226,12 @@ enum VersionPicker {
         return joined([name] + quality(source) + facts(source))
     }
 
-    private static func fileStem(_ path: String?) -> String? {
+    static func fileStem(_ path: String?) -> String? {
         guard let path, !path.isEmpty else { return nil }
         return URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
     }
 
-    private static func fileSize(_ bytes: Int64) -> String {
+    static func fileSize(_ bytes: Int64) -> String {
         let formatter = ByteCountFormatter()
         formatter.allowedUnits = [.useGB, .useMB, .useKB]
         formatter.countStyle = .file

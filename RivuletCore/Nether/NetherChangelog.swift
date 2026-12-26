@@ -15,6 +15,17 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 13",
+              all: ["Movie and show pages have a new layout after Apple's TV app",
+                    "A movie with more than one version shows them in a row of cards, with the picture, sound and size of each. Select one to play it",
+                    "Mark as Watched is beside Play. Watchlist, favorites and the rest are behind the three dots",
+                    "The award or next episode label from the top of Home is on the title's page too"],
+              tv: ["The page names the stars and, for a movie, the director at the top",
+                   "Critics' reviews have a card of their own beside the ratings"],
+              mobile: ["Movie and show pages are black, with a taller picture",
+                       "On iPhone, the tags for picture, sound and subtitles stay on one line that scrolls sideways",
+                       "Marking a whole show as watched asks first, as on Apple TV",
+                       "Collections are on the page too, as on Apple TV"]),
         Entry(version: "Nether 12",
               all: ["The top of Home always shows the description, in your server's language, and no longer a tagline that may be in English"],
               tv: ["The first picture at the top of Home no longer disappears after opening the app",

@@ -7,11 +7,7 @@ import Foundation
 enum HeroInfo {
     /// A season's or episode's slide is its show's, so it has no year. An episode says which one it is instead of its genres.
     static func line(for item: MediaItem, genres: Int = 2) -> String? {
-        let type: String? = switch item.kind {
-        case .movie: String(localized: "Movie")
-        case .show, .season, .episode: String(localized: "TV Show")
-        default: nil
-        }
+        let type = Self.type(of: item.kind)
         guard item.kind == .episode else {
             return line(type: type, genres: Array((item.genres ?? []).prefix(genres)), year: item.kind == .season ? nil : item.year)
         }
@@ -21,6 +17,14 @@ enum HeroInfo {
         }
         if item.seriesTitle != nil { parts.append(item.title) }
         return parts.joined(separator: " · ")
+    }
+
+    static func type(of kind: MediaKind) -> String? {
+        switch kind {
+        case .movie: String(localized: "Movie")
+        case .show, .season, .episode: String(localized: "TV Show")
+        default: nil
+        }
     }
 
     static func line(type: String?, genres: [String], year: Int?) -> String? {

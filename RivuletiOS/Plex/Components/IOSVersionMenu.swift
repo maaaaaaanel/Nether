@@ -8,17 +8,10 @@ struct IOSVersionMenu: View {
     let options: [VersionPicker.Option]
     let subject: MediaItem
     var onOpen: () -> Void = {}
-    @Environment(\.plexActions) private var actions
 
     var body: some View {
         Menu {
-            ForEach(Array(zip(options.indices, VersionPicker.rows(for: options))), id: \.0) { index, row in
-                Button { pick(options[index]) } label: {
-                    // A menu draws a second Text as the item's gray subtitle.
-                    Text(verbatim: row.title)
-                    if !row.details.isEmpty { Text(verbatim: row.details.joined(separator: "\n")) }
-                }
-            }
+            IOSVersionItems(options: options, subject: subject)
             // Runs as the menu opens. Its closing is never reported (measured on iOS 27.2).
             .onAppear(perform: onOpen)
         } label: {
@@ -28,14 +21,34 @@ struct IOSVersionMenu: View {
         .buttonBorderShape(.circle)
         .accessibilityLabel("Version")
     }
+}
 
-    private func pick(_ option: VersionPicker.Option) {
-        switch VersionPicker.pick(option, playTarget: nil, shown: subject) {
-        case .version(let id): actions.playVersion(subject, id)
+/// One menu item per version.
+struct IOSVersionItems: View {
+    let options: [VersionPicker.Option]
+    let subject: MediaItem
+    @Environment(\.plexActions) private var actions
+
+    var body: some View {
+        ForEach(Array(zip(options.indices, VersionPicker.rows(for: options))), id: \.0) { index, row in
+            Button { actions.play(options[index], shown: subject) } label: {
+                // A menu draws a second Text as the item's gray subtitle.
+                Text(verbatim: row.title)
+                if !row.details.isEmpty { Text(verbatim: row.details.joined(separator: "\n")) }
+            }
+        }
+    }
+}
+
+extension IOSPlexActions {
+    /// Plays one version of `shown`, the movie or episode it was picked for.
+    func play(_ option: VersionPicker.Option, shown: MediaItem) {
+        switch VersionPicker.pick(option, playTarget: nil, shown: shown) {
+        case .version(let id): playVersion(shown, id)
         case .item(let copy, let id):
             // The copy carries this page's resume point when that is further in.
             let offset = copy.userState.viewOffset
-            actions.playCopy(copy, id, offset > 0 ? offset : nil)
+            playCopy(copy, id, offset > 0 ? offset : nil)
         }
     }
 }

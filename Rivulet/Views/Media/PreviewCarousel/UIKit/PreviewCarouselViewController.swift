@@ -281,6 +281,16 @@ final class PreviewCarouselViewController: UIViewController {
         expandedDetail.onPlayEpisode = { [weak self] episode in
             self?.playMediaItem(episode)
         }
+        // Nether: version Select → play that file, on this title or on another copy of it.
+        expandedDetail.onPlayVersion = { [weak self] option, movie in
+            guard let self else { return }
+            // The page's own copy has the resume point of a playback since.
+            let shown = self.expandedDetail.item.flatMap { $0.ref == movie.ref ? $0 : nil } ?? movie
+            switch VersionPicker.pick(option, playTarget: nil, shown: shown) {
+            case .version(let id): self.playMediaItem(shown, sourceID: id)
+            case .item(let copy, let id): self.playMediaItem(copy, sourceID: id, carriesOffset: true)
+            }
+        }
         // Trailer / extra Select → play that video. Routed on the
         // extra's playbackKey, NOT its id: IVA extras have no library ratingKey.
         expandedDetail.onPlayTrailer = { [weak self] trailer in
@@ -1582,6 +1592,7 @@ extension PreviewCarouselViewController: UICollectionViewDataSource, UICollectio
         }
         cell.onPlay = { [weak self] item in self?.playHeroItem(item) }
         cell.onPlayVersion = { [weak self] item, sourceID in self?.playMediaItem(item, sourceID: sourceID) }
+        cell.onPlayFromBeginning = { [weak self] item in self?.playMediaItem(item, fromBeginning: true) }
         cell.onPlayCopy = { [weak self] copy, sourceID in
             self?.playMediaItem(copy, sourceID: sourceID, carriesOffset: true)
         }

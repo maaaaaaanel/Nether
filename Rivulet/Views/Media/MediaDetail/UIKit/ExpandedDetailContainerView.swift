@@ -139,6 +139,10 @@ final class ExpandedDetailContainerView: UIView {
         get { belowFoldCollection.onPlayEpisode }
         set { belowFoldCollection.onPlayEpisode = newValue }
     }
+    var onPlayVersion: ((VersionPicker.Option, MediaItem) -> Void)? {
+        get { belowFoldCollection.onPlayVersion }
+        set { belowFoldCollection.onPlayVersion = newValue }
+    }
     var onPlayTrailer: ((BelowFoldTrailer) -> Void)? {
         get { belowFoldCollection.onPlayTrailer }
         set { belowFoldCollection.onPlayTrailer = newValue }

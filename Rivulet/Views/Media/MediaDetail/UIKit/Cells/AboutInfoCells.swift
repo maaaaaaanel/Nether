@@ -41,10 +41,17 @@ final class AboutCollectionCell: UICollectionViewCell {
     private let ratingsCard = AboutCardControl()
     private let ratingsGrid = RatingsGridView()
 
+    // Nether: the first critic review, last in the row; select opens the same popup, which has them all.
+    private let reviewsCard = AboutCardControl()
+    private let reviewsContent = CriticReviewsCard()
+
     // Set in layoutSubviews: the cards share the row's width (see `cardWidths`).
     private lazy var leftWidth = leftCard.widthAnchor.constraint(equalToConstant: Self.wideCard)
     private lazy var rightWidth = rightCard.widthAnchor.constraint(equalToConstant: Self.narrowCard)
     private lazy var ratingsWidth = ratingsCard.widthAnchor.constraint(equalToConstant: Self.wideCard)
+    private lazy var reviewsWidth = reviewsCard.widthAnchor.constraint(equalToConstant: Self.wideCard)
+    /// No gap after a ratings card that isn't there.
+    private lazy var reviewsLeading = reviewsCard.leadingAnchor.constraint(equalTo: ratingsCard.trailingAnchor)
     private var synopsisText = ""
     private var synopsisWidth: CGFloat = 0
 
@@ -99,6 +106,12 @@ final class AboutCollectionCell: UICollectionViewCell {
         ratingsGrid.translatesAutoresizingMaskIntoConstraints = false
         ratingsCard.addSubview(ratingsGrid)
 
+        reviewsCard.onSelect = { [weak self] in self?.presentRatings() }
+        reviewsCard.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(reviewsCard)
+        reviewsContent.translatesAutoresizingMaskIntoConstraints = false
+        reviewsCard.addSubview(reviewsContent)
+
         ageLabel.font = .systemFont(ofSize: 58, weight: .bold)
         ageLabel.textColor = .white
         // "Unknown" and long ratings ("Not Rated") shrink to the card instead of clipping.
@@ -139,6 +152,10 @@ final class AboutCollectionCell: UICollectionViewCell {
             advisoryStack.addArrangedSubview(v)
         }
 
+        // Below required: a hidden card has no width.
+        let reviewsTrailing = reviewsContent.trailingAnchor.constraint(equalTo: reviewsCard.trailingAnchor, constant: -Self.cardPad)
+        reviewsTrailing.priority = .defaultHigh
+
         NSLayoutConstraint.activate([
             header.topAnchor.constraint(equalTo: contentView.topAnchor),
             header.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
@@ -162,6 +179,15 @@ final class AboutCollectionCell: UICollectionViewCell {
             ratingsGrid.leadingAnchor.constraint(equalTo: ratingsCard.leadingAnchor, constant: Self.cardPad),
             ratingsGrid.trailingAnchor.constraint(equalTo: ratingsCard.trailingAnchor, constant: -Self.cardPad),
             ratingsGrid.bottomAnchor.constraint(equalTo: ratingsCard.bottomAnchor, constant: -22),
+
+            reviewsCard.topAnchor.constraint(equalTo: leftCard.topAnchor),
+            reviewsLeading,
+            reviewsCard.bottomAnchor.constraint(equalTo: leftCard.bottomAnchor),
+            reviewsWidth,
+            reviewsContent.topAnchor.constraint(equalTo: reviewsCard.topAnchor, constant: 22),
+            reviewsContent.leadingAnchor.constraint(equalTo: reviewsCard.leadingAnchor, constant: Self.cardPad),
+            reviewsTrailing,
+            reviewsContent.bottomAnchor.constraint(equalTo: reviewsCard.bottomAnchor, constant: -22),
 
             // Apple's baselines: title 48 below the card top, genres 28 under it, synopsis 60 under that.
             titleLabel.firstBaselineAnchor.constraint(equalTo: leftCard.topAnchor, constant: 48),
@@ -194,14 +220,17 @@ final class AboutCollectionCell: UICollectionViewCell {
     required init?(coder: NSCoder) { fatalError() }
 
     // The cards fill the row 2 : 1 : 2 (About, Common Sense, Ratings), or 2 : 1 without ratings.
+    // Nether: critic reviews add another 2.
     // These are the starting widths until the row has its size.
     private static let narrowCard = MediaRowMetrics.gridWidth(columns: 6)
 
-    /// Widths of the About, Common Sense and Ratings cards across `rowWidth`.
-    static func cardWidths(rowWidth: CGFloat, showsRatings: Bool) -> (about: CGFloat, advisory: CGFloat, ratings: CGFloat) {
-        let gaps = MediaRowMetrics.tileGap * (showsRatings ? 2 : 1)
-        let unit = ((rowWidth - gaps) / (showsRatings ? 5 : 3)).rounded(.down)
-        return (2 * unit, unit, showsRatings ? 2 * unit : 0)
+    /// Widths of the About, Common Sense, Ratings and Critic Reviews cards across `rowWidth`.
+    static func cardWidths(rowWidth: CGFloat, showsRatings: Bool, showsReviews: Bool = false)
+        -> (about: CGFloat, advisory: CGFloat, ratings: CGFloat, reviews: CGFloat) {
+        let extras = CGFloat((showsRatings ? 1 : 0) + (showsReviews ? 1 : 0))
+        let gaps = MediaRowMetrics.tileGap * (1 + extras)
+        let unit = ((rowWidth - gaps) / (3 + 2 * extras)).rounded(.down)
+        return (2 * unit, unit, showsRatings ? 2 * unit : 0, showsReviews ? 2 * unit : 0)
     }
 
     /// The age card's text. A missing rating (or "N/A") reads "Unknown", never a made-up "NR";
@@ -293,15 +322,22 @@ final class AboutCollectionCell: UICollectionViewCell {
         ratingsGrid.configure(detail.ratings)
         ratingsCard.isHidden = detail.ratings.isEmpty
         ratingsCard.selectable = !detail.ratings.isEmpty
+
+        reviewsContent.configure(detail.reviews.first)
+        reviewsCard.isHidden = detail.reviews.isEmpty
+        reviewsCard.selectable = !detail.reviews.isEmpty
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         guard contentView.bounds.width > 0 else { return }
-        let widths = Self.cardWidths(rowWidth: contentView.bounds.width, showsRatings: !ratingsCard.isHidden)
+        let widths = Self.cardWidths(rowWidth: contentView.bounds.width, showsRatings: !ratingsCard.isHidden,
+                                     showsReviews: !reviewsCard.isHidden)
         leftWidth.constant = widths.about
         rightWidth.constant = widths.advisory
         ratingsWidth.constant = widths.ratings
+        reviewsWidth.constant = widths.reviews
+        reviewsLeading.constant = ratingsCard.isHidden ? 0 : MediaRowMetrics.tileGap
         // The "MORE" cut is measured at the card's real width.
         if widths.about != synopsisWidth {
             synopsisWidth = widths.about
@@ -311,10 +347,10 @@ final class AboutCollectionCell: UICollectionViewCell {
     }
 
     private func presentRatings() {
-        guard let ratings = currentDetail?.ratings, !ratings.isEmpty,
+        let reviews = currentDetail?.reviews ?? []
+        guard let ratings = currentDetail?.ratings, !ratings.isEmpty || !reviews.isEmpty,
               var top = window?.rootViewController else { return }
         while let presented = top.presentedViewController { top = presented }
-        let reviews = currentDetail?.reviews ?? []
         let strip = reviews.isEmpty ? nil : ReviewStripView(reviews)
         let popup = InfoPopupViewController(content: InfoPopupContent.ratings(ratings, strip: strip), width: 720)
         if let strip { popup.onHorizontalMove = { strip.page(by: $0 == .left ? -1 : 1) } }
@@ -443,17 +479,23 @@ final class InfoColumnsView: UIView {
     func configure(detail: MediaItemDetail) {
         // Information
         var info: [(String, String)] = []
+        // Nether: Apple's order, with the region and the picture, which only the popup had.
+        if !detail.studios.isEmpty { info.append((String(localized: "Studio"), detail.studios.prefix(2).joined(separator: ", "))) }
         if let released = detail.item.releaseText { info.append((String(localized: "Released"), released)) }
         if let runtime = detail.item.runtime, runtime > 0 { info.append((String(localized: "Run Time"), Self.runtime(runtime))) }
-        if let r = detail.contentRating, !r.isEmpty { info.append((String(localized: "Rated"), r)) }
         if !detail.genres.isEmpty { info.append((String(localized: "Genres"), detail.genres.prefix(4).joined(separator: ", "))) }
-        if !detail.studios.isEmpty { info.append((String(localized: "Studio"), detail.studios.prefix(2).joined(separator: ", "))) }
+        if let r = detail.contentRating, !r.isEmpty { info.append((String(localized: "Rated"), r)) }
+        if let region = detail.regionOfOrigin, !region.isEmpty { info.append((String(localized: "Region of Origin"), region)) }
+        if let video = detail.primarySource?.videoText { info.append((String(localized: "Video"), video)) }
         if let ratio = detail.primarySource?.aspectRatioLabel { info.append((String(localized: "Aspect Ratio"), ratio)) }
         information.configure(title: String(localized: "Information"), rows: info, style: style)
 
         // Languages — from the first media source's tracks.
         let source = detail.primarySource
         var langs: [(String, String)] = []
+        if let original = source?.audioTracks.first.flatMap({ Self.languageName($0.language) }) {
+            langs.append((String(localized: "Original Audio"), original))
+        }
         if let audio = source?.audioTracks, !audio.isEmpty {
             let names = AudioLanguageSummary.entries(audio, name: { Self.languageName($0) })
             if !names.isEmpty { langs.append((String(localized: "Audio"), names.joined(separator: ", "))) }

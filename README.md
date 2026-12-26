@@ -30,6 +30,7 @@ with this fork should not be reported to Rivulet's author.
 - In European Portuguese as well as Rivulet's languages. The choice is in the system's own Settings, on Apple TV too.
 - Any row of the sidebar can be moved, and all but a few hidden. On iPhone the same goes for the tabs.
 - The progress bar shows chapters.
+- Movie and show pages follow Apple's TV app, with every tag, score and file detail kept. A movie's versions are a row of cards.
 - A movie's edition, such as IMAX, is a tag on its page, and Apple TV posters always show it. Versions lists the movie's other
   editions on the same Plex server, by name.
 - Titles at the top of Home say whether they are a movie or a show, with genres, year and age rating. Descriptions there are not
@@ -39,7 +40,7 @@ with this fork should not be reported to Rivulet's author.
 - On Apple TV, every button under the progress bar has an icon and a name, and Speed and Quality have their own.
 - On iPhone, videos open sideways even with the rotation lock on, and a button turns them upright.
 - On iPad and iPhone, a page shows its rating at the top, as on Apple TV.
-- Titles at the top of Home can show their biggest award, when the next episode or a finale airs, and whether all episodes are on the server.
+- Titles at the top of Home and on their own page can show their biggest award, when the next episode or a finale airs, and whether all episodes are on the server.
   Awards come from IMDb and air dates from TVmaze. Each can be turned off.
 - On iPad and iPhone, the top of Home follows Apple's TV app: taller, on a black page, with the whole
   picture on a wide screen and Plex's square one on an upright screen.

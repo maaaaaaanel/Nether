@@ -287,7 +287,7 @@ extension EnvironmentValues {
 }
 
 /// A TMDB title's main button (Discover's hero): it has nothing to play, as on its page.
-private struct IOSHeroWatchlistButton: View {
+struct IOSHeroWatchlistButton: View {
     let item: MediaItem
     @EnvironmentObject private var browse: BrowseStore
     @Environment(\.plexActions) private var actions
