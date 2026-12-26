@@ -501,15 +501,16 @@ The entries are in every episode's menu, not only Continue Watching's, in the or
 
 **To go back**
 
-- Go to entries only: `git revert 2447c45`. It applies cleanly.
-- Home's details button only: `git revert efb1133`. Only `NetherChangelog.swift` conflicts, since both commits wrote to the same entry.
+- Go to entries only: `git revert 2447c45`. Only `NetherChangelog.swift` conflicts.
+- Home's details button only: `git revert efb1133`. `NetherChangelog.swift` and `IOSPlexHomeHero.swift` conflict. In the second, keep
+  `slidesIn: true` and give Details `target` instead of `detailTarget`.
 - Both: revert `2447c45` first, then `efb1133`.
 
 Then correct this section, the row under Decided, and the release notes.
 
 **Left as it was, on purpose**
 
-- Selecting an episode's tile in a row such as Recently Added still opens the show page's layout with the episode in it on Apple TV. The
+- Unless Appearance settings say otherwise (`SelectAction`), selecting an episode's tile in a row such as Recently Added opens the show page's layout with the episode in it on Apple TV. The
   owner was asked and wants to leave it.
 - Selecting a season's tile opens its show, on every device. Only Go to Season and, on Apple TV, a season's name on the show's page open
   a season's page.
