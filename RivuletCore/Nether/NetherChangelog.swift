@@ -15,6 +15,10 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 18",
+              all: ["Choose what an episode or a movie does when you select it: play, open its page or open its show. Continue Watching, the other rows and a show's page each have their own choice, in Playback settings"],
+              tv: ["Those choices replace Instant Resume. If you had turned it off, Continue Watching still opens the title's page"],
+              mobile: ["Tapping the picture at the top of Home opens the movie's or show's page, as in Apple's TV app"]),
         Entry(version: "Nether 17",
               all: ["An episode's page has the studio, genres and region of origin of its show in the information at the bottom"],
               tv: ["The information window has the studio and all genres, on a season's page too"],

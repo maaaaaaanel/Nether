@@ -277,7 +277,7 @@ enum SettingsDescriptorStore {
         ),
         SelectAction.Place.showPageEpisode.rawValue: SettingDescriptor(
             icon: "list.and.film",
-            description: "What an episode's picture does on a show's or season's page. The text under it always opens the episode's page."
+            description: "What an episode's picture does on a show's or season's page. Its text always opens the episode's page."
         ),
         "homeStreamingQuality": SettingDescriptor(
             icon: "house.fill",

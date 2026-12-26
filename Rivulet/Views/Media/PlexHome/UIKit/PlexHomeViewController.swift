@@ -6393,9 +6393,11 @@ final class PlexHomeViewController: UIViewController {
         }
         // Nor does music: the carousel is a video surface.
         if openMusicIfNeeded(section.items[indexPath.item]) { return }
-        // A playlist's entries keep opening here: Play on one alone would drop the rest of the list.
-        if case .playlist = mode {} else if section.kind != .continueWatching,
-            followSelectAction(section.items[indexPath.item], isContinueWatching: false) { return }
+        // Nether: Continue Watching has asked before it came here. A playlist's entries keep opening: Play on one alone
+        // would drop the rest of the list.
+        let isPlaylist = if case .playlist = mode { true } else { false }
+        if !isPlaylist, section.kind != .continueWatching,
+           followSelectAction(section.items[indexPath.item], isContinueWatching: false) { return }
         // The library grid is sparse (unloaded slots are placeholders), so the
         // carousel gets only what has loaded, with the tapped slot remapped to
         // its index in that list. Every other section maps 1:1 and keeps its

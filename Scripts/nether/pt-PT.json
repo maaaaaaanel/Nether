@@ -1941,7 +1941,21 @@
   "Shown with a title at the top of Home: its biggest award, when its next episode airs, and whether your server has every episode of a finished season. Awards come from IMDb, and air dates from TVmaze.": "Aparecem junto ao título no topo do Início: o maior prémio, quando estreia o próximo episódio e se o servidor tem todos os episódios de uma temporada terminada. Os prémios vêm do IMDb e as datas do TVmaze.",
   "Shows a title's biggest award in the hero, such as an Oscar, Emmy or Golden Globe. A win comes before a nomination. Awards come from IMDb.": "Mostra no destaque o maior prémio do título, como um Óscar, Emmy ou Globo de Ouro. Uma vitória vem antes de uma nomeação. Os prémios vêm do IMDb.",
   "Shows in the hero when a show's next episode or finale airs, up to two weeks ahead. Your server may get it later. Dates come from TVmaze.": "Mostra no destaque quando estreia o próximo episódio ou o final, até duas semanas antes. O servidor pode recebê-lo mais tarde. As datas vêm do TVmaze.",
-  "Shows in the hero when a show's newest season has finished and your server has every episode. Episode lists come from TVmaze.": "Mostra no destaque quando a última temporada terminou e o servidor tem todos os episódios. As listas vêm do TVmaze."
+  "Shows in the hero when a show's newest season has finished and your server has every episode. Episode lists come from TVmaze.": "Mostra no destaque quando a última temporada terminou e o servidor tem todos os episódios. As listas vêm do TVmaze.",
+  "When You Select a Title": "Ao Selecionar um Título",
+  "When You Tap a Title": "Ao Tocar num Título",
+  "Episodes in Continue Watching": "Episódios em Continuar a Ver",
+  "Movies in Continue Watching": "Filmes em Continuar a Ver",
+  "Episodes in Other Rows": "Episódios nas Outras Linhas",
+  "Episodes on a Show's Page": "Episódios na Página de uma Série",
+  "Episode Page": "Página do Episódio",
+  "Movie Page": "Página do Filme",
+  "Show Page": "Página da Série",
+  "Play starts the title or resumes it. Other Rows includes libraries and Search. Touch and hold a title for the other choices.": "Reproduzir inicia o título ou retoma-o. Outras Linhas inclui as bibliotecas e a Pesquisa. Toque sem soltar num título para as outras opções.",
+  "Play resumes the episode at once. Episode Page opens its details, and Show Page those of its show.": "Reproduzir retoma o episódio de imediato. Página do Episódio abre os detalhes do episódio e Página da Série os da série.",
+  "Play resumes the movie at once. Movie Page opens its details.": "Reproduzir retoma o filme de imediato. Página do Filme abre os detalhes do filme.",
+  "For episodes in the other rows, in libraries and in Search. Play starts the episode, Episode Page opens its details, and Show Page those of its show.": "Para episódios nas outras linhas, nas bibliotecas e na Pesquisa. Reproduzir inicia o episódio e as outras opções abrem os detalhes do episódio ou da série.",
+  "What an episode's picture does on a show's or season's page. Its text always opens the episode's page.": "O que faz a imagem de um episódio na página de uma série ou temporada. O texto abre sempre a página do episódio."
  },
  "InfoPlist": {
   "NSLocalNetworkUsageDescription": "O Nether liga-se aos servidores na sua rede local, como o seu servidor Plex, para transmitir a sua biblioteca."
