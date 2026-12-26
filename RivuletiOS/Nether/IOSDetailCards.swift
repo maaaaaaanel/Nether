@@ -47,6 +47,8 @@ struct IOSEpisodeCard: View {
     let episode: MediaItem
     let isNextUp: Bool
     let width: CGFloat
+    /// The page the card is on, for its menu.
+    let place: EpisodeMenuPlace
     @Environment(\.plexActions) private var actions
     /// Observed, so a change in Settings reaches a page that is open.
     @AppStorage(SelectAction.Place.showPageEpisode.rawValue) private var tapChoice = ""
@@ -63,7 +65,7 @@ struct IOSEpisodeCard: View {
         // A server the gate refuses opens the episode's page instead (`IOSPlaybackGate`).
         Button { plays ? actions.play(episode) : actions.open(episode) } label: { card }
             .buttonStyle(.plain)
-            .plexContextMenu(episode, showsDetails: true)
+            .plexContextMenu(episode, showsDetails: true, place: place)
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel([isNextUp ? String(localized: "Up Next") : nil, number, episode.displayTitle, length]
@@ -73,7 +75,7 @@ struct IOSEpisodeCard: View {
             .overlay(alignment: .bottomTrailing) {
                 // Beside the button, not in it: a menu inside a button's label never opens.
                 Menu {
-                    IOSPlexItemMenu(item: episode, showsDetails: true)
+                    IOSPlexItemMenu(item: episode, showsDetails: true, place: place)
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.subheadline.weight(.semibold))

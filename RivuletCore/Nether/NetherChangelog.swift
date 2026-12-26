@@ -15,6 +15,8 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 23",
+              all: ["An episode's menu leaves out the page you are on: a show's page has Go to Season, a season's page has Go to Show"]),
         Entry(version: "Nether 22",
               all: ["Details, in the menu of a movie, a show or an episode, opens its page. On Apple TV it was called More Info",
                     "Go to Episode is gone from the menus, because Details opens the same page"],

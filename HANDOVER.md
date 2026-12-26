@@ -52,7 +52,7 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
 
 1. Branch from `main`, with a name that says what the work is (`claude/hero-labels`), never one a tool made up. Look in `CLAUDE.md` for the screen you are changing: many odd-looking things there are deliberate.
 2. Make the change for Apple TV, iPad and iPhone unless it can only exist on one. Shared logic goes in `RivuletCore/`.
-3. Add a line to `RivuletCore/Nether/NetherChangelog.swift` if the owner can notice it.
+3. Add a line to `RivuletCore/Nether/NetherChangelog.swift` if the owner can notice it. Start commit messages with the device or area: `Apple TV: …`.
 4. Run what works anywhere:
 
    ```bash
@@ -467,6 +467,8 @@ want a button of our own.
   a text Rivulet already has in every language. In Russian it reads "about the file", which Rivulet's own iPhone menu has too.
 
 **Built, not yet confirmed on a device**
+- Nether 23: an episode's menu leaves out the page it is held on, the same on every device. On a show's page: Details and Go to Season. On
+  a season's page: Details and Go to Show. Elsewhere all three. The rule is `EpisodeMenuPlace` in `RivuletCore/Nether`.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -479,10 +481,6 @@ want a button of our own.
 - Most of the sound settings, one by one.
 
 **Open**
-- For the next build, asked for by the owner on 2026-12-26: an episode's menu should depend on the page it is held on, the same on every
-  device. On a show's page: Details and Go to Season. On a season's page: Details and Go to Show. Elsewhere all three. Today iPhone and
-  iPad show all three on both pages (`IOSEpisodeCard`, `showItems` in `IOSPlexActions.swift`), and Apple TV only Details (`EpisodeMenu` in
-  `SeasonDetailViewController.swift`, used by both pages, passes no `onGoToShow` or `onGoToSeason`, and `providerTileMenuSections` needs both).
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
   wants to test it fully first.
   Change nothing there without asking.
@@ -517,6 +515,9 @@ and iPad. The owner likes the preview card, so Show Page opens the show's.
 Nether 22 took Go to Episode out again, on every device: Details in the same menu opens the episode's page, as it does a movie's. The
 menus are Details, Go to Show, Go to Season, in every row, not only Continue Watching's.
 
+Nether 23 made the menu depend on the page: a show's page has no Go to Show, a season's page no Go to Season (`EpisodeMenuPlace`). Until
+then Apple TV had neither on both pages, as in Rivulet, and iPhone and iPad had both.
+
 **To go back**
 
 - Go to entries: `git revert 2447c45` conflicts with Nether 22's menus, so change by hand: `goToActions` and its callers in
@@ -530,7 +531,6 @@ Then correct this section, the row under Decided, and the release notes.
 
 - Selecting a season's tile opens its show, on every device. Only Go to Season and, on Apple TV, a season's name on the show's page open
   a season's page.
-- On Apple TV's show and season pages, an episode's menu has Details alone, as in Rivulet. The owner wants that changed: see Open, above.
 
 ## What could go to Rivulet
 

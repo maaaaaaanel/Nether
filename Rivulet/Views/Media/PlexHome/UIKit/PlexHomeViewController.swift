@@ -7695,10 +7695,13 @@ extension PlexHomeViewController: UICollectionViewDelegate {
 
     /// Show, then season: Details opens the episode's own page. An episode whose server names no season has no Go to Season.
     private static func goToActions(for episode: MediaItem,
-                                    onGoToShow: @escaping () -> Void,
-                                    onGoToSeason: @escaping () -> Void) -> [TileMenuAction] {
-        var actions = [TileMenuAction(title: "Go to Show", systemImage: "tv", handler: onGoToShow)]
-        if episode.parentRef?.itemID.isEmpty == false {
+                                    onGoToShow: (() -> Void)?,
+                                    onGoToSeason: (() -> Void)?) -> [TileMenuAction] {
+        var actions: [TileMenuAction] = []
+        if let onGoToShow {
+            actions.append(TileMenuAction(title: "Go to Show", systemImage: "tv", handler: onGoToShow))
+        }
+        if let onGoToSeason, episode.parentRef?.itemID.isEmpty == false {
             actions.append(TileMenuAction(title: "Go to Season", systemImage: "list.and.film", handler: onGoToSeason))
         }
         return actions
@@ -7958,9 +7961,8 @@ extension PlexHomeViewController: UICollectionViewDelegate {
             TileMenuAction(title: "Details", systemImage: "info.circle", handler: onMoreInfo)
         ]
         if let version = playVersionAction(for: item, handler: onPlayVersion) { first.insert(version, at: 1) }
-        // Unwired on the show's and season's own pages, where Details opens the episode's.
-        if item.kind == .episode, item.grandparentRef?.itemID.isEmpty == false,
-           let onGoToShow, let onGoToSeason {
+        // Nether: the show's and season's own pages leave their own out (`EpisodeMenuPlace`).
+        if item.kind == .episode, item.grandparentRef?.itemID.isEmpty == false {
             first += goToActions(for: item, onGoToShow: onGoToShow, onGoToSeason: onGoToSeason)
         }
         if let onAddToPlaylist, PlaylistMenus.canAdd(item, provider: provider) {
