@@ -41,6 +41,9 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
 - Signing team and bundle ID live in the git-ignored `Nether.local.json` or in GitHub Secrets, never in the project file.
 - Direct play by default.
 - Features are common to Apple TV, iPad and iPhone unless one platform cannot have them. Shared rules go in `RivuletCore`.
+- Settings have the same pages, groups, order and names on every device. A new one goes to the same place on all of them:
+  `SettingsPageModels` on Apple TV, `RivuletiOS/Settings` and `RivuletiOS/Nether` on iPhone and iPad. A name differs only where the
+  devices work differently, such as Select and Tap.
 - The sidebar: any row moves and hides, but one page always stays so settings can be reached. Apple TV: `SidebarRowVisibility`.
   iPad and iPhone: `SidebarRows` and `IOSSidebarSettings`, and the iPad sidebar's own Edit, which change the
   same lists (`sidebarSync` in `IOSRootView`). Each device kind keeps its own arrangement.

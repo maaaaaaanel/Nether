@@ -36,6 +36,9 @@ with this fork should not be reported to Rivulet's author.
 - Titles at the top of Home say whether they are a movie or a show, with genres, year and age rating. Descriptions there are not
   cut at the first full stop.
 - On Apple TV, the Siri button searches inside the app.
+- What an episode or a movie does when selected is a choice: play, open its page or open its show. Continue Watching, other rows
+  and a show's page each have their own.
+- Settings have the same pages, order and names on Apple TV, iPad and iPhone, except where the devices work differently.
 - Its own changelog in settings.
 - On Apple TV, every button under the progress bar has an icon and a name, and Speed and Quality have their own.
 - On iPhone, videos open sideways even with the rotation lock on, and a button turns them upright.
@@ -43,7 +46,7 @@ with this fork should not be reported to Rivulet's author.
   all episodes are on the server.
   Awards come from IMDb and air dates from TVmaze. Each can be turned off.
 - On iPad and iPhone, the top of Home follows Apple's TV app: taller, on a black page, with the whole
-  picture on a wide screen and Plex's square one on an upright screen.
+  picture on a wide screen and Plex's square one on an upright screen. Tapping the picture opens the title's page.
 - The top of Home can mix in any collection from the server. It shows ten titles at most.
 - On iPad and iPhone, one downloads screen shows progress and sizes, and deletes with a swipe or a menu.
 - On iPad and iPhone, Picture in Picture shows text subtitles.

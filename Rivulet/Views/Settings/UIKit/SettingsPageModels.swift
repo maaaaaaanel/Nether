@@ -1833,7 +1833,7 @@ enum SettingsContent {
         }
     }
 
-    /// Licenses & Legal renders into the app's contained glass popup (not a
+    /// Licenses renders into the app's contained glass popup (not a
     /// full-screen modal) — Up/Down pages the long license text, Menu dismisses.
     private static func presentAcknowledgements(on vc: UIViewController) {
         let popup = InfoPopupViewController(content: InfoPopupContent.acknowledgements(),

@@ -5,7 +5,7 @@
 //  OpenSourceLicenses.swift
 //  Rivulet
 //
-//  Third-party open-source license texts shown in Settings → About → Licenses & Legal.
+//  Third-party open-source license texts shown in Settings → About → Licenses.
 //
 //  AetherEngine (an optional video player) is dynamically linked via Swift Package Manager
 //  and used under the GNU Lesser General Public License v3, with an App Store / DRM exception.
@@ -43,7 +43,7 @@ enum OpenSourceLicenses {
     /// unmodified; this URL and the tag cited in the entry below must track the SPM pin.
     static let aetherSourceURL = "https://github.com/superuser404notfound/AetherEngine"
 
-    /// Shown at the top of the Licenses & Legal screen.
+    /// Shown at the top of the Licenses screen.
     static let appLicense = """
     Nether is a modified version of Rivulet, made for personal, noncommercial use. It is not affiliated with \
     or endorsed by Rivulet's author. Source: https://github.com/maaaaaaanel/Nether

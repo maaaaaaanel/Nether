@@ -425,8 +425,9 @@ want a button of our own.
   `IOSPlexHomeHero`). An episode or season opens its show, while Details opens the episode, as the owner asked. It is a clear link over each
   page of the pager, so a swipe still pages. The library pages' hero is the same view. Apple TV has no touch, so nothing changes there.
 - Nether 18: what selecting a title does is a setting (`SelectAction` in `RivuletCore/Nether`), in Appearance on every device, under When You
-  Select (or Tap) a Title, with Apple TV's Preview Card. Four places: episodes in Continue Watching, movies in Continue Watching, episodes in any other row, a grid or Search,
-  and the episode list of a show's or season's page. Play, the title's page, or the show's page, where each makes sense.
+  Select (or Tap) a Title, with Apple TV's Preview Card. Four places: episodes in Continue Watching, movies in Continue Watching, episodes
+  in any other row, a grid or Search, and the episode list of a show's or season's page. Play, the title's page, or the show's page,
+  where each makes sense.
   - Nothing changes until something is chosen. Continue Watching plays on Apple TV and opens the page on iPhone and iPad, as before.
   - On Apple TV they replace Rivulet's Instant Resume row. Its stored value is still read as the starting choice
     (`playsContinueWatching`), so put its row back never: it would do nothing once a choice is made.
@@ -439,8 +440,10 @@ want a button of our own.
   `IOSAboutSettingsView` is a page. Rivulet's pages hold the parts: the hero, the second tab's picker, the library switches.
   - Names match too: Intros, Recaps, Commercials, Community Markers, Sources and Licenses. Three differ on purpose: Select and Tap, Sidebar
     and Tabs (iPhone), Remote and Skip Buttons.
-  - Only on one side, as before: Downloads and Crossfade on iPhone and iPad; Top Shelf, Profile Picker, the library page's rows, Start & Pause,
-    Before Movies, Content Filtering, Combine Sources and the remote tests on Apple TV.
+  - Only on iPhone and iPad, as before: Second Tab, the Playlists and Favorites switches, Crossfade and Downloads.
+  - Only on Apple TV, as before: Profile Picker, Match Apple TV User, Top Shelf, Titles Under Posters, Preview Card, Personalized
+    Recommendations, the library page's rows, Generated Subtitles, Passthrough Formats, Start & Pause, Before Movies, Content Filtering, Combine
+    Sources, Force Refresh Libraries and the remote's tests.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
