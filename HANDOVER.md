@@ -50,7 +50,7 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
 
 ### Change something
 
-1. Branch from `main`. Look in `CLAUDE.md` for the screen you are changing: many odd-looking things there are deliberate.
+1. Branch from `main`, with a name that says what the work is (`claude/hero-labels`), never one a tool made up. Look in `CLAUDE.md` for the screen you are changing: many odd-looking things there are deliberate.
 2. Make the change for Apple TV, iPad and iPhone unless it can only exist on one. Shared logic goes in `RivuletCore/`.
 3. Add a line to `RivuletCore/Nether/NetherChangelog.swift` if the owner can notice it.
 4. Run what works anywhere:
@@ -418,6 +418,7 @@ want a button of our own.
 - Most of the sound settings, one by one.
 
 **Open**
+- Apple TV: the information window of a season's own page does not have the file details a show's has since Nether 16. Offered to the owner.
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
   wants to test it fully first.
   Change nothing there without asking.
