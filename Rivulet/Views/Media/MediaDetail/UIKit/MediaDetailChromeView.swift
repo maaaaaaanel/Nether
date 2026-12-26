@@ -606,9 +606,9 @@ final class MediaDetailChromeView: UIView {
                 ? RatingsClient.shared.ratings(for: fetched, within: 1) : []
             // An episode's own detail has no genres — fall back to the parent
             // show's genres (same as the episode detail page).
-            // Nether: and to its studio and region, for the information window.
+            // Nether: and to its studio and region, for the information window. A season too.
             var show: MediaItemDetail?
-            if fetched.genres.isEmpty || fetched.studios.isEmpty, item.kind == .episode, let showRef = item.grandparentRef {
+            if fetched.genres.isEmpty || fetched.studios.isEmpty, let showRef = item.showRef {
                 show = await Self.fetchDetail(showRef)
             }
             let extra = await extraRatings

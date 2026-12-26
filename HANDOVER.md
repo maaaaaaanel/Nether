@@ -420,6 +420,9 @@ want a button of our own.
 - Nether 17: an episode's page showed no studio, genre or region of origin in the information at the bottom. Servers keep them on the show,
   and the page read only the episode. `MediaItemDetail.filled(from:)` (`RivuletCore/Nether/ShowFacts.swift`) takes what is missing from the
   show, on both apps and in Apple TV's information windows. What the episode says itself wins.
+  Seasons lack the same things and take them from the show too: on iPhone and iPad at the bottom of the page, on Apple TV in the
+  information window, because a season's page there has no information columns. That window never listed the studio, and only the first
+  genre, for any title; it now has a row for each.
 - Nether 17, iPhone and iPad: on the owner's iPad, scrolling the player's Details stuttered, and with a TrueHD Atmos file it crashed. Neither
   happened on iPhone. From the code: the player's screen is drawn again at every tick of its clock, about 20 times a second, and the sheet's
   `List` was rebuilt with it. The sheet now reads once a second, is drawn only when a row changes, and is plain rows instead of a `List`.
