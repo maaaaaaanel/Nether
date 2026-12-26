@@ -72,6 +72,9 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
 6. When both apps are green, give the owner a list of what to test, with the delivered apps.
 7. Merge when the owner says it works, with a merge commit. A change to documents only starts no builds.
 
+With an AI, use one chat per pull request and start the next task in a new one. A chat forgets details as it grows, and each new one
+starts from these documents. So before a chat ends, whatever it settled has to be written here.
+
 ### Read a build
 
 - The Mac runners are often taken. GitHub cancels a job that waited about 15 minutes. Run that job again; it is not a fault.
@@ -378,20 +381,21 @@ want a button of our own.
   still named the old background, and Plex answers an old address with the resized copy it made then. Clearing the app's cache could not
   help. Home now asks for the show's current backgrounds (`HeroBackdrops`), in the request that finds the logo, and waits up to 1.5 s for
   them. Apple TV loads the original file and did not have this. The cause fits all the owner saw but was not measured on the server.
-
-**Built, not yet confirmed on a device**
 - Nether 15: on iPhone and iPad, a collection's check in the hero's settings changes at once. It only did after leaving the screen: SwiftUI
   does not draw a library's rows again while its list of collections is the same. Each row now watches the choice itself
   (`HeroCollections.chosenIDs`). On Apple TV, a critic's long byline no longer pushes the review out of its card (`CriticReviewsCard`):
-  the card's edge had the same layout priority as the text. The owner asked to merge both without a test.
+  the card's edge had the same layout priority as the text.
 - Nether 15, Apple TV: turning subtitles off and on gave English instead of the Portuguese track that Plex had selected. The menu's On used
   Rivulet's saved language, which Nether does not write while it follows the server. It now goes by the last subtitle shown
   (`ServerTracks.trackToTurnOn`), or the device's language when there is none. iPhone and iPad list the tracks and have no such switch.
-- Nether 15: the owner reported that a subtitle picked while playing did not reach Plex. **The cause is not certain.** Two gaps are closed: a
+- Nether 15: the owner reported that a subtitle picked while playing did not reach Plex. With Nether 15 it does, on all
+  three devices. Two gaps were closed, and which of them was the cause is not known: a
   pick was dropped without a word when the player's list and Plex's differ, such as a subtitle file that did not load (`ServerTracks.streamID`
-  now takes the nearest stream), and a failed request was not repeated. Both are in the diagnostics log as `[tracks]`. If it still happens,
+  now takes the nearest stream), and a failed request was not repeated. Both are in the diagnostics log as `[tracks]`. If it comes back,
   find out whether the title's subtitles are in the file or beside it, whether another version of the title is shown in Plex, and whether
   something else changes the selection on the server afterwards.
+
+**Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -422,7 +426,7 @@ starts from Rivulet's `main`, without Nether's names, settings or engine parts. 
 | Skip and credits pickers show the new choice (iPhone, iPad, Mac) | A bug, small, confirmed on the owner's devices | Fix the Mac app too |
 | Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug, confirmed on the owner's device | |
 | Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout. Confirmed on the owner's device | Nether 13 has no such row any more: the code is in commit `dbb8fbe1` |
-| A season's slide shows the show's current background (iPhone, iPad) | A small bug: a changed background stays the old one | Confirm it on a device first |
+| A season's slide shows the show's current background (iPhone, iPad) | A small bug: a changed background stays the old one. Confirmed on the owner's devices | |
 | Versions lists a movie's other editions | A gap in a feature Rivulet has | Ask first: it adds rows |
 | Follow the server's audio and subtitles, as an option | Asked for in [issue 943](https://github.com/l984-451/Rivulet/issues/943) | Large. Off by default there. Jellyfin and Emby untested |
 | Text subtitles in Picture in Picture (iPhone, iPad) | Missing in Rivulet | Large. Ask first |
