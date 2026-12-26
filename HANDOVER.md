@@ -346,7 +346,6 @@ want a button of our own.
   The earlier fixes did not solve it and stay because each closes a real gap: asking again after a failure (`HeroBackdropRetry`, Nether 9), changed
   URLs that reach the hero, and connections of their own with a 12 s limit for pictures that fill the screen
   (`ImageCacheManager.fullSession`).
-
 - Nether 13: movie and show pages after Apple's TV app, on every device. The owner gave Apple's pages as the reference and approved mockups. The
   condition was to lose nothing Rivulet or Nether showed, so Apple's look carries our tags, scores, reviews and file details.
   - **Top:** the label from Home (`HeroBadges`), the logo, type and genres, the description, then year, length, score and age rating, then
