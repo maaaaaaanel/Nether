@@ -3388,7 +3388,7 @@ final class PlexHomeViewController: UIViewController {
                         if isDiscover { self?.discoverHeroPlay(item) } else { self?.playResolvingEpisode(item) }
                     },
                     onInfo: { [weak self] item in
-                        if isDiscover { self?.discoverHeroInfo(item) } else { self?.presentStandaloneExpandedDetail(item) }
+                        if isDiscover { self?.discoverHeroInfo(item) } else { self?.presentHeroDetail(item) }
                     },
                     onVersions: { [weak self] item, frame in
                         guard let self else { return }
@@ -6158,7 +6158,7 @@ final class PlexHomeViewController: UIViewController {
 
 
     /// Detail for a MediaItem (tile-menu "More Info", "Go to"): a season's show, the episode page,
-    /// the standalone expanded detail for everything else. Only a season pill opens a season page.
+    /// the standalone expanded detail for everything else. Only a season pill and Go to Season open a season page.
     private func selectMediaItem(_ item: MediaItem) {
         if item.kind == .season, let showRef = item.parentRef {
             PreviewCarouselViewController.openShowDetail(showRef, from: self)
@@ -6175,7 +6175,18 @@ final class PlexHomeViewController: UIViewController {
 
     /// Hero Info: the full expanded detail, presented standalone (one item, Menu dismisses).
     private func presentDetailPage(for meta: PlexMetadata) {
-        if let item = mediaItem(for: meta) { presentStandaloneExpandedDetail(item) }
+        if let item = mediaItem(for: meta) { presentHeroDetail(item) }
+    }
+
+    /// Nether: an episode or season at the top of Home opens its show. Rivulet gave the episode itself to the show page's
+    /// layout, which looked like the show but played and marked the episode alone. HANDOVER.md, "Show, season and episode
+    /// pages", says why and how to go back.
+    private func presentHeroDetail(_ item: MediaItem) {
+        if let showRef = item.showRef {
+            PreviewCarouselViewController.openShowDetail(showRef, from: self)
+        } else {
+            presentStandaloneExpandedDetail(item)
+        }
     }
 
     /// A hero slide of the selected Plex server as the item the shared surfaces take.
@@ -7625,25 +7636,35 @@ extension PlexHomeViewController: UICollectionViewDelegate {
         updateHomeState()
     }
 
-    /// Episode-only, in the menu's first group. Go to Episode opens its season's
-    /// page with the episode focused. Go to Show opens the show's own page,
-    /// whose Watched button marks the whole show.
+    /// Episode-only, in the menu's first group. Go to Show opens the show's own page,
+    /// whose Watched button marks the whole show. Nether: each entry opens the page it names, in the order of
+    /// iPhone and iPad (`IOSPlexItemMenu.showItems`). Rivulet's Go to Episode opened the season's page, and there was
+    /// no Go to Season. HANDOVER.md, "Show, season and episode pages", says why and how to go back.
     private func goToEntries(for item: MediaItem) -> [TileMenuAction] {
         guard item.kind == .episode, item.grandparentRef?.itemID.isEmpty == false else { return [] }
-        return [
-            TileMenuAction(title: "Go to Episode", systemImage: "list.and.film") { [weak self] in
-                self?.goToEpisode(item)
-            },
-            TileMenuAction(title: "Go to Show", systemImage: "tv") { [weak self] in
-                self?.openShowDetail(of: item)
-            },
-        ]
+        return Self.goToActions(for: item,
+                                onGoToShow: { [weak self] in self?.openShowDetail(of: item) },
+                                onGoToSeason: { [weak self] in self?.goToSeason(of: item) },
+                                onGoToEpisode: { [weak self] in self?.selectMediaItem(item) })
     }
 
-    /// The season page on the episode; the show page keyed to it when the season can't be read.
-    private func goToEpisode(_ episode: MediaItem) {
+    /// Show, season, episode. An episode whose server names no season has no Go to Season.
+    private static func goToActions(for episode: MediaItem,
+                                    onGoToShow: @escaping () -> Void,
+                                    onGoToSeason: @escaping () -> Void,
+                                    onGoToEpisode: @escaping () -> Void) -> [TileMenuAction] {
+        var actions = [TileMenuAction(title: "Go to Show", systemImage: "tv", handler: onGoToShow)]
+        if episode.parentRef?.itemID.isEmpty == false {
+            actions.append(TileMenuAction(title: "Go to Season", systemImage: "list.and.film", handler: onGoToSeason))
+        }
+        actions.append(TileMenuAction(title: "Go to Episode", systemImage: "play.rectangle", handler: onGoToEpisode))
+        return actions
+    }
+
+    /// The season page on the episode; the show's page when the season can't be read.
+    private func goToSeason(of episode: MediaItem) {
         SeasonDetailViewController.open(focusing: episode, from: self) { [weak self] in
-            self?.presentStandaloneExpandedDetail(episode)
+            self?.openShowDetail(of: episode)
         }
     }
 
@@ -7725,8 +7746,9 @@ extension PlexHomeViewController: UICollectionViewDelegate {
                 canRefreshMetadata: canRefreshMetadata,
                 onWatchFromBeginning: { [weak self] in self?.playItem(item, fromBeginning: true) },
                 onMoreInfo: { [weak self] in self?.selectMediaItem(item) },
-                onGoToEpisode: { [weak self] in self?.goToEpisode(item) },
                 onGoToShow: { [weak self] in self?.openShowDetail(of: item) },
+                onGoToSeason: { [weak self] in self?.goToSeason(of: item) },
+                onGoToEpisode: { [weak self] in self?.selectMediaItem(item) },
                 onPlayVersion: { [weak self] in self?.presentVersionPicker(for: item, from: tileFrame) },
                 onAddToPlaylist: { [weak self] in
                     guard let self else { return }
@@ -7743,8 +7765,8 @@ extension PlexHomeViewController: UICollectionViewDelegate {
 
         if isContinueWatching {
             // Same segmentation as the generic menu below: [Watch from
-            // Beginning, More Info, Go to Episode,
-            // Go to Show] | [watched state] |
+            // Beginning, More Info, Go to Show, Go to Season,
+            // Go to Episode] | [watched state] |
             // [Refresh Metadata]. CW adds Remove from Continue Watching to
             // the middle group.
             var cwFirst = [
@@ -7794,7 +7816,7 @@ extension PlexHomeViewController: UICollectionViewDelegate {
         }
 
         // Generic media-item menu (Recently Added, Recommendations):
-        // [Watch from Beginning, More Info, Go to Episode, Go to Show] | [watched state] |
+        // [Watch from Beginning, More Info, Go to Show, Go to Season, Go to Episode] | [watched state] |
         // [Refresh Metadata].
 
         // Watch from Beginning starts playback at 0:00.
@@ -7872,7 +7894,7 @@ extension PlexHomeViewController: UICollectionViewDelegate {
 
     /// The Plex tile menu for an item on another server: same entries and
     /// groups, every server call through the item's provider.
-    /// [Watch from Beginning, More Info, Go to Episode, Go to Show] | [watched state,
+    /// [Watch from Beginning, More Info, Go to Show, Go to Season, Go to Episode] | [watched state,
     /// Remove from Continue Watching] | [Refresh Metadata].
     /// Remove is offered only where the provider can do it (`canRemoveFromContinueWatching`),
     /// Refresh Metadata only where the account may (`canRefreshMetadata`).
@@ -7883,8 +7905,9 @@ extension PlexHomeViewController: UICollectionViewDelegate {
         canRefreshMetadata: Bool = true,
         onWatchFromBeginning: @escaping () -> Void,
         onMoreInfo: @escaping () -> Void,
-        onGoToEpisode: (() -> Void)? = nil,
         onGoToShow: (() -> Void)? = nil,
+        onGoToSeason: (() -> Void)? = nil,
+        onGoToEpisode: (() -> Void)? = nil,
         onPlayVersion: (() -> Void)? = nil,
         onAddToPlaylist: (() -> Void)? = nil
     ) -> [[TileMenuAction]] {
@@ -7894,11 +7917,11 @@ extension PlexHomeViewController: UICollectionViewDelegate {
             TileMenuAction(title: "More Info", systemImage: "info.circle", handler: onMoreInfo)
         ]
         if let version = playVersionAction(for: item, handler: onPlayVersion) { first.insert(version, at: 1) }
-        // Unwired on the show's own page, where both lead back to it.
+        // Unwired on the show's and season's own pages, where More Info opens the episode's.
         if item.kind == .episode, item.grandparentRef?.itemID.isEmpty == false,
-           let onGoToEpisode, let onGoToShow {
-            first.append(TileMenuAction(title: "Go to Episode", systemImage: "list.and.film", handler: onGoToEpisode))
-            first.append(TileMenuAction(title: "Go to Show", systemImage: "tv", handler: onGoToShow))
+           let onGoToShow, let onGoToSeason, let onGoToEpisode {
+            first += goToActions(for: item, onGoToShow: onGoToShow, onGoToSeason: onGoToSeason,
+                                 onGoToEpisode: onGoToEpisode)
         }
         if let onAddToPlaylist, PlaylistMenus.canAdd(item, provider: provider) {
             first.append(TileMenuAction(title: "Add to Playlist", systemImage: "text.badge.plus",

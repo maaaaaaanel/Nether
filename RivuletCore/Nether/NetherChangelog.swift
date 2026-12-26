@@ -15,6 +15,10 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 21",
+              all: ["The details button at the top of Home opens the show when an episode is there",
+                    "An episode's menu has Go to Show, Go to Season and Go to Episode, and each opens that page"],
+              mobile: ["A season has a page of its own, behind Go to Season"]),
         Entry(version: "Nether 20",
               mobile: ["No dark band at the top while a title's page slides in"]),
         Entry(version: "Nether 19",

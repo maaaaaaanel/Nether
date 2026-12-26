@@ -34,8 +34,11 @@ struct IOSPlexDetailView: View {
 
     private var shown: MediaItem { detail?.item ?? item }
 
-    /// A season opens its show: only the season picker shows one season.
-    init(item: MediaItem) { self.item = item.seasonShow ?? item }
+    /// A season opens its show, where the season picker shows one season. Nether: unless `opensSeason`, which Go to Season
+    /// sets, asks for the season's own page.
+    init(item: MediaItem, opensSeason: Bool = false) {
+        self.item = opensSeason ? item : item.seasonShow ?? item
+    }
     private var isSeries: Bool { shown.kind == .show || shown.kind == .season }
     private var source: MediaSource? { detail?.primarySource ?? versions.episodeSource }
 
