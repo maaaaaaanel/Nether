@@ -30,7 +30,7 @@ final class LogoTrimTests: XCTestCase {
 
     /// A wide logo's view is as tall as the logo, not as tall as its box.
     func test_viewIsAsTallAsTheLogo() {
-        let view = HeroLogoView()
+        let view = HeroLogoView(frame: .zero)
         view.image = logo(CGSize(width: 840, height: 200), drawn: CGRect(x: 0, y: 0, width: 840, height: 200))
         XCTAssertEqual(view.intrinsicContentSize.width, 420, accuracy: 0.5)
         XCTAssertEqual(view.intrinsicContentSize.height, 100, accuracy: 0.5)

@@ -867,7 +867,7 @@ enum HeroPageMotion {
 @MainActor
 private final class MediaItemSlideView: UIView {
 
-    private let logoImageView = HeroLogoView()
+    private let logoImageView = HeroLogoView(frame: .zero)
     private let fallbackTitleLabel = UILabel()
     private let metadataLabel = UILabel()
     private let ratingBadge = HeroRatingBadgeView()

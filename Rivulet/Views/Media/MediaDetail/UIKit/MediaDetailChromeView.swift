@@ -155,7 +155,7 @@ final class MediaDetailChromeView: UIView {
     }()
 
     private let titleLogoImageView: UIImageView = {
-        let v = HeroLogoView()
+        let v = HeroLogoView(frame: .zero)
         v.translatesAutoresizingMaskIntoConstraints = false
         v.contentMode = .scaleAspectFit
         return v
