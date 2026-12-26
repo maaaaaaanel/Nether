@@ -178,7 +178,7 @@ private struct IOSPlexHeroControls: View {
     /// Nether: iPad only. An iPhone's hero has none, as in the Apple TV app.
     private var description: String? {
         guard isRoomy else { return nil }
-        return HeroDescription.text(tagline: item.tagline, summary: item.overview)
+        return HeroDescription.text(item.overview)
     }
 
     /// What Play and Details reach: your copy of a Discover title when a server has it.

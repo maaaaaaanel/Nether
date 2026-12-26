@@ -6,16 +6,11 @@ import XCTest
 final class HeroDescriptionTests: XCTestCase {
     func testDescriptionIsNotCutAtAnAbbreviation() {
         let summary = "Dr. Ryland Grace wakes up alone. He remembers nothing."
-        XCTAssertEqual(HeroDescription.text(tagline: nil, summary: summary), summary)
-    }
-
-    func testTaglineComesFirst() {
-        XCTAssertEqual(HeroDescription.text(tagline: "Believe.", summary: "A long story."), "Believe.")
-        XCTAssertEqual(HeroDescription.text(tagline: " ", summary: "A long story."), "A long story.")
+        XCTAssertEqual(HeroDescription.text(summary), summary)
     }
 
     func testParagraphsBecomeOneAndNothingStaysNothing() {
-        XCTAssertEqual(HeroDescription.text(tagline: nil, summary: "One.\n\nTwo."), "One. Two.")
-        XCTAssertNil(HeroDescription.text(tagline: "", summary: nil))
+        XCTAssertEqual(HeroDescription.text("One.\n\nTwo."), "One. Two.")
+        XCTAssertNil(HeroDescription.text(nil))
     }
 }

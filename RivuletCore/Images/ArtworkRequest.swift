@@ -19,10 +19,14 @@ nonisolated enum ArtworkRequest {
         return request
     }
 
+    /// Nether: named here so its size can be shown in Settings.
+    static var cacheDirectory: URL? {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("ArtworkURLCache", isDirectory: true)
+    }
+
     /// A small memory tier (the loaders hold decoded images) and a real disk tier.
     static func makeCache() -> URLCache {
-        let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("ArtworkURLCache", isDirectory: true)
-        return URLCache(memoryCapacity: 8 * 1024 * 1024, diskCapacity: 256 * 1024 * 1024, directory: dir)
+        URLCache(memoryCapacity: 8 * 1024 * 1024, diskCapacity: 256 * 1024 * 1024, directory: cacheDirectory)
     }
 }

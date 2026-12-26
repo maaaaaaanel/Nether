@@ -1500,6 +1500,7 @@ enum SettingsContent {
                         ContinueWatchingCardCompositor.clearDisk()
                         ArtworkTitleCheck.clearDisk()
                         LetterboxReadingStore.shared.clear()
+                        await HeroBadges.shared.clear()
                         await CacheManager.shared.clearAllCache()
                         await reloadFromServer()
                         measureStorage { (vc as? SettingsPageViewController)?.reloadRows() }

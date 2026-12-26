@@ -423,13 +423,7 @@ enum InfoPopupContent {
         addSection(title: String(localized: "Languages"), rows: langs, to: stack)
 
         // Accessibility
-        var access: [(String, String)] = []
-        if source?.hasSDH == true {
-            access.append(("SDH", String(localized: "Subtitles for the deaf and hard of hearing (SDH) refer to subtitles in the original language with the addition of relevant non-dialogue information.")))
-        }
-        if source?.hasAudioDescription == true {
-            access.append(("AD", String(localized: "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.")))
-        }
+        let access = source?.accessibilityRows ?? []
         if !access.isEmpty { addSection(title: String(localized: "Accessibility"), rows: access, to: stack) }
         return stack
     }

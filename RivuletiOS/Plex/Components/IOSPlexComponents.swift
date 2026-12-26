@@ -198,7 +198,8 @@ struct IOSPlexResolvedLogo: View {
 extension View {
     /// Progress bar along the bottom, or the watched check when there is no bar. A show with
     /// episodes left wears their count instead (#658).
-    func plexWatchState(_ item: MediaItem) -> some View {
+    /// `edition` ("IMAX") goes beside either, so neither hides the other.
+    func plexWatchState(_ item: MediaItem, edition: String? = nil) -> some View {
         overlay(alignment: .bottom) {
             if let fraction = item.progressBarFraction {
                 ProgressView(value: fraction)
@@ -210,32 +211,35 @@ extension View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            if let count = item.unwatchedEpisodeCount {
-                UnwatchedCountPill(count: count)
-            } else if item.progressBarFraction == nil, item.isWatched {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.subheadline)
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(.white, .black.opacity(0.55))
-                    .padding(6)
+            HStack(spacing: 4) {
+                if let edition { PosterPill(text: Text(verbatim: edition)) }
+                if let count = item.unwatchedEpisodeCount {
+                    PosterPill(text: Text(count, format: .number))
+                } else if item.progressBarFraction == nil, item.isWatched {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.subheadline)
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, .black.opacity(0.55))
+                }
             }
+            .padding(6)
         }
     }
 }
 
-/// A show's unwatched episodes, in the edition badge's dark capsule.
-private struct UnwatchedCountPill: View {
-    let count: Int
+/// A show's unwatched episodes or a movie's edition, in a dark capsule.
+private struct PosterPill: View {
+    let text: Text
 
     var body: some View {
-        Text(count, format: .number)
+        text
             .font(.caption2.weight(.semibold))
             .monospacedDigit()
+            .lineLimit(1)
             .foregroundStyle(.white)
             .padding(.horizontal, 6)
             .padding(.vertical, 3)
             .background(.black.opacity(0.55), in: Capsule())
-            .padding(6)
     }
 }
 
@@ -275,8 +279,7 @@ struct IOSPlexPosterCard: View {
                 aspectRatio: ratio
             )
             .modifier(TileSize(width: width, ratio: ratio))
-            .plexWatchState(item)
-            .overlay(alignment: .topTrailing) { editionBadge }
+            .plexWatchState(item, edition: edition)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .tileHover(cornerRadius: 10)
             .plexZoomSource(item)
@@ -303,22 +306,6 @@ struct IOSPlexPosterCard: View {
 
     /// Plex edition ("Director's Cut"), so two editions sharing a poster tell apart (#413).
     private var edition: String? { MediaItem.shortEdition(item.editionTitle) }
-
-    @ViewBuilder
-    private var editionBadge: some View {
-        if let edition {
-            Text(edition)
-                .font(.caption2.weight(.semibold))
-                .lineLimit(1)
-                .foregroundStyle(.white)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 3)
-                .background(.black.opacity(0.55), in: Capsule())
-                .padding(6)
-                // Below the watched check, which shares this corner.
-                .padding(.top, item.progressBarFraction == nil && item.isWatched ? 22 : 0)
-        }
-    }
 }
 
 /// Continue Watching, the tvOS card: art at the Apple TV app's ~1.29:1, the

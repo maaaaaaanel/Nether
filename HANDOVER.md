@@ -302,7 +302,7 @@ want a button of our own.
   - Beside the white Play, Details is a round button with only an "i" in a circle, as on Apple TV, where Apple has a plus for its watchlist. The owner wants it so.
   - The page margin stays 20 points, not Apple's wider one: every page shares it.
 
-**Built, not yet confirmed on a device**
+**Confirmed by the owner on 2026-12-26, with the reasons**
 - Movie and show pages: the full release date on every device (`ReleaseText`), the year when the server has no more. Apple TV had only
   the year. In Portuguese a release is "Lançamento", never "Estreia", which is for episodes going on air.
 - iPhone and iPad list what Apple TV did about the file: video, original audio, region of origin, SDH and audio description
@@ -330,14 +330,27 @@ want a button of our own.
   always showed; fixed.
 - iPhone: Play was cut off on a movie's page once Versions made five round buttons beside it. `IOSActionRowLayout` measures Play's
   shortest label and gives Play a line of its own when it does not fit.
-- Home's first picture stayed empty after some launches until another slide was opened (seen on Apple TV). Found by reading the code:
-  `HeroBackdropView` kept the address of a picture that failed to load, and ignored every request for the same one. Now a failed picture
-  is asked for again after 1, 2, 4 and up to 60 s, when Home appears, and when the server's address or token changes
-  (`HeroBackdropRetry`, `retryHeroBackdropIfMissing`). iPad and iPhone retry the hero's picture too (`IOSPlexImage`).
 - One info line on all devices, `HeroInfo`: movie or TV show, two genres, year, then the age rating.
 - The description at the top of Home. On Apple TV it was cut at the first full stop, so "Dr. Grace wakes up" became "Dr.". Rivulet
-  has this bug too. It now fills up to three lines and ends in "…" (`HeroDescription`). iPad has it in two lines. iPhone has none,
+  has this bug too. It now fills up to three lines and ends in "…" (`HeroDescription`).
+  Never a tagline: Nether 9 to 11 preferred the server's, which was in English for titles whose description was in Portuguese. iPad has it in two lines. iPhone has none,
   on purpose, as in Apple's TV app.
+
+**Built, not yet confirmed on a device**
+- Home's first picture stayed empty after some launches on Apple TV until another slide was opened. Asking again after a failure
+  (`HeroBackdropRetry`, Nether 9) did not solve it for the owner. The cause was never seen, only read from the code. Two more
+  weak spots are fixed in Nether 12:
+  - Home first draws the slides it saved, with the server's address and token of last time in each picture's URL. When the fresh list had
+    the same titles, the hero kept the old URLs, and every retry asked for them. Now changed URLs reach the hero
+    (`revendHomeMediaHeroIfChanged`).
+  - The picture shared the six connections a server gets with all the posters below, so it waited for them, and a dead connection was given
+    up after 30 s only. Pictures that fill the screen now have connections of their own and 12 s (`ImageCacheManager.fullSession`).
+  - If it still happens, ask how long the picture stays away and whether the logo and text of the slide are there.
+- iPhone and iPad: Settings > Cache & Storage (`IOSStorageSettingsView`). Rivulet has it on Apple TV and Mac only. Clearing also forgets the
+  labels at the top of Home, on Apple TV too. Downloads stay.
+- iPhone and iPad posters: a movie's edition is left of the watched check, in one row (`plexWatchState`). It was pushed below it.
+  Apple TV has the check in another corner.
+- SDH and audio description are explained in full on every device (`MediaSource.accessibilityRows`). Apple TV's columns had a short text.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -365,10 +378,10 @@ starts from Rivulet's `main`, without Nether's names, settings or engine parts. 
 
 | Change | Fits because | Before sending |
 |---|---|---|
-| Home's first picture loads again after a failure | A bug, still in Rivulet's `HeroBackdropView` | Confirm it on a device first |
+| Home's first picture loads by itself | A bug, still in Rivulet | Not solved for sure yet. Confirm it on a device first |
 | Skip and credits pickers show the new choice (iPhone, iPad, Mac) | A bug, small, confirmed on the owner's devices | Fix the Mac app too |
-| Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug | Confirm it on a device first |
-| Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout | Confirm it on a device first |
+| Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug, confirmed on the owner's device | |
+| Play is not cut off beside five buttons (iPhone) | A bug, though it changes a layout. Confirmed on the owner's device | |
 | Versions lists a movie's other editions | A gap in a feature Rivulet has | Ask first: it adds rows |
 | Follow the server's audio and subtitles, as an option | Asked for in [issue 943](https://github.com/l984-451/Rivulet/issues/943) | Large. Off by default there. Jellyfin and Emby untested |
 | Text subtitles in Picture in Picture (iPhone, iPad) | Missing in Rivulet | Large. Ask first |

@@ -465,11 +465,7 @@ final class InfoColumnsView: UIView {
         languages.configure(title: String(localized: "Languages"), rows: langs, style: style)
 
         // Accessibility — SDH / AD presence from the tracks.
-        var access: [(String, String)] = []
-        let hasSDH = source?.hasSDH == true
-        let hasAD = source?.hasAudioDescription == true
-        if hasSDH { access.append(("SDH", String(localized: "Subtitles for the deaf and hard of hearing are available."))) }
-        if hasAD { access.append(("AD", String(localized: "Audio descriptions are available."))) }
+        var access = source?.accessibilityRows ?? []
         if access.isEmpty { access.append(("", String(localized: "No accessibility features detected."))) }
         accessibility.configure(title: String(localized: "Accessibility"), rows: access, style: style)
     }

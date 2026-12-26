@@ -279,16 +279,7 @@ struct IOSPlexInformationSection: View {
     }
 
     /// Nether: subtitles for the deaf and audio description, when the file has them.
-    private var accessibilityRows: [(String, String)] {
-        var rows: [(String, String)] = []
-        if source?.hasSDH == true {
-            rows.append(("SDH", String(localized: "Subtitles for the deaf and hard of hearing (SDH) refer to subtitles in the original language with the addition of relevant non-dialogue information.")))
-        }
-        if source?.hasAudioDescription == true {
-            rows.append(("AD", String(localized: "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.")))
-        }
-        return rows
-    }
+    private var accessibilityRows: [(String, String)] { source?.accessibilityRows ?? [] }
 
     var body: some View {
         if let ratings = detail?.ratings, !ratings.isEmpty {

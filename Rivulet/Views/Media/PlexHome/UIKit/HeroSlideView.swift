@@ -271,7 +271,7 @@ final class HeroSlideView: UIView {
     }
 
     private func tagline(for item: PlexMetadata) -> String? {
-        HeroDescription.text(tagline: item.tagline, summary: item.summary)
+        HeroDescription.text(item.summary)
     }
 }
 

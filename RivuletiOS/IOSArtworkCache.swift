@@ -22,13 +22,20 @@ actor IOSArtworkCache {
     /// Trusts the self-signed certificates a raw-IP or plex.direct server presents, as the API client does.
     private static let session: URLSession = {
         let config = URLSessionConfiguration.default
-        config.urlCache = ArtworkRequest.makeCache()
+        config.urlCache = urlCache
         return URLSession(configuration: config, delegate: PlexCertificateDelegate(), delegateQueue: nil)
     }()
+    private static let urlCache = ArtworkRequest.makeCache()
 
     private init() {
         images.countLimit = 400
         images.totalCostLimit = 160 * 1024 * 1024
+    }
+
+    /// Nether: for Clear All Cache in Settings. Downloaded titles keep their pictures, which are files of their own.
+    func clear() {
+        images.removeAllObjects()
+        Self.urlCache.removeAllCachedResponses()
     }
 
     nonisolated func cachedImage(for url: URL) -> UIImage? {

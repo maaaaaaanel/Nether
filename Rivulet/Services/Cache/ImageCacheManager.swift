@@ -88,15 +88,30 @@ actor ImageCacheManager: NSObject {
         if let existing = _session {
             return existing
         }
+        let newSession = makeSession(idleTimeout: 30)
+        _session = newSession
+        return newSession
+    }
+
+    /// Nether: the pictures that fill the screen have connections of their own. A server takes six at a time from one
+    /// session, so at launch Home's first picture waited behind every poster below it. A connection without an answer
+    /// is given up sooner too, because the next try gets a new one.
+    private var _fullSession: URLSession?
+    private var fullSession: URLSession {
+        if let existing = _fullSession { return existing }
+        let newSession = makeSession(idleTimeout: 12)
+        _fullSession = newSession
+        return newSession
+    }
+
+    private func makeSession(idleTimeout: TimeInterval) -> URLSession {
         let config = URLSessionConfiguration.default
         // This cache keeps its own copy on disk. The system URL cache only stored a second one and
         // wrote image URLs, which can carry a server token, into Caches/Cache.db.
         config.urlCache = nil
-        config.timeoutIntervalForRequest = 30
+        config.timeoutIntervalForRequest = idleTimeout
         config.timeoutIntervalForResource = 60
-        let newSession = URLSession(configuration: config, delegate: self, delegateQueue: nil)
-        _session = newSession
-        return newSession
+        return URLSession(configuration: config, delegate: self, delegateQueue: nil)
     }
 
     // MARK: - Active Downloads (prevent duplicate byte fetches)
@@ -219,7 +234,7 @@ actor ImageCacheManager: NSObject {
         }
 
         // 3. Download original bytes (coalesced), then decode to the requested size
-        guard let data = await fetchOriginalData(url: url, key: diskKey) else { return nil }
+        guard let data = await fetchOriginalData(url: url, key: diskKey, quality: quality) else { return nil }
         guard let decoded = await decodeDownsampled(data: data, maxPixelSize: quality.maxPixelSize) else {
             // These bytes won't decode on a later try, so don't fetch them again for every cell.
             markMissing(url)
@@ -361,7 +376,7 @@ actor ImageCacheManager: NSObject {
 
     /// Download the original image bytes, validate, persist to disk, and return them.
     /// Coalesced per-URL so concurrent requests share a single network fetch.
-    private func fetchOriginalData(url: URL, key: String) async -> Data? {
+    private func fetchOriginalData(url: URL, key: String, quality: ImageQuality = .thumb) async -> Data? {
         guard !missingURLs.contains(url) else { return nil }
         if var existing = activeDownloads[url] {
             existing.waiters += 1
@@ -370,6 +385,7 @@ actor ImageCacheManager: NSObject {
         }
 
         let id = UUID()
+        let connections = if case .full = quality { fullSession } else { session }
         let task = Task<Data?, Never> { [weak self] in
             guard let self = self else { return nil }
 
@@ -387,7 +403,7 @@ actor ImageCacheManager: NSObject {
             for attempt in 0..<maxAttempts {
                 let isLastAttempt = attempt == maxAttempts - 1
                 do {
-                    let (data, response) = try await self.session.data(from: url)
+                    let (data, response) = try await connections.data(from: url)
 
                     guard let httpResponse = response as? HTTPURLResponse else {
                         return nil

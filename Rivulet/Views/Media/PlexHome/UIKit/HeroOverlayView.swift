@@ -967,7 +967,7 @@ private final class MediaItemSlideView: UIView {
             ratingBadge.isHidden = true
         }
 
-        taglineLabel.text = HeroDescription.text(tagline: item.tagline, summary: item.overview)
+        taglineLabel.text = HeroDescription.text(item.overview)
 
         // An episode's slide is its show's: the show's logo and name.
         let title = item.kind == .episode ? (item.seriesTitle ?? item.title) : item.title

@@ -27,4 +27,16 @@ extension MediaSource {
     var hasAudioDescription: Bool {
         audioTracks.contains { ($0.title ?? $0.extendedTitle ?? "").localizedCaseInsensitiveContains("descri") }
     }
+
+    /// The Accessibility section: what the file has, and what that is.
+    var accessibilityRows: [(String, String)] {
+        var rows: [(String, String)] = []
+        if hasSDH {
+            rows.append(("SDH", String(localized: "Subtitles for the deaf and hard of hearing (SDH) refer to subtitles in the original language with the addition of relevant non-dialogue information.")))
+        }
+        if hasAudioDescription {
+            rows.append(("AD", String(localized: "Audio descriptions (AD) refer to a narration track describing what is happening on screen, to provide context for those who are blind or have low vision.")))
+        }
+        return rows
+    }
 }
