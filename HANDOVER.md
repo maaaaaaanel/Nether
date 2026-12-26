@@ -390,8 +390,8 @@ want a button of our own.
 - Nether 15: the owner reported that a subtitle picked while playing did not reach Plex. **The cause is not certain.** Two gaps are closed: a
   pick was dropped without a word when the player's list and Plex's differ, such as a subtitle file that did not load (`ServerTracks.streamID`
   now takes the nearest stream), and a failed request was not repeated. Both are in the diagnostics log as `[tracks]`. If it still happens,
-  find out whether the title's subtitles are in the file or beside it, whether another version of the title is shown in Plex, and whether the
-  owner's scripts on the server select the old subtitle again.
+  find out whether the title's subtitles are in the file or beside it, whether another version of the title is shown in Plex, and whether
+  something else changes the selection on the server afterwards.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
