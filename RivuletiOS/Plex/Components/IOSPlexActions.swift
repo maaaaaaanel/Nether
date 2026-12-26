@@ -381,7 +381,8 @@ struct IOSPlexItemMenu: View {
         if showsPlay, canPlay, item.kind == .show {
             Button("Shuffle", systemImage: "shuffle") { actions.shuffleShow(item) }
         }
-        if showsDetails {
+        // Nether: an episode's page is behind Go to Episode, below.
+        if showsDetails, item.kind != .episode {
             Button("Details", systemImage: "info.circle") { actions.open(item) }
         }
         Section {
@@ -451,8 +452,8 @@ extension IOSPlexItemMenu {
                 if let season = item.seasonStub {
                     Button("Go to Season", systemImage: "list.and.film") { actions.openSeason(season) }
                 }
-                // Not on the episode's own page, nor beside Details, which opens the same page.
-                if item.kind == .episode, !isPage, !showsDetails {
+                // Not on the episode's own page.
+                if item.kind == .episode, !isPage {
                     Button("Go to Episode", systemImage: "play.rectangle") { actions.open(item) }
                 }
             }

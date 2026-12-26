@@ -29,8 +29,8 @@ struct IOSPlexDetailView: View {
     /// Asked of the server for the page's title; nil until it answers.
     @State private var onWatchlist: Bool?
 
-    /// Nether: the picture reaches under the top bar.
-    @State private var heroUnderBar = true
+    /// Nether: not scrolled yet.
+    @State private var isAtTop = true
 
     private var shown: MediaItem { detail?.item ?? item }
 
@@ -64,11 +64,11 @@ struct IOSPlexDetailView: View {
                 .padding(.bottom, 32)
             }
             .ignoresSafeArea(edges: .top)
-            // Nether: no shade under the top bar over the picture, as on Home. An iPhone drew it as a dark band while the page slid in.
+            // Nether: no shade under the top bar until the page scrolls, as on Home. An iPhone drew it as a dark band while the page slid in.
             .onScrollGeometryChange(for: Bool.self) { scroll in
-                scroll.contentOffset.y + scroll.contentInsets.top < IOSHeroLayout.height(for: size) - 120
-            } action: { _, under in heroUnderBar = under }
-            .scrollEdgeEffectHidden(heroUnderBar, for: .top)
+                scroll.contentOffset.y + scroll.contentInsets.top < 20
+            } action: { _, top in withAnimation(.easeInOut(duration: 0.2)) { isAtTop = top } }
+            .scrollEdgeEffectHidden(isAtTop, for: .top)
             .refreshable { await load() }
         }
         // Nether: black in both modes, as in Apple's TV app.
