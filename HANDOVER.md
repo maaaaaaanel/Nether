@@ -384,6 +384,14 @@ want a button of our own.
   does not draw a library's rows again while its list of collections is the same. Each row now watches the choice itself
   (`HeroCollections.chosenIDs`). On Apple TV, a critic's long byline no longer pushes the review out of its card (`CriticReviewsCard`):
   the card's edge had the same layout priority as the text. The owner asked to merge both without a test.
+- Nether 15, Apple TV: turning subtitles off and on gave English instead of the Portuguese track that Plex had selected. The menu's On used
+  Rivulet's saved language, which Nether does not write while it follows the server. It now goes by the last subtitle shown
+  (`ServerTracks.trackToTurnOn`), or the device's language when there is none. iPhone and iPad list the tracks and have no such switch.
+- Nether 15: the owner reported that a subtitle picked while playing did not reach Plex. **The cause is not certain.** Two gaps are closed: a
+  pick was dropped without a word when the player's list and Plex's differ, such as a subtitle file that did not load (`ServerTracks.streamID`
+  now takes the nearest stream), and a failed request was not repeated. Both are in the diagnostics log as `[tracks]`. If it still happens,
+  find out whether the title's subtitles are in the file or beside it, whether another version of the title is shown in Plex, and whether the
+  owner's scripts on the server select the old subtitle again.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

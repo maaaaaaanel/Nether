@@ -542,8 +542,8 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
             if followsServerTracks {
                 if let id {
                     let server = plexStreams.filter(\.isSubtitle).map { MediaTrack(from: $0) }
-                    if let stream = TrackMerge.serverID(forEngine: id, engine: player.subtitleTracks.map(Self.mediaTrack),
-                                                        server: server) { saveServerSubtitle(.track(stream)) }
+                    if let stream = ServerTracks.streamID(forSubtitle: id, engine: player.subtitleTracks.map(Self.mediaTrack),
+                                                          server: server) { saveServerSubtitle(.track(stream)) }
                 } else {
                     saveServerSubtitle(.off)
                 }
@@ -654,8 +654,8 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
                                 server: streams.filter(\.isAudio).map { MediaTrack(from: $0) })
         }
         guard let subtitleID = player.currentSubtitleTrackId else { return TrackPicks(audio: audio, subtitle: .off) }
-        let subtitle = TrackMerge.serverID(forEngine: subtitleID, engine: player.subtitleTracks.map(Self.mediaTrack),
-                                           server: streams.filter(\.isSubtitle).map { MediaTrack(from: $0) })
+        let subtitle = ServerTracks.streamID(forSubtitle: subtitleID, engine: player.subtitleTracks.map(Self.mediaTrack),
+                                             server: streams.filter(\.isSubtitle).map { MediaTrack(from: $0) })
         return TrackPicks(audio: audio, subtitle: subtitle.map(SubtitlePick.track))
     }
 

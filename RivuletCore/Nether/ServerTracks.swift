@@ -46,7 +46,52 @@ enum ServerTracks {
         }
     }
 
+    // MARK: - Turning subtitles back on
+
+    /// The last subtitle shown while following the server, for a title that opens with none.
+    static var lastSubtitle: SubtitleIntent? {
+        get { UserDefaults.standard.data(forKey: "netherLastSubtitle").flatMap { try? JSONDecoder().decode(SubtitleIntent.self, from: $0) } }
+        set { UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: "netherLastSubtitle") }
+    }
+
+    /// The menu's On: the track this title showed last, else one like the last shown anywhere, else the device's language.
+    /// Rivulet's saved language stays out of it: it is from before the server was followed.
+    static func trackToTurnOn(last: MediaTrack?, in tracks: [MediaTrack]) -> MediaTrack? {
+        if let last, let same = tracks.first(where: { $0.id == last.id && $0.name == last.name && $0.languageCode == last.languageCode }) {
+            return same
+        }
+        let device = SubtitleIntent.track(language: TrackLanguage.device, forced: false, hearingImpaired: false, codec: nil)
+        for intent in [last.map { SubtitleIntent(from: $0) }, lastSubtitle, device].compactMap({ $0 }) {
+            if let track = TrackIntentResolver.resolveSubtitle(intent: intent, in: tracks) { return track }
+        }
+        return nil
+    }
+
     // MARK: - Saving a pick
+
+    /// The server's stream for a subtitle of the player. `TrackMerge` answers nothing when the two lists differ, such as a subtitle
+    /// file the player could not register, and the pick was lost. The stream of the same language, kind and name is meant then.
+    /// `engine` is the player's own list, before the server's labels are merged into it.
+    static func streamID(forSubtitle id: Int, engine: [MediaTrack], server: [MediaTrack]) -> Int? {
+        if let exact = TrackMerge.serverID(forEngine: id, engine: engine, server: server) { return exact }
+        guard let track = engine.first(where: { $0.id == id }) else { return nil }
+        let alike = server.filter {
+            ($0.subtitleKey != nil) == track.isExternal
+                && TrackLanguage.matches($0.languageCode ?? $0.language, track.languageCode ?? track.language)
+                && $0.isForced == track.isForced && $0.isHearingImpaired == track.isHearingImpaired
+        }
+        let match = alike.first { $0.name == track.name } ?? alike.first { TrackCodec.matches($0.codec, track.codec) } ?? alike.first
+        DiagLog.notice(.playback, "[tracks] subtitle #\(id) has no exact stream on the server, nearest: \(match == nil ? "none" : "found")")
+        return match?.id
+    }
+
+    /// Runs a save again once when the server did not take it.
+    private static func persist(_ what: String, _ save: () async -> Bool) async {
+        if await save() { return }
+        DiagLog.notice(.playback, "[tracks] saving the \(what) failed, trying again")
+        try? await Task.sleep(for: .seconds(2))
+        if await !save() { DiagLog.notice(.playback, "[tracks] saving the \(what) failed twice") }
+    }
 
     private static var lastSave: Task<Void, Never>?
 
@@ -55,8 +100,10 @@ enum ServerTracks {
         let previous = lastSave
         lastSave = Task {
             await previous?.value
-            await PlexNetworkManager.shared.setSelectedSubtitleStream(
-                serverURL: serverURL, authToken: token, partId: partID, subtitleStreamID: pick.plexStreamID)
+            await persist("subtitle") {
+                await PlexNetworkManager.shared.setSelectedSubtitleStream(
+                    serverURL: serverURL, authToken: token, partId: partID, subtitleStreamID: pick.plexStreamID)
+            }
         }
     }
 
@@ -79,8 +126,10 @@ enum ServerTracks {
         let previous = lastSave
         lastSave = Task {
             await previous?.value
-            await PlexNetworkManager.shared.setSelectedAudioStream(
-                serverURL: serverURL, authToken: token, partId: partID, audioStreamID: streamID)
+            await persist("audio") {
+                await PlexNetworkManager.shared.setSelectedAudioStream(
+                    serverURL: serverURL, authToken: token, partId: partID, audioStreamID: streamID)
+            }
         }
     }
 

@@ -2117,16 +2117,17 @@ class PlexNetworkManager: NSObject, @unchecked Sendable {
     /// Set the preferred audio stream on a media part.
     /// Plex reads this preference when starting a new transcode session.
     /// Must be called BEFORE starting the transcode for the selection to take effect.
+    @discardableResult
     func setSelectedAudioStream(
         serverURL: String,
         authToken: String,
         partId: Int,
         audioStreamID: Int
-    ) async {
+    ) async -> Bool {
         defer { forgetRecentReads() }
         guard var components = URLComponents(string: "\(serverURL)/library/parts/\(partId)") else {
             print("[Plex] Failed to build audio stream selection URL")
-            return
+            return false
         }
         components.queryItems = [
             URLQueryItem(name: "audioStreamID", value: "\(audioStreamID)"),
@@ -2134,7 +2135,7 @@ class PlexNetworkManager: NSObject, @unchecked Sendable {
         ]
         guard let url = components.url else {
             print("[Plex] Failed to build audio stream selection URL")
-            return
+            return false
         }
 
         var request = URLRequest(url: url)
@@ -2144,24 +2145,27 @@ class PlexNetworkManager: NSObject, @unchecked Sendable {
             let (_, response) = try await session.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             print("[Plex] Set audio stream \(audioStreamID) on part \(partId): HTTP \(status)")
+            return (200..<300).contains(status)
         } catch {
             print("[Plex] Failed to set audio stream: \(error.localizedDescription)")
+            return false
         }
     }
 
     /// Set the preferred subtitle stream on a media part. Pass `0` for
     /// `subtitleStreamID` to disable subtitles. Plex persists this
     /// per-user-per-part, so it survives across plays from any client.
+    @discardableResult
     func setSelectedSubtitleStream(
         serverURL: String,
         authToken: String,
         partId: Int,
         subtitleStreamID: Int
-    ) async {
+    ) async -> Bool {
         defer { forgetRecentReads() }
         guard var components = URLComponents(string: "\(serverURL)/library/parts/\(partId)") else {
             print("[Plex] Failed to build subtitle stream selection URL")
-            return
+            return false
         }
         components.queryItems = [
             URLQueryItem(name: "subtitleStreamID", value: "\(subtitleStreamID)"),
@@ -2169,7 +2173,7 @@ class PlexNetworkManager: NSObject, @unchecked Sendable {
         ]
         guard let url = components.url else {
             print("[Plex] Failed to build subtitle stream selection URL")
-            return
+            return false
         }
 
         var request = URLRequest(url: url)
@@ -2179,8 +2183,10 @@ class PlexNetworkManager: NSObject, @unchecked Sendable {
             let (_, response) = try await session.data(for: request)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             print("[Plex] Set subtitle stream \(subtitleStreamID) on part \(partId): HTTP \(status)")
+            return (200..<300).contains(status)
         } catch {
             print("[Plex] Failed to set subtitle stream: \(error.localizedDescription)")
+            return false
         }
     }
 
