@@ -405,6 +405,19 @@ want a button of our own.
   (`HeroLogoView`, `hugsLogo`). The other is transparent margins in the logo files, which `LogoTrim` cuts at Home's top, on a title's
   page and in the small logo over Apple TV's episodes. Whether the owner's files have such margins was not looked at. Continue Watching's cards
   and the pause screen are left alone. A logo that had a margin is now drawn larger.
+- Nether 17: an episode's page showed no studio, genre or region of origin in the information at the bottom. Servers keep them on the show,
+  and the page read only the episode. `MediaItemDetail.filled(from:)` (`RivuletCore/Nether/ShowFacts.swift`) takes what is missing from the
+  show, on both apps and in Apple TV's information windows. What the episode says itself wins.
+  Seasons lack the same things and take them from the show too: on iPhone and iPad at the bottom of the page, on Apple TV in the
+  information window, because a season's page there has no information columns. That window never listed the studio, and only the first
+  genre, for any title; it now has a row for each.
+  On Apple TV that page opens with Go to Episode in an episode's menu, or Select on a season's name on the show's page. The owner is fine
+  with the menu's name.
+- Nether 17, iPhone and iPad: on the owner's iPad, scrolling the player's Details stuttered, and with a TrueHD Atmos file it crashed. Neither
+  happened on iPhone. From the code: the player's screen is drawn again at every tick of its clock, about 20 times a second, and the sheet's
+  `List` was rebuilt with it. The sheet now reads once a second, is drawn only when a row changes, and is plain rows instead of a `List`.
+  That explains the stutter. Both are gone on the owner's iPad. What crashed is not known: the guess is that the list failed on rows
+  changing under the finger, and no crash report was seen. Do not put a `List` back there.
 
 **Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
@@ -417,17 +430,6 @@ want a button of our own.
   75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
   The owner has not fully tested this yet.
 - Most of the sound settings, one by one.
-- Nether 17: an episode's page showed no studio, genre or region of origin in the information at the bottom. Servers keep them on the show,
-  and the page read only the episode. `MediaItemDetail.filled(from:)` (`RivuletCore/Nether/ShowFacts.swift`) takes what is missing from the
-  show, on both apps and in Apple TV's information windows. What the episode says itself wins.
-  Seasons lack the same things and take them from the show too: on iPhone and iPad at the bottom of the page, on Apple TV in the
-  information window, because a season's page there has no information columns. That window never listed the studio, and only the first
-  genre, for any title; it now has a row for each.
-- Nether 17, iPhone and iPad: on the owner's iPad, scrolling the player's Details stuttered, and with a TrueHD Atmos file it crashed. Neither
-  happened on iPhone. From the code: the player's screen is drawn again at every tick of its clock, about 20 times a second, and the sheet's
-  `List` was rebuilt with it. The sheet now reads once a second, is drawn only when a row changes, and is plain rows instead of a `List`.
-  That explains the stutter. The crash's cause is a guess, that the list failed on rows changing under the finger: no crash report was
-  seen. If it still crashes, ask for the report (iPad Settings > Privacy & Security > Analytics & Improvements > Analytics Data).
 
 **Open**
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
