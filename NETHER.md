@@ -131,7 +131,8 @@ When the owner asks for the newest engine:
 ## CI
 
 `nether.yml`: the fork and engine option checks on Linux, then `apply.py` and the Apple TV and iPhone/iPad apps, unsigned
-Release builds for devices, with proof from the built app that the engine parts are in. `swiftlint.yml` is Rivulet's.
+Release builds for devices, with proof from the built app that the engine parts are in. A pull request builds only the apps its
+files can affect (`apps_to_build.py`). `swiftlint.yml` is Rivulet's.
 
 The last step packs the app (`package.sh`) and puts it in a release of the private `nether-builds` (`deliver.sh`), with the
 secret `NETHER_BUILDS_TOKEN`. Only that step and the token test in the first job may see the token. A failed delivery shows as an
