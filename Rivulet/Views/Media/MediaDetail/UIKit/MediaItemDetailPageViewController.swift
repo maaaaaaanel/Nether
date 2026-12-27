@@ -50,6 +50,9 @@ final class MediaItemDetailPageViewController: UIViewController {
     private let extrasShelf = ExtrasShelfView(leading: PreviewCarouselGeometry.expandedChromeInset)
     private var hasExtras = false
     private var infoTopConstraint: NSLayoutConstraint!
+    /// Nether: the light part above the columns, half a screen unless they need more room (`fitInfoColumns`).
+    private var topHalfHeight: NSLayoutConstraint!
+    private static let infoBottomMargin: CGFloat = 80
 
     // Hero rows (async-filled ones start hidden so the stack doesn't reserve a gap).
     private let showTitleLabel = UILabel()
@@ -217,6 +220,7 @@ final class MediaItemDetailPageViewController: UIViewController {
 
     private func setScrollStage(_ stage: Int) {
         scrollStage = stage
+        if stage > 0 { fitInfoColumns() }
         view.layoutIfNeeded()
         let maxY = max(0, scrollView.contentSize.height - scrollView.bounds.height)
         // Stage 1 aligns the below-fold's TOP with the screen top (one viewport),
@@ -224,6 +228,9 @@ final class MediaItemDetailPageViewController: UIViewController {
         let target: CGFloat
         switch stage {
         case 0: target = 0
+        // Nether: without extras this is the last stop, so it shows the end of the columns however long they are.
+        case 1 where !hasExtras:
+            target = min(max(view.bounds.height, infoColumns.frame.maxY + Self.infoBottomMargin), maxY)
         case 1: target = min(view.bounds.height, maxY)
         default: target = maxY
         }
@@ -238,6 +245,18 @@ final class MediaItemDetailPageViewController: UIViewController {
         }
         setNeedsFocusUpdate()
         updateFocusIfNeeded()
+    }
+
+    /// Nether: moves columns too tall for the lower half of the screen up into the empty space under the title, so the
+    /// whole section is in view with its title. With extras above them they have a scroll stop of their own instead.
+    private func fitInfoColumns() {
+        topHalfHeight.constant = 0
+        view.layoutIfNeeded()
+        guard !hasExtras else { return }
+        let missing = infoColumns.frame.maxY + Self.infoBottomMargin - view.bounds.height
+        guard missing > 0 else { return }
+        let room = max(0, view.bounds.height / 2 - belowFoldTitle.frame.maxY)
+        topHalfHeight.constant = -min(missing, room)
     }
 
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
@@ -402,6 +421,7 @@ final class MediaItemDetailPageViewController: UIViewController {
         }
         belowFold.addSubview(extrasShelf)
         infoTopConstraint = infoColumns.topAnchor.constraint(equalTo: topHalf.bottomAnchor, constant: 56)
+        topHalfHeight = topHalf.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.5)
 
         let inset = PreviewCarouselGeometry.expandedChromeInset
         NSLayoutConstraint.activate([
@@ -416,7 +436,7 @@ final class MediaItemDetailPageViewController: UIViewController {
             topHalf.topAnchor.constraint(equalTo: belowFold.topAnchor),
             topHalf.leadingAnchor.constraint(equalTo: belowFold.leadingAnchor),
             topHalf.trailingAnchor.constraint(equalTo: belowFold.trailingAnchor),
-            topHalf.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.5),
+            topHalfHeight,
 
             // Dark background over the bottom half.
             darkBG.topAnchor.constraint(equalTo: topHalf.bottomAnchor),
@@ -438,7 +458,7 @@ final class MediaItemDetailPageViewController: UIViewController {
             extrasShelf.trailingAnchor.constraint(equalTo: belowFold.trailingAnchor),
             infoColumns.leadingAnchor.constraint(equalTo: belowFold.leadingAnchor, constant: inset),
             infoColumns.trailingAnchor.constraint(equalTo: belowFold.trailingAnchor, constant: -inset),
-            infoColumns.bottomAnchor.constraint(lessThanOrEqualTo: belowFold.bottomAnchor, constant: -80),
+            infoColumns.bottomAnchor.constraint(lessThanOrEqualTo: belowFold.bottomAnchor, constant: -Self.infoBottomMargin),
         ])
     }
 

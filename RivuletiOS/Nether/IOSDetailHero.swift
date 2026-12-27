@@ -7,6 +7,8 @@ import SwiftUI
 struct IOSDetailHero: View {
     let item: MediaItem
     let detail: MediaItemDetail?
+    /// `detail` with what only the title's show knows, for the window behind More.
+    let information: MediaItemDetail?
     let playTarget: MediaItem?
     let isLoading: Bool
     /// The file the tags are about.
@@ -70,7 +72,15 @@ struct IOSDetailHero: View {
             if !Task.isCancelled { withAnimation(.easeInOut(duration: 0.35)) { badges = found } }
         }
         .sheet(isPresented: $showsText) {
-            IOSTextSheet(title: item.showTitle, subtitle: detail?.tagline, prefix: summary?.prefix, text: summary?.body ?? "")
+            // Never the tagline: it is the show's, and the description here is often an episode's.
+            IOSDetailMoreSheet(subject: summary?.episode ?? item, title: item.showTitle, text: summaryText,
+                               detail: information, source: source) {
+                facts
+            } tags: {
+                tags(short: !isRoomy).padding(.horizontal, isRoomy ? IOSShelfGeometry.leading : 0)
+            }
+            // A roomy screen shows the whole window at once.
+            .presentationDetents(isRoomy ? [.large] : [.medium, .large])
         }
     }
 
@@ -142,9 +152,11 @@ struct IOSDetailHero: View {
     }
 
     @ViewBuilder private var description: some View {
-        if let summary {
-            IOSShortText(text: AttributedString(boldPrefix: summary.prefix.map { $0 + " " } ?? "", summary.body)) { showsText = true }
-        }
+        if summary != nil { IOSShortText(text: summaryText) { showsText = true } }
+    }
+
+    private var summaryText: AttributedString {
+        AttributedString(boldPrefix: summary?.prefix.map { $0 + " " } ?? "", summary?.body ?? "")
     }
 
     /// "2024 · 2h 46m 🍅 92% [M/12]", about the same title as the description above it.
@@ -322,11 +334,10 @@ private struct IOSShortText: View {
     }
 }
 
-/// A whole description or review.
+/// A whole description or review, from the About row.
 struct IOSTextSheet: View {
     let title: String
     var subtitle: String?
-    var prefix: String?
     let text: String
     @Environment(\.dismiss) private var dismiss
 
@@ -335,7 +346,7 @@ struct IOSTextSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     if let subtitle, !subtitle.isEmpty { Text(verbatim: subtitle).font(.subheadline).foregroundStyle(.secondary) }
-                    Text(AttributedString(boldPrefix: prefix.map { $0 + " " } ?? "", text)).font(.body).textSelection(.enabled)
+                    Text(verbatim: text).font(.body).textSelection(.enabled)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
