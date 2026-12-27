@@ -29,6 +29,27 @@ private struct IOSBlurredCard<Content: View>: View {
     }
 }
 
+/// The "…" in the bottom corner of a card, with the menu a long press has. It goes beside the card's button, not in it: a
+/// menu inside a button's label never opens.
+struct IOSCardMenuButton: View {
+    let item: MediaItem
+    var place = EpisodeMenuPlace.elsewhere
+
+    var body: some View {
+        Menu {
+            IOSPlexItemMenu(item: item, showsDetails: true, place: place)
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.6))
+                .frame(width: 48, height: 36)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("More")
+    }
+}
+
 /// An episode in a show's row. Tapping it plays, or opens its page if Playback settings say so; the "…" and a long press
 /// have the rest.
 struct IOSEpisodeCard: View {
@@ -63,18 +84,7 @@ struct IOSEpisodeCard: View {
             .accessibilityValue(episode.watchStateDescription)
             .accessibilityHint(plays ? LocalizedStringKey("Plays the episode") : LocalizedStringKey("Opens the episode"))
             .overlay(alignment: .bottomTrailing) {
-                // Beside the button, not in it: a menu inside a button's label never opens.
-                Menu {
-                    IOSPlexItemMenu(item: episode, showsDetails: true, place: place)
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.6))
-                        .frame(width: 48, height: 36)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("More")
+                IOSCardMenuButton(item: episode, place: place)
             }
     }
 

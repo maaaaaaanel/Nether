@@ -14,13 +14,21 @@ struct IOSCardPicture: View {
     let size: CGSize
     /// What the card's text takes at the bottom. The blur and the shade are placed by it.
     let textHeight: CGFloat
+    var shade: Shade = IOSCardPicture.textShade
     @Environment(\.displayScale) private var displayScale
     @State private var loaded: (key: String, image: UIImage)?
 
     /// How dark, by the distance from the text's top: 0 there, 1 at the card's bottom.
-    private static let shade: [(at: CGFloat, black: Double)] = [
+    typealias Shade = [(at: CGFloat, black: Double)]
+    static let textShade: Shade = [
         (-0.23, 0), (-0.14, 0.16), (-0.02, 0.26), (0.14, 0.26), (0.3, 0.29), (0.45, 0.35), (1, 0.36),
     ]
+    /// Continue Watching's, for its one line of text (`continueTextHeight`): it starts far above it and ends darker. Read off
+    /// the plain yellow and white of two of Apple's cards.
+    static let continueShade: Shade = [
+        (-2.33, 0), (-1.6, 0.05), (-0.93, 0.127), (-0.4, 0.215), (0.133, 0.32), (0.667, 0.44), (1, 0.51),
+    ]
+    static let continueTextHeight: CGFloat = 30
 
     var body: some View {
         let layout = IOSCardBlur.Layout(size: size, textHeight: textHeight, scale: displayScale)
@@ -32,7 +40,7 @@ struct IOSCardPicture: View {
                 if let image { Image(uiImage: image).resizable().transition(.opacity) }
             }
             .overlay {
-                LinearGradient(stops: Self.shade.map { stop in
+                LinearGradient(stops: shade.map { stop in
                     let y = size.height + (stop.at - 1) * textHeight
                     return Gradient.Stop(color: .black.opacity(stop.black), location: min(1, max(0, y / max(1, size.height))))
                 }, startPoint: .top, endPoint: .bottom)
@@ -58,7 +66,7 @@ nonisolated enum IOSCardBlur {
         let scale: CGFloat
     }
 
-    /// The blur's strength in points, and where it is reached, measured as `IOSCardPicture.shade` is. It starts at `start`.
+    /// The blur's strength in points, and where it is reached, measured as `IOSCardPicture.textShade` is. It starts at `start`.
     private static let levels: [(sigma: CGFloat, at: CGFloat)] = [(3, -0.12), (7, 0.12), (14, 0.45), (28, 0.73), (40, 0.95)]
     private static let start: CGFloat = -0.36
 

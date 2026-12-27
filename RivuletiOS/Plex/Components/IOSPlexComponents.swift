@@ -324,12 +324,13 @@ struct IOSPlexPosterCard: View {
     private var edition: String? { MediaItem.shortEdition(item.editionTitle) }
 }
 
-/// Continue Watching, the tvOS card: art at the Apple TV app's ~1.29:1, the
-/// logo placed as on tvOS, and a play icon, progress and "S2, E5 · 12 min left" along
-/// the bottom over a soft blur band.
+/// Continue Watching: the logo placed as on tvOS, and a play icon, progress and
+/// "S2, E5 · 12 min left" along the bottom.
+/// Nether: the shape and the blur of Apple's TV app on iPhone and iPad (`IOSCardPicture`), not the tvOS card's.
 struct IOSPlexContinueCard: View {
-    /// The tvOS Continue Watching card's ratio (`MediaRowMetrics`).
-    static let aspectRatio: CGFloat = 357 / 277
+    /// Apple's card is 276 by 189.3 points on iPhone and 277.5 by 190.5 on iPad: a 16:9 picture and 34 points under it.
+    static let aspectRatio: CGFloat = 276 / 189.3
+    static let artAspectRatio: CGFloat = 16 / 9
 
     let item: MediaItem
     let width: CGFloat
@@ -339,13 +340,16 @@ struct IOSPlexContinueCard: View {
     @State private var artShowsTitle: (art: URL, shows: Bool)?
     @State private var signals = ContinueWatchingCardCompositor.Signals.none
     @State private var logoSize: CGSize?
+    @Environment(\.displayScale) private var displayScale
+    @ScaledMetric(relativeTo: .caption) private var textHeight = IOSCardPicture.continueTextHeight
 
     private var height: CGFloat { width / Self.aspectRatio }
 
     /// The title rests leading on the floor and moves clear of faces and busy art, as on tvOS.
     private var placedLogo: some View {
         let size = logoSize ?? browse.cachedLogoURL(for: item).flatMap(IOSArtworkCache.shared.cachedImage(for:))?.size
-        let placed = ContinueWatchingTitlePlacer.titleRect(card: CGSize(width: width, height: height), signals: signals, logoSize: size)
+        let placed = ContinueWatchingTitlePlacer.titleRect(card: CGSize(width: width, height: height),
+                                                              artHeight: width / Self.artAspectRatio, signals: signals, logoSize: size)
         return IOSPlexResolvedLogo(
             item: item,
             fallbackTitle: item.showTitle,
@@ -379,22 +383,21 @@ struct IOSPlexContinueCard: View {
 
     var body: some View {
         ZStack {
-            IOSItemArtwork(item: item, kind: .backdrop, width: width, aspectRatio: Self.aspectRatio)
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .init(x: 0.5, y: 0.45)))
-                .frame(height: height * 0.25)
-                .frame(maxHeight: .infinity, alignment: .bottom)
+            IOSCardPicture(url: IOSItemArtwork.url(browse, item: item, kind: .backdrop, width: width,
+                                                   aspectRatio: Self.artAspectRatio, scale: displayScale),
+                           size: CGSize(width: width, height: height), textHeight: textHeight, shade: IOSCardPicture.continueShade)
             placedLogo
             infoBar
-                .padding(.horizontal, 12)
+                .padding(.leading, 12)
+                // Clear of the "…" (`IOSPlexRail`).
+                .padding(.trailing, 44)
                 .padding(.bottom, 10)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         }
         .frame(width: width, height: height)
         .environment(\.colorScheme, .dark)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .tileHover(cornerRadius: 12)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .tileHover(cornerRadius: 14)
         .plexZoomSource(item)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
@@ -587,7 +590,7 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
     @ViewBuilder let tile: (Items.Element, CGFloat) -> Tile
     /// Nether: the item the row rests on, for a row that reads or sets it (`IOSEpisodesRow`).
     var position: Binding<Items.Element.ID?>?
-    /// Nether: cards with text on them (episodes, trailers and extras), as in Apple's TV app: they rest on the leading
+    /// Nether: cards with text on them (episodes, extras, Continue Watching), as in Apple's TV app: they rest on the leading
     /// margin, with the end of the card before showing, and a swipe goes as far as its speed takes it. Width and gap are
     /// Apple's too, measured on an iPhone 440 points wide and an iPad 1408 points wide.
     var isCards = false
@@ -616,8 +619,10 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
             if geometry.tileWidth > 0, isCards {
                 let isNarrow = width < 600
                 let tileWidth: CGFloat = isNarrow ? 276 : 277.5
+                // The gap stays under the margin, or the card before would not show.
+                let gap: CGFloat = isNarrow || margin < 30 ? 12 : 20
                 ScrollView(.horizontal) {
-                    LazyHStack(alignment: .top, spacing: isNarrow ? 12 : 20) {
+                    LazyHStack(alignment: .top, spacing: gap) {
                         ForEach(items) { tile($0, tileWidth) }
                     }
                     .scrollTargetLayout()
@@ -690,7 +695,7 @@ struct IOSPlexShelfView: View {
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         await browse.prefetchArtwork(items.dropFirst(index + 1).prefix(6).map {
             ($0, IOSItemArtwork.url(browse, item: $0, kind: .backdrop, width: width,
-                                    aspectRatio: IOSPlexContinueCard.aspectRatio, scale: displayScale))
+                                    aspectRatio: IOSPlexContinueCard.artAspectRatio, scale: displayScale))
         })
     }
 }
@@ -712,13 +717,16 @@ struct IOSPlexRail<Tile: View>: View {
     private var zoomScope: String { route?.hub.id ?? title }
 
     var body: some View {
-        IOSShelfRow(kind: kind, items: items) {
+        IOSShelfRow(kind: kind, items: items, isCards: isContinueWatching) {
             IOSPlexShelfHeader(title: title, route: route, badge: badge)
         } tile: { item, width in
             IOSSelectLink(item: item, destination: destination(item), isContinueWatching: isContinueWatching, scope: zoomScope) {
                 tile(item, width)
             }
             .buttonStyle(.plain)
+            .overlay(alignment: .bottomTrailing) {
+                if isContinueWatching { IOSCardMenuButton(item: item) }
+            }
         }
         .environment(\.plexZoomScope, zoomScope)
     }

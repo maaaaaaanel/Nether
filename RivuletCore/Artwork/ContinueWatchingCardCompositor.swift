@@ -47,13 +47,14 @@ nonisolated enum ContinueWatchingCardCompositor {
         let titleFloor: CGFloat
 
         /// `cardHeight` is for a card whose art fills the whole card (iOS, Mac); the band is only kept clear.
-        init(cardWidth width: CGFloat, cardHeight fullBleed: CGFloat? = nil) {
+        /// Nether: `artHeight` when such a card's art ends above its bottom edge, as on iOS.
+        init(cardWidth width: CGFloat, cardHeight fullBleed: CGFloat? = nil, artHeight: CGFloat? = nil) {
             let bandHeight = ContinueWatchingCardCompositor.bandHeight
             let height = fullBleed ?? ContinueWatchingCardCompositor.height(forWidth: width)
             let stillHeight = height - bandHeight
             titleFloor = stillHeight - 16
             card = CGSize(width: width, height: height)
-            still = CGRect(x: 0, y: 0, width: width, height: fullBleed == nil ? stillHeight : height)
+            still = CGRect(x: 0, y: 0, width: width, height: artHeight ?? (fullBleed == nil ? stillHeight : height))
             band = CGRect(x: 0, y: stillHeight, width: width, height: bandHeight)
             blurStart = stillHeight - 40
             blurRadius = 8

@@ -537,6 +537,14 @@ want a button of our own.
   - The description and the length are one text size larger, the title is lighter, the "…" larger and fainter, the border one pixel.
   - Trailers and extras have the same blur, width, gaps and resting place (`isCards`). Their height is still 0.66 of the width: Apple's was not
     seen. Posters, cast and Home's rows keep Rivulet's gap of 8.
+- Nether 25, iPhone and iPad: Continue Watching after the owner's screenshots of both apps.
+  - Apple's card is 276 by 189.3 points on iPhone and 277.5 by 190.5 on iPad: the 16:9 picture and 34 points under it. Rivulet's was 282 by
+    218, the tvOS card's shape. The row rests, swipes and is spaced as the episodes' (`isCards`). Where the page margin is 20 on iPad (Home without
+    a picture at the top) the gap is 12, so the card before still shows.
+  - The blur is `IOSCardPicture` again, placed for one line of text (`continueTextHeight`), with a shade of its own that starts 70 points
+    above it and ends half dark (`continueShade`). The recipe run on five of Apple's own cards came within 3 to 8 of 255 levels of them.
+  - The "…" (`IOSCardMenuButton`, the episode cards' too) has the long press's menu.
+  - The title's placement knows that the picture ends above the card's edge (`artHeight`). Mac keeps Rivulet's card.
 - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
   and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
   Live TV's Details use the same view.
