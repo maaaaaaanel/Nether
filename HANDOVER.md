@@ -521,7 +521,8 @@ want a button of our own.
 **Built, not yet confirmed on a device**
 - Nether 25, iPhone: a swipe through a show's episodes goes as far as its speed takes it, and stops with a card on the
   leading margin, as in Apple's TV app (`isCards` in `IOSShelfRow`). Rivulet moves its wide cards one at a time, which the owner found too slow once all seasons
-  were in one row. Its other rows still do. The first version was merged without a build, as the owner asked, and never
+  were in one row. Trailers, extras, Continue Watching and posters now swipe the same way; cast and Live TV's rows still go one at a time.
+  The first version was merged without a build, as the owner asked, and never
   compiled. It stopped with a card in the middle.
 - Nether 25, iPhone and iPad: episode cards after the owner's screenshots of Apple's app and Nether with the same still.
   - Apple's card is 276 by 244.7 points on an iPhone 440 points wide, with gaps of 12, and 277.5 by 246.5 on a sideways iPad
