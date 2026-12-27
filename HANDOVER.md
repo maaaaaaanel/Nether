@@ -561,6 +561,10 @@ want a button of our own.
   - Episodes: five lines of description instead of four, and the date always under the room for five (`footerFloor`), also when the
     text is shorter. In the photo the dates are on one line; what Apple does when every text in the row is short was not seen.
     Search's episode row uses the same card.
+- Nether 25, every device: the first row sits closer to the picture at the top of Home, measured beside Apple's app.
+  - Apple TV, while a row has focus: 30 points. Rivulet kept 80 between the picture's end and the row, Apple 50 (`heroBackdropFloor`).
+    The picture, its buttons and its dots stay where they were, so both `showcase…Lift` values are 30 less.
+  - iPhone and iPad: 15 points. The page's row spacing of 30 also counted after the picture (`IOSPlexHeroFeed`).
 - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
   and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
   Live TV's Details use the same view.

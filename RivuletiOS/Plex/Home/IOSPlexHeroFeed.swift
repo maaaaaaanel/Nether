@@ -46,6 +46,8 @@ struct IOSPlexHeroFeed<Below: View>: View {
                                         selection: $heroSelection,
                                         onPageShown: toldLaunch ? nil : { _ = shownHeroPages.insert($0) })
                             .padding(.top, -proxy.safeAreaInsets.top)
+                            // Nether: the first row starts half as far below the picture as rows are apart, as in Apple's TV app.
+                            .padding(.bottom, -15)
                     }
                     ForEach(banners) { IOSServerFailureBanner(failure: $0) }
                     if showsYearInReview, !rows.contains(where: { $0.id == browse.continueWatchingHub?.id }) {

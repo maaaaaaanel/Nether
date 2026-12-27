@@ -156,12 +156,12 @@ final class HeroOverlayView: UIView {
         if wasAtTop != (p == 1) { updateAutoAdvanceTimer() }
     }
 
-    /// Apple lifts 120 from a stack resting ~30 pt lower than ours; 80 puts the
-    /// buttons where Apple's sit on the first shelf (y ~120).
-    static let showcaseTextLift: CGFloat = 80
-    /// Nether: at 80 the dots end up across the backdrop's bottom edge (screen y 325). This rests them 24 pt above it,
+    /// This puts the buttons where Apple's sit on the first shelf (y ~120).
+    /// Nether: 30 less than Rivulet's 80, because Home scrolls 30 further (`heroBackdropFloor`).
+    static let showcaseTextLift: CGFloat = 50
+    /// Nether: at 50 the dots end up across the backdrop's bottom edge (screen y 325). This rests them 24 pt above it,
     /// whole on the picture as in the TV app.
-    static let showcaseDotsLift: CGFloat = 108
+    static let showcaseDotsLift: CGFloat = 78
 
     // MARK: - Auto-advance
 

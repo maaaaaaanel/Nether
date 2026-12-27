@@ -16,6 +16,7 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 25",
+              all: ["Continue Watching sits closer to the picture at the top of Home, as in Apple's TV app"],
               tv: ["Playback, in the player, fills its whole box. Films with less to show left the right side empty",
                    "Continue Watching cards have the soft blur and the shade of Apple's TV app, without the gray band and its streaks, and a play symbol on every card",
                    "Episodes on a show's page show five lines of the description, and their dates are on one line, as in Apple's TV app"],
