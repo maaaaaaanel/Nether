@@ -50,6 +50,7 @@ struct IOSPlexDetailView: View {
                     IOSDetailHero(
                         item: shown,
                         detail: detail,
+                        information: detail?.filled(from: show),
                         playTarget: playTarget,
                         isLoading: detail == nil && error == nil,
                         source: source,

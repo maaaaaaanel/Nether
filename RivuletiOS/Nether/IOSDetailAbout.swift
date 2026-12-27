@@ -117,6 +117,8 @@ struct IOSDetailInformation: View {
     let detail: MediaItemDetail?
     /// The file the page's tags are about.
     let source: MediaSource?
+    /// In a window, which has room for one column however wide the screen is.
+    var isNarrow = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// With iPhone Duo's fold down its middle, two columns instead of three so none sits on it.
     @State private var crossesFold = false
@@ -155,7 +157,7 @@ struct IOSDetailInformation: View {
     }
 
     var body: some View {
-        let columns = sizeClass != .regular ? 1 : crossesFold ? 2 : 3
+        let columns = isNarrow || sizeClass != .regular ? 1 : crossesFold ? 2 : 3
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24, alignment: .topLeading), count: columns),
                   alignment: .leading, spacing: 28) {
             part("Information", information) { row in

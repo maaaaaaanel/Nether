@@ -16,7 +16,8 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 24",
-              tv: ["The information at the bottom of an episode's page is no longer cut off"]),
+              tv: ["The information at the bottom of an episode's page is no longer cut off"],
+              mobile: ["More, at the top of a title's page, opens the page's facts, tags, information and languages with the description, as in Apple's TV app. The unrelated line above an episode's description is gone"]),
         Entry(version: "Nether 23",
               all: ["An episode's menu leaves out the page you are on: a show's page has Go to Season, a season's page has Go to Show",
                     "Updated AetherEngine to 7.87.0",
