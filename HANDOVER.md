@@ -523,14 +523,15 @@ want a button of our own.
   leading margin, as in Apple's TV app (`isEpisodes` in `IOSShelfRow`). Rivulet moves its wide cards one at a time, which the owner found too slow once all seasons
   were in one row. Its other rows still do. The first version was merged without a build, as the owner asked, and never
   compiled. It stopped with a card in the middle.
-- Nether 25, iPhone and iPad: episode cards after two screenshots from the owner, Apple's app and Nether with the same still.
-  - Apple's card is 276 by 244.7 points on a 440 point wide iPhone, with gaps of 12, the first on the page margin. Other iPhones get the
-    same share of the width, which is a guess. On iPad the width is still Rivulet's: no screenshot of Apple's iPad app was measured.
+- Nether 25, iPhone and iPad: episode cards after the owner's screenshots of Apple's app and Nether with the same still.
+  - Apple's card is 276 by 244.7 points on an iPhone 440 points wide, with gaps of 12, and 277.5 by 246.5 on a sideways iPad
+    1408 points wide, with gaps of 20. The two being nearly the same, every other screen gets these sizes too, which is a guess.
+    The first card rests on the page margin, which stays 20 points on iPad, where Apple has 34 (see Nether 8's Home above).
   - The blur (`IOSCardPicture`): the still's last line goes on to the bottom edge, and all of it is blurred more and more, from 0 above
     the text to 40 points, and darkened to 64%. The old one faded within a short band to a darker, enlarged copy of the still.
     Run on the owner's screenshot with the same numbers, it came within a few of 255 levels of Apple's card under the still.
   - The description and the length are one text size larger, the title is lighter, the "…" larger and fainter, the border one pixel.
-  - Trailers and extras use the same blur, in their old size.
+  - Trailers and extras use the same blur, in their old size and with their old gaps.
 - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
   and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
   Live TV's Details use the same view.

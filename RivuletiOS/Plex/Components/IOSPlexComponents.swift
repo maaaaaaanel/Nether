@@ -582,7 +582,7 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
     /// Nether: the item the row rests on, for a row that reads or sets it (`IOSEpisodesRow`).
     var position: Binding<Items.Element.ID?>?
     /// Nether: a show's episodes, as in Apple's TV app: cards rest on the leading margin, and a swipe goes as far as its
-    /// speed takes it. On a phone held upright they have Apple's width and gap, 276 and 12 points on a 440 point screen.
+    /// speed takes it. Width and gap are Apple's too, measured on an iPhone 440 points wide and an iPad 1408 points wide.
     var isEpisodes = false
     @State private var width: CGFloat = 0
     /// Bound so a width change re-anchors on the same tile, on the new pitch.
@@ -605,10 +605,10 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
         VStack(alignment: .leading, spacing: 10) {
             header().padding(.horizontal, IOSShelfGeometry.leading)
             if geometry.tileWidth > 0, isEpisodes {
-                let isPhone = width < 600
-                let tileWidth = isPhone ? (width * 276 / 440).rounded() : geometry.tileWidth
+                let isNarrow = width < 600
+                let tileWidth: CGFloat = isNarrow ? 276 : 277.5
                 ScrollView(.horizontal) {
-                    LazyHStack(alignment: .top, spacing: isPhone ? 12 : IOSShelfGeometry.gap) {
+                    LazyHStack(alignment: .top, spacing: isNarrow ? 12 : 20) {
                         ForEach(items) { tile($0, tileWidth) }
                     }
                     .scrollTargetLayout()

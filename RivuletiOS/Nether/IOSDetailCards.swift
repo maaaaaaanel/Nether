@@ -79,7 +79,7 @@ struct IOSEpisodeCard: View {
     }
 
     private var card: some View {
-        // Apple's card is 276 by 244.7 points (measured on its iPhone app); larger text makes it taller.
+        // Apple's card is 276 by 244.7 points on iPhone and 277.5 by 246.5 on iPad; larger text makes it taller.
         let height = max(width * 0.887, width * 0.4 + textHeight)
         let still = IOSItemArtwork.url(browse, item: episode, kind: .thumb, width: width, aspectRatio: 16 / 9, scale: displayScale)
         return IOSBlurredCard(url: still, width: width, height: height, textHeight: textHeight) {
