@@ -16,7 +16,9 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 25",
-              tv: ["Playback, in the player, fills its whole box. Films with less to show left the right side empty"],
+              tv: ["Playback, in the player, fills its whole box. Films with less to show left the right side empty",
+                   "Continue Watching cards have the soft blur and the shade of Apple's TV app, without the gray band and its streaks, and a play symbol on every card",
+                   "Episodes on a show's page show five lines of the description, and their dates are on one line, as in Apple's TV app"],
               mobile: ["On iPhone, a big swipe through a show's episodes goes past several at once. It always moved one",
                        "Episode cards on a show's page have the size, the blur and the text size of Apple's TV app, and rest on the left edge. Trailers and extras match them",
                        "On iPad, Home and a title's page have the wider side margin of Apple's TV app",

@@ -3,8 +3,8 @@
 
 // Bottom bar shared by `ContinueWatchingCell` and in-progress `PosterCell` tiles:
 // play glyph, 34 x 6 progress pill, "S1, E2 · 35m". Sizes and colours are the Apple TV app's
-// Up Next row: white at half alpha, full white on focus. Glyph and pill show only while
-// 0 < progress < 1.
+// Up Next row: white at half alpha, full white on focus. The pill shows only while
+// 0 < progress < 1. Nether: the glyph always, as in Apple's app.
 
 import UIKit
 
@@ -164,17 +164,15 @@ final class MediaProgressInfoBar: UIView {
     // MARK: - Shared renderer
 
     /// Single sink for both configure paths. Keeps the two callers identical
-    /// in visual output. The play icon follows the progress capsule: an
-    /// item with no real play progress ("up next" episodes etc.) shows
-    /// neither — just the info text.
+    /// in visual output. Nether: a title not started has the play symbol too,
+    /// without the capsule, as in Apple's app. Rivulet left out both.
     private func apply(progressFraction: Double?, infoText: String) {
+        playIcon.isHidden = false
         if let p = progressFraction {
-            playIcon.isHidden = false
             progressContainer.isHidden = false
             // Apple draws any progress as at least 2 percent.
             progressFillWidthConstraint.constant = Self.barSize.width * CGFloat(max(p, 0.02))
         } else {
-            playIcon.isHidden = true
             progressContainer.isHidden = true
             progressFillWidthConstraint.constant = 0
         }

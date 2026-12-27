@@ -141,8 +141,10 @@ final class EpisodeCell: UIView {
         let scale = (cardWidth + 50) / (cardWidth + 40)
         return CGAffineTransform(scaleX: scale, y: scale)
     }()
-    /// The text under a stacked card: four summary lines end about 232 below the artwork, plus Apple's 30 focus drop.
-    static let textBlockHeight: CGFloat = 262
+    /// The text under a stacked card. Nether: with five summary lines the panel ends 286 below the artwork's frame while the
+    /// artwork is focused, read off a photo of Apple's app. Rivulet had four lines and 262.
+    static let textBlockHeight: CGFloat = 286
+    private static let summaryLines = 5
     /// Apple's summary line pitch under an episode card.
     private static let summaryLineHeight: CGFloat = 30
 
@@ -180,6 +182,9 @@ final class EpisodeCell: UIView {
     /// A stacked card's text top; Apple drops the text 30 while the art is focused, 20 while the text is.
     private var textTop: NSLayoutConstraint?
     private static let textRestOffset: CGFloat = -21
+    /// Nether: keeps the date on one line along the row, under the room for five summary lines, as Apple's does.
+    private lazy var footerFloor = footerRow.topAnchor.constraint(
+        greaterThanOrEqualTo: summaryLabel.topAnchor, constant: CGFloat(Self.summaryLines) * Self.summaryLineHeight + 5)
     /// Apple's secondary text, measured on device: 0.53 at rest and on the focused description, 0.6 under focused art.
     private static let secondaryText = UIColor.white.withAlphaComponent(0.53)
     /// Liquid-glass focus highlight behind the metadata (ATV+ uses glass, not a
@@ -340,7 +345,7 @@ final class EpisodeCell: UIView {
         summaryLabel.translatesAutoresizingMaskIntoConstraints = false
         summaryLabel.font = .systemFont(ofSize: 23, weight: .medium)
         summaryLabel.textColor = Self.secondaryText
-        summaryLabel.numberOfLines = layout == .sideBySide ? 3 : 4
+        summaryLabel.numberOfLines = layout == .sideBySide ? 3 : Self.summaryLines
         descriptionBlock.addSubview(summaryLabel)
 
         footerRow.translatesAutoresizingMaskIntoConstraints = false
@@ -458,7 +463,9 @@ final class EpisodeCell: UIView {
             summaryLeading,
             summaryLabel.trailingAnchor.constraint(equalTo: descriptionBlock.trailingAnchor, constant: -inset),
 
-            footerRow.topAnchor.constraint(equalTo: summaryLabel.bottomAnchor, constant: 5),
+            footerRow.topAnchor.constraint(greaterThanOrEqualTo: summaryLabel.bottomAnchor, constant: 5),
+            // Weaker than the summary's own height, so `footerFloor` moves the footer and never stretches the text.
+            footerRow.topAnchor.constraint(equalTo: summaryLabel.bottomAnchor, constant: 5).withPriority(200),
             footerLeading,
             footerRow.trailingAnchor.constraint(lessThanOrEqualTo: descriptionBlock.trailingAnchor, constant: -inset),
             descriptionBlock.bottomAnchor.constraint(equalTo: footerRow.bottomAnchor, constant: bottomPad),
@@ -478,6 +485,7 @@ final class EpisodeCell: UIView {
         titleLabel.text = episode.title.isEmpty ? String(localized: "Episode") : episode.title
         summaryLabel.attributedText = episode.overview.map(Self.summaryText)
         summaryLabel.isHidden = (episode.overview ?? "").isEmpty
+        footerFloor.isActive = layout == .stacked && !summaryLabel.isHidden
         dateLabel.text = Self.displayDate(for: episode)
         dateLabel.isHidden = dateLabel.text == nil
         ratingBadge.text = episode.contentRating

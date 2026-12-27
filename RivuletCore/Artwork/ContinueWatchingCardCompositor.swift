@@ -7,8 +7,9 @@
 //
 //  The Apple TV app's Up Next card shows ONE server-made image: the 16:9 still
 //  on top, its last row stretched and blurred through the 48 pt below, under a
-//  gray shade. This builds the same image locally, once per still. Fitted to
-//  Apple's served images (mzstatic crop code KF.TVALC03 against `sr`).
+//  shade. This builds the same image locally, once per still.
+//  Nether: the blur and the shade are fitted to photos of Apple's app on a TV and to
+//  its screenshots on iPad, no longer to Apple's served images.
 //
 
 import CoreGraphics
@@ -28,6 +29,11 @@ nonisolated enum ContinueWatchingCardCompositor {
 
     // MARK: - Geometry
 
+    struct BlurLevel: Equatable {
+        let sigma: CGFloat
+        let y: CGFloat
+    }
+
     /// Every region of the card, in points, top-left origin, from its width.
     struct Geometry: Equatable {
         let card: CGSize
@@ -35,10 +41,10 @@ nonisolated enum ContinueWatchingCardCompositor {
         let still: CGRect
         /// The band under it.
         let band: CGRect
-        /// The blur fades in from this y to full strength at the seam.
+        /// Nether: the blur starts at this y, and reaches each `sigma` (in points) at its `y`.
         let blurStart: CGFloat
-        let blurRadius: CGFloat
-        /// The `shade` gradient over the whole card, top to bottom.
+        let blurLevels: [BlurLevel]
+        /// The black gradient over the whole card, top to bottom.
         let gradientLocations: [CGFloat]
         let gradientAlphas: [CGFloat]
         /// Largest box the title logo may fill on the leading edge, centred on the still.
@@ -56,11 +62,13 @@ nonisolated enum ContinueWatchingCardCompositor {
             card = CGSize(width: width, height: height)
             still = CGRect(x: 0, y: 0, width: width, height: artHeight ?? (fullBleed == nil ? stillHeight : height))
             band = CGRect(x: 0, y: stillHeight, width: width, height: bandHeight)
-            blurStart = stillHeight - 40
-            blurRadius = 8
-            // 40 pt above the seam to 25 pt below it, then held.
-            gradientLocations = [0, (stillHeight - 40) / height, (stillHeight + 25) / height, 1]
-            gradientAlphas = [0, 0, 0.6, 0.6]
+            blurStart = height - 49
+            let blur: [(CGFloat, CGFloat)] = [(4, 40), (10, 32), (20, 20), (40, 10), (56, 2)]
+            blurLevels = blur.map { BlurLevel(sigma: $0.0, y: height - $0.1) }
+            // By the distance from the card's bottom edge: from 100 pt above it to half dark.
+            let shade: [(CGFloat, CGFloat)] = [(100, 0), (78, 0.05), (58, 0.127), (42, 0.215), (26, 0.32), (10, 0.44), (0, 0.51)]
+            gradientLocations = [0] + shade.map { max(0, height - $0.0) / height }
+            gradientAlphas = [0] + shade.map(\.1)
             let titleSize = CGSize(width: (width * 0.4625).rounded(), height: (stillHeight * 0.5333).rounded())
             titleBox = CGRect(x: ContinueWatchingCardCompositor.padding,
                               y: ((stillHeight - titleSize.height) / 2).rounded(),
@@ -127,8 +135,6 @@ nonisolated enum ContinueWatchingCardCompositor {
     // MARK: - Render
 
     static let colorSpace = CGColorSpaceCreateDeviceRGB()
-    /// Apple's shade is gray 40, not black: it lightens a dark still's foot a little.
-    static let shade: CGFloat = 40 / 255
     private static let ciContext = CIContext(options: [.workingColorSpace: NSNull(), .cacheIntermediates: false])
 
     static func bitmap(width: Int, height: Int, alpha: CGImageAlphaInfo = .noneSkipLast) -> CGContext? {
@@ -164,32 +170,40 @@ nonisolated enum ContinueWatchingCardCompositor {
             base.draw(edge, in: geometry.band)
         }
 
-        let colors = geometry.gradientAlphas.map { CGColor(red: shade, green: shade, blue: shade, alpha: $0) } as CFArray
-        if let gradient = CGGradient(colorsSpace: colorSpace, colors: colors, locations: geometry.gradientLocations) {
-            base.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: geometry.card.height), options: [])
-        }
         guard let sharp = base.makeImage() else { return nil }
 
-        // The blurred copy fades in from nothing above the seam to all of it
-        // below, so the band never shows an edge. Core Image's origin is
-        // bottom-left.
+        // Nether: more and more out of focus towards the bottom, each step fading into the next. Rivulet blurred once, by 8 points,
+        // which left streaks. Core Image's origin is bottom-left.
         let extent = CGRect(x: 0, y: 0, width: width, height: height)
-        let mask = CIFilter(name: "CISmoothLinearGradient", parameters: [
-            "inputPoint0": CIVector(x: 0, y: (geometry.card.height - geometry.blurStart) * scale),
-            "inputColor0": CIColor.black,
-            "inputPoint1": CIVector(x: 0, y: geometry.band.height * scale),
-            "inputColor1": CIColor.white
-        ])?.outputImage
-        guard let mask, let out = bitmap(width: width, height: height), let data = out.data else { return sharp }
+        guard let out = bitmap(width: width, height: height), let data = out.data else { return sharp }
         let source = CIImage(cgImage: sharp)
-        let blurred = source.clampedToExtent()
-            .applyingGaussianBlur(sigma: geometry.blurRadius * scale)
-            .applyingFilter("CIBlendWithMask", parameters: [
-                kCIInputBackgroundImageKey: source,
-                kCIInputMaskImageKey: mask
-            ])
-        ciContext.render(blurred, toBitmap: data, rowBytes: out.bytesPerRow, bounds: extent,
+        let clamped = source.clampedToExtent()
+        var result = source
+        var from = geometry.blurStart
+        for level in geometry.blurLevels {
+            guard let mask = CIFilter(name: "CILinearGradient", parameters: [
+                "inputPoint0": CIVector(x: 0, y: (geometry.card.height - from) * scale),
+                "inputColor0": CIColor.black,
+                "inputPoint1": CIVector(x: 0, y: (geometry.card.height - level.y) * scale),
+                "inputColor1": CIColor.white
+            ])?.outputImage else { return sharp }
+            result = clamped.applyingGaussianBlur(sigma: level.sigma * scale)
+                .cropped(to: extent)
+                .applyingFilter("CIBlendWithMask", parameters: [
+                    kCIInputBackgroundImageKey: result,
+                    kCIInputMaskImageKey: mask.cropped(to: extent)
+                ])
+            from = level.y
+        }
+        ciContext.render(result, toBitmap: data, rowBytes: out.bytesPerRow, bounds: extent,
                          format: .RGBA8, colorSpace: colorSpace)
+        // The shade goes on after the blur, so the darkening itself is not blurred away.
+        out.translateBy(x: 0, y: CGFloat(height))
+        out.scaleBy(x: scale, y: -scale)
+        let colors = geometry.gradientAlphas.map { CGColor(red: 0, green: 0, blue: 0, alpha: $0) } as CFArray
+        if let gradient = CGGradient(colorsSpace: colorSpace, colors: colors, locations: geometry.gradientLocations) {
+            out.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: geometry.card.height), options: [])
+        }
         return out.makeImage()
     }
 

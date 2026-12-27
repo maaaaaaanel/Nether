@@ -550,6 +550,17 @@ want a button of our own.
 - Nether 25, iPhone and iPad: every row of posters has Apple's width and gaps, 116 and 12 points on iPhone, 172 and 20 on iPad, and swipes
   as the cards do (`IOSShelfRow`). Rivulet's were 128 and 142 wide with gaps of 8, always a whole number of posters. The owner chose it
   knowing that an iPad on its side shows 7 instead of 9. Grids, such as a whole library, are unchanged.
+- Nether 25, Apple TV: Continue Watching and the show page's episodes after the owner's photos of both apps on the TV, straightened to
+  1920 by 1080. Photos measure less exactly than screenshots.
+  - Sizes, gaps, margins, progress bar and the episodes' shade were already Apple's.
+  - Continue Watching (`ContinueWatchingCardCompositor.render`, only Apple TV draws with it): the blur grows from 0 to 56 points and the
+    shade is black, the iPad's numbers. Rivulet's was one blur of 8 points under gray, fitted to pictures from Apple's servers, which
+    Apple's app darkens differently. Run on three of Apple's cards in the photo, the new one is 3 to 9 of 255 levels off, the old 15 to 24.
+    A changed recipe needs a new `diskVersion` in `ContinueWatchingCardCache`.
+  - Titles not started have the play symbol.
+  - Episodes: five lines of description instead of four, and the date always under the room for five (`footerFloor`), also when the
+    text is shorter. In the photo the dates are on one line; what Apple does when every text in the row is short was not seen.
+    Search's episode row uses the same card.
 - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
   and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
   Live TV's Details use the same view.

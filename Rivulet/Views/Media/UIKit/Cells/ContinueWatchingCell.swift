@@ -9,7 +9,7 @@
 //  sized by MediaRowMetrics:
 //
 //    one bitmap from `ContinueWatchingCardCompositor`: the 16:9 still, then
-//      its mirrored, blurred continuation in the bottom 48pt
+//      its blurred continuation in the bottom 48pt
 //    title logo on the edge and at the height the still's analysis picks
 //      (`ContinueWatchingCardPlacement`; text fallback)
 //    status row at the bottom-left (play glyph + progress + "S1, E2 · 35m")
