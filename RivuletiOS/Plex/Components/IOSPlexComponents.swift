@@ -579,22 +579,21 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
     let items: Items
     @ViewBuilder let header: () -> Header
     @ViewBuilder let tile: (Items.Element, CGFloat) -> Tile
-    /// Item to rest on at the leading margin, e.g. an episode list's next up.
-    var initialID: Items.Element.ID?
+    /// Nether: the item the row rests on, for a row that reads or sets it (`IOSEpisodesRow`).
+    var position: Binding<Items.Element.ID?>?
     @State private var width: CGFloat = 0
     /// Bound so a width change re-anchors on the same tile, on the new pitch.
     @State private var anchor: Items.Element.ID?
     @ScaledMetric private var textScale: CGFloat = 1
 
-    init(kind: IOSShelfGeometry.Kind, items: Items, initialID: Items.Element.ID? = nil,
+    init(kind: IOSShelfGeometry.Kind, items: Items, position: Binding<Items.Element.ID?>? = nil,
          @ViewBuilder header: @escaping () -> Header,
          @ViewBuilder tile: @escaping (Items.Element, CGFloat) -> Tile) {
         self.kind = kind
         self.items = items
-        self.initialID = initialID
+        self.position = position
         self.header = header
         self.tile = tile
-        _anchor = State(initialValue: initialID)
     }
 
     var body: some View {
@@ -612,7 +611,7 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
                     .padding(.trailing, max(IOSShelfGeometry.leading, (width - geometry.tileWidth) / 2))
                 }
                 .scrollTargetBehavior(IOSCentredSnap(tile: geometry.tileWidth))
-                .scrollPosition(id: $anchor, anchor: .center)
+                .scrollPosition(id: position ?? $anchor, anchor: .center)
                 .scrollIndicators(.hidden)
             } else if geometry.tileWidth > 0 {
                 ScrollView(.horizontal) {
@@ -623,13 +622,12 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
                 }
                 .contentMargins(.horizontal, IOSShelfGeometry.leading, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $anchor, anchor: .leading)
+                .scrollPosition(id: position ?? $anchor, anchor: .leading)
                 .scrollIndicators(.hidden)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .onChange(of: initialID) { anchor = initialID }
     }
 }
 

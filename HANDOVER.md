@@ -499,6 +499,23 @@ want a button of our own.
     Settings > About > Changelog before looking for a fault.
 
 **Built, not yet confirmed on a device**
+- Nether 24, Apple TV ([issue 44](https://github.com/maaaaaaanel/Nether/issues/44)): the information at the bottom of an episode's page
+  was cut off. The page scrolls in fixed steps, and the last one showed exactly one screen. Columns too tall for the lower half of it
+  now move up into the empty space under the title (`fitInfoColumns` in `MediaItemDetailPageViewController`). An episode with extras
+  already had a step of its own for the columns and is unchanged.
+- Nether 24, iPhone and iPad ([issue 45](https://github.com/maaaaaaanel/Nether/issues/45)): More at the top of a title's page opens a
+  window like that of Apple's TV app (`IOSDetailMoreSheet`): genres, description, facts, tags, information, languages. The line above an
+  episode's description was the show's tagline, which now shows only in the About card. When the description is an episode's, the
+  release date and length in the window are that episode's too.
+- Nether 24, iPhone and iPad: a show's episodes are one row across all seasons, after a video of Apple's TV app from the owner, and as
+  Apple TV already had it. The season's name follows the card at the leading edge (on a narrow iPhone the one in the middle).
+  - `ShowEpisodes` in `RivuletCore/Nether` puts the episodes in order and says where the row starts, `IOSEpisodesRow` draws it. All
+    episodes load in one request (`allEpisodes`), as on Apple TV, instead of one per season.
+  - The menu goes to the episode to go on with in that season, or its first when all are watched, as it did before. It lists Specials
+    last, like the row and Apple TV; they were first. Seasons without episodes are left out.
+  - Only a finger changes the name. A picked season too short to reach the leading edge, such as Specials at the end, keeps its name.
+  - Play no longer depends on the season shown: without a next episode from the server it starts the season the page opened on.
+  - Download Season and the season's own extras follow the name. Extras are asked for once the row has stayed in a season for 0.6 s.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -526,7 +543,7 @@ Changed in Nether 21, [pull request 41](https://github.com/maaaaaaanel/Nether/pu
 
 | Page | Apple TV | iPhone and iPad (`IOSPlexDetailView`) |
 |---|---|---|
-| Show | `PreviewCarouselViewController`, all episodes in one row | The show, with a season picker |
+| Show | `PreviewCarouselViewController`, all episodes in one row | The show, all episodes in one row, with a season menu |
 | Season | `SeasonDetailViewController`, the poster and a list of its episodes | The season alone, only with `opensSeason: true` |
 | Episode | `MediaItemDetailPageViewController`, no other episodes | The episode, no other episodes |
 

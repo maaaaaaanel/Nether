@@ -14,11 +14,11 @@ struct IOSPlexDetailView: View {
     @State private var detail: MediaItemDetail?
     /// Nether: an episode's show, which has the studio, genres and region the episode lacks.
     @State private var show: MediaItemDetail?
-    @State private var seasons: [MediaItem] = []
+    /// Nether: the season the episode row is in. Its download and extras are the ones offered.
     @State private var seasonKey: MediaItemRef?
-    @State private var episodes: [MediaItem] = []
-    @State private var episodesSeasonKey: MediaItemRef?
-    /// The picked season's own extras, shown with the show's.
+    /// Nether: the episodes of every season. Nil until they are loaded.
+    @State private var episodes: ShowEpisodes?
+    /// That season's own extras, shown with the show's.
     @State private var seasonExtras: [MediaItemDetail.Extra] = []
     @State private var related: [MediaItem] = []
     @State private var collection: CollectionRow?
@@ -87,7 +87,6 @@ struct IOSPlexDetailView: View {
             guard loadedRevision != browse.watchStateRevision else { return }
             await load()
         }
-        .task(id: seasonKey) { await loadEpisodes() }
         .task(id: seasonKey) { await loadSeasonExtras() }
         // The whole item: playing it changes its progress, and maybe its tracks.
         .task(id: [detail?.item, playTarget]) { await versions.load(detail, playTarget: playTarget, libraries: browse.libraries) }
@@ -145,7 +144,7 @@ struct IOSPlexDetailView: View {
         if !isSeries, IOSPlaybackGate.canPlay(shown.ref) { IOSVersionsRow(versions: versions) }
         // A catalog title (TMDB) has no seasons of its own to list.
         if isSeries, !item.isMetadataOnly {
-            episodesSection(leading: leading)
+            episodesSection
         }
         IOSPlexExtrasRow(detail: detail?.adding(extras: seasonExtras))
         titles(String(localized: "Related"), related, route: related.count > 6 ? relatedRoute : nil)
@@ -179,52 +178,15 @@ struct IOSPlexDetailView: View {
 
     // MARK: - Episodes
 
-    private var currentSeason: MediaItem? { seasons.first { $0.ref == seasonKey } }
+    private var currentSeason: MediaItem? { episodes?.seasons.first { $0.ref == seasonKey } }
 
-    /// Highlighted only when there is something left to watch in this season.
-    private var nextUpID: MediaItemRef? {
-        if let next = detail?.nextEpisode, episodes.contains(where: { $0.id == next.id }) {
-            return next.id
-        }
-        return (episodes.first(where: \.isInProgress) ?? episodes.first(where: { !$0.countsAsWatched }))?.id
-    }
-
-    private func episodesSection(leading: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            seasonPicker.padding(.horizontal, leading)
-            if episodesSeasonKey != seasonKey {
-                ProgressView().frame(maxWidth: .infinity).padding()
-            } else {
-                IOSShelfRow(kind: .landscape, items: episodes, initialID: nextUpID) {
-                    EmptyView()
-                } tile: { episode, width in
-                    IOSEpisodeCard(episode: episode, isNextUp: episode.id == nextUpID, width: width,
-                                   place: shown.kind == .season ? .season : .show)
-                }
-            }
-        }
-    }
-
-    /// The season's name, which opens the list of seasons. Downloading one is in the top bar.
+    /// Nether: every season in one row (`IOSEpisodesRow`).
     @ViewBuilder
-    private var seasonPicker: some View {
-        let title = currentSeason?.seasonLabel ?? String(localized: "Episodes")
-        if seasons.count > 1 {
-            Menu {
-                Picker("Season", selection: $seasonKey) {
-                    ForEach(seasons) { Text($0.seasonLabel).tag(Optional($0.ref)) }
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Text(title).font(.title3.bold())
-                    Image(systemName: "chevron.up.chevron.down").font(.footnote.bold()).foregroundStyle(Color.white.opacity(0.55))
-                }
-                // Nether: white as in Apple's TV app. `.primary` in a menu's label is the app's tint.
-                .foregroundStyle(Color.white)
-            }
-            .accessibilityLabel("Season, \(title)")
-        } else {
-            Text(title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+    private var episodesSection: some View {
+        if let episodes {
+            IOSEpisodesRow(show: episodes, next: detail?.nextEpisode, place: shown.kind == .season ? .season : .show, season: $seasonKey)
+        } else if error == nil {
+            ProgressView().frame(maxWidth: .infinity).padding()
         }
     }
 
@@ -233,12 +195,11 @@ struct IOSPlexDetailView: View {
     // MARK: - Play target
 
     /// Movies and episodes play themselves; a show plays On Deck, then the
-    /// next episode of the loaded season.
+    /// next episode of the season the page opens on, wherever the row is.
     private var playTarget: MediaItem? {
         if shown.isPlayable { return shown }
         if shown.kind == .show, let next = detail?.nextEpisode { return next }
-        guard episodesSeasonKey != nil else { return nil }
-        return MediaItem.nextUp(in: episodes)
+        return episodes?.playTarget(next: nil)
     }
 
     // MARK: - Loading
@@ -264,12 +225,11 @@ struct IOSPlexDetailView: View {
             error = nil
             switch loaded.item.kind {
             case .show:
-                seasons = try await provider.children(of: loaded.item.ref).filter { $0.kind == .season }.sortedByNumber()
-                let keep = seasons.contains { $0.ref == seasonKey }
-                await selectSeason(keep ? seasonKey : initialSeasonKey(show: loaded))
+                async let all = provider.allEpisodes(of: loaded.item.ref)
+                let seasons = try await provider.children(of: loaded.item.ref).filter { $0.kind == .season }
+                setEpisodes(ShowEpisodes(try await all, seasons: seasons), next: loaded.nextEpisode)
             case .season:
-                seasons = [loaded.item]
-                await selectSeason(loaded.item.ref)
+                setEpisodes(ShowEpisodes(try await provider.children(of: loaded.item.ref), seasons: [loaded.item]), next: nil)
             default:
                 break
             }
@@ -293,45 +253,19 @@ struct IOSPlexDetailView: View {
         if let loaded, shown.showRef == ref { show = loaded }
     }
 
-    /// Selecting a new season loads it through `.task(id: seasonKey)`; the
-    /// same season reloads here so watch state repaints.
-    private func selectSeason(_ key: MediaItemRef?) async {
-        if key == seasonKey {
-            await loadEpisodes(force: true)
-        } else {
-            seasonKey = key
-        }
-    }
-
-    /// The next episode's season, else the first season with unwatched
-    /// episodes, else the first real season.
-    private func initialSeasonKey(show: MediaItemDetail) -> MediaItemRef? {
-        if let key = show.nextEpisode?.parentRef, seasons.contains(where: { $0.ref == key }) {
-            return key
-        }
-        let real = seasons.filter { ($0.seasonNumber ?? 0) > 0 }
-        return (real.first { !$0.countsAsWatched } ?? real.first ?? seasons.first)?.ref
-    }
-
-    private func loadEpisodes(force: Bool = false) async {
-        guard let key = seasonKey, force || episodesSeasonKey != key,
-              let season = seasons.first(where: { $0.ref == key }) else { return }
-        do {
-            let loaded = try await browse.provider(for: season.ref).children(of: season.ref).sortedByNumber()
-            guard seasonKey == key else { return }
-            // A deleted episode fades out of the list.
-            let shrank = episodesSeasonKey == key && loaded.count < episodes.count
-            withAnimation(shrank ? .default : nil) { episodes = loaded }
-            episodesSeasonKey = key
-        } catch let error where isCancellationError(error) {
-        } catch {
-            self.error = error.localizedDescription
-        }
+    /// Nether: all seasons at once. The season on screen stays when the page is read again.
+    private func setEpisodes(_ loaded: ShowEpisodes, next: MediaItem?) {
+        if seasonKey == nil || !loaded.seasons.contains(where: { $0.ref == seasonKey }) { seasonKey = loaded.firstSeason(next: next) }
+        // A deleted episode fades out of the list.
+        let shrank = loaded.episodes.count < episodes?.episodes.count ?? 0
+        withAnimation(shrank ? .default : nil) { episodes = loaded }
     }
 
     private func loadSeasonExtras() async {
-        seasonExtras = []
         guard shown.kind == .show, let key = seasonKey else { return }
+        // Nether: scrolling through seasons asks only for the one it stops in, and the row stays until the answer is there.
+        try? await Task.sleep(for: .milliseconds(600))
+        guard !Task.isCancelled else { return }
         let loaded = try? await browse.provider(for: key).fullDetail(for: key).extras
         if seasonKey == key { seasonExtras = loaded ?? [] }
     }
