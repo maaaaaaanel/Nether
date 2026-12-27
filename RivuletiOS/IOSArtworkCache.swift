@@ -35,6 +35,7 @@ actor IOSArtworkCache {
     /// Nether: for Clear All Cache in Settings. Downloaded titles keep their pictures, which are files of their own.
     func clear() {
         images.removeAllObjects()
+        IOSCardBlur.clear()
         Self.urlCache.removeAllCachedResponses()
     }
 

@@ -551,12 +551,10 @@ struct IOSShelfGeometry {
 }
 
 /// A capped row's snap: the first tile rests on the leading margin, every later
-/// one centred, one tile per swipe unless `isFree`. Offsets assume the row is padded, not
+/// one centred, one tile per swipe. Offsets assume the row is padded, not
 /// content-margined.
 struct IOSCentredSnap: ScrollTargetBehavior {
     let tile: CGFloat
-    /// Nether: a swipe goes as far as its speed takes it, for a show's episodes, which can be hundreds.
-    var isFree = false
 
     func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
         let pitch = tile + IOSShelfGeometry.gap
@@ -567,11 +565,8 @@ struct IOSCentredSnap: ScrollTargetBehavior {
             let index = max(1, Int(((x - centring) / pitch).rounded()))
             return abs(x) < abs(x - offset(index)) ? 0 : index
         }
-        var index = nearest(target.rect.minX)
-        if !isFree {
-            let from = nearest(context.originalTarget.rect.minX)
-            index = min(max(index, from - 1), from + 1)
-        }
+        let from = nearest(context.originalTarget.rect.minX)
+        let index = min(max(nearest(target.rect.minX), from - 1), from + 1)
         let maxOffset = max(0, context.contentSize.width - context.containerSize.width)
         target.rect.origin.x = min(max(0, offset(index)), maxOffset)
     }
@@ -586,20 +581,21 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
     @ViewBuilder let tile: (Items.Element, CGFloat) -> Tile
     /// Nether: the item the row rests on, for a row that reads or sets it (`IOSEpisodesRow`).
     var position: Binding<Items.Element.ID?>?
-    /// Nether: see `IOSCentredSnap.isFree`.
-    var swipesFreely = false
+    /// Nether: a show's episodes, as in Apple's TV app: cards rest on the leading margin, and a swipe goes as far as its
+    /// speed takes it. On a phone held upright they have Apple's width and gap, 276 and 12 points on a 440 point screen.
+    var isEpisodes = false
     @State private var width: CGFloat = 0
     /// Bound so a width change re-anchors on the same tile, on the new pitch.
     @State private var anchor: Items.Element.ID?
     @ScaledMetric private var textScale: CGFloat = 1
 
-    init(kind: IOSShelfGeometry.Kind, items: Items, position: Binding<Items.Element.ID?>? = nil, swipesFreely: Bool = false,
+    init(kind: IOSShelfGeometry.Kind, items: Items, position: Binding<Items.Element.ID?>? = nil, isEpisodes: Bool = false,
          @ViewBuilder header: @escaping () -> Header,
          @ViewBuilder tile: @escaping (Items.Element, CGFloat) -> Tile) {
         self.kind = kind
         self.items = items
         self.position = position
-        self.swipesFreely = swipesFreely
+        self.isEpisodes = isEpisodes
         self.header = header
         self.tile = tile
     }
@@ -608,7 +604,20 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
         let geometry = IOSShelfGeometry(width: width, kind: kind, textScale: textScale)
         VStack(alignment: .leading, spacing: 10) {
             header().padding(.horizontal, IOSShelfGeometry.leading)
-            if geometry.tileWidth > 0, geometry.isCapped {
+            if geometry.tileWidth > 0, isEpisodes {
+                let isPhone = width < 600
+                let tileWidth = isPhone ? (width * 276 / 440).rounded() : geometry.tileWidth
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: isPhone ? 12 : IOSShelfGeometry.gap) {
+                        ForEach(items) { tile($0, tileWidth) }
+                    }
+                    .scrollTargetLayout()
+                }
+                .contentMargins(.horizontal, IOSShelfGeometry.leading, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned(limitBehavior: .never))
+                .scrollPosition(id: position ?? $anchor, anchor: .leading)
+                .scrollIndicators(.hidden)
+            } else if geometry.tileWidth > 0, geometry.isCapped {
                 // Padded, so the snap's offsets start at the first tile's rest.
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: IOSShelfGeometry.gap) {
@@ -618,7 +627,7 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
                     .padding(.leading, IOSShelfGeometry.leading)
                     .padding(.trailing, max(IOSShelfGeometry.leading, (width - geometry.tileWidth) / 2))
                 }
-                .scrollTargetBehavior(IOSCentredSnap(tile: geometry.tileWidth, isFree: swipesFreely))
+                .scrollTargetBehavior(IOSCentredSnap(tile: geometry.tileWidth))
                 .scrollPosition(id: position ?? $anchor, anchor: .center)
                 .scrollIndicators(.hidden)
             } else if geometry.tileWidth > 0 {

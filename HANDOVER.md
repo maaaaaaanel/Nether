@@ -385,7 +385,7 @@ want a button of our own.
     information button. A show asks before it marks all of its episodes (`ShowWatchPrompt`, Rivulet's, now shared).
   - **iPhone tags** stay on one line that scrolls sideways, with the subtitles as a speech bubble and a language code
     (`LanguageCode`): in two lines they looked untidy to the owner. iPad and Apple TV have the full text.
-  - An episode's card on iPhone and iPad is 0.89 as tall as it is wide, measured on Apple's iPhone app. The first try was 1.14, which the owner
+  - An episode's card on iPhone and iPad is 0.89 as tall as it is wide, measured on Apple's iPhone app (exactly: see Nether 25). The first try was 1.14, which the owner
     found too tall. The rest of the pages the owner found right on iPhone and iPad.
   - **Versions** are a row of cards under the top (`VersionCard`), only when there is a choice, with a check on the one Play uses. A show's
     are its next episode's, so they are in the "…" instead. On Apple TV, copies found late are added only while the page rests at its top,
@@ -509,7 +509,7 @@ want a button of our own.
     episode's description was the show's tagline, which now shows only in the About card. When the description is an episode's, the
     release date and length in the window are that episode's too.
   - Nether 24, iPhone and iPad: a show's episodes are one row across all seasons, after a video of Apple's TV app from the owner, and as
-    Apple TV already had it. The season's name follows the card at the leading edge (on a narrow iPhone the one in the middle).
+    Apple TV already had it. The season's name follows the card at the leading edge.
     - `ShowEpisodes` in `RivuletCore/Nether` puts the episodes in order and says where the row starts, `IOSEpisodesRow` draws it. All
       episodes load in one request (`allEpisodes`), as on Apple TV, instead of one per season.
     - The menu goes to the episode to go on with in that season, or its first when all are watched, as it did before. It lists Specials
@@ -519,10 +519,18 @@ want a button of our own.
     - Download Season and the season's own extras follow the name. Extras are asked for once the row has stayed in a season for 0.6 s.
 
 **Built, not yet confirmed on a device**
-- Nether 25, iPhone: a swipe through a show's episodes goes as far as its speed takes it, and stops with a card in the middle
-  (`swipesFreely`, `IOSCentredSnap.isFree`). Rivulet moves its wide cards one at a time, which the owner found too slow once all seasons
-  were in one row. Its other rows still do. **Merged without a build, as the owner asked**: it has never been compiled. The next pull
-  request's builds are the first, so look here if one fails in `IOSPlexComponents.swift`, and add it to that test list.
+- Nether 25, iPhone: a swipe through a show's episodes goes as far as its speed takes it, and stops with a card on the
+  leading margin, as in Apple's TV app (`isEpisodes` in `IOSShelfRow`). Rivulet moves its wide cards one at a time, which the owner found too slow once all seasons
+  were in one row. Its other rows still do. The first version was merged without a build, as the owner asked, and never
+  compiled. It stopped with a card in the middle.
+- Nether 25, iPhone and iPad: episode cards after two screenshots from the owner, Apple's app and Nether with the same still.
+  - Apple's card is 276 by 244.7 points on a 440 point wide iPhone, with gaps of 12, the first on the page margin. Other iPhones get the
+    same share of the width, which is a guess. On iPad the width is still Rivulet's: no screenshot of Apple's iPad app was measured.
+  - The blur (`IOSCardPicture`): the still's last line goes on to the bottom edge, and all of it is blurred more and more, from 0 above
+    the text to 40 points, and darkened to 64%. The old one faded within a short band to a darker, enlarged copy of the still.
+    Run on the owner's screenshot with the same numbers, it came within a few of 255 levels of Apple's card under the still.
+  - The description and the length are one text size larger, the title is lighter, the "…" larger and fainter, the border one pixel.
+  - Trailers and extras use the same blur, in their old size.
 - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
   and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
   Live TV's Details use the same view.
