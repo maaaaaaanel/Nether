@@ -578,12 +578,13 @@ want a button of our own.
   - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
     and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
     Live TV's Details use the same view.
-
-**Built, not yet confirmed on a device**
-- Nether 26, Apple TV: Back on Home (issue 48). `ScrollToTopTransition` slides a picture of the old page and the real page together, both
+- Nether 26 on Apple TV, on 2026-12-27: the owner reported that everything works. Back on Home (issue 48):
+  `ScrollToTopTransition` slides a picture of the old page and the real page together, both
   see-through, so the hero showed twice. While the hero is still in view, `scrollBackToHero` now moves focus to Play first and then
   scrolls, as Up does. Everywhere else the transition stays, and the picture shows only what lies below the real page's edge.
   Also used by libraries, music, photos, folders, settings, Live TV and the guide, most of them only when chosen again in the sidebar.
+
+**Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
