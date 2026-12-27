@@ -594,7 +594,8 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
     var position: Binding<Items.Element.ID?>?
     /// Nether: cards with text on them (episodes, extras, Continue Watching), as in Apple's TV app: they rest on the leading
     /// margin, with the end of the card before showing, and a swipe goes as far as its speed takes it. Width and gap are
-    /// Apple's too, measured on an iPhone 440 points wide and an iPad 1408 points wide.
+    /// Apple's too, measured on an iPhone 440 points wide and an iPad 1408 points wide. Rows of posters do the same,
+    /// with a width of their own.
     var isCards = false
     @State private var width: CGFloat = 0
     /// Bound so a width change re-anchors on the same tile, on the new pitch.
@@ -618,9 +619,11 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
         let geometry = IOSShelfGeometry(width: width, kind: kind, textScale: textScale, margin: margin)
         VStack(alignment: .leading, spacing: 10) {
             header().padding(.horizontal, margin)
-            if geometry.tileWidth > 0, isCards {
+            if geometry.tileWidth > 0, isCards || kind == .poster {
                 let isNarrow = width < 600
-                let tileWidth: CGFloat = isNarrow ? 276 : 277.5
+                // A poster grows with the text under it.
+                let posterWidth = (isNarrow ? 116 : 172) * min(max(1, textScale), 1.6)
+                let tileWidth: CGFloat = isCards ? (isNarrow ? 276 : 277.5) : posterWidth
                 // The gap stays under the margin, or the card before would not show.
                 let gap: CGFloat = isNarrow || margin < 30 ? 12 : 20
                 ScrollView(.horizontal) {
