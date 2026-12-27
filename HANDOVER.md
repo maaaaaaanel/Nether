@@ -543,6 +543,8 @@ want a button of our own.
     a picture at the top) the gap is 12, so the card before still shows.
   - The blur is `IOSCardPicture` again, placed for one line of text (`continueTextHeight`), with a shade of its own that starts 70 points
     above it and ends half dark (`continueShade`). The recipe run on five of Apple's own cards came within 3 to 8 of 255 levels of them.
+  - Also Apple's: the text's size, the shorter progress bar, the play symbol on titles not started, the one-pixel border (`IOSCardBorder`).
+    The owner prefers "54 min left" to Apple's plain "54m".
   - The "…" (`IOSCardMenuButton`, the episode cards' too) has the long press's menu.
   - The title's placement knows that the picture ends above the card's edge (`artHeight`). Mac keeps Rivulet's card.
 - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,

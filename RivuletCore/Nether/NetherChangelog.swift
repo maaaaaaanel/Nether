@@ -20,7 +20,7 @@ enum NetherChangelog {
               mobile: ["On iPhone, a big swipe through a show's episodes goes past several at once. It always moved one",
                        "Episode cards on a show's page have the size, the blur and the text size of Apple's TV app, and rest on the left edge. Trailers and extras match them",
                        "On iPad, Home and a title's page have the wider side margin of Apple's TV app",
-                       "Continue Watching cards have the size, the blur and the spacing of Apple's TV app, and a … button with the menu that touching and holding opens"]),
+                       "Continue Watching cards have the size, the blur, the spacing and the text size of Apple's TV app, a play symbol on every card, and a … button with the menu that touching and holding opens"]),
         Entry(version: "Nether 24",
               tv: ["The information at the bottom of an episode's page is no longer cut off"],
               mobile: ["The episodes on a show's page go on into the next season as you scroll, as in Apple's TV app, and the season's name follows. The menu still goes straight to a season, and lists Specials last",

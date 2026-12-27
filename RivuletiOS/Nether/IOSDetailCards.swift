@@ -2,6 +2,16 @@
 
 import SwiftUI
 
+/// The light line around a card, one pixel wide as Apple's.
+struct IOSCardBorder: ViewModifier {
+    @Environment(\.displayScale) private var displayScale
+
+    func body(content: Content) -> some View {
+        content.overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(.white.opacity(0.26), lineWidth: 1 / max(1, displayScale)))
+    }
+}
+
 /// A picture with the text on it, as on Apple's TV app (`IOSCardPicture`).
 private struct IOSBlurredCard<Content: View>: View {
     let url: URL?
@@ -10,7 +20,6 @@ private struct IOSBlurredCard<Content: View>: View {
     /// What the text takes, with the space under it.
     let textHeight: CGFloat
     @ViewBuilder let content: () -> Content
-    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -22,8 +31,7 @@ private struct IOSBlurredCard<Content: View>: View {
                     .frame(width: width, height: height, alignment: .bottomLeading)
             }
             .clipShape(shape)
-            // One pixel, as Apple's.
-            .overlay(shape.strokeBorder(.white.opacity(0.26), lineWidth: 1 / max(1, displayScale)))
+            .modifier(IOSCardBorder())
             .contentShape(shape)
             .tileHover(cornerRadius: 14)
     }

@@ -341,7 +341,7 @@ struct IOSPlexContinueCard: View {
     @State private var signals = ContinueWatchingCardCompositor.Signals.none
     @State private var logoSize: CGSize?
     @Environment(\.displayScale) private var displayScale
-    @ScaledMetric(relativeTo: .caption) private var textHeight = IOSCardPicture.continueTextHeight
+    @ScaledMetric(relativeTo: .footnote) private var textHeight = IOSCardPicture.continueTextHeight
 
     private var height: CGFloat { width / Self.aspectRatio }
 
@@ -397,6 +397,7 @@ struct IOSPlexContinueCard: View {
         .frame(width: width, height: height)
         .environment(\.colorScheme, .dark)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .modifier(IOSCardBorder())
         .tileHover(cornerRadius: 14)
         .plexZoomSource(item)
         .contentShape(Rectangle())
@@ -431,21 +432,22 @@ struct IOSPlexContinueCard: View {
         artShowsTitle = (art, shows)
     }
 
+    /// Nether: the text size, the bar's length and the play icon on every card are Apple's.
     private var infoBar: some View {
         HStack(spacing: 6) {
+            Image(systemName: "play.fill")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.85))
             if let fraction = item.progressBarFraction {
-                Image(systemName: "play.fill")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
                 Capsule()
                     .fill(.white.opacity(0.3))
-                    .frame(width: 32, height: 4)
+                    .frame(width: 22, height: 4)
                     .overlay(alignment: .leading) {
-                        Capsule().fill(.white).frame(width: 32 * fraction)
+                        Capsule().fill(.white).frame(width: 22 * fraction)
                     }
             }
             Text(info)
-                .font(.caption.weight(.medium))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(.white.opacity(0.8))
                 .lineLimit(1)
         }
