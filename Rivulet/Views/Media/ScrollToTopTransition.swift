@@ -15,9 +15,22 @@ enum ScrollToTopTransition {
         guard let snapshot, let container = scrollView.superview else { completion(); return }
         snapshot.frame = scrollView.frame
         container.insertSubview(snapshot, aboveSubview: scrollView)
+        // Nether: both are see-through, so each part of the page may be in one of them only: the page down to its
+        // bottom edge, the picture below that. Rows that reach past the edge showed twice, as did all of a short return.
+        let below = CALayer()
+        below.backgroundColor = UIColor.black.cgColor
+        below.frame = CGRect(x: 0, y: snapshot.bounds.height - distance, width: snapshot.bounds.width, height: distance)
+        snapshot.layer.mask = below
+        // Only the bottom is cut: focused tiles may grow past the other edges.
+        let above = CALayer()
+        above.backgroundColor = UIColor.black.cgColor
+        above.frame = CGRect(x: scrollView.bounds.minX - 500, y: scrollView.bounds.minY - 500,
+                             width: scrollView.bounds.width + 1000, height: scrollView.bounds.height + 500)
+        if scrollView.layer.mask == nil { scrollView.layer.mask = above }
         CATransaction.begin()
         CATransaction.setCompletionBlock {
             snapshot.removeFromSuperview()
+            if scrollView.layer.mask === above { scrollView.layer.mask = nil }
             completion()
         }
         for (layer, from, to) in [(scrollView.layer, -distance, 0), (snapshot.layer, 0, distance)] {

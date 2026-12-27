@@ -15,6 +15,9 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 26",
+              tv: ["Back from Continue Watching scrolls up to the picture at the top of Home. Its logo, text and buttons showed twice on the way",
+                   "Rows no longer show twice while a page returns to its top"]),
         Entry(version: "Nether 25",
               all: ["Continue Watching sits closer to the picture at the top of Home, as in Apple's TV app"],
               tv: ["Playback, in the player, fills its whole box. Films with less to show left the right side empty",

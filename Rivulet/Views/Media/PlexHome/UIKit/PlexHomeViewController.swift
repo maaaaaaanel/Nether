@@ -8422,7 +8422,27 @@ extension PlexHomeViewController: MenuBackHandling, SidebarTabReselecting {
         returnToTopRow()
     }
 
+    /// Nether: from a row with the hero still in view, the page scrolls back as it does for Up. In
+    /// `ScrollToTopTransition` the hero is in the old picture and the new page, 50 to 78 points apart, and its
+    /// backdrop jumps. Focus moves first, so the scroll has no row to land on. False when Play did not take it.
+    private func scrollBackToHero() -> Bool {
+        let top = -collectionView.adjustedContentInset.top
+        guard !UIAccessibility.isReduceMotionEnabled, collectionView.contentOffset.y - top > 1,
+              let heroIndex = heroSectionIndex,
+              let hero = collectionView.cellForItem(at: IndexPath(item: 0, section: heroIndex)),
+              hero.frame.maxY > collectionView.bounds.minY else { return false }
+        needsInitialHeroFocus = true
+        setNeedsFocusUpdate()
+        updateFocusIfNeeded()
+        guard let focused = UIFocusSystem.focusSystem(for: collectionView)?.focusedItem as? UIView,
+              focused.isDescendant(of: hero) else { return false }
+        // The focus change has usually asked for this scroll already.
+        if nativeScroll.targetOffset == nil { animateContentOffset(toY: top) }
+        return true
+    }
+
     private func returnToTopRow() {
+        if scrollBackToHero() { return }
         ScrollToTopTransition.perform(in: collectionView) {
             aimFocusAtTopRow()
             setNeedsFocusUpdate()
