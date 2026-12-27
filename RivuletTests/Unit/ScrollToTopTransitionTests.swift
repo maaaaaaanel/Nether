@@ -24,6 +24,21 @@ final class ScrollToTopTransitionTests: XCTestCase {
         XCTAssertEqual(container.subviews.count, 2, "The outgoing picture covers the layout jump")
     }
 
+    func test_shortReturnDrawsEachPartOfThePageOnce() throws {
+        try XCTSkipIf(UIAccessibility.isReduceMotionEnabled, "Reduce Motion intentionally disables the slide")
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+        let scroll = SnapshotScrollView(frame: container.bounds)
+        container.addSubview(scroll)
+        scroll.contentSize = CGSize(width: 1920, height: 6000)
+        scroll.contentOffset.y = 500
+
+        ScrollToTopTransition.perform(in: scroll) { scroll.contentOffset.y = 0 }
+
+        let picture = try XCTUnwrap(container.subviews.last?.layer.mask)
+        XCTAssertEqual(picture.frame, CGRect(x: 0, y: 580, width: 1920, height: 500))
+        XCTAssertEqual(try XCTUnwrap(scroll.layer.mask).frame.maxY, 1080, "The page ends where the picture starts")
+    }
+
     func test_alreadyAtTopStillUpdatesFocusWithoutAnimating() {
         let scroll = SnapshotScrollView()
         var updated = false

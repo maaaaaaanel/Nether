@@ -17,8 +17,22 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      apps: ${{ steps.apps.outputs.apps }}
     steps:
+      # Two commits: a pull request's merge commit and main before it, to see what changed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - name: Choose the apps to build
+        id: apps
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed"
+          else
+            : > "$RUNNER_TEMP/changed"
+          fi
+          python3 Scripts/nether/apps_to_build.py < "$RUNNER_TEMP/changed" | tee -a "$GITHUB_OUTPUT"
       - run: python3 Scripts/nether/check_fork.py
       - run: python3 Scripts/nether/engine.py check
       - run: python3 Scripts/nether/language.py check
@@ -37,9 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: Apple TV, scheme: Rivulet, platform: tvOS, sdk: appletvos }
-          - { name: iPhone and iPad, scheme: Rivulet iOS, platform: iOS, sdk: iphoneos }
+        include: ${{ fromJSON(needs.check.outputs.apps) }}
     name: ${{ matrix.name }}
     runs-on: xcode-27
     timeout-minutes: 90

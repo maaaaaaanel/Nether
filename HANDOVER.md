@@ -69,7 +69,8 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
 
    With a Swift toolchain on Linux, `swiftc -parse <files>` finds typing mistakes. It does not find wrong types or names.
 5. Open a draft pull request, collect everything asked for in it, then mark it ready. That starts the Mac builds.
-6. When both apps are green, give the owner a list of what to test, with the delivered apps.
+   Only the apps the change can affect are built (see [Read a build](#read-a-build)).
+6. When every app that was built is green, give the owner a list of what to test, with the delivered apps.
 7. Merge when the owner says it works, with a merge commit. A change to documents only starts no builds.
 
 With an AI, use one chat per pull request and start the next task in a new one. A chat forgets details as it grows, and each new one
@@ -100,6 +101,9 @@ Do not let these wait: a crash or broken playback gets a pull request at once. A
 
 ### Read a build
 
+- A pull request that changes only one platform's folders builds only that app (`Scripts/nether/apps_to_build.py`): `Rivulet/` for Apple TV,
+  `RivuletiOS/` for iPhone and iPad. Documents, the release notes and the workflows do not count. Anything else builds both,
+  and so does a run started by hand. The first step of the `check` job shows the choice.
 - The Mac runners are often taken. GitHub cancels a job that waited about 15 minutes. Run that job again; it is not a fault.
   No notification of it reached the AI watching pull requests 46 and 47, so look at the job itself. A run can be started again only
   once all its jobs have ended. In pull request 47 the Apple TV job got a Mac at the third try.
@@ -574,6 +578,11 @@ want a button of our own.
   - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
     and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
     Live TV's Details use the same view.
+- Nether 26 on Apple TV, on 2026-12-27: the owner reported that everything works. Back on Home (issue 48):
+  `ScrollToTopTransition` slides a picture of the old page and the real page together, both
+  see-through, so the hero showed twice. While the hero is still in view, `scrollBackToHero` now moves focus to Play first and then
+  scrolls, as Up does. Everywhere else the transition stays, and the picture shows only what lies below the real page's edge.
+  Also used by libraries, music, photos, folders, settings, Live TV and the guide, most of them only when chosen again in the sidebar.
 
 **Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
