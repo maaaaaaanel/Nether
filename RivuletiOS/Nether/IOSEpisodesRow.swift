@@ -31,7 +31,7 @@ struct IOSEpisodesRow: View {
         let upNext = upNext
         VStack(alignment: .leading, spacing: 14) {
             header.padding(.horizontal, IOSShelfGeometry.leading)
-            IOSShelfRow(kind: .landscape, items: show.episodes, position: $position, isEpisodes: true) {
+            IOSShelfRow(kind: .landscape, items: show.episodes, position: $position, isCards: true) {
                 EmptyView()
             } tile: { episode, width in
                 IOSEpisodeCard(episode: episode, isNextUp: episode.id == upNext, width: width, place: place)

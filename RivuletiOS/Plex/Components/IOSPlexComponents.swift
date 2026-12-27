@@ -57,6 +57,8 @@ struct IOSPlexImage: View {
 extension EnvironmentValues {
     /// Called when an `IOSPlexImage` below has its artwork on screen (the launch splash waits on the hero's).
     @Entry var onArtworkShown: (() -> Void)?
+    /// Nether: the margin of a page that does not use `IOSShelfGeometry.leading`.
+    @Entry var pageMargin: CGFloat?
 }
 
 /// An item's artwork, transcoded to the pixel size the tile draws at. Widths
@@ -530,14 +532,17 @@ struct IOSShelfGeometry {
     static let gap: CGFloat = 8
     /// The page margin rows, their headers and the hero text all share; the
     /// system large title and toolbar sit on it too.
-    static let leading: CGFloat = 20
+    /// Nether: Apple's TV app has 34 on iPad. The system's large title stays at 20 there, and so does a page that has
+    /// one (`besideTitle`, given to the page as `pageMargin`).
+    static let leading: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 34 : besideTitle
+    static let besideTitle: CGFloat = 20
     let tileWidth: CGFloat
     /// True when `maximumShare` narrowed the tile below the row equation.
     let isCapped: Bool
 
     /// `textScale` grows the minimum with Dynamic Type, so larger text gets fewer, wider tiles.
-    init(width: CGFloat, kind: Kind, textScale: CGFloat = 1) {
-        let content = width - 2 * Self.leading
+    init(width: CGFloat, kind: Kind, textScale: CGFloat = 1, margin: CGFloat) {
+        let content = width - 2 * margin
         let minimum = kind.minimumTile(wide: width >= 600) * max(1, textScale)
         func tile(_ count: Int) -> CGFloat { (content - CGFloat(count - 1) * Self.gap) / CGFloat(count) }
         // Three smaller tiles, down to 60% of the minimum, beat one oversized tile.
@@ -555,11 +560,12 @@ struct IOSShelfGeometry {
 /// content-margined.
 struct IOSCentredSnap: ScrollTargetBehavior {
     let tile: CGFloat
+    let margin: CGFloat
 
     func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
         let pitch = tile + IOSShelfGeometry.gap
         // Tile i >= 1 is centred at `centring + i * pitch`; tile 0 rests at 0.
-        let centring = IOSShelfGeometry.leading + tile / 2 - context.containerSize.width / 2
+        let centring = margin + tile / 2 - context.containerSize.width / 2
         func offset(_ index: Int) -> CGFloat { index == 0 ? 0 : centring + CGFloat(index) * pitch }
         func nearest(_ x: CGFloat) -> Int {
             let index = max(1, Int(((x - centring) / pitch).rounded()))
@@ -581,30 +587,33 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
     @ViewBuilder let tile: (Items.Element, CGFloat) -> Tile
     /// Nether: the item the row rests on, for a row that reads or sets it (`IOSEpisodesRow`).
     var position: Binding<Items.Element.ID?>?
-    /// Nether: a show's episodes, as in Apple's TV app: cards rest on the leading margin, and a swipe goes as far as its
-    /// speed takes it. Width and gap are Apple's too, measured on an iPhone 440 points wide and an iPad 1408 points wide.
-    var isEpisodes = false
+    /// Nether: cards with text on them (episodes, trailers and extras), as in Apple's TV app: they rest on the leading
+    /// margin, with the end of the card before showing, and a swipe goes as far as its speed takes it. Width and gap are
+    /// Apple's too, measured on an iPhone 440 points wide and an iPad 1408 points wide.
+    var isCards = false
     @State private var width: CGFloat = 0
     /// Bound so a width change re-anchors on the same tile, on the new pitch.
     @State private var anchor: Items.Element.ID?
     @ScaledMetric private var textScale: CGFloat = 1
+    @Environment(\.pageMargin) private var pageMargin
 
-    init(kind: IOSShelfGeometry.Kind, items: Items, position: Binding<Items.Element.ID?>? = nil, isEpisodes: Bool = false,
+    init(kind: IOSShelfGeometry.Kind, items: Items, position: Binding<Items.Element.ID?>? = nil, isCards: Bool = false,
          @ViewBuilder header: @escaping () -> Header,
          @ViewBuilder tile: @escaping (Items.Element, CGFloat) -> Tile) {
         self.kind = kind
         self.items = items
         self.position = position
-        self.isEpisodes = isEpisodes
+        self.isCards = isCards
         self.header = header
         self.tile = tile
     }
 
     var body: some View {
-        let geometry = IOSShelfGeometry(width: width, kind: kind, textScale: textScale)
+        let margin = pageMargin ?? IOSShelfGeometry.leading
+        let geometry = IOSShelfGeometry(width: width, kind: kind, textScale: textScale, margin: margin)
         VStack(alignment: .leading, spacing: 10) {
-            header().padding(.horizontal, IOSShelfGeometry.leading)
-            if geometry.tileWidth > 0, isEpisodes {
+            header().padding(.horizontal, margin)
+            if geometry.tileWidth > 0, isCards {
                 let isNarrow = width < 600
                 let tileWidth: CGFloat = isNarrow ? 276 : 277.5
                 ScrollView(.horizontal) {
@@ -613,7 +622,7 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
                     }
                     .scrollTargetLayout()
                 }
-                .contentMargins(.horizontal, IOSShelfGeometry.leading, for: .scrollContent)
+                .contentMargins(.horizontal, margin, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned(limitBehavior: .never))
                 .scrollPosition(id: position ?? $anchor, anchor: .leading)
                 .scrollIndicators(.hidden)
@@ -624,10 +633,10 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
                         ForEach(items) { tile($0, geometry.tileWidth) }
                     }
                     .scrollTargetLayout()
-                    .padding(.leading, IOSShelfGeometry.leading)
-                    .padding(.trailing, max(IOSShelfGeometry.leading, (width - geometry.tileWidth) / 2))
+                    .padding(.leading, margin)
+                    .padding(.trailing, max(margin, (width - geometry.tileWidth) / 2))
                 }
-                .scrollTargetBehavior(IOSCentredSnap(tile: geometry.tileWidth))
+                .scrollTargetBehavior(IOSCentredSnap(tile: geometry.tileWidth, margin: margin))
                 .scrollPosition(id: position ?? $anchor, anchor: .center)
                 .scrollIndicators(.hidden)
             } else if geometry.tileWidth > 0 {
@@ -637,7 +646,7 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
                     }
                     .scrollTargetLayout()
                 }
-                .contentMargins(.horizontal, IOSShelfGeometry.leading, for: .scrollContent)
+                .contentMargins(.horizontal, margin, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
                 .scrollPosition(id: position ?? $anchor, anchor: .leading)
                 .scrollIndicators(.hidden)
@@ -724,6 +733,7 @@ struct IOSPlexPosterGrid: View {
     var isContinueWatching = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @ScaledMetric(relativeTo: .body) private var minimumWidth: CGFloat = 104
+    @Environment(\.pageMargin) private var pageMargin
     /// While iPhone Duo's fold runs down the grid's middle: the adaptive count rounded down to even.
     @State private var evenColumns: Int?
     @State private var columnWidth: CGFloat?
@@ -744,6 +754,7 @@ struct IOSPlexPosterGrid: View {
 
     var body: some View {
         let minimum = min(minimumWidth * (sizeClass == .regular ? 1.4 : 1), 260)
+        let margin = pageMargin ?? IOSShelfGeometry.leading
         let columns = evenColumns.map { Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: $0) }
             ?? [GridItem(.adaptive(minimum: minimum), spacing: 12, alignment: .top)]
         LazyVGrid(columns: columns, spacing: 18) {
@@ -761,15 +772,15 @@ struct IOSPlexPosterGrid: View {
                 .onAppear { slotAppeared?(index) }
             }
         }
-        .padding(.horizontal, IOSShelfGeometry.leading)
+        .padding(.horizontal, margin)
         // Inactive folds count too, so the grid doesn't reflow as the device folds.
         .onGeometryChange(for: Int?.self) { proxy in
             guard proxy.duoFoldDividesMiddle() else { return nil }
-            let fit = Int((proxy.size.width - 2 * IOSShelfGeometry.leading + 12) / (minimum + 12))
+            let fit = Int((proxy.size.width - 2 * margin + 12) / (minimum + 12))
             return max(2, fit - fit % 2)
         } action: { evenColumns = $0 }
         .onGeometryChange(for: CGFloat.self) { proxy in
-            let space = proxy.size.width - 2 * IOSShelfGeometry.leading
+            let space = proxy.size.width - 2 * margin
             let count = evenColumns ?? max(1, Int((space + 12) / (minimum + 12)))
             return ((space - 12 * CGFloat(count - 1)) / CGFloat(count)).rounded(.down)
         } action: { columnWidth = $0 > 0 ? $0 : nil }
@@ -811,6 +822,7 @@ extension GeometryProxy {
 struct IOSServerFailureBanner: View {
     let failure: BrowseStore.FailedServer
     @EnvironmentObject private var browse: BrowseStore
+    @Environment(\.pageMargin) private var pageMargin
 
     var body: some View {
         HStack(spacing: 12) {
@@ -824,7 +836,7 @@ struct IOSServerFailureBanner: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
         }
-        .padding(.horizontal, IOSShelfGeometry.leading)
+        .padding(.horizontal, pageMargin ?? IOSShelfGeometry.leading)
         .accessibilityElement(children: .combine)
     }
 }

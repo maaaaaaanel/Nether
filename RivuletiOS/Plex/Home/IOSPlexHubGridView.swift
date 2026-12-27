@@ -41,6 +41,7 @@ struct IOSPlexHubGridView: View {
                 }
             }
         }
+        .environment(\.pageMargin, IOSShelfGeometry.besideTitle)
         .navigationTitle(route.hub.title)
         .navigationBarTitleDisplayMode(.large)
         .task(id: browse.watchStateRevision) {

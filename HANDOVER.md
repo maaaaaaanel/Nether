@@ -330,7 +330,7 @@ want a button of our own.
   - The page behind it is black, in light mode too (`IOSBlackPage`), and so are library, Discover and Favorites pages with such a picture at the
     top. Apple TV keeps its colored page: the owner wants each as Apple's own app is on that device. A title's page is black too since Nether 13.
   - Beside the white Play, Details is a round button with only an "i" in a circle, as on Apple TV, where Apple has a plus for its watchlist. The owner wants it so.
-  - The page margin stays 20 points, not Apple's wider one: every page shares it.
+  - The page margin was kept at 20 points then. Since Nether 25 it is Apple's 34 on iPad, see there.
 
 **Confirmed by the owner on 2026-12-26, with the reasons**
 - Movie and show pages: the full release date on every device (`ReleaseText`), the year when the server has no more. Apple TV had only
@@ -520,18 +520,23 @@ want a button of our own.
 
 **Built, not yet confirmed on a device**
 - Nether 25, iPhone: a swipe through a show's episodes goes as far as its speed takes it, and stops with a card on the
-  leading margin, as in Apple's TV app (`isEpisodes` in `IOSShelfRow`). Rivulet moves its wide cards one at a time, which the owner found too slow once all seasons
+  leading margin, as in Apple's TV app (`isCards` in `IOSShelfRow`). Rivulet moves its wide cards one at a time, which the owner found too slow once all seasons
   were in one row. Its other rows still do. The first version was merged without a build, as the owner asked, and never
   compiled. It stopped with a card in the middle.
 - Nether 25, iPhone and iPad: episode cards after the owner's screenshots of Apple's app and Nether with the same still.
   - Apple's card is 276 by 244.7 points on an iPhone 440 points wide, with gaps of 12, and 277.5 by 246.5 on a sideways iPad
     1408 points wide, with gaps of 20. The two being nearly the same, every other screen gets these sizes too, which is a guess.
-    The first card rests on the page margin, which stays 20 points on iPad, where Apple has 34 (see Nether 8's Home above).
+    A card rests on the page margin, so what is left of it, less the gap, shows the end of the card before: 8 points on iPhone and
+    14 on iPad, as in Apple's app. The owner wants that hint that one can scroll back.
+  - On iPad the page margin is 34 points, as Apple's (`IOSShelfGeometry.leading`), on every page with a picture at the top, a title's page
+    and a person's. Pages with the system's large title keep 20, because the system puts that title there (`pageMargin`,
+    `besideTitle`): See All, a library's list, Live TV, music.
   - The blur (`IOSCardPicture`): the still's last line goes on to the bottom edge, and all of it is blurred more and more, from 0 above
     the text to 40 points, and darkened to 64%. The old one faded within a short band to a darker, enlarged copy of the still.
     Run on the owner's screenshot with the same numbers, it came within a few of 255 levels of Apple's card under the still.
   - The description and the length are one text size larger, the title is lighter, the "…" larger and fainter, the border one pixel.
-  - Trailers and extras use the same blur, in their old size and with their old gaps.
+  - Trailers and extras have the same blur, width, gaps and resting place (`isCards`). Their height is still 0.66 of the width: Apple's was not
+    seen. Posters, cast and Home's rows keep Rivulet's gap of 8.
 - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
   and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
   Live TV's Details use the same view.

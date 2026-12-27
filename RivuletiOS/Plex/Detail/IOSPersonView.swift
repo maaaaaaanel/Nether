@@ -39,7 +39,7 @@ struct IOSPersonView: View {
                     if detail.movies.isEmpty, detail.shows.isEmpty {
                         Text("Nothing with \(person.name) on your servers.")
                             .foregroundStyle(.secondary)
-                            .padding(.horizontal)
+                            .padding(.horizontal, IOSShelfGeometry.leading)
                     }
                     if !elsewhere.isEmpty {
                         IOSShelfRow(kind: .poster, items: elsewhere) {
@@ -89,7 +89,7 @@ struct IOSPersonView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal)
+        .padding(.horizontal, IOSShelfGeometry.leading)
     }
 
     private func load() async {
