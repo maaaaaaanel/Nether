@@ -15,6 +15,8 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 24",
+              tv: ["The information at the bottom of an episode's page is no longer cut off"]),
         Entry(version: "Nether 23",
               all: ["An episode's menu leaves out the page you are on: a show's page has Go to Season, a season's page has Go to Show",
                     "Updated AetherEngine to 7.87.0",
