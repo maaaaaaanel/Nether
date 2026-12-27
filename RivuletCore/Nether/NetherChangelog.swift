@@ -16,7 +16,15 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 25",
-              mobile: ["On iPhone, a big swipe through a show's episodes goes past several at once. It always moved one"]),
+              all: ["Continue Watching sits closer to the picture at the top of Home, as in Apple's TV app"],
+              tv: ["Playback, in the player, fills its whole box. Films with less to show left the right side empty",
+                   "Continue Watching cards have the soft blur and the shade of Apple's TV app, without the gray band and its streaks, and a play symbol on every card",
+                   "Episodes on a show's page show five lines of the description, and their dates are on one line, as in Apple's TV app"],
+              mobile: ["On iPhone, a big swipe through a show's episodes goes past several at once. It always moved one",
+                       "Episode cards on a show's page have the size, the blur and the text size of Apple's TV app, and rest on the left edge. Trailers and extras match them",
+                       "On iPad, Home and a title's page have the wider side margin of Apple's TV app",
+                       "Continue Watching cards have the size, the blur, the spacing and the text size of Apple's TV app, a play symbol on every card, and a … button with the menu that touching and holding opens",
+                       "Rows of posters have the size and the spacing of Apple's TV app: a little smaller on iPhone, larger on iPad. A big swipe goes past several"]),
         Entry(version: "Nether 24",
               tv: ["The information at the bottom of an episode's page is no longer cut off"],
               mobile: ["The episodes on a show's page go on into the next season as you scroll, as in Apple's TV app, and the season's name follows. The menu still goes straight to a season, and lists Specials last",

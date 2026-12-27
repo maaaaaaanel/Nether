@@ -43,9 +43,10 @@ nonisolated enum ContinueWatchingTitlePlacer {
     }
 
     /// The title's box on a card of this size: leading on the floor until the signals say otherwise.
-    static func titleRect(card: CGSize, signals: ContinueWatchingCardCompositor.Signals,
+    /// Nether: `artHeight` when the art ends above the card's bottom edge.
+    static func titleRect(card: CGSize, artHeight: CGFloat? = nil, signals: ContinueWatchingCardCompositor.Signals,
                           logoSize: CGSize?) -> (rect: CGRect, side: ContinueWatchingCardCompositor.Side) {
-        let geometry = ContinueWatchingCardCompositor.Geometry(cardWidth: card.width, cardHeight: card.height)
+        let geometry = ContinueWatchingCardCompositor.Geometry(cardWidth: card.width, cardHeight: card.height, artHeight: artHeight)
         let placement = ContinueWatchingCardCompositor.placement(signals: signals, logoSize: logoSize, geometry: geometry)
         let footprint = geometry.titleFootprint(logoSize: logoSize)
         return (geometry.titleRect(footprint, side: placement.side, offset: placement.offset, scale: placement.scale), placement.side)

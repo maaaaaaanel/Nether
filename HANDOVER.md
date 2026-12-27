@@ -101,8 +101,11 @@ Do not let these wait: a crash or broken playback gets a pull request at once. A
 ### Read a build
 
 - The Mac runners are often taken. GitHub cancels a job that waited about 15 minutes. Run that job again; it is not a fault.
-  No notification of it reached the AI watching pull request 46, so look at the job itself.
-- The Apple TV build takes 20 to 25 minutes, iPad and iPhone 14 to 18.
+  No notification of it reached the AI watching pull requests 46 and 47, so look at the job itself. A run can be started again only
+  once all its jobs have ended. In pull request 47 the Apple TV job got a Mac at the third try.
+- A commit that changes only documents still builds everything while its pull request changes code. With `[skip ci]` in its
+  message it starts nothing and leaves a running build alone.
+- The Apple TV build takes 11 to 25 minutes, iPad and iPhone 11 to 18.
 - A failed build lists its errors at the end of the Build step, all of them at once.
 - The step after it proves from the finished app that the engine parts are in it. The last one delivers the app: look for the
   notice "Delivered", because a failed delivery does not fail the build.
@@ -330,7 +333,7 @@ want a button of our own.
   - The page behind it is black, in light mode too (`IOSBlackPage`), and so are library, Discover and Favorites pages with such a picture at the
     top. Apple TV keeps its colored page: the owner wants each as Apple's own app is on that device. A title's page is black too since Nether 13.
   - Beside the white Play, Details is a round button with only an "i" in a circle, as on Apple TV, where Apple has a plus for its watchlist. The owner wants it so.
-  - The page margin stays 20 points, not Apple's wider one: every page shares it.
+  - The page margin was kept at 20 points then. Since Nether 25 it is Apple's 34 on iPad, see there.
 
 **Confirmed by the owner on 2026-12-26, with the reasons**
 - Movie and show pages: the full release date on every device (`ReleaseText`), the year when the server has no more. Apple TV had only
@@ -385,7 +388,7 @@ want a button of our own.
     information button. A show asks before it marks all of its episodes (`ShowWatchPrompt`, Rivulet's, now shared).
   - **iPhone tags** stay on one line that scrolls sideways, with the subtitles as a speech bubble and a language code
     (`LanguageCode`): in two lines they looked untidy to the owner. iPad and Apple TV have the full text.
-  - An episode's card on iPhone and iPad is 0.89 as tall as it is wide, measured on Apple's iPhone app. The first try was 1.14, which the owner
+  - An episode's card on iPhone and iPad is 0.89 as tall as it is wide, measured on Apple's iPhone app (exactly: see Nether 25). The first try was 1.14, which the owner
     found too tall. The rest of the pages the owner found right on iPhone and iPad.
   - **Versions** are a row of cards under the top (`VersionCard`), only when there is a choice, with a check on the one Play uses. A show's
     are its next episode's, so they are in the "…" instead. On Apple TV, copies found late are added only while the page rests at its top,
@@ -509,7 +512,7 @@ want a button of our own.
     episode's description was the show's tagline, which now shows only in the About card. When the description is an episode's, the
     release date and length in the window are that episode's too.
   - Nether 24, iPhone and iPad: a show's episodes are one row across all seasons, after a video of Apple's TV app from the owner, and as
-    Apple TV already had it. The season's name follows the card at the leading edge (on a narrow iPhone the one in the middle).
+    Apple TV already had it. The season's name follows the card at the leading edge.
     - `ShowEpisodes` in `RivuletCore/Nether` puts the episodes in order and says where the row starts, `IOSEpisodesRow` draws it. All
       episodes load in one request (`allEpisodes`), as on Apple TV, instead of one per season.
     - The menu goes to the episode to go on with in that season, or its first when all are watched, as it did before. It lists Specials
@@ -517,12 +520,62 @@ want a button of our own.
     - Only a finger changes the name. A picked season too short to reach the leading edge, such as Specials at the end, keeps its name.
     - Play no longer depends on the season shown: without a next episode from the server it starts the season the page opened on.
     - Download Season and the season's own extras follow the name. Extras are asked for once the row has stayed in a season for 0.6 s.
+- Nether 25 on iPhone and iPad, on 2026-12-27: the owner reported that every test passed, with the app built in
+  [pull request 47](https://github.com/maaaaaaanel/Nether/pull/47). Its parts:
+  - Nether 25, iPhone: a swipe through a show's episodes goes as far as its speed takes it, and stops with a card on the
+    leading margin, as in Apple's TV app (`isCards` in `IOSShelfRow`). Rivulet moves its wide cards one at a time, which the owner found too slow once all seasons
+    were in one row. Trailers, extras, Continue Watching and posters now swipe the same way; cast and Live TV's rows still go one at a time.
+    The first version was merged without a build, as the owner asked, and never
+    compiled. It stopped with a card in the middle.
+  - Nether 25, iPhone and iPad: episode cards after the owner's screenshots of Apple's app and Nether with the same still.
+    - Apple's card is 276 by 244.7 points on an iPhone 440 points wide, with gaps of 12, and 277.5 by 246.5 on a sideways iPad
+      1408 points wide, with gaps of 20. The two being nearly the same, every other screen gets these sizes too, which is a guess.
+      A card rests on the page margin, so what is left of it, less the gap, shows the end of the card before: 8 points on iPhone and
+      14 on iPad, as in Apple's app. The owner wants that hint that one can scroll back.
+    - On iPad the page margin is 34 points, as Apple's (`IOSShelfGeometry.leading`), on every page with a picture at the top, a title's page
+      and a person's. Pages with the system's large title keep 20, because the system puts that title there (`pageMargin`,
+      `besideTitle`): See All, a library's list, Live TV, music.
+    - The blur (`IOSCardPicture`): the still's last line goes on to the bottom edge, and all of it is blurred more and more, from 0 above
+      the text to 40 points, and darkened to 64%. The old one faded within a short band to a darker, enlarged copy of the still.
+      Run on the owner's screenshot with the same numbers, it came within a few of 255 levels of Apple's card under the still.
+    - The description and the length are one text size larger, the title is lighter, the "…" larger and fainter, the border one pixel.
+    - Trailers and extras have the same blur, width, gaps and resting place (`isCards`). Their height is still 0.66 of the width: Apple's was not
+      seen. Cast and Live TV's rows keep Rivulet's gap of 8.
+  - Nether 25, iPhone and iPad: Continue Watching after the owner's screenshots of both apps.
+    - Apple's card is 276 by 189.3 points on iPhone and 277.5 by 190.5 on iPad: the 16:9 picture and 34 points under it. Rivulet's was 282 by
+      218, the tvOS card's shape. The row rests, swipes and is spaced as the episodes' (`isCards`). Where the page margin is 20 on iPad (Home without
+      a picture at the top) the gap is 12, so the card before still shows.
+    - The blur is `IOSCardPicture` again, placed for one line of text (`continueTextHeight`), with a shade of its own that starts 70 points
+      above it and ends half dark (`continueShade`). The recipe run on five of Apple's own cards came within 3 to 8 of 255 levels of them.
+    - Also Apple's: the text's size, the shorter progress bar, the play symbol on titles not started, the one-pixel border (`IOSCardBorder`).
+      The owner prefers "54 min left" to Apple's plain "54m".
+    - The "…" (`IOSCardMenuButton`, the episode cards' too) has the long press's menu.
+    - The title's placement knows that the picture ends above the card's edge (`artHeight`). Mac keeps Rivulet's card.
+  - Nether 25, iPhone and iPad: every row of posters has Apple's width and gaps, 116 and 12 points on iPhone, 172 and 20 on iPad, and swipes
+    as the cards do (`IOSShelfRow`). Rivulet's were 128 and 142 wide with gaps of 8, always a whole number of posters. The owner chose it
+    knowing that an iPad on its side shows 7 instead of 9. Grids, such as a whole library, are unchanged.
+  - Nether 25, iPhone and iPad: the first row sits closer to the picture at the top of Home, by 15 points, measured beside Apple's app.
+    The page's row spacing of 30 also counted after the picture (`IOSPlexHeroFeed`).
+- Nether 25 on Apple TV, on 2026-12-27: the owner reported that every test passed, with the app built in the same pull request. Its parts:
+  - Nether 25, Apple TV: Continue Watching and the show page's episodes after the owner's photos of both apps on the TV, straightened to
+    1920 by 1080. Photos measure less exactly than screenshots.
+    - Sizes, gaps, margins, progress bar and the episodes' shade were already Apple's.
+    - Continue Watching (`ContinueWatchingCardCompositor.render`, only Apple TV draws with it): the blur grows from 0 to 56 points and the
+      shade is black, the iPad's numbers. Rivulet's was one blur of 8 points under gray, fitted to pictures from Apple's servers, which
+      Apple's app darkens differently. Run on three of Apple's cards in the photo, the new one is 3 to 9 of 255 levels off, the old 15 to 24.
+      A changed recipe needs a new `diskVersion` in `ContinueWatchingCardCache`.
+    - Titles not started have the play symbol.
+    - Episodes: five lines of description instead of four, and the date always under the room for five (`footerFloor`), also when the
+      text is shorter. In the photo the dates are on one line; what Apple does when every text in the row is short was not seen.
+      Search's episode row uses the same card.
+  - Nether 25, Apple TV: the first row sits closer to the picture at the top of Home, measured beside Apple's app.
+    - Apple TV, while a row has focus: 30 points. Rivulet kept 80 between the picture's end and the row, Apple 50 (`heroBackdropFloor`).
+      The picture, its buttons and its dots stay where they were, so both `showcase…Lift` values are 30 less.
+  - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
+    and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
+    Live TV's Details use the same view.
 
 **Built, not yet confirmed on a device**
-- Nether 25, iPhone: a swipe through a show's episodes goes as far as its speed takes it, and stops with a card in the middle
-  (`swipesFreely`, `IOSCentredSnap.isFree`). Rivulet moves its wide cards one at a time, which the owner found too slow once all seasons
-  were in one row. Its other rows still do. **Merged without a build, as the owner asked**: it has never been compiled. The next pull
-  request's builds are the first, so look here if one fails in `IOSPlexComponents.swift`, and add it to that test list.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

@@ -57,6 +57,8 @@ struct IOSPlexImage: View {
 extension EnvironmentValues {
     /// Called when an `IOSPlexImage` below has its artwork on screen (the launch splash waits on the hero's).
     @Entry var onArtworkShown: (() -> Void)?
+    /// Nether: the margin of a page that does not use `IOSShelfGeometry.leading`.
+    @Entry var pageMargin: CGFloat?
 }
 
 /// An item's artwork, transcoded to the pixel size the tile draws at. Widths
@@ -322,12 +324,13 @@ struct IOSPlexPosterCard: View {
     private var edition: String? { MediaItem.shortEdition(item.editionTitle) }
 }
 
-/// Continue Watching, the tvOS card: art at the Apple TV app's ~1.29:1, the
-/// logo placed as on tvOS, and a play icon, progress and "S2, E5 · 12 min left" along
-/// the bottom over a soft blur band.
+/// Continue Watching: the logo placed as on tvOS, and a play icon, progress and
+/// "S2, E5 · 12 min left" along the bottom.
+/// Nether: the shape and the blur of Apple's TV app on iPhone and iPad (`IOSCardPicture`), not the tvOS card's.
 struct IOSPlexContinueCard: View {
-    /// The tvOS Continue Watching card's ratio (`MediaRowMetrics`).
-    static let aspectRatio: CGFloat = 357 / 277
+    /// Apple's card is 276 by 189.3 points on iPhone and 277.5 by 190.5 on iPad: a 16:9 picture and 34 points under it.
+    static let aspectRatio: CGFloat = 276 / 189.3
+    static let artAspectRatio: CGFloat = 16 / 9
 
     let item: MediaItem
     let width: CGFloat
@@ -337,13 +340,16 @@ struct IOSPlexContinueCard: View {
     @State private var artShowsTitle: (art: URL, shows: Bool)?
     @State private var signals = ContinueWatchingCardCompositor.Signals.none
     @State private var logoSize: CGSize?
+    @Environment(\.displayScale) private var displayScale
+    @ScaledMetric(relativeTo: .footnote) private var textHeight = IOSCardPicture.continueTextHeight
 
     private var height: CGFloat { width / Self.aspectRatio }
 
     /// The title rests leading on the floor and moves clear of faces and busy art, as on tvOS.
     private var placedLogo: some View {
         let size = logoSize ?? browse.cachedLogoURL(for: item).flatMap(IOSArtworkCache.shared.cachedImage(for:))?.size
-        let placed = ContinueWatchingTitlePlacer.titleRect(card: CGSize(width: width, height: height), signals: signals, logoSize: size)
+        let placed = ContinueWatchingTitlePlacer.titleRect(card: CGSize(width: width, height: height),
+                                                              artHeight: width / Self.artAspectRatio, signals: signals, logoSize: size)
         return IOSPlexResolvedLogo(
             item: item,
             fallbackTitle: item.showTitle,
@@ -377,22 +383,22 @@ struct IOSPlexContinueCard: View {
 
     var body: some View {
         ZStack {
-            IOSItemArtwork(item: item, kind: .backdrop, width: width, aspectRatio: Self.aspectRatio)
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .init(x: 0.5, y: 0.45)))
-                .frame(height: height * 0.25)
-                .frame(maxHeight: .infinity, alignment: .bottom)
+            IOSCardPicture(url: IOSItemArtwork.url(browse, item: item, kind: .backdrop, width: width,
+                                                   aspectRatio: Self.artAspectRatio, scale: displayScale),
+                           size: CGSize(width: width, height: height), textHeight: textHeight, shade: IOSCardPicture.continueShade)
             placedLogo
             infoBar
-                .padding(.horizontal, 12)
+                .padding(.leading, 12)
+                // Clear of the "…" (`IOSPlexRail`).
+                .padding(.trailing, 44)
                 .padding(.bottom, 10)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         }
         .frame(width: width, height: height)
         .environment(\.colorScheme, .dark)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .tileHover(cornerRadius: 12)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .modifier(IOSCardBorder())
+        .tileHover(cornerRadius: 14)
         .plexZoomSource(item)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
@@ -426,21 +432,22 @@ struct IOSPlexContinueCard: View {
         artShowsTitle = (art, shows)
     }
 
+    /// Nether: the text size, the bar's length and the play icon on every card are Apple's.
     private var infoBar: some View {
         HStack(spacing: 6) {
+            Image(systemName: "play.fill")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.white.opacity(0.85))
             if let fraction = item.progressBarFraction {
-                Image(systemName: "play.fill")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
                 Capsule()
                     .fill(.white.opacity(0.3))
-                    .frame(width: 32, height: 4)
+                    .frame(width: 22, height: 4)
                     .overlay(alignment: .leading) {
-                        Capsule().fill(.white).frame(width: 32 * fraction)
+                        Capsule().fill(.white).frame(width: 22 * fraction)
                     }
             }
             Text(info)
-                .font(.caption.weight(.medium))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(.white.opacity(0.8))
                 .lineLimit(1)
         }
@@ -530,14 +537,17 @@ struct IOSShelfGeometry {
     static let gap: CGFloat = 8
     /// The page margin rows, their headers and the hero text all share; the
     /// system large title and toolbar sit on it too.
-    static let leading: CGFloat = 20
+    /// Nether: Apple's TV app has 34 on iPad. The system's large title stays at 20 there, and so does a page that has
+    /// one (`besideTitle`, given to the page as `pageMargin`).
+    static let leading: CGFloat = UIDevice.current.userInterfaceIdiom == .pad ? 34 : besideTitle
+    static let besideTitle: CGFloat = 20
     let tileWidth: CGFloat
     /// True when `maximumShare` narrowed the tile below the row equation.
     let isCapped: Bool
 
     /// `textScale` grows the minimum with Dynamic Type, so larger text gets fewer, wider tiles.
-    init(width: CGFloat, kind: Kind, textScale: CGFloat = 1) {
-        let content = width - 2 * Self.leading
+    init(width: CGFloat, kind: Kind, textScale: CGFloat = 1, margin: CGFloat) {
+        let content = width - 2 * margin
         let minimum = kind.minimumTile(wide: width >= 600) * max(1, textScale)
         func tile(_ count: Int) -> CGFloat { (content - CGFloat(count - 1) * Self.gap) / CGFloat(count) }
         // Three smaller tiles, down to 60% of the minimum, beat one oversized tile.
@@ -551,27 +561,23 @@ struct IOSShelfGeometry {
 }
 
 /// A capped row's snap: the first tile rests on the leading margin, every later
-/// one centred, one tile per swipe unless `isFree`. Offsets assume the row is padded, not
+/// one centred, one tile per swipe. Offsets assume the row is padded, not
 /// content-margined.
 struct IOSCentredSnap: ScrollTargetBehavior {
     let tile: CGFloat
-    /// Nether: a swipe goes as far as its speed takes it, for a show's episodes, which can be hundreds.
-    var isFree = false
+    let margin: CGFloat
 
     func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
         let pitch = tile + IOSShelfGeometry.gap
         // Tile i >= 1 is centred at `centring + i * pitch`; tile 0 rests at 0.
-        let centring = IOSShelfGeometry.leading + tile / 2 - context.containerSize.width / 2
+        let centring = margin + tile / 2 - context.containerSize.width / 2
         func offset(_ index: Int) -> CGFloat { index == 0 ? 0 : centring + CGFloat(index) * pitch }
         func nearest(_ x: CGFloat) -> Int {
             let index = max(1, Int(((x - centring) / pitch).rounded()))
             return abs(x) < abs(x - offset(index)) ? 0 : index
         }
-        var index = nearest(target.rect.minX)
-        if !isFree {
-            let from = nearest(context.originalTarget.rect.minX)
-            index = min(max(index, from - 1), from + 1)
-        }
+        let from = nearest(context.originalTarget.rect.minX)
+        let index = min(max(nearest(target.rect.minX), from - 1), from + 1)
         let maxOffset = max(0, context.contentSize.width - context.containerSize.width)
         target.rect.origin.x = min(max(0, offset(index)), maxOffset)
     }
@@ -586,39 +592,61 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
     @ViewBuilder let tile: (Items.Element, CGFloat) -> Tile
     /// Nether: the item the row rests on, for a row that reads or sets it (`IOSEpisodesRow`).
     var position: Binding<Items.Element.ID?>?
-    /// Nether: see `IOSCentredSnap.isFree`.
-    var swipesFreely = false
+    /// Nether: cards with text on them (episodes, extras, Continue Watching), as in Apple's TV app: they rest on the leading
+    /// margin, with the end of the card before showing, and a swipe goes as far as its speed takes it. Width and gap are
+    /// Apple's too, measured on an iPhone 440 points wide and an iPad 1408 points wide. Rows of posters do the same,
+    /// with a width of their own.
+    var isCards = false
     @State private var width: CGFloat = 0
     /// Bound so a width change re-anchors on the same tile, on the new pitch.
     @State private var anchor: Items.Element.ID?
     @ScaledMetric private var textScale: CGFloat = 1
+    @Environment(\.pageMargin) private var pageMargin
 
-    init(kind: IOSShelfGeometry.Kind, items: Items, position: Binding<Items.Element.ID?>? = nil, swipesFreely: Bool = false,
+    init(kind: IOSShelfGeometry.Kind, items: Items, position: Binding<Items.Element.ID?>? = nil, isCards: Bool = false,
          @ViewBuilder header: @escaping () -> Header,
          @ViewBuilder tile: @escaping (Items.Element, CGFloat) -> Tile) {
         self.kind = kind
         self.items = items
         self.position = position
-        self.swipesFreely = swipesFreely
+        self.isCards = isCards
         self.header = header
         self.tile = tile
     }
 
     var body: some View {
-        let geometry = IOSShelfGeometry(width: width, kind: kind, textScale: textScale)
+        let margin = pageMargin ?? IOSShelfGeometry.leading
+        let geometry = IOSShelfGeometry(width: width, kind: kind, textScale: textScale, margin: margin)
         VStack(alignment: .leading, spacing: 10) {
-            header().padding(.horizontal, IOSShelfGeometry.leading)
-            if geometry.tileWidth > 0, geometry.isCapped {
+            header().padding(.horizontal, margin)
+            if geometry.tileWidth > 0, isCards || kind == .poster {
+                let isNarrow = width < 600
+                // A poster grows with the text under it.
+                let posterWidth = (isNarrow ? 116 : 172) * min(max(1, textScale), 1.6)
+                let tileWidth: CGFloat = isCards ? (isNarrow ? 276 : 277.5) : posterWidth
+                // The gap stays under the margin, or the card before would not show.
+                let gap: CGFloat = isNarrow || margin < 30 ? 12 : 20
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: gap) {
+                        ForEach(items) { tile($0, tileWidth) }
+                    }
+                    .scrollTargetLayout()
+                }
+                .contentMargins(.horizontal, margin, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned(limitBehavior: .never))
+                .scrollPosition(id: position ?? $anchor, anchor: .leading)
+                .scrollIndicators(.hidden)
+            } else if geometry.tileWidth > 0, geometry.isCapped {
                 // Padded, so the snap's offsets start at the first tile's rest.
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: IOSShelfGeometry.gap) {
                         ForEach(items) { tile($0, geometry.tileWidth) }
                     }
                     .scrollTargetLayout()
-                    .padding(.leading, IOSShelfGeometry.leading)
-                    .padding(.trailing, max(IOSShelfGeometry.leading, (width - geometry.tileWidth) / 2))
+                    .padding(.leading, margin)
+                    .padding(.trailing, max(margin, (width - geometry.tileWidth) / 2))
                 }
-                .scrollTargetBehavior(IOSCentredSnap(tile: geometry.tileWidth, isFree: swipesFreely))
+                .scrollTargetBehavior(IOSCentredSnap(tile: geometry.tileWidth, margin: margin))
                 .scrollPosition(id: position ?? $anchor, anchor: .center)
                 .scrollIndicators(.hidden)
             } else if geometry.tileWidth > 0 {
@@ -628,7 +656,7 @@ struct IOSShelfRow<Items: RandomAccessCollection, Header: View, Tile: View>: Vie
                     }
                     .scrollTargetLayout()
                 }
-                .contentMargins(.horizontal, IOSShelfGeometry.leading, for: .scrollContent)
+                .contentMargins(.horizontal, margin, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
                 .scrollPosition(id: position ?? $anchor, anchor: .leading)
                 .scrollIndicators(.hidden)
@@ -672,7 +700,7 @@ struct IOSPlexShelfView: View {
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         await browse.prefetchArtwork(items.dropFirst(index + 1).prefix(6).map {
             ($0, IOSItemArtwork.url(browse, item: $0, kind: .backdrop, width: width,
-                                    aspectRatio: IOSPlexContinueCard.aspectRatio, scale: displayScale))
+                                    aspectRatio: IOSPlexContinueCard.artAspectRatio, scale: displayScale))
         })
     }
 }
@@ -694,13 +722,16 @@ struct IOSPlexRail<Tile: View>: View {
     private var zoomScope: String { route?.hub.id ?? title }
 
     var body: some View {
-        IOSShelfRow(kind: kind, items: items) {
+        IOSShelfRow(kind: kind, items: items, isCards: isContinueWatching) {
             IOSPlexShelfHeader(title: title, route: route, badge: badge)
         } tile: { item, width in
             IOSSelectLink(item: item, destination: destination(item), isContinueWatching: isContinueWatching, scope: zoomScope) {
                 tile(item, width)
             }
             .buttonStyle(.plain)
+            .overlay(alignment: .bottomTrailing) {
+                if isContinueWatching { IOSCardMenuButton(item: item) }
+            }
         }
         .environment(\.plexZoomScope, zoomScope)
     }
@@ -715,6 +746,7 @@ struct IOSPlexPosterGrid: View {
     var isContinueWatching = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @ScaledMetric(relativeTo: .body) private var minimumWidth: CGFloat = 104
+    @Environment(\.pageMargin) private var pageMargin
     /// While iPhone Duo's fold runs down the grid's middle: the adaptive count rounded down to even.
     @State private var evenColumns: Int?
     @State private var columnWidth: CGFloat?
@@ -735,6 +767,7 @@ struct IOSPlexPosterGrid: View {
 
     var body: some View {
         let minimum = min(minimumWidth * (sizeClass == .regular ? 1.4 : 1), 260)
+        let margin = pageMargin ?? IOSShelfGeometry.leading
         let columns = evenColumns.map { Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: $0) }
             ?? [GridItem(.adaptive(minimum: minimum), spacing: 12, alignment: .top)]
         LazyVGrid(columns: columns, spacing: 18) {
@@ -752,15 +785,15 @@ struct IOSPlexPosterGrid: View {
                 .onAppear { slotAppeared?(index) }
             }
         }
-        .padding(.horizontal, IOSShelfGeometry.leading)
+        .padding(.horizontal, margin)
         // Inactive folds count too, so the grid doesn't reflow as the device folds.
         .onGeometryChange(for: Int?.self) { proxy in
             guard proxy.duoFoldDividesMiddle() else { return nil }
-            let fit = Int((proxy.size.width - 2 * IOSShelfGeometry.leading + 12) / (minimum + 12))
+            let fit = Int((proxy.size.width - 2 * margin + 12) / (minimum + 12))
             return max(2, fit - fit % 2)
         } action: { evenColumns = $0 }
         .onGeometryChange(for: CGFloat.self) { proxy in
-            let space = proxy.size.width - 2 * IOSShelfGeometry.leading
+            let space = proxy.size.width - 2 * margin
             let count = evenColumns ?? max(1, Int((space + 12) / (minimum + 12)))
             return ((space - 12 * CGFloat(count - 1)) / CGFloat(count)).rounded(.down)
         } action: { columnWidth = $0 > 0 ? $0 : nil }
@@ -802,6 +835,7 @@ extension GeometryProxy {
 struct IOSServerFailureBanner: View {
     let failure: BrowseStore.FailedServer
     @EnvironmentObject private var browse: BrowseStore
+    @Environment(\.pageMargin) private var pageMargin
 
     var body: some View {
         HStack(spacing: 12) {
@@ -815,7 +849,7 @@ struct IOSServerFailureBanner: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
         }
-        .padding(.horizontal, IOSShelfGeometry.leading)
+        .padding(.horizontal, pageMargin ?? IOSShelfGeometry.leading)
         .accessibilityElement(children: .combine)
     }
 }

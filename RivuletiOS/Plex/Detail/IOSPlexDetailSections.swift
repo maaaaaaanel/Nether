@@ -122,7 +122,7 @@ struct IOSPlexExtrasRow: View {
     @ViewBuilder
     private func row(_ title: String, _ extras: [MediaItemDetail.Extra]) -> some View {
         if !extras.isEmpty {
-            IOSShelfRow(kind: .landscape, items: extras) {
+            IOSShelfRow(kind: .landscape, items: extras, isCards: true) {
                 IOSPlexShelfHeader(title: title)
             } tile: { extra, width in
                 Button { tapped(extra) } label: { IOSExtraCard(extra: extra, length: extra.runtimeText, width: width) }

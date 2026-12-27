@@ -23,6 +23,7 @@ struct IOSLiveTVView: View {
 
     var body: some View {
         content
+            .environment(\.pageMargin, IOSShelfGeometry.besideTitle)
             .navigationTitle("Live TV")
             .navigationBarTitleDisplayMode(.large)
             .toolbar { toolbar }

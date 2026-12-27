@@ -268,7 +268,8 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                 let titled = self.singleSeasonTitle != nil
                 return self.episodesRailSection(
                     topInset: isPrimary ? (titled ? max(0, peek - 8) : peek) : 0,
-                    sectionBottomInset: 36,
+                    // Nether: the taller text leaves the next row 12 pt higher than before, where Apple's is.
+                    sectionBottomInset: 0,
                     header: titled
                 )
             case .versions:

@@ -22,13 +22,14 @@ final class ContinueWatchingCardCompositorTests: XCTestCase {
         XCTAssertEqual(g.titleFloor, 164)
     }
 
-    func testGradientStopsSitOnTheSeamAndTheCardsMiddle() {
+    func testShadeAndBlurGrowTowardsTheBottom() {
         let g = Compositor.Geometry(cardWidth: 320)
-        XCTAssertEqual(g.gradientAlphas, [0, 0, 0.6, 0.6])
-        let ys = g.gradientLocations.map { $0 * g.card.height }
-        for (y, expected) in zip(ys, [0, 140, 205, 228] as [CGFloat]) {
-            XCTAssertEqual(y, expected, accuracy: 0.001)
-        }
+        XCTAssertEqual(g.gradientAlphas.count, g.gradientLocations.count)
+        XCTAssertEqual(g.gradientAlphas, g.gradientAlphas.sorted())
+        XCTAssertEqual(g.gradientLocations[1] * g.card.height, 128, accuracy: 0.001)
+        XCTAssertEqual(g.gradientLocations.last, 1)
+        XCTAssertEqual(g.blurLevels.map(\.sigma), g.blurLevels.map(\.sigma).sorted())
+        XCTAssertEqual(g.blurLevels.map(\.y), g.blurLevels.map(\.y).sorted())
     }
 
     func testRegionsTileTheCardAtAnyWidth() {
@@ -94,11 +95,10 @@ final class ContinueWatchingCardCompositorTests: XCTestCase {
         let white = still { $0.setFillColor(UIColor.white.cgColor); $0.fill(CGRect(x: 0, y: 0, width: 320, height: 180)) }
         let card = try XCTUnwrap(Compositor.render(still: white, geometry: g, scale: 1))
         XCTAssertEqual(pixel(card, x: 160, y: 40).r, 255, "clear above the first stop")
-        // Gray 40 over white: 255 - alpha * 215.
-        XCTAssertEqual(Double(pixel(card, x: 160, y: 145).r), 255 - 0.046 * 215, accuracy: 4)
-        XCTAssertEqual(Double(pixel(card, x: 160, y: 180).r), 255 - 0.369 * 215, accuracy: 4)
-        // 0.6 drawn; the band's blur reaches the lighter ramp above it.
-        XCTAssertEqual(Double(pixel(card, x: 160, y: 227).r), 255 - 0.57 * 215, accuracy: 4)
+        // Black over white, 78, 42 and 1 pt above the bottom edge.
+        XCTAssertEqual(Double(pixel(card, x: 160, y: 150).r), 255 * 0.95, accuracy: 4)
+        XCTAssertEqual(Double(pixel(card, x: 160, y: 186).r), 255 * 0.785, accuracy: 4)
+        XCTAssertEqual(Double(pixel(card, x: 160, y: 227).r), 255 * 0.49, accuracy: 4)
     }
 
     func testBandContinuesTheStillsLastRow() throws {
@@ -115,7 +115,7 @@ final class ContinueWatchingCardCompositorTests: XCTestCase {
         let underSeam = pixel(card, x: 160, y: 184)
         XCTAssertGreaterThan(underSeam.g, underSeam.r)
         let bottom = pixel(card, x: 160, y: 226)
-        XCTAssertGreaterThan(bottom.g, bottom.r * 4)
+        XCTAssertGreaterThan(bottom.g, bottom.r)
     }
 
     func testTitleBitmapKeepsTheLogoOnTheLeadingEdge() throws {

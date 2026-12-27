@@ -26,11 +26,11 @@ struct IOSDetailMoreSheet<Facts: View, Tags: View>: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(text).font(.body).textSelection(.enabled).padding(.horizontal, IOSShelfGeometry.leading)
-                    facts().padding(.horizontal, IOSShelfGeometry.leading)
+                    Text(text).font(.body).textSelection(.enabled).padding(.horizontal, IOSShelfGeometry.besideTitle)
+                    facts().padding(.horizontal, IOSShelfGeometry.besideTitle)
                     tags()
                     IOSDetailInformation(item: subject, detail: detail, source: source, isNarrow: true)
-                        .padding(.horizontal, IOSShelfGeometry.leading)
+                        .padding(.horizontal, IOSShelfGeometry.besideTitle)
                         .padding(.top, 14)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

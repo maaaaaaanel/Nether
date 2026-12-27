@@ -20,6 +20,7 @@ struct IOSPlexHeroFeed<Below: View>: View {
     @ViewBuilder let below: Below
     @EnvironmentObject private var browse: BrowseStore
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.pageMargin) private var pageMargin
     @Environment(\.launchHeroReady) private var launchHeroReady
     /// Nether: the bar's scroll edge shade is off only until the page scrolls. Rivulet kept it off until the hero was nearly
     /// gone, which is most of a screen with Nether's taller one.
@@ -45,6 +46,8 @@ struct IOSPlexHeroFeed<Below: View>: View {
                                         selection: $heroSelection,
                                         onPageShown: toldLaunch ? nil : { _ = shownHeroPages.insert($0) })
                             .padding(.top, -proxy.safeAreaInsets.top)
+                            // Nether: the first row starts half as far below the picture as rows are apart, as in Apple's TV app.
+                            .padding(.bottom, -15)
                     }
                     ForEach(banners) { IOSServerFailureBanner(failure: $0) }
                     if showsYearInReview, !rows.contains(where: { $0.id == browse.continueWatchingHub?.id }) {
@@ -102,7 +105,7 @@ struct IOSPlexHeroFeed<Below: View>: View {
     }
 
     private var yearInReviewCard: some View {
-        YearInReviewCard(session: $yearInReviewOnHome, margin: IOSShelfGeometry.leading) { openYearInReview = $0 }
+        YearInReviewCard(session: $yearInReviewOnHome, margin: pageMargin ?? IOSShelfGeometry.leading) { openYearInReview = $0 }
     }
 
     /// Warms the hero pages' logos and art at the size the hero requests.
@@ -145,7 +148,8 @@ extension View {
     /// With a hero the title goes and the bar turns clear over the artwork.
     /// Nether: a page with a hero is black, and Home always is.
     func iosPlexHeroChrome(hero: Bool, title: String, alwaysBlack: Bool = false) -> some View {
-        modifier(IOSBlackPage(isOn: hero || alwaysBlack))
+        environment(\.pageMargin, hero ? nil : IOSShelfGeometry.besideTitle)
+            .modifier(IOSBlackPage(isOn: hero || alwaysBlack))
             .navigationTitle(hero ? "" : title)
             .navigationBarTitleDisplayMode(hero ? .inline : .large)
             .toolbar(removing: hero ? .title : nil)

@@ -3218,8 +3218,9 @@ final class PlexHomeViewController: UIViewController {
     /// (negative gap), which puts the first row title at Apple's y 887.5 on a 1080 pt screen.
     private static var heroHeight: CGFloat { max(400, UIScreen.main.bounds.height - 200) }
     private static let heroShelfGap: CGFloat = -4
-    /// The line the backdrop's bottom catches up with, 80 pt above the first shelf's top.
-    private static var heroBackdropFloor: CGFloat { heroHeight + heroShelfGap - 80 }
+    /// The line the backdrop's bottom catches up with, 50 pt above the first shelf's top.
+    /// Nether: 80 left the row 30 pt lower under the picture than Apple's. Only while a row has focus; at the top nothing moves.
+    private static var heroBackdropFloor: CGFloat { heroHeight + heroShelfGap - 50 }
 
     /// Nothing covers Home, so a hero page change would be seen. Checks the
     /// window's root: the carousel and player present from the shell, not here.
