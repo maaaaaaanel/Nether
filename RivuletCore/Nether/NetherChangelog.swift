@@ -15,6 +15,13 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 23",
+              all: ["An episode's menu leaves out the page you are on: a show's page has Go to Season, a season's page has Go to Show",
+                    "Updated AetherEngine to 7.87.0",
+                    "TrueHD sound stays with the picture in files where it fell behind, and is on time after a seek or a resume",
+                    "Seeking on a slow connection no longer loads the same part twice",
+                    "Newer American TV captions (CEA-708) show. Engine Options has Embedded Closed Caption Preference to choose the format"],
+              mobile: ["Closing Picture in Picture while the app is in the background no longer breaks a paused video"]),
         Entry(version: "Nether 22",
               all: ["Details, in the menu of a movie, a show or an episode, opens its page. On Apple TV it was called More Info",
                     "Go to Episode is gone from the menus, because Details opens the same page"],

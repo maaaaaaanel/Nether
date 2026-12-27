@@ -197,7 +197,8 @@ struct IOSPlexDetailView: View {
                 IOSShelfRow(kind: .landscape, items: episodes, initialID: nextUpID) {
                     EmptyView()
                 } tile: { episode, width in
-                    IOSEpisodeCard(episode: episode, isNextUp: episode.id == nextUpID, width: width)
+                    IOSEpisodeCard(episode: episode, isNextUp: episode.id == nextUpID, width: width,
+                                   place: shown.kind == .season ? .season : .show)
                 }
             }
         }

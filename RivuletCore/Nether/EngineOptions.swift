@@ -138,9 +138,9 @@ enum EngineOptions {
     /// Lists the engine's own cases, so one a new version adds shows up by itself, under its raw name until named here.
     private static func cases<Value: RawRepresentable & CaseIterable>(
         _ id: String, _ title: String, _ path: WritableKeyPath<LoadOptions, Value>, _ detail: String,
-        names: [String: String] = [:], experimental: Bool = false
+        names: [String: String] = [:], loads: EngineOption.Loads = .videos, experimental: Bool = false
     ) -> EngineOption where Value.RawValue == String {
-        EngineOption(id: id, title: title, detail: detail, experimental: experimental, choices: Value.allCases.map { value in
+        EngineOption(id: id, title: title, detail: detail, loads: loads, experimental: experimental, choices: Value.allCases.map { value in
             .init(id: value.rawValue, title: names[value.rawValue] ?? value.rawValue) { $0[keyPath: path] = value }
         })
     }
@@ -365,6 +365,9 @@ enum EngineOptions {
                "Pre-generates the sparse scrub-still ladder while the source is idle. Off avoids this optional side reader."),
         toggle("recognizesBitmapSubtitleText", "Recognize Bitmap Subtitle Text", \.recognizesBitmapSubtitleText,
                "Reads the text of bitmap subtitle cues (PGS / DVB / DVD, embedded and sidecar) and publishes it with the picture. Runs on-device with Vision."),
+        cases("embeddedClosedCaptionPreference", "Embedded Closed Caption Preference", \.embeddedClosedCaptionPreference,
+              "Which closed-caption format to read from captions embedded in the video. Prefer CEA-708 falls back to CEA-608 where 708 carries no text. Prefer CEA-608 does not decode 708. Both lists them as separate tracks.",
+              names: ["prefer608": "Prefer CEA-608", "prefer708": "Prefer CEA-708", "both": "Both"], loads: .all),
         toggle("transcodesVideoForAirPlayReceiver", "Transcode Video for AirPlay Receiver", \.transcodesVideoForAirPlayReceiver,
                "iOS: lets a source an AirPlay video receiver cannot be handed as it is reach the receiver as a transcode. Its video is decoded here and encoded by the hardware encoder."),
     ]

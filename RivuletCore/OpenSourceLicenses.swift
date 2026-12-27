@@ -65,7 +65,7 @@ enum OpenSourceLicenses {
         [
             Entry(
                 name: "AetherEngine",
-                summary: "Video playback engine — the default player for on-demand titles. Dynamically linked and used under the GNU Lesser General Public License, version 3, with an Apple Store / DRM Exception. Copyright © 2026 Vincent Herbst. The complete corresponding source for the exact version linked by this app (tag 7.86.0, commit f32055f) is available at \(aetherSourceURL).",
+                summary: "Video playback engine — the default player for on-demand titles. Dynamically linked and used under the GNU Lesser General Public License, version 3, with an Apple Store / DRM Exception. Copyright © 2026 Vincent Herbst. The complete corresponding source for the exact version linked by this app (tag 7.87.0, commit 5e6a6ca) is available at \(aetherSourceURL).",
                 licenseText: aetherLGPLv3
             ),
             Entry(
@@ -158,7 +158,7 @@ enum OpenSourceLicenses {
         guard linksLibTrueHD else { return [] }
         return [Entry(
             name: "LibTrueHD",
-            summary: "Used to keep the height channels of Dolby TrueHD Atmos soundtracks. LibTrueHD 3.2.1, used under the MIT License. It includes the truehd and oamd crates from the truehdd project (https://github.com/truehdd/truehdd), Copyright © Rainbaby and the truehdd contributors, used under the Apache License, Version 2.0. Source: https://github.com/superuser404notfound/LibTrueHD (tag 3.2.1).",
+            summary: "Used to keep the height channels of Dolby TrueHD Atmos soundtracks. LibTrueHD 3.3.0, used under the MIT License. It includes the truehd and oamd crates from the truehdd project (https://github.com/truehdd/truehdd), Copyright © Rainbaby and the truehdd contributors, used under the Apache License, Version 2.0. Source: https://github.com/superuser404notfound/LibTrueHD (tag 3.3.0).",
             licenseText: libTrueHDLicenses
         )]
     }

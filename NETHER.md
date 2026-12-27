@@ -28,6 +28,8 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
 - Name each branch after its work: `claude/` and two to four plain words, such as `claude/hero-labels`. Cloud sessions start on a
   made-up name like `claude/zealous-tesla-tw3jro`. The owner wants the work on a properly named branch instead, so rename it
   before the first push, and before a pull request at the latest: GitHub closes a pull request when its branch is renamed by hand.
+- Start each commit message with the device or area it is about, then what changed in plain words: `Apple TV: …`,
+  `iPhone and iPad: …`, `Home: …`, `Handover: …`, `CI: …`. No `feat:` or `fix:` tags.
 - The repository is public: no personal details, addresses or server names in code, docs, logs or screenshots.
 - Never publish built apps, in releases or artifacts. Two private places may keep one for sideloading: the owner's
   Codemagic account (`Apple TV to install`) and the private repository `nether-builds`, which must never become public.

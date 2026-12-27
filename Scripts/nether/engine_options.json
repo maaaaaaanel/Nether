@@ -84,6 +84,7 @@
   "preferredSubtitleLanguages": "app: Settings > Audio & Subtitles",
   "externalSubtitles": "app: comes with the title",
   "initialSubtitleTrackID": "skip: the app picks the subtitle track after loading",
+  "embeddedClosedCaptionPreference": "screen",
   "forwardBufferSegments": "screen",
   "vodSegmentDuration": "screen",
   "vodStartsPromptly": "screen",
