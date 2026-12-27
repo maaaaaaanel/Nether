@@ -50,7 +50,7 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
 
 ### Change something
 
-1. Branch from `main`, with a name that says what the work is (`claude/hero-labels`), never one a tool made up. Look in `CLAUDE.md` for the screen you are changing: many odd-looking things there are deliberate.
+1. Read the open issues and choose which go along (see [Small bugs as issues](#small-bugs-as-issues)). Branch from `main`, with a name that says what the work is (`claude/hero-labels`), never one a tool made up. Look in `CLAUDE.md` for the screen you are changing: many odd-looking things there are deliberate.
 2. Make the change for Apple TV, iPad and iPhone unless it can only exist on one. Shared logic goes in `RivuletCore/`.
 3. Add a line to `RivuletCore/Nether/NetherChangelog.swift` if the owner can notice it. Start commit messages with the device or area: `Apple TV: …`.
 4. Run what works anywhere:
@@ -74,6 +74,29 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
 
 With an AI, use one chat per pull request and start the next task in a new one. A chat forgets details as it grows, and each new one
 starts from these documents. So before a chat ends, whatever it settled has to be written here.
+
+### Small bugs as issues
+
+A small bug does not justify a pull request and a round of builds. It waits as an issue until the next real work.
+
+**Write one**, when the owner says so:
+
+1. Look for an open issue about the same thing, and add to that one instead.
+2. Read the code for the likely cause. Ask the owner only what is needed to find the bug. Change no code.
+3. Title: the device or area, then what is wrong, as in commit messages: `iPad: logo overlaps the title on show pages`.
+4. Body: device and Nether version, what happens, what should happen, how to see it, likely cause and files. Say what is a guess.
+5. Labels: `bug` or `enhancement`, and `Apple TV`, `iPhone and iPad` or both.
+6. Issues are public: no server names, personal details or private screenshots. Name a film or show only when the bug needs it.
+
+**Fix them** with the next work that changes the apps:
+
+1. Tell the owner at the start which open issues go along and which do not, with the reason. NETHER.md says how to choose.
+2. One commit for each issue, so one can be undone alone. Its line in the changelog and in the list of what to test, as for any change.
+3. Write `Fixes #<number>` for each in the pull request's description, never in a commit message. Merging then closes the issue.
+4. When the owner's test shows a fix does not work and it is not repaired there, take its line out of the description and note in
+   the issue what was tried. It stays open.
+
+Do not let these wait: a crash or broken playback gets a pull request at once. At about five open issues, suggest a round for them alone.
 
 ### Read a build
 
@@ -218,6 +241,7 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
 | Award and episode labels, on Home and on a title's page, are the one exception | Awards and air dates are not on the media server. Each has its own switch, and nothing is asked for one that is off |
 | Details at the top of Home opens the show, and a Go to entry opens the page it names | The owner took Rivulet's show page with an episode in it for a second show page. See [Show, season and episode pages](#show-season-and-episode-pages) |
+| Small bugs wait as issues and are fixed with the next work | A pull request and a round of builds for each is too much |
 | Sideloading before the paid Developer Program | Test first, pay later |
 | No Picture card in the player | Rivulet's moves a wide film up or down for projectors. Its code remains in `PicturePosition` and the view model |
 | No microphone button of our own in Search | The owner wants Apple's or none |

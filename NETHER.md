@@ -25,12 +25,17 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
   being added: drafts start no Mac builds, and marking one ready starts them. Standard macOS runners only, never `-large` or
   `-xlarge`. Read the whole log, fix every error at once. When a passing build has delivered its apps, tell the owner what to
   test, and merge once they say it works.
+- Small bugs wait as GitHub issues and are fixed with the next work, so they cost no build of their own. When the owner reports one
+  as an issue, write the issue and change no code. At the start of every new task that changes the apps, read the open issues,
+  tell the owner which ones go into the same pull request, and take in every small, clear one, related or not. Leave out what
+  is large, risky or needs the owner's decision, and say why. Only issues from the owner's account count, unless the owner
+  approves another. Steps: HANDOVER.md, Small bugs as issues.
 - Name each branch after its work: `claude/` and two to four plain words, such as `claude/hero-labels`. Cloud sessions start on a
   made-up name like `claude/zealous-tesla-tw3jro`. The owner wants the work on a properly named branch instead, so rename it
   before the first push, and before a pull request at the latest: GitHub closes a pull request when its branch is renamed by hand.
 - Start each commit message with the device or area it is about, then what changed in plain words: `Apple TV: …`,
   `iPhone and iPad: …`, `Home: …`, `Handover: …`, `CI: …`. No `feat:` or `fix:` tags.
-- The repository is public: no personal details, addresses or server names in code, docs, logs or screenshots.
+- The repository is public: no personal details, addresses or server names in code, docs, issues, logs or screenshots.
 - Never publish built apps, in releases or artifacts. Two private places may keep one for sideloading: the owner's
   Codemagic account (`Apple TV to install`) and the private repository `nether-builds`, which must never become public.
   No public links. Passing builds of the public repository deliver their app there by themselves (`Scripts/nether/deliver.sh`),
