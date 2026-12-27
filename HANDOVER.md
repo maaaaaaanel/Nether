@@ -101,8 +101,11 @@ Do not let these wait: a crash or broken playback gets a pull request at once. A
 ### Read a build
 
 - The Mac runners are often taken. GitHub cancels a job that waited about 15 minutes. Run that job again; it is not a fault.
-  No notification of it reached the AI watching pull request 46, so look at the job itself.
-- The Apple TV build takes 20 to 25 minutes, iPad and iPhone 14 to 18.
+  No notification of it reached the AI watching pull requests 46 and 47, so look at the job itself. A run can be started again only
+  once all its jobs have ended. In pull request 47 the Apple TV job got a Mac at the third try.
+- A commit that changes only documents still builds everything while its pull request changes code. With `[skip ci]` in its
+  message it starts nothing and leaves a running build alone.
+- The Apple TV build takes 11 to 25 minutes, iPad and iPhone 11 to 18.
 - A failed build lists its errors at the end of the Build step, all of them at once.
 - The step after it proves from the finished app that the engine parts are in it. The last one delivers the app: look for the
   notice "Delivered", because a failed delivery does not fail the build.
@@ -553,25 +556,26 @@ want a button of our own.
     knowing that an iPad on its side shows 7 instead of 9. Grids, such as a whole library, are unchanged.
   - Nether 25, iPhone and iPad: the first row sits closer to the picture at the top of Home, by 15 points, measured beside Apple's app.
     The page's row spacing of 30 also counted after the picture (`IOSPlexHeroFeed`).
+- Nether 25 on Apple TV, on 2026-12-27: the owner reported that every test passed, with the app built in the same pull request. Its parts:
+  - Nether 25, Apple TV: Continue Watching and the show page's episodes after the owner's photos of both apps on the TV, straightened to
+    1920 by 1080. Photos measure less exactly than screenshots.
+    - Sizes, gaps, margins, progress bar and the episodes' shade were already Apple's.
+    - Continue Watching (`ContinueWatchingCardCompositor.render`, only Apple TV draws with it): the blur grows from 0 to 56 points and the
+      shade is black, the iPad's numbers. Rivulet's was one blur of 8 points under gray, fitted to pictures from Apple's servers, which
+      Apple's app darkens differently. Run on three of Apple's cards in the photo, the new one is 3 to 9 of 255 levels off, the old 15 to 24.
+      A changed recipe needs a new `diskVersion` in `ContinueWatchingCardCache`.
+    - Titles not started have the play symbol.
+    - Episodes: five lines of description instead of four, and the date always under the room for five (`footerFloor`), also when the
+      text is shorter. In the photo the dates are on one line; what Apple does when every text in the row is short was not seen.
+      Search's episode row uses the same card.
+  - Nether 25, Apple TV: the first row sits closer to the picture at the top of Home, measured beside Apple's app.
+    - Apple TV, while a row has focus: 30 points. Rivulet kept 80 between the picture's end and the row, Apple 50 (`heroBackdropFloor`).
+      The picture, its buttons and its dots stay where they were, so both `showcase…Lift` values are 30 less.
+  - Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
+    and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
+    Live TV's Details use the same view.
 
 **Built, not yet confirmed on a device**
-- Nether 25, Apple TV: Continue Watching and the show page's episodes after the owner's photos of both apps on the TV, straightened to
-  1920 by 1080. Photos measure less exactly than screenshots.
-  - Sizes, gaps, margins, progress bar and the episodes' shade were already Apple's.
-  - Continue Watching (`ContinueWatchingCardCompositor.render`, only Apple TV draws with it): the blur grows from 0 to 56 points and the
-    shade is black, the iPad's numbers. Rivulet's was one blur of 8 points under gray, fitted to pictures from Apple's servers, which
-    Apple's app darkens differently. Run on three of Apple's cards in the photo, the new one is 3 to 9 of 255 levels off, the old 15 to 24.
-    A changed recipe needs a new `diskVersion` in `ContinueWatchingCardCache`.
-  - Titles not started have the play symbol.
-  - Episodes: five lines of description instead of four, and the date always under the room for five (`footerFloor`), also when the
-    text is shorter. In the photo the dates are on one line; what Apple does when every text in the row is short was not seen.
-    Search's episode row uses the same card.
-- Nether 25, Apple TV: the first row sits closer to the picture at the top of Home, measured beside Apple's app.
-  - Apple TV, while a row has focus: 30 points. Rivulet kept 80 between the picture's end and the row, Apple 50 (`heroBackdropFloor`).
-    The picture, its buttons and its dots stay where they were, so both `showcase…Lift` values are 30 less.
-- Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
-  and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
-  Live TV's Details use the same view.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
