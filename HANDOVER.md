@@ -523,6 +523,9 @@ want a button of our own.
   (`swipesFreely`, `IOSCentredSnap.isFree`). Rivulet moves its wide cards one at a time, which the owner found too slow once all seasons
   were in one row. Its other rows still do. **Merged without a build, as the owner asked**: it has never been compiled. The next pull
   request's builds are the first, so look here if one fails in `IOSPlexComponents.swift`, and add it to that test list.
+- Nether 25, Apple TV: the columns of the player's Playback pane are stretched to fill the box (`rebuild` in `PlayerDetailsPaneView`). Four fit,
+  and a film with little to show needs three, which left the right side empty. The owner chose this over a narrower box.
+  Live TV's Details use the same view.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

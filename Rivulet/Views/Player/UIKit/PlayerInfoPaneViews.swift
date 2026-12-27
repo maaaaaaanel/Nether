@@ -769,6 +769,9 @@ final class PlayerDetailsPaneView: UIView {
     /// Stats value labels by "SECTION/label", rewritten in place each tick.
     private var statLabels: [String: UILabel] = [:]
     private var focusedColumn = 0
+    /// Nether: what `layOutSections` last used, and the pane width it was chosen for.
+    private var columnWidth = Metrics.columnWidth
+    private var builtForWidth: CGFloat = 0
     private var tick: Timer?
 
     init(media: [Section], statsProvider: (() -> AetherAdvancedStats?)?, showsEverything: Bool = false) {
@@ -815,6 +818,12 @@ final class PlayerDetailsPaneView: UIView {
         tick = timer
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Nether: the columns fill the pane, whose width is not known at init.
+        if bounds.width != builtForWidth { rebuild() }
+    }
+
     override var preferredFocusEnvironments: [UIFocusEnvironment] {
         columns.isEmpty ? [] : [columns[min(focusedColumn, columns.count - 1)]]
     }
@@ -842,15 +851,38 @@ final class PlayerDetailsPaneView: UIView {
         }
     }
 
-    /// Lays the sections into columns: a section starts a new column unless it
-    /// fits whole under the one before; one taller than a column runs on into
-    /// the next, rows aligned and the header's rule stretched across both.
     private func rebuild() {
         let hadFocus = columns.contains { $0.isFocused }
         columns.forEach { $0.removeFromSuperview() }
+        shownSections = PlaybackDetails.arranged(media: media, stats: currentStats)
+        builtForWidth = bounds.width
+
+        // Nether: columns that leave room beside them are stretched to fill the box. Wider ones wrap less text, so they
+        // can come out one fewer, which stretches them once more. Those that don't all fit keep Rivulet's width.
+        columnWidth = Metrics.columnWidth
+        layOutSections()
+        while !columns.isEmpty {
+            let count = columns.count
+            let gaps = CGFloat(count - 1) * Metrics.columnGap
+            let filling = ((bounds.width - 2 * Metrics.sideInset - gaps) / CGFloat(count)).rounded(.down)
+            guard filling > columnWidth else { break }
+            columnWidth = filling
+            layOutSections()
+            guard columns.count < count else { break }
+        }
+        showColumns()
+        if hadFocus {
+            setNeedsFocusUpdate()
+            updateFocusIfNeeded()
+        }
+    }
+
+    /// Lays the sections into columns: a section starts a new column unless it
+    /// fits whole under the one before; one taller than a column runs on into
+    /// the next, rows aligned and the header's rule stretched across both.
+    private func layOutSections() {
         columns = []
         statLabels = [:]
-        shownSections = PlaybackDetails.arranged(media: media, stats: currentStats)
 
         var column = DetailsColumnView()
         var y: CGFloat = 0
@@ -860,12 +892,12 @@ final class PlayerDetailsPaneView: UIView {
             y = 0
         }
         func height(of view: UIView) -> CGFloat {
-            view.systemLayoutSizeFitting(CGSize(width: Metrics.columnWidth, height: 0),
+            view.systemLayoutSizeFitting(CGSize(width: columnWidth, height: 0),
                                          withHorizontalFittingPriority: .required,
                                          verticalFittingPriority: .fittingSizeLevel).height
         }
         func place(_ view: UIView, height: CGFloat) {
-            view.frame = CGRect(x: 0, y: y, width: Metrics.columnWidth, height: height)
+            view.frame = CGRect(x: 0, y: y, width: columnWidth, height: height)
             column.content.addSubview(view)
             y += height
         }
@@ -903,24 +935,22 @@ final class PlayerDetailsPaneView: UIView {
                 place(row, height: rowHeights[rowIndex])
             }
             let spanned = CGFloat(columns.count - headerColumn)
-            header.frame.size.width += spanned * (Metrics.columnWidth + Metrics.columnGap)
+            header.frame.size.width += spanned * (columnWidth + Metrics.columnGap)
         }
         if !column.content.subviews.isEmpty { columns.append(column) }
+    }
 
+    private func showColumns() {
         for (index, column) in columns.enumerated() {
             column.frame = CGRect(
-                x: Metrics.sideInset + CGFloat(index) * (Metrics.columnWidth + Metrics.columnGap),
-                y: Metrics.columnTop, width: Metrics.columnWidth, height: columnHeight)
+                x: Metrics.sideInset + CGFloat(index) * (columnWidth + Metrics.columnGap),
+                y: Metrics.columnTop, width: columnWidth, height: columnHeight)
             column.onFocus = { [weak self] in self?.focus(columnAt: index) }
             scrollView.addSubview(column)
         }
         scrollView.contentSize = CGSize(
-            width: Metrics.sideInset * 2 + CGFloat(columns.count) * (Metrics.columnWidth + Metrics.columnGap) - Metrics.columnGap,
+            width: Metrics.sideInset * 2 + CGFloat(columns.count) * (columnWidth + Metrics.columnGap) - Metrics.columnGap,
             height: boxHeight)
-        if hadFocus {
-            setNeedsFocusUpdate()
-            updateFocusIfNeeded()
-        }
     }
 
     /// Keeps the focused column on screen with the least travel.

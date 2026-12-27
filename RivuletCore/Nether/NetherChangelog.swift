@@ -16,6 +16,7 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 25",
+              tv: ["Playback, in the player, fills its whole box. Films with less to show left the right side empty"],
               mobile: ["On iPhone, a big swipe through a show's episodes goes past several at once. It always moved one"]),
         Entry(version: "Nether 24",
               tv: ["The information at the bottom of an episode's page is no longer cut off"],
