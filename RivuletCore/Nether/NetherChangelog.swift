@@ -15,6 +15,8 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 25",
+              mobile: ["On iPhone, a big swipe through a show's episodes goes past several at once. It always moved one"]),
         Entry(version: "Nether 24",
               tv: ["The information at the bottom of an episode's page is no longer cut off"],
               mobile: ["The episodes on a show's page go on into the next season as you scroll, as in Apple's TV app, and the season's name follows. The menu still goes straight to a season, and lists Specials last",
