@@ -1119,12 +1119,13 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
             snapshot.appendSections([kind]); snapshot.appendItems(items, toSection: kind); sectionKinds.append(kind)
         }
         // Minus whatever's absent. The FIRST section (Episodes for shows, Versions or Trailers for movies) is
-        // the primary peek row (gets the big peek inset in makeLayout). Nether: the order of Apple's own pages.
+        // the primary peek row (gets the big peek inset in makeLayout). Nether: the order of Apple's own pages,
+        // with the extras after Related.
         if !versions.isEmpty { add(.versions, versions.map { .version($0.id) }) }
         if !cachedEpisodes.isEmpty { add(.episodes, cachedEpisodes) }
         if !cachedTrailers.isEmpty { add(.trailers, cachedTrailers) }
-        if !cachedExtras.isEmpty { add(.extras, cachedExtras) }
         if !cachedRelated.isEmpty { add(.related, cachedRelated) }
+        if !cachedExtras.isEmpty { add(.extras, cachedExtras) }
         if !cachedCastOrder.isEmpty { add(.cast, cachedCastOrder.map { $0.1 }) }
         if let row = collectionRow, !row.members.isEmpty { add(.collection, [.collectionShelf]) }
         // About + Information/Languages/Accessibility — only when the full detail

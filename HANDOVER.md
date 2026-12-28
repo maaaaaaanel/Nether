@@ -399,7 +399,7 @@ want a button of our own.
   - **Versions** are a row of cards under the top (`VersionCard`), only when there is a choice, with a check on the one Play uses. A show's
     are its next episode's, so they are in the "…" instead. On Apple TV, copies found late are added only while the page rests at its top,
     so no row moves under the remote.
-  - **Order of the rows:** versions, episodes, trailers, extras, related, cast, collection, about, then the information columns.
+  - **Order of the rows:** versions, episodes, trailers, related, extras, cast, collection, about, then the information columns.
   - iPhone and iPad pages are black in light mode too, Apple TV's stay colored, each as in Apple's app.
   - Left out from Apple's pages: sharing, where to watch, purchases, provider icons and content warnings. The server has none of it.
   - Apple TV's page for a single episode keeps Rivulet's layout.
@@ -595,8 +595,10 @@ want a button of our own.
   - Titles of rows never move, everywhere: Home, libraries, Search, people, and the pages of movies, shows, seasons and episodes. Rivulet
     moved a title 13 to 20 points up while a picture under it had focus, and says Apple's app does so. The owner sees none there and does
     not want it. Titles now always rest 13.5 higher (`titleRise`), so the grown picture stays clear of them. No picture moved for it.
-  - Look for: the space between Trailers, Extras, Related, Cast and About; a title over a highlighted first picture, in every kind of row;
+  - Look for: the space between Trailers, Related, Extras, Cast and About; a title over a highlighted first picture, in every kind of row;
     the first row's title against the picture at the top of Home; going down a page lands every row whole.
+- Nether 28, all three devices: on a movie's or show's page, Related comes before Extras, as the owner asked. A title that is in the
+  collection's row is left out of Related, so none shows twice (`splitRelated`, Rivulet's).
 - Nether 28, all three devices: a card at the end of a movie offers another one (`MovieSuggestion` in `RivuletCore/Nether`). Agreed with
   the owner on 2026-12-28:
   - First the earliest unwatched movie of the same series released after this one, else the first unwatched title the server calls

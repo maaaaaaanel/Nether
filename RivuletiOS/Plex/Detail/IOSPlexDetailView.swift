@@ -146,8 +146,10 @@ struct IOSPlexDetailView: View {
         if isSeries, !item.isMetadataOnly {
             episodesSection
         }
-        IOSPlexExtrasRow(detail: detail?.adding(extras: seasonExtras))
+        let withExtras = detail?.adding(extras: seasonExtras)
+        IOSPlexExtrasRow(detail: withExtras, trailers: true)
         titles(String(localized: "Related"), related, route: related.count > 6 ? relatedRoute : nil)
+        IOSPlexExtrasRow(detail: withExtras, trailers: false)
         IOSPlexCastRow(item: shown, detail: detail)
         if let collection { titles(collection.title, collection.members, route: route(to: collection)) }
         let facts = detail?.filled(from: show)
