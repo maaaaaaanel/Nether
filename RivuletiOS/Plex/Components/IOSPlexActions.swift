@@ -54,19 +54,13 @@ extension View {
     }
 }
 
-/// Nether: a page a menu opens.
-private struct IOSPlexPush: Hashable {
-    let item: MediaItem
-    var opensSeason = false
-}
-
 private struct IOSPlexActionHost: ViewModifier {
     @EnvironmentObject private var plex: PlexSession
     @EnvironmentObject private var browse: BrowseStore
     @EnvironmentObject private var playback: IOSPlaybackController
     @EnvironmentObject private var downloads: DownloadCenter
+    @Environment(\.openPage) private var openPage
     @State private var preparingID: String?
-    @State private var pushed: IOSPlexPush?
     @State private var failure: (title: String, message: String)?
     @State private var newPlaylistSeed: MediaItem?
     @State private var newPlaylistName = ""
@@ -100,8 +94,9 @@ private struct IOSPlexActionHost: ViewModifier {
                         newPlaylistSeed = item
                     }
                 },
-                open: { pushed = IOSPlexPush(item: $0) },
-                openSeason: { pushed = IOSPlexPush(item: $0, opensSeason: true) },
+                // Nether: into the stack's path, as a tapped link. See `IOSPageStack`.
+                open: { openPage(IOSPlexDetailRoute(item: $0, slidesIn: true)) },
+                openSeason: { openPage(IOSPlexDetailRoute(season: $0)) },
                 setWatched: { item, watched in
                     run(String(localized: "Couldn't Update")) { try await browse.setWatched(watched, for: item) }
                 },
@@ -124,9 +119,6 @@ private struct IOSPlexActionHost: ViewModifier {
                 },
                 preparingID: preparingID
             ))
-            .navigationDestination(item: $pushed) {
-                IOSPlexDetailView(item: $0.item, opensSeason: $0.opensSeason).iosPlexActionHost()
-            }
             .alert("New Playlist", isPresented: Binding(get: { newPlaylistSeed != nil },
                                                         set: { if !$0 { newPlaylistSeed = nil } })) {
                 TextField("Playlist Name", text: $newPlaylistName)

@@ -77,7 +77,9 @@ struct IOSDetailHero: View {
                                detail: information, source: source) {
                 facts
             } tags: {
-                tags(short: !isRoomy).padding(.horizontal, isRoomy ? IOSShelfGeometry.leading : 0)
+                // The window's margin, not the page's, which is wider on iPad.
+                tags(short: !isRoomy, margin: IOSShelfGeometry.besideTitle)
+                    .padding(.horizontal, isRoomy ? IOSShelfGeometry.besideTitle : 0)
             }
             // A roomy screen shows the whole window at once.
             .presentationDetents(isRoomy ? [.large] : [.medium, .large])
@@ -178,10 +180,10 @@ struct IOSDetailHero: View {
         .lineLimit(1)
     }
 
-    @ViewBuilder private func tags(short: Bool) -> some View {
+    @ViewBuilder private func tags(short: Bool, margin: CGFloat = IOSShelfGeometry.leading) -> some View {
         let edition = MediaItem.shortEdition(detail?.item.editionTitle ?? item.editionTitle)
         if edition != nil || source != nil {
-            IOSDetailTags(edition: edition, tags: source.map(DetailTags.init), short: short)
+            IOSDetailTags(edition: edition, tags: source.map(DetailTags.init), short: short, margin: margin)
         }
     }
 }

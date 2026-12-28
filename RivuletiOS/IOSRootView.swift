@@ -785,9 +785,9 @@ struct IOSRootView: View {
 
     private func tabStack<Content: View>(
         _ namespace: Namespace.ID,
-        @ViewBuilder content: () -> Content
+        @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        NavigationStack { content().iosPlexDestinations() }
+        IOSPageStack(root: content)
         // A server or profile switch pops every stack: open pages hold the old one's items.
         .id(browse.sessionGeneration)
         .environment(\.plexZoomNamespace, namespace)
@@ -795,13 +795,11 @@ struct IOSRootView: View {
     }
 
     /// A sidebar library tab's stack, its pages kept in `sidebarPaths` under the tab's value.
-    private func sidebarStack<Content: View>(_ tab: String, @ViewBuilder content: () -> Content) -> some View {
-        NavigationStack(path: Binding(
+    private func sidebarStack<Content: View>(_ tab: String, @ViewBuilder content: @escaping () -> Content) -> some View {
+        IOSPageStack(path: Binding(
             get: { sidebarPaths[tab] ?? NavigationPath() },
             set: { sidebarPaths[tab] = $0 }
-        )) {
-            content().iosPlexDestinations()
-        }
+        ), root: content)
         .id(browse.sessionGeneration)
         .environment(\.plexZoomNamespace, sidebarZoom)
         .reportsTabBarPlacement($tabBarPlacement)

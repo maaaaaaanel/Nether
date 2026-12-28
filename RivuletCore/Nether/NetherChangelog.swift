@@ -15,6 +15,9 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 30",
+              mobile: ["On a page opened from the menu of touching and holding, people, related titles and everything else open on top of it. They opened underneath, and the same page showed again",
+                       "On iPad, the tags in the window behind More line up with the text above and below them"]),
         Entry(version: "Nether 29",
               tv: ["The first title in the search results is no longer cut off at the top"]),
         Entry(version: "Nether 28",

@@ -52,9 +52,7 @@ struct IOSPlexLibrarySplitView: View {
         NavigationSplitView(preferredCompactColumn: $column) {
             IOSPlexLibrariesView(selection: pick)
         } detail: {
-            NavigationStack(path: $path) {
-                detail(topBar: false).iosPlexDestinations()
-            }
+            IOSPageStack(path: $path) { detail(topBar: false) }
             // A new selection is a new page: library grids keep their items in view state. The id sits on
             // the stack, not its root: swapping the root on a reopen cancelled the new page's loads (#701).
             .id(selection)
@@ -63,9 +61,7 @@ struct IOSPlexLibrarySplitView: View {
 
     /// The list has no column here: the top bar's Library opens it as a menu.
     private var topBarStack: some View {
-        NavigationStack(path: $path) {
-            detail(topBar: true).iosPlexDestinations()
-        }
+        IOSPageStack(path: $path) { detail(topBar: true) }
         .id(selection)
     }
 
