@@ -3328,12 +3328,18 @@ final class PlexHomeViewController: UIViewController {
         case .searchPeople: loadedCount = section.people.count
         case .liveChannels: loadedCount = section.liveCards.count
         }
+        // The rows whose tiles grow toward the title. People have room under theirs, and a grid is no row.
+        let raised = switch section.kind {
+        case .continueWatching, .recentlyAdded, .recommendations, .discoverList, .searchGrid, .watchlist, .liveChannels: true
+        default: false
+        }
         header.configure(
             title: section.title ?? "",
             style: section.headerStyle,
             loadedCount: loadedCount,
             totalCount: section.totalSize,
-            sourceBadge: section.sourceBadge
+            sourceBadge: section.sourceBadge,
+            raised: raised
         )
     }
 
@@ -4158,13 +4164,6 @@ final class PlexHomeViewController: UIViewController {
         }
     }
 
-    private func shelfHeaderText(sectionID: HomeSectionID) -> UIView? {
-        guard let index = sectionsSnapshot.firstIndex(where: { $0.id == sectionID }) else { return nil }
-        let header = collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader,
-                                                      at: IndexPath(item: 0, section: index))
-        return (header as? HubHeaderView)?.textView
-    }
-
     private func shelfSection(id: HomeSectionID) -> HomeSectionData? {
         sectionsSnapshot.first(where: { $0.id == id })
     }
@@ -4243,7 +4242,6 @@ final class PlexHomeViewController: UIViewController {
         cell.onOffsetChanged = { [weak self] offset in
             self?.shelfOffsets[sectionID] = offset
         }
-        cell.liftingHeader = { [weak self] in self?.shelfHeaderText(sectionID: sectionID) }
         cell.configure(
             kind: section.kind == .continueWatching ? .continueWatching
                 : section.kind == .liveChannels ? .homeLive
@@ -7260,15 +7258,6 @@ final class PlexHomeViewController: UIViewController {
 // MARK: - Delegate
 
 extension PlexHomeViewController: UICollectionViewDelegate {
-    /// Moving up, a row takes focus before its header is on screen: lift the header as it appears.
-    func collectionView(_ collectionView: UICollectionView, willDisplaySupplementaryView view: UICollectionReusableView,
-                        forElementKind elementKind: String, at indexPath: IndexPath) {
-        guard elementKind == UICollectionView.elementKindSectionHeader,
-              let row = collectionView.cellForItem(at: IndexPath(item: 0, section: indexPath.section)) as? ShelfRowCell
-        else { return }
-        row.refreshHeaderLift(header: (view as? HubHeaderView)?.textView)
-    }
-
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         // The Select that dropped a moved tile must not also open it.
         if let entryMove, entryMove.swallowsNextSelect { entryMove.swallowsNextSelect = false; return }

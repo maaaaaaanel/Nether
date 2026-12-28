@@ -47,8 +47,6 @@ final class ShelfRowCell: UICollectionViewCell {
             }
         }
         var pitch: CGFloat { tileWidth + gap }
-        /// How far a focused tile grows above its resting artwork.
-        var focusRise: CGFloat { (tile?.growth.height ?? MediaRowMetrics.focusGrowth) / 2 }
         /// Inset of the first cell frame: it rests the artwork on the margin.
         var leading: CGFloat { tile?.leading ?? margin }
         /// The row's margin, where its header and its artwork rest.
@@ -76,11 +74,6 @@ final class ShelfRowCell: UICollectionViewCell {
     var onFocusItem: ((Int) -> Void)?
     /// Reports resting offsets so the owner can restore them across reuse.
     var onOffsetChanged: ((CGFloat) -> Void)?
-    /// The header text over this row when it lives outside the cell (Home's section header).
-    var liftingHeader: (() -> UIView?)?
-    private weak var liftedHeader: UIView?
-    /// The focused tile and the offset the row rests at, kept for `refreshHeaderLift`.
-    private var liftFocus: (item: Int?, offset: CGFloat) = (nil, 0)
 
     /// Focused tile index in this row, nil off-row or on the skeleton. Play/Pause bubbles to the
     /// owning controller with no per-tile callback, so the controller reads it from here.
@@ -165,6 +158,8 @@ final class ShelfRowCell: UICollectionViewCell {
     }
 
     static let headerHeight: CGFloat = 44
+    /// Nether: the title sits lower in its space, 35 above the artwork as in every other row. It was 50.
+    static let headerDrop: CGFloat = 15
 
     /// The in-cell header's opacity: a detail page's first row fades its title in with the scroll.
     var headerAlpha: CGFloat = 1 {
@@ -292,12 +287,12 @@ final class ShelfRowCell: UICollectionViewCell {
         headerLeadingConstraint = headerLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: MediaRowMetrics.rowLeading)
         headerHeightConstraint = headerLabel.heightAnchor.constraint(equalToConstant: 0)
         NSLayoutConstraint.activate([
-            headerLabel.topAnchor.constraint(equalTo: contentView.topAnchor),
+            headerLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: Self.headerDrop),
             headerLeadingConstraint,
             headerHeightConstraint,
             // Row fills below the header (header height is 0 when no title, so
             // the row reclaims the full cell — home behavior unchanged).
-            rowCollectionView.topAnchor.constraint(equalTo: headerLabel.bottomAnchor),
+            rowCollectionView.topAnchor.constraint(equalTo: headerLabel.bottomAnchor, constant: -Self.headerDrop),
             rowCollectionView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             rowCollectionView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             rowCollectionView.widthAnchor.constraint(equalTo: contentView.widthAnchor),
@@ -314,9 +309,6 @@ final class ShelfRowCell: UICollectionViewCell {
         super.prepareForReuse()
         pendingFocusIndex = nil
         headerAlpha = 1
-        liftedHeader?.transform = .identity
-        liftedHeader = nil
-        liftFocus = (nil, 0)
         // Belongs to the row this cell WAS showing; carrying it into a
         // different row would restore focus to an unrelated tile index.
         lastFocusedItemIndex = nil
@@ -720,51 +712,12 @@ extension ShelfRowCell: UICollectionViewDataSource, UICollectionViewDelegate {
                         with coordinator: UIFocusAnimationCoordinator) {
         let next = context.nextFocusedIndexPath
         let target = next.map { snappedOffset(toShow: $0.item) } ?? collectionView.contentOffset.x
-        updateHeaderLift(focusedItem: next?.item, offset: target, coordinator: coordinator)
         guard let next else { return }
         lastFocusedItemIndex = next.item
         if next.item < realCount { onFocusItem?(next.item) }
         guard abs(target - collectionView.contentOffset.x) > 0.5 else { return }
         animateOffset(to: target)
         onOffsetChanged?(target)
-    }
-
-    /// The Apple TV app lifts a row's header by the focused tile's upward growth while that tile's
-    /// grown frame overlaps the header text (VideosUI 27 0x202f39f04).
-    private func updateHeaderLift(focusedItem: Int?, offset: CGFloat, coordinator: UIFocusAnimationCoordinator) {
-        liftFocus = (focusedItem, offset)
-        liftHeader(liftingHeader?()) { coordinator.addCoordinatedAnimations($0, completion: nil) }
-    }
-
-    /// Moving up, a row takes focus before its header is on screen, so the page passes the header in
-    /// as it appears.
-    func refreshHeaderLift(header: UIView?) {
-        header?.superview?.layoutIfNeeded()
-        liftHeader(header) { UIView.animate(withDuration: 0.25, animations: $0) }
-    }
-
-    private func liftHeader(_ pageHeader: UIView?, animate: (@escaping () -> Void) -> Void) {
-        let (focusedItem, offset) = liftFocus
-        let header = pageHeader ?? (headerLabel.isHidden ? nil : headerLabel)
-        if let old = liftedHeader, old !== header {
-            animate { old.transform = .identity }
-        }
-        liftedHeader = nil
-        guard let header else { return }
-        var overlaps = false
-        if let item = focusedItem,
-           let frame = flow.layoutAttributesForItem(at: IndexPath(item: item, section: 0))?.frame {
-            // Where the tile will rest once the row has scrolled to `offset`.
-            let tile = convert(frame.offsetBy(dx: rowCollectionView.contentOffset.x - offset, dy: 0),
-                               from: rowCollectionView)
-            let text = header.convert(header.bounds, to: self)
-            overlaps = tile.minX < text.maxX && tile.maxX > text.minX
-        }
-        // Held only while lifted: the header may be recycled to another row before this one is.
-        if overlaps { liftedHeader = header }
-        let transform = overlaps ? CGAffineTransform(translationX: 0, y: -tileKind.focusRise) : .identity
-        guard header.transform != transform else { return }
-        animate { header.transform = transform }
     }
 
     func collectionView(_ collectionView: UICollectionView,

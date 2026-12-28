@@ -282,7 +282,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                     topInset: isPrimary ? max(0, peek - 8) : 0,
                     headerTopInset: 8,
                     headerHeight: 44,
-                    sectionBottomInset: 91.5 - VersionCardCell.reserve
+                    sectionBottomInset: self.gapBelow(index, artInset: VersionCardCell.reserve)
                 )
             case .trailers:
                 return self.shelfSection(
@@ -294,8 +294,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                     topInset: isPrimary ? max(0, peek - 8) : 0,
                     headerTopInset: 8,
                     headerHeight: 44,
-                    // Measured on device, tvOS 27: 105 from card bottom to the next header baseline.
-                    sectionBottomInset: 91.5
+                    sectionBottomInset: self.gapBelow(index, artInset: MediaRowMetrics.focusGrowth / 2)
                 )
             case .extras:
                 return self.shelfSection(
@@ -307,8 +306,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                     topInset: isPrimary ? max(0, peek - 8) : 0,
                     headerTopInset: 8,
                     headerHeight: 44,
-                    // Measured on device, tvOS 27: 105 from card bottom to the next header baseline.
-                    sectionBottomInset: 91.5
+                    sectionBottomInset: self.gapBelow(index, artInset: MediaRowMetrics.focusGrowth / 2)
                 )
             case .related, .collection:
                 // As the primary row (also the collection row's case), lift by the header
@@ -316,7 +314,8 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                 let relatedLift = ShelfRowCell.headerHeight + 8
                 return self.homeShelfHostSection(
                     topInset: isPrimary ? max(0, peek - relatedLift) : 0,
-                    sectionBottomInset: isPrimary ? 36 : 56
+                    sectionBottomInset: self.gapBelow(
+                        index, artInset: (MediaRowMetrics.poster.growth.height + MediaRowMetrics.focusGrowthPadding) / 2)
                 )
             case .cast:
                 return self.shelfSection(
@@ -328,6 +327,7 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
                     topInset: isPrimary ? peek : 0,
                     headerTopInset: 0,
                     headerHeight: 72,
+                    sectionBottomInset: self.gapBelow(index, artInset: 0),
                     headerBaseline: BelowFoldSectionHeader.castBaseline
                 )
             case .about:
@@ -346,6 +346,30 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
             }
         }
         return layout
+    }
+
+    /// Nether: a section's bottom inset that puts the next row where Apple's has it: `shelfArtGap` from this row's artwork
+    /// to the next one's, so its title `shelfArtGap` less the title's own distance to the artwork. `artInset` is what this
+    /// row's cells keep free below the artwork. Rivulet left about 180 instead of 126, and 200 above Related.
+    private func gapBelow(_ index: Int, artInset: CGFloat) -> CGFloat {
+        guard let next = sectionKinds[safe: index + 1] else { return 56 }
+        // From the next section's top to its title's baseline.
+        let baseline: CGFloat
+        switch next {
+        case .versions, .trailers, .extras, .episodes:
+            baseline = 44 - BelowFoldSectionHeader.cardBaseline
+        case .related, .collection:
+            let font = MediaRowMetrics.headerFont
+            baseline = 8 + ShelfRowCell.headerDrop + (ShelfRowCell.headerHeight - font.lineHeight) / 2 + font.ascender
+        case .cast:
+            baseline = 72 - BelowFoldSectionHeader.castBaseline
+        case .about:
+            baseline = 24 + MediaRowMetrics.headerFont.ascender
+        case .info:
+            return 56   // a band of its own, without a title
+        }
+        let titleToArt = MediaRowMetrics.headerBaselineToArt + MediaRowMetrics.titleRise
+        return max(0, MediaRowMetrics.shelfArtGap - titleToArt - baseline - artInset)
     }
 
     /// One full-width ShelfRowCell, not an orthogonal section, so the row scrolls and lands
@@ -1549,44 +1573,6 @@ final class BelowFoldCollectionView: UIView, UICollectionViewDelegate {
         pendingInitialScroll = nil
         pendingInitialFocus = nil
         pendingLateInitialFocus = nil
-    }
-
-    // MARK: - Header lift
-
-    /// Apple's Trailers title rises 13 over a focused card under it (measured on device, tvOS 27).
-    private static let headerLift: CGFloat = 13
-    private weak var liftedHeader: BelowFoldSectionHeader?
-
-    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
-        super.didUpdateFocus(in: context, with: coordinator)
-        updateHeaderLift(focused: context.nextFocusedView, coordinator: coordinator)
-    }
-
-    /// Lifts a card rail's header while the focused card sits under its text, as the Apple TV app does.
-    private func updateHeaderLift(focused: UIView?, coordinator: UIFocusAnimationCoordinator) {
-        var header: BelowFoldSectionHeader?
-        var overlaps = false
-        if let focused, focused.isDescendant(of: collectionView),
-           let cell = sequence(first: focused, next: \.superview).first(where: { $0 is UICollectionViewCell }) as? UICollectionViewCell,
-           let path = collectionView.indexPath(for: cell),
-           sectionKinds.indices.contains(path.section),
-           isTitledShelf(sectionKinds[path.section]) {
-            header = collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader,
-                                                      at: IndexPath(item: 0, section: path.section)) as? BelowFoldSectionHeader
-            if let header {
-                let tile = focused.convert(focused.bounds, to: header)
-                let text = header.textFrame
-                overlaps = tile.minX < text.maxX && tile.maxX > text.minX
-            }
-        }
-        if let old = liftedHeader, old !== header {
-            coordinator.addCoordinatedAnimations({ old.lift = 0 }, completion: nil)
-        }
-        liftedHeader = header
-        guard let header else { return }
-        let lift = overlaps ? Self.headerLift : 0
-        guard header.lift != lift else { return }
-        coordinator.addCoordinatedAnimations({ header.lift = lift }, completion: nil)
     }
 
     // MARK: - UICollectionViewDelegate

@@ -589,6 +589,14 @@ want a button of our own.
 **Built, not yet confirmed on a device**
 - Nether 28, Apple TV: Info in the player shows three lines of the description, where Apple's player and Rivulet have two. The owner
   wants the empty line used. Select still opens all of it. Look for: the highlight stays clear of the tags below.
+- Nether 28, Apple TV: rows and their titles, after the owner's photos of both apps on the TV.
+  - A movie's or show's page: 126 points between one row's pictures and the next one's, as in Apple's app. It was about 180, and 200
+    above Related (`gapBelow` in `BelowFoldCollectionView`). The gap under a show's episodes is as before: it was set in Nether 25.
+  - Titles of rows never move, everywhere: Home, libraries, Search, people, and the pages of movies, shows, seasons and episodes. Rivulet
+    moved a title 13 to 20 points up while a picture under it had focus, and says Apple's app does so. The owner sees none there and does
+    not want it. Titles now always rest 13.5 higher (`titleRise`), so the grown picture stays clear of them. No picture moved for it.
+  - Look for: the space between Trailers, Extras, Related, Cast and About; a title over a highlighted first picture, in every kind of row;
+    the first row's title against the picture at the top of Home; going down a page lands every row whole.
 - Nether 28, all three devices: a card at the end of a movie offers another one (`MovieSuggestion` in `RivuletCore/Nether`). Agreed with
   the owner on 2026-12-28:
   - First the earliest unwatched movie of the same series released after this one, else the first unwatched title the server calls

@@ -28,14 +28,6 @@ final class HubHeaderView: UICollectionReusableView {
 
     required init?(coder: NSCoder) { fatalError() }
 
-    /// The title and badge, which lift over a focused tile (`ShelfRowCell.liftingHeader`).
-    var textView: UIView { stack }
-
-    override func prepareForReuse() {
-        super.prepareForReuse()
-        stack.transform = .identity
-    }
-
     private func setUp() {
         backgroundColor = .clear
 
@@ -77,7 +69,8 @@ final class HubHeaderView: UICollectionReusableView {
                    totalCount: Int? = nil,
                    pageSize: Int = 24,
                    sourceBadge: String? = nil,
-                   color: UIColor? = nil) {
+                   color: UIColor? = nil,
+                   raised: Bool = false) {
         switch style {
         case .swiftUIInfiniteRow:
             titleLabel.font = MediaRowMetrics.headerFont
@@ -88,7 +81,9 @@ final class HubHeaderView: UICollectionReusableView {
         }
         titleLabel.text = title
         // Rests the baseline `headerBaselineInset` above the header's bottom edge.
+        // Over a row of tiles that grow toward it, `titleRise` higher.
         stackBottom.constant = -titleLabel.font.descender - MediaRowMetrics.headerBaselineInset
+            - (raised ? MediaRowMetrics.titleRise : 0)
         badge.text = sourceBadge
 
         countLabel.text = nil

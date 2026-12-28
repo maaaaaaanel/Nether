@@ -300,7 +300,8 @@ final class BelowFoldSectionHeader: UICollectionReusableView {
     static let reuseID = "BelowFoldSectionHeader"
     /// Baseline above the header's bottom, which sits 8 above a card row's frame (negative: below it).
     /// Apple's rests 21 above the artwork, 20 under the frame top (tvOS 27, Ted Lasso and F1 on device).
-    static let cardBaseline: CGFloat = -7
+    /// Nether: `titleRise` higher, as over every row.
+    static let cardBaseline: CGFloat = -7 + MediaRowMetrics.titleRise
     static let castBaseline: CGFloat = 41.5
     private let titleLabel = UILabel()
     private var baselineConstraint: NSLayoutConstraint!
@@ -326,17 +327,6 @@ final class BelowFoldSectionHeader: UICollectionReusableView {
         baselineConstraint.constant = -baseline
     }
 
-    /// The title's text, not the label's full width.
-    var textFrame: CGRect {
-        CGRect(origin: titleLabel.frame.origin,
-               size: CGSize(width: titleLabel.intrinsicContentSize.width, height: titleLabel.frame.height))
-    }
-
-    /// How far the title sits above its rest, over a focused card (`BelowFoldCollectionView.updateHeaderLift`).
-    var lift: CGFloat = 0 {
-        didSet { titleLabel.transform = CGAffineTransform(translationX: 0, y: -lift) }
-    }
-
     /// The title's opacity. Not the view's own: UIKit rewrites that from layout attributes on every relayout.
     var titleAlpha: CGFloat = 1 {
         didSet { titleLabel.alpha = titleAlpha }
@@ -344,7 +334,6 @@ final class BelowFoldSectionHeader: UICollectionReusableView {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        lift = 0
         titleAlpha = 1
     }
 }
