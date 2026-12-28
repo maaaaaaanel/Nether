@@ -35,7 +35,7 @@ func applyChromeTextShadow(_ labels: [UILabel]) {
 
 // MARK: - PlayerInfoCardView
 
-/// AVKit's Info tab: a 250pt glass card with the poster, title, a two-line
+/// AVKit's Info tab: a 250pt glass card with the poster, title, a three-line
 /// summary that opens in full on Select, a "Genre • runtime" line with badges,
 /// and the From Beginning action on the right.
 final class PlayerInfoCardView: UIView {
@@ -93,7 +93,7 @@ final class PlayerInfoCardView: UIView {
         title.font = .systemFont(ofSize: 31, weight: .bold)
         title.textColor = .white
 
-        let summary = PlayerSummaryButton(text: content.summary ?? "")
+        let summary = PlayerSummaryButton(text: content.summary ?? "", lines: 3)
         summary.isHidden = (content.summary ?? "").isEmpty
         summary.onPress = { [weak self, weak summary] in
             guard let summary else { return }

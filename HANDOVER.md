@@ -585,6 +585,8 @@ want a button of our own.
   Also used by libraries, music, photos, folders, settings, Live TV and the guide, most of them only when chosen again in the sidebar.
 
 **Built, not yet confirmed on a device**
+- Nether 28, Apple TV: Info in the player shows three lines of the description, where Apple's player and Rivulet have two. The owner
+  wants the empty line used. Select still opens all of it. Look for: the highlight stays clear of the tags below.
 - Nether 27, the next two entries, was merged before a test, as the owner asked on 2026-12-28. If one fails, reopen its issue.
 - Nether 27, all three devices ([issue 50](https://github.com/maaaaaaanel/Nether/issues/50)): a subtitle whose title says SDH, hearing
   impaired or hard of hearing counts as SDH, also without the file's mark. "Non-SDH" does not. The rule is `SubtitleSDH`, used for the
