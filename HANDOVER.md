@@ -86,7 +86,7 @@ A small bug does not justify a pull request and a round of builds. It waits as a
 2. Read the code for the likely cause. Ask the owner only what is needed to find the bug. Change no code.
 3. Title: the device or area, then what is wrong, as in commit messages: `iPad: logo overlaps the title on show pages`.
 4. Body: device and Nether version, what happens, what should happen, how to see it, likely cause and files. Say what is a guess.
-5. Labels: `bug` or `enhancement`, and `Apple TV`, `iPhone and iPad` or both.
+5. Labels: `bug` or `enhancement`, and `Apple TV`, `iPhone and iPad` or both. Add `on hold` when the owner says it should wait.
 6. Issues are public: no server names, personal details or private screenshots. Name a film or show only when the bug needs it.
 
 **Fix them** with the next work that changes the apps:
@@ -96,6 +96,9 @@ A small bug does not justify a pull request and a round of builds. It waits as a
 3. Write `Fixes #<number>` for each in the pull request's description, never in a commit message. Merging then closes the issue.
 4. When the owner's test shows a fix does not work and it is not repaired there, take its line out of the description and note in
    the issue what was tried. It stays open.
+
+**On hold:** an issue with the label `on hold` is never taken along, however small it is, and does not count towards the five below. Name
+it when listing what stays out. Only the owner takes it off hold.
 
 Do not let these wait: a crash or broken playback gets a pull request at once. At about five open issues, suggest a round for them alone.
 
@@ -170,6 +173,55 @@ not been used yet.
 - The archive is unsigned, because signing while building needs a development certificate and a registered device.
   `testflight_sign.py` then gives it a placeholder signature with its capabilities, and the export replaces that with the real one.
 - The workflow keeps no copy of the app. Its logs are public, so it must never print names or account details.
+
+## iCloud sync
+
+**Waits for a paid developer account.** The owner decided on 2026-12-28 to test it and work on it then, not before. Everything here comes
+from reading the code at Nether 29. Nothing has been tried on a device.
+
+It is Rivulet's, in `RivuletCore/Sync`. The switch is in Settings, Servers, iCloud Sync: off by default, one for each device. A build
+signed with a free account cannot sync (`SyncCatalog.cloudAvailable`).
+
+**What syncs**
+
+| What | How |
+|---|---|
+| Servers: Plex, Jellyfin and Emby sign-ins | One encrypted CloudKit record (`AccountVault`) |
+| Live TV sources: Dispatcharr, Tvheadend, Threadfin, Xtream Codes and playlists, with logins and later edits | The same record |
+| Audio and subtitle preferences: language, subtitle mode, `Follow Media Server's Tracks` | Apple's key-value store (`PreferenceMirror`) |
+| Home rows, hero, sidebar and library order, sorting, most playback settings, content filter, Live TV layout and favorites, photo slideshow | The same store. The full list is `SyncCatalog` |
+
+Tracks picked for one title are saved on the media server while `Follow Media Server's Tracks` is on, and watch progress always is.
+Neither needs iCloud.
+
+**What does not sync:** sound, passthrough, Dolby Vision, upscaling, engine options, streaming quality, audio delay, subtitle height and
+delay, Easter Eggs, app icon, downloads, recent searches, saved profile PINs, the content filter's list address, and on iPhone the
+Shortcut Tab and whether playlists show.
+
+**Gaps found**
+
+1. Live TV favorites from Plex and Dispatcharr stay on one device when the channel's id holds the server's address
+   (`isSyncableChannelId`). A stable server id in its place would fix it.
+2. A changed Plex, Jellyfin or Emby sign-in does not replace the old one on a device already signed in (`updatesInPlace: false`).
+3. iPhone and iPad may keep showing the old Home rows and sidebar order until the app reloads. Only `RivuletApp.swift` sets
+   `CloudSync.onPreferencesApplied`. `RivuletiOSApp.swift` says its views read the settings live, but `BrowseStore` holds
+   `libraryOrder` itself and waits for `HomeRowSettings.changedNotification`.
+4. Only one user of each Jellyfin or Emby server syncs, the one it was signed in with (`vaultCredential`). Users added later do not.
+5. Sign-ins and sources are read when the app opens or comes back to the screen, and after a change on that device. Nothing announces a
+   change made on another one.
+
+Know also: Apple TV, iPhone and iPad share the order and hidden rows of the sidebar, so hiding one on a device hides it on the others.
+When a setting changed on both sides, iCloud's value wins.
+
+**When there is a developer account**
+
+1. Create the container `iCloud.<bundle ID>.sync` and deploy the record type `Accounts` to production, which TestFlight builds need.
+2. Test before changing anything, with two devices on the same iCloud account: a server, a Live TV source, an edit of that source, a
+   favorite channel from each kind of source, a Home row, the subtitle language, and signing out of this device and of all.
+3. Fix gaps 1 to 3.
+4. Suggested, for the owner to decide: sync subtitle height, subtitle delay, Easter Eggs and the other Jellyfin and Emby users, and show
+   when it last synced and what is included. Sound, passthrough, Dolby Vision, engine options and audio delay should stay with each device,
+   because they depend on the TV and the receiver.
 
 ## Languages
 
@@ -650,6 +702,8 @@ want a button of our own.
   full test on 2026-12-28 passed without one. Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
+- iCloud sync: never tried on a device, and has known gaps. It waits for a paid developer account: see [iCloud sync](#icloud-sync).
+- Texts and features that differ between the devices: [issue 58](https://github.com/maaaaaaanel/Nether/issues/58), on hold.
 
 ## Show, season and episode pages
 
