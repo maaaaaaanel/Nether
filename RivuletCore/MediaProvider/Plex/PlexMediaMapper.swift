@@ -196,7 +196,7 @@ enum PlexMediaMapper {
             extendedTitle: stream.extendedDisplayTitle,
             isDefault: stream.default ?? false,
             isForced: stream.forced ?? false,
-            isHearingImpaired: stream.hearingImpaired ?? false,
+            isHearingImpaired: stream.isSDH,
             isEmbedded: isEmbedded,
             externalURL: externalURL,
             isSelected: stream.selected ?? false

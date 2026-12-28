@@ -195,7 +195,7 @@ nonisolated enum ContentFilterSources {
     private static func transcriptRank(_ stream: PlexStream) -> Int {
         (languageRank(stream) ?? 2) * 4
             + ((stream.selected ?? false) ? 0 : 2)
-            + ((stream.hearingImpaired ?? false) ? 1 : 0)
+            + (stream.isSDH ? 1 : 0)
     }
 
     /// 0 = English, 1 = unlabeled (worth reading), nil = another language.

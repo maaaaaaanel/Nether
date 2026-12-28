@@ -585,6 +585,15 @@ want a button of our own.
   Also used by libraries, music, photos, folders, settings, Live TV and the guide, most of them only when chosen again in the sidebar.
 
 **Built, not yet confirmed on a device**
+- Nether 27, all three devices ([issue 50](https://github.com/maaaaaaanel/Nether/issues/50)): a subtitle whose title says SDH, hearing
+  impaired or hard of hearing counts as SDH, also without the file's mark. "Non-SDH" does not. The rule is `SubtitleSDH`, used for the
+  server's streams and for the player's own tracks. Both have to use it: `ServerTracks.streamID` compares the two lists.
+  - Besides a title's page, it changes what is picked automatically: turning subtitles back on tells the plain track from the SDH one,
+    and with `Follow Media Server's Tracks` off, SDH Subtitles finds these tracks. The server's own selection for a title stays as it is.
+  - "CC" in a title does not count, nor do words in other languages. The search for new subtitles still goes by the server's mark.
+  - The rule and the matching ran on Linux with the issue's tracks. That Plex sends no mark for that file was not looked at.
+- Nether 27, Apple TV ([issue 51](https://github.com/maaaaaaanel/Nether/issues/51)): the player's audio menu shows the Enhance Dialogue
+  level that was picked (`pickedOptions` in `CardTrackListView`). It read the system's setting before tvOS had saved it, going by the code.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those

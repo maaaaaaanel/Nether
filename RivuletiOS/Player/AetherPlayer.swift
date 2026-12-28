@@ -55,7 +55,7 @@ final class AetherPlayer: ObservableObject {
             }
             if !codec.isEmpty { parts.append(codec.uppercased()) }
             if channels > 0 { parts.append(channels == 2 ? String(localized: "Stereo") : String(localized: "\(channels) ch")) }
-            if isHearingImpaired { parts.append("SDH") }
+            if isHearingImpaired, !SubtitleSDH.isNamed(name) { parts.append("SDH") }
             if isForced { parts.append(String(localized: "Forced")) }
             return parts.joined(separator: " · ")
         }
@@ -1366,7 +1366,8 @@ final class AetherPlayer: ObservableObject {
             channels: track.channels,
             isDefault: track.isDefault,
             isForced: track.isForced,
-            isHearingImpaired: track.isHearingImpaired,
+            // Nether: or its title, as for the server's streams.
+            isHearingImpaired: SubtitleSDH.isSDH(marked: track.isHearingImpaired, titles: track.name),
             isCommentary: track.isCommentary,
             isAudioDescription: track.isVisualImpaired,
             isExternal: track.isExternal

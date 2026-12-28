@@ -2826,7 +2826,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                 name: stream.displayTitle ?? stream.extendedDisplayTitle,
                 language: stream.languageCode ?? stream.language,
                 isForced: stream.forced ?? false,
-                isHearingImpaired: stream.hearingImpaired ?? false,
+                isHearingImpaired: stream.isSDH,
                 isDefault: stream.default ?? false,
                 formatHint: stream.codec
             )
