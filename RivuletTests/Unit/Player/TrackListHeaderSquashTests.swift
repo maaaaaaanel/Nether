@@ -84,4 +84,21 @@ final class CardChoiceSubmenuScrollTests: XCTestCase {
 
         XCTAssertEqual(scroll.contentOffset.y, 0, accuracy: 0.5)
     }
+
+    /// Nether: tvOS saves the level after the menu is back, so `selected` still answers with the old one.
+    func testAPickedOptionShowsBeforeTheSystemHasSavedIt() throws {
+        let choice = CardChoiceConfig(title: "Enhance Dialogue", options: ["Off", "Enhance", "Isolate"],
+                                      selected: { 0 }, onSelect: { _ in })
+        let list = CardTrackListView(header: "Audio", rows: [], choices: [choice], onSelect: { _ in })
+        let scroll = try XCTUnwrap(list.subviews.compactMap { $0 as? UIScrollView }.first)
+        let stack = try XCTUnwrap(scroll.subviews.compactMap { $0 as? UIStackView }.first)
+        func buttons() -> [CardTrackRowButton] { stack.arrangedSubviews.compactMap { $0 as? CardTrackRowButton } }
+
+        buttons()[0].onTap?()
+        buttons()[1].onTap?()
+        XCTAssertEqual(buttons().map(\.row.subtitle), ["Enhance"])
+
+        buttons()[0].onTap?()
+        XCTAssertEqual(buttons().map(\.row.isSelected), [false, true, false])
+    }
 }

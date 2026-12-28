@@ -58,6 +58,9 @@ final class CardTrackListView: UIView, RailPanelMenuHandling {
     private let headerLabel = UILabel()
     /// The choice whose options are showing in place of the menu, AVKit's submenu.
     private var openChoice: Int?
+    /// Nether: the options picked while this menu is open. The system saves Enhance Dialogue a moment after it is asked
+    /// to, so reading it back right away gave the old level. A menu opened again reads the system's.
+    private var pickedOptions: [Int: Int] = [:]
     private weak var pendingFocus: UIView?
     private let scrollView = ClampedScrollView()
     private let stack = UIStackView()
@@ -229,7 +232,7 @@ final class CardTrackListView: UIView, RailPanelMenuHandling {
         scrollView.contentOffset = .zero
 
         if let index = openChoice {
-            buildSubmenu(choices[index])
+            buildSubmenu(index)
             return
         }
         if showsLanguages {
@@ -310,9 +313,10 @@ final class CardTrackListView: UIView, RailPanelMenuHandling {
             stack.addArrangedSubview(MenuSeparatorView())
         }
         for (index, config) in choices.enumerated() {
+            let selected = selectedOption(ofChoice: index)
             let button = CardTrackRowButton(row: Row(title: config.title,
-                                                     subtitle: config.options.indices.contains(config.selected())
-                                                         ? config.options[config.selected()] : nil,
+                                                     subtitle: config.options.indices.contains(selected)
+                                                         ? config.options[selected] : nil,
                                                      trackId: nil, isSelected: false),
                                             showsChevron: true)
             button.onTap = { [weak self] in self?.showChoice(index) }
@@ -361,14 +365,20 @@ final class CardTrackListView: UIView, RailPanelMenuHandling {
         updateFocusIfNeeded()
     }
 
-    private func buildSubmenu(_ config: CardChoiceConfig) {
+    private func selectedOption(ofChoice index: Int) -> Int {
+        pickedOptions[index] ?? choices[index].selected()
+    }
+
+    private func buildSubmenu(_ choice: Int) {
+        let config = choices[choice]
         headerLabel.text = config.title
-        let selected = config.selected()
+        let selected = selectedOption(ofChoice: choice)
         for (index, title) in config.options.enumerated() {
             let button = CardTrackRowButton(row: Row(title: title, subtitle: nil, trackId: nil,
                                                      isSelected: index == selected))
             button.onTap = { [weak self] in
                 config.onSelect(index)
+                self?.pickedOptions[choice] = index
                 self?.showChoice(nil)
             }
             stack.addArrangedSubview(button)

@@ -15,6 +15,8 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 27",
+              tv: ["Enhance Dialogue, in the player's audio menu, shows the level you choose right away. It showed the old one until the menu was opened again"]),
         Entry(version: "Nether 26",
               tv: ["Back from Continue Watching scrolls up to the picture at the top of Home. Its logo, text and buttons showed twice on the way",
                    "Rows no longer show twice while a page returns to its top"]),
