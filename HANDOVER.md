@@ -585,6 +585,7 @@ want a button of our own.
   Also used by libraries, music, photos, folders, settings, Live TV and the guide, most of them only when chosen again in the sidebar.
 
 **Built, not yet confirmed on a device**
+- Nether 27, the next two entries, was merged before a test, as the owner asked on 2026-12-28. If one fails, reopen its issue.
 - Nether 27, all three devices ([issue 50](https://github.com/maaaaaaanel/Nether/issues/50)): a subtitle whose title says SDH, hearing
   impaired or hard of hearing counts as SDH, also without the file's mark. "Non-SDH" does not. The rule is `SubtitleSDH`, used for the
   server's streams and for the player's own tracks. Both have to use it: `ServerTracks.streamID` compares the two lists.
