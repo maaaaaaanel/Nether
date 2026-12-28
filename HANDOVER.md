@@ -585,6 +585,10 @@ want a button of our own.
   see-through, so the hero showed twice. While the hero is still in view, `scrollBackToHero` now moves focus to Play first and then
   scrolls, as Up does. Everywhere else the transition stays, and the picture shows only what lies below the real page's edge.
   Also used by libraries, music, photos, folders, settings, Live TV and the guide, most of them only when chosen again in the sidebar.
+- Nether 29, Apple TV ([issue 54](https://github.com/maaaaaaanel/Nether/issues/54)), not yet tested on a device: the first title in the
+  search results has 13.5 points more room above it (`titleRise`, added to the title's box in `makeHubSectionLayout`). Raised titles
+  no longer fitted their box there, and Search hides what is above it. Only when that row is first and its title is raised: People
+  never was. Not done with the page's content inset, because the search keyboard collapses and comes back by it.
 - Nether 28 on every device, on 2026-12-28: the owner reported that everything passed, with the apps built in
   [pull request 53](https://github.com/maaaaaaanel/Nether/pull/53). That covers what was still untested from Nether 27 and before, the sound
   settings and the black bars button included. One thing was found: the first title in Apple TV's search results is cut off at the top

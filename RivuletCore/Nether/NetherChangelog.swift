@@ -15,6 +15,8 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 29",
+              tv: ["The first title in the search results is no longer cut off at the top"]),
         Entry(version: "Nether 28",
               all: ["When a movie ends, a card offers the next one in its series, or a similar one from your server. It never starts by itself. Suggest a Movie at the End, in Playback settings, turns it off",
                     "On a movie's or show's page, Related comes before Extras",

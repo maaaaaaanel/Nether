@@ -3269,9 +3269,12 @@ final class PlexHomeViewController: UIViewController {
         )
 
         if section.title != nil {
+            // Nether: Search hides what is above its first row, where the raised title (`titleRise`) no longer fits
+            // its box. Room above it there. Not in the content inset, which has to stay the search chrome's height.
+            let isTopSearchRow = section.kind == .searchGrid && sectionsSnapshot.first?.id == section.id
             let headerSize = NSCollectionLayoutSize(
                 widthDimension: .fractionalWidth(1),
-                heightDimension: .absolute(MediaRowMetrics.headerHeight)
+                heightDimension: .absolute(MediaRowMetrics.headerHeight + (isTopSearchRow ? MediaRowMetrics.titleRise : 0))
             )
             let header = NSCollectionLayoutBoundarySupplementaryItem(
                 layoutSize: headerSize,
