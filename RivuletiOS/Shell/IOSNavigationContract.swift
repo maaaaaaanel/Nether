@@ -31,6 +31,8 @@ struct IOSPlexDetailRoute: Hashable {
     let item: MediaItem
     /// Nil slides the page in from the trailing edge instead.
     let sourceID: String?
+    /// Nether: a season's own page, not its show's.
+    var opensSeason = false
 
     /// `source` is the tile tapped when it shows a different item from the one the page opens (Discover's
     /// TMDB tile for your own copy), so the zoom still starts from it.
@@ -40,9 +42,17 @@ struct IOSPlexDetailRoute: Hashable {
     }
 
     /// Nether: the hero's, as in Apple's TV app. A zoom out of a picture that fills the screen looked abrupt.
+    /// A menu's too, which has no tile to zoom from.
     init(item: MediaItem, slidesIn: Bool) {
         self.item = item
         sourceID = slidesIn ? nil : Self.sourceID(item, scope: "")
+    }
+
+    /// Nether: Go to Season's.
+    init(season: MediaItem) {
+        item = season
+        sourceID = nil
+        opensSeason = true
     }
 
     static func sourceID(_ item: MediaItem, scope: String) -> String {
@@ -98,16 +108,17 @@ private struct IOSPlexDestinations: ViewModifier {
         content
             .iosPlexActionHost()
             .navigationDestination(for: MediaItem.self) { detail($0, sourceID: IOSPlexDetailRoute.sourceID($0, scope: "")) }
-            .navigationDestination(for: IOSPlexDetailRoute.self) { detail($0.item, sourceID: $0.sourceID) }
+            .navigationDestination(for: IOSPlexDetailRoute.self) { detail($0.item, sourceID: $0.sourceID, opensSeason: $0.opensSeason) }
             .navigationDestination(for: MediaPerson.self) { IOSPersonView(person: $0).iosPlexActionHost() }
             .navigationDestination(for: MediaLibrary.self) { IOSLibraryPage(library: $0).iosPlexActionHost() }
+            .navigationDestination(for: IOSFolderRoute.self) { IOSFolderListView(route: $0).iosPlexActionHost() }
             .navigationDestination(for: IOSPlexHubRoute.self) { IOSPlexHubGridView(route: $0).iosPlexActionHost() }
             .navigationDestination(for: IOSPlexPlaylistRoute.self) { IOSPlexPlaylistView(route: $0).iosPlexActionHost() }
             .iosMusicDestinations()
     }
 
     @ViewBuilder
-    private func detail(_ item: MediaItem, sourceID: String?) -> some View {
+    private func detail(_ item: MediaItem, sourceID: String?, opensSeason: Bool = false) -> some View {
         if let album = item.musicAlbum {
             IOSAlbumPage(album: album)
         } else if let namespace, let sourceID {
@@ -115,7 +126,7 @@ private struct IOSPlexDestinations: ViewModifier {
                 .iosPlexActionHost()
                 .navigationTransition(.zoom(sourceID: sourceID, in: namespace))
         } else {
-            IOSPlexDetailView(item: item).iosPlexActionHost()
+            IOSPlexDetailView(item: item, opensSeason: opensSeason).iosPlexActionHost()
         }
     }
 }

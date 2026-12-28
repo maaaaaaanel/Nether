@@ -3,6 +3,13 @@
 
 import SwiftUI
 
+/// Nether: a folder's page, opened by value so that it is in the stack's path (`IOSPageStack`).
+struct IOSFolderRoute: Hashable {
+    let library: MediaLibrary
+    let folder: MediaItemRef
+    let title: String
+}
+
 /// One folder level of a library as it sits on disk: folders first, then files, paged.
 /// A folder pushes another of these; a video plays; a photo opens the viewer.
 struct IOSFolderListView: View {
@@ -27,6 +34,10 @@ struct IOSFolderListView: View {
         self.title = title
         _model = StateObject(wrappedValue: FolderListingModel(
             listing: FolderListing(folder: folder, source: FolderListing.source(for: library))))
+    }
+
+    init(route: IOSFolderRoute) {
+        self.init(library: route.library, folder: route.folder, title: route.title)
     }
 
     var body: some View {
@@ -83,9 +94,7 @@ struct IOSFolderListView: View {
     private func row(_ entry: FolderEntry) -> some View {
         switch entry.content {
         case .folder(let ref, _):
-            NavigationLink {
-                IOSFolderListView(library: library, folder: ref, title: entry.title).iosPlexActionHost()
-            } label: {
+            NavigationLink(value: IOSFolderRoute(library: library, folder: ref, title: entry.title)) {
                 label(entry, detail: "") { Image(systemName: "folder.fill").font(.title2).foregroundStyle(.secondary) }
             }
         case .video(let item):
