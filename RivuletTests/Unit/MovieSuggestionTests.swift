@@ -12,7 +12,7 @@ final class MovieSuggestionTests: XCTestCase {
 
     private func pick(_ current: MovieSuggestion.Facts, collection: [MovieSuggestion.Facts] = [],
                       similar: [MovieSuggestion.Facts] = []) -> MovieSuggestion.Pick<MovieSuggestion.Facts>? {
-        MovieSuggestion.pick(after: current, collection: collection, similar: similar, facts: { $0 })
+        MovieSuggestion.pick(after: current, collections: [.init(name: "Dune", members: collection)], similar: similar, facts: { $0 })
     }
 
     func testNextOfTheCollectionByReleaseInAnyOrder() {
@@ -39,6 +39,40 @@ final class MovieSuggestionTests: XCTestCase {
         let edition = Facts(id: "5", title: "Dune (IMAX)", year: 2021, day: "2021-11-01", guid: "plex://1")
         let copy = Facts(id: "6", title: "dune", year: 2021)
         XCTAssertNil(pick(dune, collection: [edition], similar: [edition, copy]))
+    }
+
+    private func isSeries(_ name: String, _ titles: [String]) -> Bool {
+        let movies = titles.enumerated().map { Facts(id: "\($0.offset)", title: $0.element) }
+        return MovieSuggestion.isSeries(name: name, members: Array(movies.dropFirst()), current: movies[0])
+    }
+
+    func testSeriesInAnyLanguage() {
+        XCTAssertTrue(isSeries("Duna: Coleção", ["Duna", "Duna: Parte Dois"]))
+        // The name is in another language than the titles.
+        XCTAssertTrue(isSeries("Dune Collection", ["Duna", "Duna: Parte Dois"]))
+        XCTAssertTrue(isSeries("O Senhor dos Anéis: Coleção", ["O Senhor dos Anéis: As Duas Torres", "O Senhor dos Anéis: O Regresso do Rei"]))
+        // This movie does not carry the name, but most do.
+        XCTAssertTrue(isSeries("The Dark Knight Collection", ["Batman Begins", "The Dark Knight", "The Dark Knight Rises"]))
+    }
+
+    func testListsAreNotSeries() {
+        XCTAssertFalse(isSeries("Nomeados aos Óscares", ["Duna: Parte Dois", "Anora", "O Brutalista", "Conclave"]))
+        XCTAssertFalse(isSeries("Tendências", ["Duna", "Duna: Parte Dois", "Anora", "Conclave", "Wicked"]))
+        XCTAssertFalse(isSeries("Os Melhores Filmes", ["O Padrinho", "Os Condenados de Shawshank"]))
+        // In doubt it is a list.
+        XCTAssertFalse(isSeries("James Bond Collection", ["Goldfinger", "Skyfall", "Spectre"]))
+        XCTAssertFalse(isSeries("Duna: Coleção", ["Duna"]))
+    }
+
+    func testAListNeverHidesTheSeries() {
+        let anora = Facts(id: "8", title: "Anora", year: 2023), conclave = Facts(id: "9", title: "Conclave", year: 2022)
+        let found = MovieSuggestion.pick(
+            after: dune, collections: [.init(name: "Oscars", members: [conclave, anora, second]), .init(name: "Dune", members: [second, third])],
+            similar: [anora], facts: { $0 })
+        XCTAssertEqual(found?.item, second)
+        XCTAssertEqual(found?.reason, .collection)
+        XCTAssertEqual(MovieSuggestion.pick(after: dune, collections: [.init(name: "Oscars", members: [conclave, anora])],
+                                            similar: [conclave], facts: { $0 })?.reason, .similar)
     }
 
     func testNothingToOffer() {

@@ -589,16 +589,19 @@ want a button of our own.
   wants the empty line used. Select still opens all of it. Look for: the highlight stays clear of the tags below.
 - Nether 28, all three devices: a card at the end of a movie offers another one (`MovieSuggestion` in `RivuletCore/Nether`). Agreed with
   the owner on 2026-12-28:
-  - First the earliest unwatched movie of the same collection released after this one, else the first unwatched title the server calls
+  - First the earliest unwatched movie of the same series released after this one, else the first unwatched title the server calls
     similar, else nothing. Always from the same server. Other editions of the movie are left out.
+  - Only a collection that is a series counts, not a list such as award nominees or trending. No server says which is which, and names
+    can be in any language, so the titles decide (`isSeries`): at least half share a word with this movie's title or hold the
+    collection's name. In doubt a similar movie is offered, as the owner prefers, so a series such as James Bond or Marvel is missed.
+    Every collection of the movie is read on Plex.
   - It never counts down or starts by itself, so scenes after the credits are safe. An unfinished suggestion resumes.
   - It is the episode's card with its own heading, and opens by the Credits setting. Countdown only sets how long before the end it opens
     when there is no credits marker. Suggest a Movie at the End, under Intros & Credits, turns it off.
   - Closed during the credits, it does not come back at the end. On Apple TV, closing it after the end closes the player.
   - The Lock Screen's Next button does not go to it.
-  - Known: Jellyfin has no collections here, as Rivulet does not read them. Plex answers with one collection for a movie, and with
-    broad ones, such as a list of award winners, "next" means the next by release.
-  - Look for: a movie in a collection, one without, and one with credits markers; Back during the credits and after the end; the card
+  - Known: Jellyfin has no collections here, as Rivulet does not read them, and Emby gives only a movie's first one.
+  - Look for: a movie in a series that is also in a list, one only in a list, and one with credits markers; Back during the credits and after the end; the card
     in Portuguese; the switch.
 - Nether 27, the next two entries, was merged before a test, as the owner asked on 2026-12-28. If one fails, reopen its issue.
 - Nether 27, all three devices ([issue 50](https://github.com/maaaaaaanel/Nether/issues/50)): a subtitle whose title says SDH, hearing

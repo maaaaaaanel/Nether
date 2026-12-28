@@ -16,7 +16,7 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 28",
-              all: ["When a movie ends, a card offers the next one in its collection, or a similar one from your server. It never starts by itself. Suggest a Movie at the End, in Playback settings, turns it off"],
+              all: ["When a movie ends, a card offers the next one in its series, or a similar one from your server. It never starts by itself. Suggest a Movie at the End, in Playback settings, turns it off"],
               tv: ["Info, in the player, shows three lines of the description instead of two"]),
         Entry(version: "Nether 27",
               all: ["Subtitles that only say SDH in their title count as SDH: on a title's page, in the player, and when subtitles are turned back on"],
