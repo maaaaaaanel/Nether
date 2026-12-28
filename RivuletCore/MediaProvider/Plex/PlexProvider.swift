@@ -247,7 +247,14 @@ final class PlexProvider: MediaProvider, @unchecked Sendable {
             let hubs = try await networkManager.getRelatedItems(
                 serverURL: serverURL, authToken: authToken, ratingKey: ref.itemID
             )
-            let split = Self.splitRelated(hubs: hubs, currentRatingKey: ref.itemID, kind: kind)
+            var split = Self.splitRelated(hubs: hubs, currentRatingKey: ref.itemID, kind: kind)
+            // Nether: a movie's row is its real series, where Plex may name a list, such as trending movies.
+            if kind == .movie, let title = split.collectionTitle,
+               let series = await MovieSuggestion.series(
+                   of: ref.itemID, listed: .init(name: title, members: split.members),
+                   serverURL: serverURL, token: authToken, network: networkManager) {
+                split = Self.splitRelated(hubs: hubs, currentRatingKey: ref.itemID, kind: kind, series: series)
+            }
             var collection: CollectionRow?
             if let title = split.collectionTitle, !split.members.isEmpty {
                 // Only a hub that reports `more` gets the trailing tile, and a
@@ -290,8 +297,11 @@ final class PlexProvider: MediaProvider, @unchecked Sendable {
     /// typed like the item, for movies and shows only, since a show's first
     /// collection hub can be movie-typed. Every other collection hub is
     /// dropped and the item itself is removed. The remaining hubs flatten
-    /// into Related, deduped, minus the collection's members, capped at 12.
-    nonisolated static func splitRelated(hubs: [PlexHub], currentRatingKey: String, kind: MediaKind) -> RelatedSplit {
+    /// into Related, deduped, capped at 12.
+    /// Nether: the collection's members stay in Related too, and those of `series` lead it, so the cap does not cut them.
+    /// A `series` with a tag was read apart, and takes the place of Plex's hub in the collection's row.
+    nonisolated static func splitRelated(hubs: [PlexHub], currentRatingKey: String, kind: MediaKind,
+                                         series: MovieSuggestion.Group<PlexMetadata>? = nil) -> RelatedSplit {
         let itemType: String? = switch kind {
         case .movie: "movie"
         case .show: "show"
@@ -305,16 +315,25 @@ final class PlexProvider: MediaProvider, @unchecked Sendable {
         }
         let members = (collectionHub?.Metadata ?? []).filter { $0.ratingKey != currentRatingKey }
 
-        // A title sits in one row only: the picked hub's members are seeded as
-        // seen, so a member a people hub also lists stays out of Related.
         var seen: Set<String> = [currentRatingKey]
-        seen.formUnion((collectionHub?.Metadata ?? []).compactMap(\.ratingKey))
-        let related = hubs.filter { !isCollectionHub($0) }
+        let listed = hubs.filter { !isCollectionHub($0) }
             .flatMap { $0.Metadata ?? [] }
             .filter { item in
                 guard let key = item.ratingKey else { return true }
                 return seen.insert(key).inserted
             }
+        let seriesKeys = Set((series?.members ?? []).compactMap(\.ratingKey))
+        func isInSeries(_ item: PlexMetadata) -> Bool { item.ratingKey.map(seriesKeys.contains) ?? false }
+        let related = listed.filter(isInSeries) + listed.filter { !isInSeries($0) }
+
+        if let series, let tag = series.tagID {
+            let others = series.members.filter { $0.ratingKey != currentRatingKey }
+            // As Plex's own hub: 12 of them, and a tile for the whole collection when there are more.
+            let isCut = others.count > 12
+            return RelatedSplit(
+                related: Array(related.prefix(12)), collectionTitle: series.name, members: Array(others.prefix(12)),
+                tagId: isCut ? tag : nil, sectionId: isCut ? series.sectionID : nil)
+        }
 
         var tagId: String?
         var sectionId: String?

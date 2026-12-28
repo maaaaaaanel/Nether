@@ -43,9 +43,9 @@ final class PlexProviderRelatedTests: XCTestCase {
             "1160", "102973", "100408", "119495", "93597", "34356", "137938", "95007", "25088", "100200", "106687",
         ])
         // Rick and Morty (25088) is a collection member and also in a people
-        // hub: it stays in the collection row and is gone from Related.
+        // hub: it is in both rows.
         XCTAssertTrue(split.members.map(\.ratingKey).contains("25088"))
-        XCTAssertEqual(split.related.map(\.ratingKey), ["218758", "25711", "221913", "219301", "218452"])
+        XCTAssertEqual(split.related.map(\.ratingKey), ["218758", "25711", "25088", "221913", "219301", "218452"])
         XCTAssertEqual(split.tagId, "353395")
         XCTAssertEqual(split.sectionId, "2")
     }
@@ -72,7 +72,7 @@ final class PlexProviderRelatedTests: XCTestCase {
         XCTAssertTrue(split.related.isEmpty)
     }
 
-    func test_movie_aCollectionMemberInAPeopleHub_staysOutOfRelated() {
+    func test_movie_aCollectionMemberInAPeopleHub_staysInRelated() {
         let hubs = [
             hub("collection.related.1.1", "movie", "Bond Collection", key: "/library/sections/1/all?type=1",
                 ["1", "2", "3"]),
@@ -82,7 +82,15 @@ final class PlexProviderRelatedTests: XCTestCase {
         let split = PlexProvider.splitRelated(hubs: hubs, currentRatingKey: "1", kind: .movie)
 
         XCTAssertEqual(split.members.map(\.ratingKey), ["2", "3"])
-        XCTAssertEqual(split.related.map(\.ratingKey), ["4"])
+        XCTAssertEqual(split.related.map(\.ratingKey), ["2", "4"])
+
+        let series = MovieSuggestion.Group(name: "Four", members: [PlexMetadata(ratingKey: "4", type: "movie")],
+                                           tagID: "7", sectionID: "1")
+        let own = PlexProvider.splitRelated(hubs: hubs, currentRatingKey: "1", kind: .movie, series: series)
+        XCTAssertEqual(own.related.map(\.ratingKey), ["4", "2"], "the series leads Related")
+        XCTAssertEqual(own.collectionTitle, "Four")
+        XCTAssertEqual(own.members.map(\.ratingKey), ["4"])
+        XCTAssertNil(own.tagId, "nothing was cut")
     }
 
     // MARK: - Provider
@@ -103,6 +111,26 @@ final class PlexProviderRelatedTests: XCTestCase {
         XCTAssertEqual(content.collection?.collection?.ref.itemID, "118562")
         XCTAssertEqual(content.collection?.collection?.kind, .collection)
         XCTAssertEqual(content.items.count, 12)
+    }
+
+    func test_aSeriesTakesThePlaceOfTheListPlexNamed() async throws {
+        let network = StubNetwork()
+        network.hubs = [
+            hub("collection.related.1.1", "movie", "Oscars Collection", key: "/library/sections/1/all?type=1", ["1", "8", "9"]),
+            hub("movie.same.director", "movie", "More", key: "/library/sections/1/all?director=1", ["5", "2"]),
+        ]
+        network.full = PlexMetadata(ratingKey: "1", type: "movie", title: "Dune: Part Two", librarySectionID: 1)
+        network.full?.Collection = [PlexTag(_id: 10, tag: "Oscars"), PlexTag(_id: 11, tag: "Dune")]
+        network.pages = [
+            "10": ["1": "Dune: Part Two", "8": "Anora", "9": "Conclave"],
+            "11": ["1": "Dune: Part Two", "2": "Dune"],
+        ]
+
+        let content = try await makeProvider(network).related(for: ref("1"), kind: .movie)
+
+        XCTAssertEqual(content.collection?.title, "Dune")
+        XCTAssertEqual(content.collection?.members.map(\.ref.itemID), ["2"])
+        XCTAssertEqual(content.items.map(\.ref.itemID), ["2", "5"])
     }
 
     func test_noMore_makesNoLookup() async throws {
@@ -135,6 +163,21 @@ final class PlexProviderRelatedTests: XCTestCase {
         var collection: PlexMetadata?
         var lookupFails = false
         var lookups: [String] = []
+        var full: PlexMetadata?
+        /// The titles of each collection, by its tag.
+        var pages: [String: [String: String]] = [:]
+
+        override func getFullMetadata(serverURL: String, authToken: String, ratingKey: String) async throws -> PlexMetadata {
+            guard let full else { throw PlexAPIError.notFound }
+            return full
+        }
+
+        override func getHubItems(
+            serverURL: String, authToken: String, hubKey: String, hubIdentifier: String?, start: Int, count: Int
+        ) async throws -> (items: [PlexMetadata], totalSize: Int?) {
+            let page = pages.first { hubKey.contains("tagId=\($0.key)&") }?.value ?? [:]
+            return (page.sorted { $0.key < $1.key }.map { PlexMetadata(ratingKey: $0.key, type: "movie", title: $0.value) }, page.count)
+        }
 
         override func getRelatedItems(
             serverURL: String, authToken: String, ratingKey: String, limit: Int

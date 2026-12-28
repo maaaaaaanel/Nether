@@ -597,8 +597,11 @@ want a button of our own.
     not want it. Titles now always rest 13.5 higher (`titleRise`), so the grown picture stays clear of them. No picture moved for it.
   - Look for: the space between Trailers, Related, Extras, Cast and About; a title over a highlighted first picture, in every kind of row;
     the first row's title against the picture at the top of Home; going down a page lands every row whole.
-- Nether 28, all three devices: on a movie's or show's page, Related comes before Extras, as the owner asked. A title that is in the
-  collection's row is left out of Related, so none shows twice (`splitRelated`, Rivulet's).
+- Nether 28, all three devices: on a movie's or show's page, Related comes before Extras, as the owner asked.
+  - Titles of the same collection are in Related too (`splitRelated`); Rivulet left them out. A series' own films lead the row, but only
+    those the server lists as related: Nether adds none.
+  - The collection's row prefers a real series, by the rule of the card at the end (`MovieSuggestion.series`), when Plex names a list
+    first. Without a real series, Plex's choice stays. Movies on Plex only: Emby shows a title's first collection, Jellyfin none.
 - Nether 28, all three devices: a card at the end of a movie offers another one (`MovieSuggestion` in `RivuletCore/Nether`). Agreed with
   the owner on 2026-12-28:
   - First the earliest unwatched movie of the same series released after this one, else the first unwatched title the server calls

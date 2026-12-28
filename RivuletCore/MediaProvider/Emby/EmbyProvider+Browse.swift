@@ -271,18 +271,16 @@ extension EmbyProvider {
     // MARK: - Related
 
     /// Similar titles, and for a movie or show the other members of its first collection.
-    /// The members come out of Related so no title shows twice.
+    /// Nether: a member stays in Related too, as on Plex.
     func related(for ref: MediaItemRef, kind: MediaKind) async throws -> RelatedContent {
         async let similar: EmbyQueryResult = client.get("Items/\(ref.itemID)/Similar", [
             userQuery, URLQueryItem(name: "Limit", value: "20"), Self.listFields
         ])
         let box = (kind == .movie || kind == .show) ? await firstCollection(of: ref.itemID) : nil
-        var related = map(try await similar.items)
+        let related = map(try await similar.items)
         var row: CollectionRow?
         if let box {
             let members = map(box.members).filter { $0.ref.itemID != ref.itemID }
-            let memberIDs = Set(members.map(\.ref.itemID))
-            related.removeAll { memberIDs.contains($0.ref.itemID) }
             if !members.isEmpty { row = CollectionRow(title: box.title, members: members, collection: nil) }
         }
         return RelatedContent(items: related, collection: row)

@@ -57,19 +57,26 @@ nonisolated enum MovieSuggestion {
     nonisolated struct Group<Item: Sendable>: Sendable {
         let name: String
         let members: [Item]
+        /// Its tag and library section in Plex, when it was read there.
+        var tagID: String?
+        var sectionID: String?
+    }
+
+    /// The collections that are series, the smallest first, as "The Dark Knight" is closer than "Batman".
+    static func series<Item: Sendable>(in collections: [Group<Item>], of current: Facts, facts: (Item) -> Facts) -> [Group<Item>] {
+        collections
+            .filter { isSeries(name: $0.name, members: $0.members.map(facts), current: current) }
+            .sorted { $0.members.count < $1.members.count }
     }
 
     /// The earliest unwatched movie released after `current` in a collection that is a series, else the first unwatched
-    /// similar one. Of several series the smallest comes first, as "The Dark Knight" is closer than "Batman".
+    /// similar one.
     static func pick<Item: Sendable>(after current: Facts, collections: [Group<Item>], similar: [Item],
                                      facts: (Item) -> Facts) -> Pick<Item>? {
         func isOffered(_ title: Facts) -> Bool {
             title.isMovie && !title.isWatched && !title.isSameMovie(as: current)
         }
-        let series = collections
-            .filter { isSeries(name: $0.name, members: $0.members.map(facts), current: current) }
-            .sorted { $0.members.count < $1.members.count }
-        for group in series {
+        for group in series(in: collections, of: current, facts: facts) {
             var next: Item?
             for item in group.members {
                 let title = facts(item)
@@ -129,7 +136,7 @@ nonisolated enum MovieSuggestion {
         })
         async let read = try? PlaybackReportTimeout.run(operation: { @MainActor in
             let full = try await PlexNetworkManager.shared.getFullMetadata(serverURL: serverURL, authToken: token, ratingKey: key)
-            return (full, await collections(of: full, serverURL: serverURL, token: token))
+            return (full, await collections(of: full, serverURL: serverURL, token: token, network: .shared))
         })
         let hubs = await related ?? []
         let found = await read
@@ -139,18 +146,35 @@ nonisolated enum MovieSuggestion {
         return pick(after: facts(found?.0 ?? movie), collections: found?.1 ?? [], similar: similar, facts: facts)
     }
 
+    /// The series a movie's page shows as its collection. Plex names one collection, `listed`, and it may be a list: then
+    /// the movie's others are read. Nil when none is a series.
+    @MainActor
+    static func series(of key: String, listed: Group<PlexMetadata>, serverURL: String, token: String,
+                       network: PlexNetworkManager) async -> Group<PlexMetadata>? {
+        try? await PlaybackReportTimeout.run(operation: { @MainActor () async throws -> Group<PlexMetadata>? in
+            let movie = try await network.getFullMetadata(serverURL: serverURL, authToken: token, ratingKey: key)
+            let current = facts(movie)
+            if !series(in: [listed], of: current, facts: facts).isEmpty { return listed }
+            // Its only collection is the one Plex named.
+            guard (movie.Collection ?? []).count > 1 else { return nil }
+            let all = await collections(of: movie, serverURL: serverURL, token: token, network: network)
+            return series(in: all, of: current, facts: facts).first
+        })
+    }
+
     /// Every collection of the movie, up to 100 titles of each: a list may be far longer, a series is not. One that fails
     /// is left out.
     @MainActor
-    private static func collections(of movie: PlexMetadata, serverURL: String, token: String) async -> [Group<PlexMetadata>] {
+    private static func collections(of movie: PlexMetadata, serverURL: String, token: String,
+                                    network: PlexNetworkManager) async -> [Group<PlexMetadata>] {
         guard let section = movie.librarySectionID else { return [] }
         return await BoundedFanOut.map(movie.Collection ?? []) { @MainActor tag -> Group<PlexMetadata>? in
             guard let id = tag.idString else { return nil }
             // The address Plex itself gives for a collection on a movie's page.
-            let page = try? await PlexNetworkManager.shared.getHubItems(
+            let page = try? await network.getHubItems(
                 serverURL: serverURL, authToken: token,
                 hubKey: "/library/sections/\(section)/all?type=1&tagId=\(id)&sort=originallyAvailableAt", count: 100)
-            return page.map { Group(name: tag.tag ?? "", members: $0.items) }
+            return page.map { Group(name: tag.tag ?? "", members: $0.items, tagID: id, sectionID: String(section)) }
         }.compactMap { $0 }
     }
 
