@@ -36,7 +36,7 @@ nonisolated enum SyncCatalog {
         "showHomeHero", "homeHeroContent", HeroBadgeSettings.awardsKey, HeroBadgeSettings.newEpisodesKey, HeroBadgeSettings.allEpisodesKey, "showLibraryHero", "showLibraryRecentRows",
         "showLibraryRecommendations", "enablePersonalizedRecommendations", "showDiscoverTab", "showWatchlistTab", "showFavoritesTab", "showWatchTogetherTab",
         // Playback
-        "autoplayLimit", "autoplayCountdown", "atTheCredits", "promptResumeOrRestart",
+        "autoplayLimit", "autoplayCountdown", "atTheCredits", MovieSuggestion.storageKey, "promptResumeOrRestart",
         "continueWatchingInstantResume", SelectAction.Place.continueWatchingEpisode.rawValue, SelectAction.Place.continueWatchingMovie.rawValue,
         SelectAction.Place.episode.rawValue, SelectAction.Place.showPageEpisode.rawValue, "pauseScreen", "hidePlaybackControlsOnStart", ChapterMarks.key, "themeMusic", "skipPreviewCarousel", "showPosterTitles", "useIntroDB", "cinemaTrailersCount", "playMoviePreRolls",
         "detailRatingSource", "generatedSubtitlesFallback",

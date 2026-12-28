@@ -587,6 +587,19 @@ want a button of our own.
 **Built, not yet confirmed on a device**
 - Nether 28, Apple TV: Info in the player shows three lines of the description, where Apple's player and Rivulet have two. The owner
   wants the empty line used. Select still opens all of it. Look for: the highlight stays clear of the tags below.
+- Nether 28, all three devices: a card at the end of a movie offers another one (`MovieSuggestion` in `RivuletCore/Nether`). Agreed with
+  the owner on 2026-12-28:
+  - First the earliest unwatched movie of the same collection released after this one, else the first unwatched title the server calls
+    similar, else nothing. Always from the same server. Other editions of the movie are left out.
+  - It never counts down or starts by itself, so scenes after the credits are safe. An unfinished suggestion resumes.
+  - It is the episode's card with its own heading, and opens by the Credits setting. Countdown only sets how long before the end it opens
+    when there is no credits marker. Suggest a Movie at the End, under Intros & Credits, turns it off.
+  - Closed during the credits, it does not come back at the end. On Apple TV, closing it after the end closes the player.
+  - The Lock Screen's Next button does not go to it.
+  - Known: Jellyfin has no collections here, as Rivulet does not read them. Plex answers with one collection for a movie, and with
+    broad ones, such as a list of award winners, "next" means the next by release.
+  - Look for: a movie in a collection, one without, and one with credits markers; Back during the credits and after the end; the card
+    in Portuguese; the switch.
 - Nether 27, the next two entries, was merged before a test, as the owner asked on 2026-12-28. If one fails, reopen its issue.
 - Nether 27, all three devices ([issue 50](https://github.com/maaaaaaanel/Nether/issues/50)): a subtitle whose title says SDH, hearing
   impaired or hard of hearing counts as SDH, also without the file's mark. "Non-SDH" does not. The rule is `SubtitleSDH`, used for the

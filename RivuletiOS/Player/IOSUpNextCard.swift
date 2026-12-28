@@ -2,13 +2,15 @@
 
 import SwiftUI
 
-/// Nether: what the end of an episode offers.
+/// Nether: what the end of a title offers.
 struct IOSPlayerUpNext {
     let item: PlexMetadata
     let imageURL: URL?
     /// Seconds until it plays by itself; nil waits for a tap.
     let remaining: Int?
     let total: Int
+    /// Why a movie is offered after a movie; nil for an episode or a playlist's next title.
+    let suggestion: MovieSuggestion.Reason?
     let play: () -> Void
     let dismiss: () -> Void
 
@@ -18,13 +20,14 @@ struct IOSPlayerUpNext {
 
     /// For the capsule, where the card does not fit.
     var shortTitle: String {
+        if let suggestion { return suggestion.heading }
         guard let remaining else { return Self.title(for: item) }
         return item.type == "episode"
             ? String(localized: "Next Episode in \(remaining)") : String(localized: "Next in \(remaining)")
     }
 
     var heading: String {
-        remaining.map { String(localized: "Up Next in \($0)") } ?? String(localized: "Up Next")
+        suggestion?.heading ?? remaining.map { String(localized: "Up Next in \($0)") } ?? String(localized: "Up Next")
     }
 
     /// "S2, E5 · 45 min"; a playlist's movie has its year.
@@ -74,7 +77,7 @@ struct IOSUpNextCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(IOSPlayerUpNext.title(for: upNext.item)), \(upNext.item.displayTitle)")
+            .accessibilityLabel("\(upNext.suggestion?.heading ?? IOSPlayerUpNext.title(for: upNext.item)), \(upNext.item.displayTitle)")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(.default, upNext.play)
 

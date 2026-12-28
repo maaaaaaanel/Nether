@@ -1588,7 +1588,8 @@ class PlayerContainerViewController: UIViewController {
             serverURL: vm.serverURL,
             authToken: vm.authToken,
             thumbnailURL: vm.nextEpisode.flatMap(vm.providerThumbnailURL(for:)),
-            errorMessage: vm.nextEpisodeError
+            errorMessage: vm.nextEpisodeError,
+            heading: vm.suggestionReason?.heading
         )
         overlay.setCountdown(
             remaining: vm.countdownSeconds,

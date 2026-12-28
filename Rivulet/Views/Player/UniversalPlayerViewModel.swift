@@ -248,6 +248,16 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     // MARK: - Post-Video State
     @Published var postVideoState: PostVideoState = .hidden
     @Published private(set) var nextEpisode: PlexMetadata?
+    /// Nether: `nextEpisode` is a movie offered after a movie, and why. Set before it; it never counts down.
+    private(set) var suggestionReason: MovieSuggestion.Reason?
+    /// Nether: the movie ended under its suggestion, so closing the card closes the player.
+    private var suggestionIsLastPage = false
+    /// Nether: one lookup per movie, made when it starts and read when it ends.
+    private var suggestionFetch: (generation: Int, task: Task<MovieSuggestion.Pick<PlexMetadata>?, Never>)?
+    /// Tests stub the server here.
+    var plexMovieSuggestion: (_ movie: PlexMetadata, _ serverURL: String, _ authToken: String) async -> MovieSuggestion.Pick<PlexMetadata>? = {
+        await MovieSuggestion.onPlex(after: $0, serverURL: $1, token: $2)
+    }
     /// Set once the next episode has been RESOLVED EARLY for the current episode
     /// (driven by Aether's first non-nil currentAVPlayer). Guards the fetch so
     /// it runs once per episode even though currentAVPlayer re-emits on every
@@ -2971,6 +2981,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                 if state == .playing, !self.upNextEpisodesLoaded {
                     self.upNextEpisodesLoaded = true
                     Task { await self.loadUpNextEpisodes() }
+                    Task { _ = await self.movieSuggestion() }
                 }
             }
             .store(in: &aetherCancellables)
@@ -6344,9 +6355,35 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         return true
     }
 
-    /// Up Next opens at the credits only for the "Up Next" choice; movies and playlists keep their own path.
+    /// Up Next opens at the credits only for the "Up Next" choice; playlists keep their own path.
+    /// Nether: so does a movie that may offer another one.
     private var opensUpNextAtCredits: Bool {
-        playQueue != nil || metadata.type != "episode" || CreditsBehavior.current().showsUpNextAtCredits
+        playQueue != nil || (metadata.type != "episode" && !suggestsMovie) || CreditsBehavior.current().showsUpNextAtCredits
+    }
+
+    /// Nether: a movie outside a playlist, with the setting on.
+    private var suggestsMovie: Bool {
+        playQueue == nil && metadata.type == "movie" && !isPlayingCinemaExtra && MovieSuggestion.isOn
+    }
+
+    /// Nether: the movie to offer after this one. Nil for anything but a movie, and when the server has none.
+    private func movieSuggestion() async -> MovieSuggestion.Pick<PlexMetadata>? {
+        guard suggestsMovie else { return nil }
+        let generation = itemGeneration
+        if let fetch = suggestionFetch, fetch.generation == generation { return await fetch.task.value }
+        let task: Task<MovieSuggestion.Pick<PlexMetadata>?, Never>
+        if case .provider(let playback) = source {
+            task = Task { [weak self] in
+                guard let pick = await MovieSuggestion.onProvider(after: playback.detail.item, provider: playback.provider) else { return nil }
+                self?.providerEpisodeItems[pick.item.ref.itemID] = pick.item
+                return MovieSuggestion.Pick(item: ProviderPlaybackMetadata.listing(item: pick.item), reason: pick.reason)
+            }
+        } else {
+            let (movie, serverURL, authToken, lookup) = (metadata, serverURL, authToken, plexMovieSuggestion)
+            task = Task { await lookup(movie, serverURL, authToken) }
+        }
+        suggestionFetch = (generation, task)
+        return await task.value
     }
 
     /// Resolve the next episode EARLY (as soon as Aether's AVPlayer is
@@ -6414,6 +6451,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         guard generation == itemGeneration, stops == stopCount, timeline == plexTimelineGeneration else { return }
         if postVideoState == .hidden {
             shouldDismiss = true
+        } else if suggestionReason != nil {
+            suggestionIsLastPage = true
         }
     }
 
@@ -6428,10 +6467,20 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         // Don't re-enter if already showing post-video
         guard postVideoState == .hidden else { return }
 
-        // Movies: no Up Next, just mark watched. A playlist's next entry follows any type.
+        // Nether: a suggestion the viewer closed is not offered again. The movie ends as one without.
+        if upNextCollapsed, suggestionReason != nil {
+            dismissPostVideo()
+            return
+        }
+        let suggestion = await movieSuggestion()
+        // The credits and the end of the file can both be waiting here; the first one shows the card.
+        guard generation == itemGeneration, stops == stopCount, timeline == plexTimelineGeneration,
+              postVideoState == .hidden else { return }
+
+        // Movies without a suggestion: no Up Next, just mark watched. A playlist's next entry follows any type.
         // Countdown Off with Credits not Up Next: the episode ends like a movie (#653).
         let endsWithoutUpNext = autoplayCountdownSetting == 0 && !CreditsBehavior.current().showsUpNextAtCredits
-        guard playQueue != nil || (isEpisode && !endsWithoutUpNext) else {
+        guard playQueue != nil || suggestion != nil || (isEpisode && !endsWithoutUpNext) else {
             if reportsWatched { await markCurrentAsWatched() }
             return
         }
@@ -6450,15 +6499,22 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         // TV Show: Only show PostVideo if there's a next episode
 
         // If parent metadata is missing (e.g., from Continue Watching), fetch full metadata first
-        if playQueue == nil, metadata.parentRatingKey == nil || metadata.index == nil {
+        if playQueue == nil, suggestion == nil, metadata.parentRatingKey == nil || metadata.index == nil {
             await fetchFullMetadataIfNeeded()
         }
 
         // Fetch next episode
         // Already resolved early (or folded Up Next): no second lookup.
         let resolvedNext: PlexMetadata?
-        if playQueue == nil, let known = nextEpisode { resolvedNext = known } else { resolvedNext = await fetchNextEpisode() }
+        if let suggestion {
+            resolvedNext = suggestion.item
+        } else if playQueue == nil, let known = nextEpisode {
+            resolvedNext = known
+        } else {
+            resolvedNext = await fetchNextEpisode()
+        }
         guard generation == itemGeneration, stops == stopCount, timeline == plexTimelineGeneration else { return }
+        suggestionReason = suggestion?.reason
         nextEpisode = resolvedNext
 
         // No next episode: Skip PostVideo - just let the video play through
@@ -6471,11 +6527,13 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         postVideoState = .showingEpisodeSummary
 
         // Start countdown and preload
-        startAutoplayCountdown()
+        if suggestion == nil { startAutoplayCountdown() }
         // Preload next episode in background for instant playback. A provider
         // episode is prepared now, so a failure shows before the countdown fires.
         Task {
             if case .provider = source, let next = nextEpisode {
+                // Only a guess: its stream is opened when it is picked.
+                guard suggestion == nil else { return }
                 if let prepared = await preparedNextProviderPlayback(for: next) {
                     Self.prewarmProviderStream(prepared.stream)
                 }
@@ -6913,6 +6971,14 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// Up Next thumbnail for a provider episode's shim, from its own artwork.
     /// nil on the Plex path, where the views build the Plex URL.
     func providerThumbnailURL(for episode: PlexMetadata) -> URL? {
+        // Nether: a suggested movie shows its wide picture. Its thumbnail is the poster.
+        if suggestionReason != nil, let key = episode.ratingKey {
+            if case .provider = source { return providerEpisodeItems[key].flatMap(Self.queueThumbnailURL(for:)) }
+            return episode.bestArt.flatMap {
+                PlexNetworkManager.shared.buildThumbnailURL(
+                    serverURL: serverURL, authToken: authToken, thumbPath: $0, width: 1120, height: 630)
+            }
+        }
         // A playlist entry is a listing shell on both sources: its art is the item's.
         if let key = episode.ratingKey,
            let item = playQueue?.entries.first(where: { $0.item.ref.itemID == key })?.item {
@@ -7185,7 +7251,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// Stops the countdown and says why. The post-video page shows it; with
     /// no page up (a pick from the Up Next panel) it shows as a notice.
     private func showNextEpisodeError() {
-        let message = playQueue == nil ? String(localized: "Couldn't load the next episode.") : String(localized: "Couldn't load the next item.")
+        let message = playQueue == nil && suggestionReason == nil ? String(localized: "Couldn't load the next episode.") : String(localized: "Couldn't load the next item.")
         nextEpisodeError = message
         cancelCountdown()
         if postVideoState == .hidden { showCompatibilityNotice(PlaybackNotice(title: message, symbol: "exclamationmark.circle")) }
@@ -7280,6 +7346,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         // See `isSwappingItem`.
         isSwappingItem = true
         defer { isSwappingItem = false }
+        let playsSuggestion = suggestionReason != nil
 
         // A provider episode's stream comes before anything is torn down: if
         // the provider can't serve it, the current episode plays on.
@@ -7293,7 +7360,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             // The player was closed while the provider answered.
             guard stops == stopCount else { return }
             nextProviderPlayback = prepared
-        } else if playQueue != nil, let key = next.ratingKey {
+        } else if playQueue != nil || playsSuggestion, let key = next.ratingKey {
             if let preloaded = preloadedNextMetadata, preloaded.ratingKey == key, preloaded.Media?.isEmpty == false {
                 queuePlexMetadata = preloaded
             } else {
@@ -7406,8 +7473,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         // Re-resolve the title logo for the new episode.
         fetchTitleLogoIfNeeded()
 
-        // A series episode starts at 0; a playlist entry at its own resume point.
-        startOffset = playQueue == nil ? nil : ProviderPlayer.plexStartOffset(metadata, fromBeginning: false)
+        // A series episode starts at 0; a playlist entry or a suggested movie at its own resume point.
+        startOffset = playQueue == nil && !playsSuggestion ? nil : ProviderPlayer.plexStartOffset(metadata, fromBeginning: false)
         currentTime = startOffset ?? 0
 
         // Reset skip tracking for new episode — but keep hasTriggeredPostVideo = true
@@ -7434,6 +7501,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         // Reset auto-skip countdown state
         cancelSkipCountdownTimer()
         userDeclinedAutoSkip = false
+        suggestionReason = nil
+        suggestionIsLastPage = false
         nextEpisode = nil
         chapterThumbnails = [:]
 
@@ -7510,6 +7579,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         countdownTimer = nil
         upNextCollapsed = false
         postVideoState = .hidden
+        suggestionReason = nil
+        suggestionIsLastPage = false
         nextEpisode = nil
         countdownSeconds = 0
         isCountdownPaused = false
@@ -7520,6 +7591,12 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// Back or Dismiss on Up Next. With a next episode the page folds into the pill and the
     /// credits play on; the next episode and its preload stay. Otherwise it closes.
     func closePostVideo() {
+        // Nether: nothing is left to go back to.
+        if suggestionIsLastPage {
+            dismissPostVideo()
+            shouldDismiss = true
+            return
+        }
         guard postVideoState == .showingEpisodeSummary, nextEpisode != nil else {
             dismissPostVideo()
             return

@@ -117,11 +117,11 @@ final class PostVideoOverlayView: UIView {
     // MARK: - Content
 
     /// `thumbnailURL` is the next episode's own image URL when it has one;
-    /// nil builds the Plex thumbnail URL.
+    /// nil builds the Plex thumbnail URL. `heading` replaces "Up Next" (Nether: a suggested movie).
     func configure(nextEpisode: PlexMetadata?, serverURL: String, authToken: String,
-                   thumbnailURL: URL? = nil, errorMessage: String? = nil) {
+                   thumbnailURL: URL? = nil, errorMessage: String? = nil, heading: String? = nil) {
         hasNextEpisode = nextEpisode != nil
-        headerLabel.text = hasNextEpisode ? String(localized: "Up Next") : String(localized: "End of Series")
+        headerLabel.text = hasNextEpisode ? heading ?? String(localized: "Up Next") : String(localized: "End of Series")
         headerSubtitleLabel.text = errorMessage ?? String(localized: "You've watched all available episodes")
         headerSubtitleLabel.isHidden = hasNextEpisode && errorMessage == nil
         card.isHidden = !hasNextEpisode

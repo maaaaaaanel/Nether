@@ -28,6 +28,8 @@ protocol PlayerBackend: AnyObject {
     func reportProgress(for request: PlexPlaybackRequest, time: TimeInterval, state: String) async -> ServerSessionChange?
     func markWatched(_ request: PlexPlaybackRequest) async
     func nextEpisode(after episode: PlexMetadata, in request: PlexPlaybackRequest) async -> PlexMetadata?
+    /// Nether: the movie to offer after a movie.
+    func movieSuggestion(after movie: PlexMetadata, in request: PlexPlaybackRequest) async -> MovieSuggestion.Pick<PlexMetadata>?
     /// Frees the server's transcoder; a reload or exit leaves it running otherwise.
     func stopTranscode(_ request: PlexPlaybackRequest) async
     /// Opens the server's play session before the player asks for media. Returns the server's refusal
@@ -43,6 +45,8 @@ protocol PlayerBackend: AnyObject {
 }
 
 extension PlayerBackend {
+    func movieSuggestion(after movie: PlexMetadata, in request: PlexPlaybackRequest) async -> MovieSuggestion.Pick<PlexMetadata>? { nil }
+
     func preparePlayback(replacing previous: PlexPlaybackRequest?,
                          while isCurrent: @MainActor () -> Bool,
                          operation: @MainActor () async throws -> PlexPlaybackRequest) async throws -> PlexPlaybackRequest? {
@@ -63,6 +67,13 @@ extension PlayerBackend {
 }
 
 extension PlexSession: PlayerBackend {
+    func movieSuggestion(after movie: PlexMetadata, in request: PlexPlaybackRequest) async -> MovieSuggestion.Pick<PlexMetadata>? {
+        guard let pick = await MovieSuggestion.onPlex(after: movie, serverURL: request.serverURL, token: request.token) else { return nil }
+        var item = pick.item
+        item.serverID = movie.serverID
+        return MovieSuggestion.Pick(item: item, reason: pick.reason)
+    }
+
     func upNextPlayback(for item: PlexMetadata, quality: StreamingQuality?,
                         previous: PlexPlaybackRequest?) async throws -> PlexPlaybackRequest {
         try await playback(for: item, quality: quality, previous: previous)

@@ -210,6 +210,14 @@ final class ProviderBackend: PlayerBackend {
         return ProviderPlaybackMetadata.listing(item: downloaded.item)
     }
 
+    func movieSuggestion(after movie: PlexMetadata, in request: PlexPlaybackRequest) async -> MovieSuggestion.Pick<PlexMetadata>? {
+        guard let key = movie.ratingKey, let current = items[key] ?? request.providerPlayback?.detail.item,
+              current.ref.itemID == key,
+              let pick = await MovieSuggestion.onProvider(after: current, provider: provider) else { return nil }
+        register([pick.item])
+        return MovieSuggestion.Pick(item: ProviderPlaybackMetadata.listing(item: pick.item), reason: pick.reason)
+    }
+
     /// The transcode reads its picks from the URL it was built with, so there is nothing to write.
     func selectStream(_ picks: TrackPicks, in request: PlexPlaybackRequest) async {}
 
