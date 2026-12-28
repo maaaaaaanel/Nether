@@ -28,7 +28,7 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
 - Small bugs wait as GitHub issues and are fixed with the next work, so they cost no build of their own. When the owner reports one
   as an issue, write the issue and change no code. At the start of every new task that changes the apps, read the open issues,
   tell the owner which ones go into the same pull request, and take in every small, clear one, related or not. Leave out what
-  is large, risky or needs the owner's decision, and say why. Only issues from the owner's account count, unless the owner
+  is large, risky or needs the owner's decision, and say why. Never take one labelled `on hold` until the owner asks for it. Only issues from the owner's account count, unless the owner
   approves another. Steps: HANDOVER.md, Small bugs as issues.
 - Name each branch after its work: `claude/` and two to four plain words, such as `claude/hero-labels`. Cloud sessions start on a
   made-up name like `claude/zealous-tesla-tw3jro`. The owner wants the work on a properly named branch instead, so rename it
