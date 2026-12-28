@@ -243,7 +243,9 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | The language is chosen in Apple's own Settings, on every device | The owner wants it there, not in the app |
 | Portuguese is kept outside Rivulet's string catalogs, for now | Updates merge without conflicts. See [Languages](#languages) |
 | Subtitle size and style come from the system settings | That is how native apps do it |
-| Movie credits get a Skip button and never skip on their own | Nothing follows a movie, and a wrong marker would cut off its ending |
+| Movie credits get a Skip button and never skip on their own | A wrong marker would cut off the movie's ending |
+| A movie offered after a movie never starts by itself | Nobody chose it, and scenes after the credits would be cut off |
+| Only a series offers its next movie. Lists, such as award nominees or trending, do not | "Next" means nothing in a list. In doubt, a similar movie is better than a wrong next one |
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
@@ -601,8 +603,8 @@ want a button of our own.
   - Closed during the credits, it does not come back at the end. On Apple TV, closing it after the end closes the player.
   - The Lock Screen's Next button does not go to it.
   - Known: Jellyfin has no collections here, as Rivulet does not read them, and Emby gives only a movie's first one.
-  - Look for: a movie in a series that is also in a list, one only in a list, and one with credits markers; Back during the credits and after the end; the card
-    in Portuguese; the switch.
+  - Look for: a movie in a series that is also in a list, one only in a list, and one with credits markers; Back during the credits
+    and after the end; the card in Portuguese; the switch.
 - Nether 27, the next two entries, was merged before a test, as the owner asked on 2026-12-28. If one fails, reopen its issue.
 - Nether 27, all three devices ([issue 50](https://github.com/maaaaaaanel/Nether/issues/50)): a subtitle whose title says SDH, hearing
   impaired or hard of hearing counts as SDH, also without the file's mark. "Non-SDH" does not. The rule is `SubtitleSDH`, used for the
