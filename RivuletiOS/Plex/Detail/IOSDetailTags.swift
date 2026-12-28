@@ -9,6 +9,8 @@ struct IOSDetailTags: View {
     let edition: String?
     let tags: DetailTags?
     let short: Bool
+    /// The scrolling line's side margin. It scrolls to the edges, so whatever shows it cannot pad it.
+    var margin = IOSShelfGeometry.leading
 
     private var picture: [String] { [edition].compactMap { $0 } + (tags?.picture ?? []) }
 
@@ -30,7 +32,7 @@ struct IOSDetailTags: View {
                     }
                 }
             }
-            .contentMargins(.horizontal, IOSShelfGeometry.leading, for: .scrollContent)
+            .contentMargins(.horizontal, margin, for: .scrollContent)
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .lineLimit(1)
