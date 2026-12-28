@@ -243,7 +243,9 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | The language is chosen in Apple's own Settings, on every device | The owner wants it there, not in the app |
 | Portuguese is kept outside Rivulet's string catalogs, for now | Updates merge without conflicts. See [Languages](#languages) |
 | Subtitle size and style come from the system settings | That is how native apps do it |
-| Movie credits get a Skip button and never skip on their own | Nothing follows a movie, and a wrong marker would cut off its ending |
+| Movie credits get a Skip button and never skip on their own | A wrong marker would cut off the movie's ending |
+| A movie offered after a movie never starts by itself | Nobody chose it, and scenes after the credits would be cut off |
+| Only a series offers its next movie. Lists, such as award nominees or trending, do not | "Next" means nothing in a list. In doubt, a similar movie is better than a wrong next one |
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
@@ -397,7 +399,7 @@ want a button of our own.
   - **Versions** are a row of cards under the top (`VersionCard`), only when there is a choice, with a check on the one Play uses. A show's
     are its next episode's, so they are in the "…" instead. On Apple TV, copies found late are added only while the page rests at its top,
     so no row moves under the remote.
-  - **Order of the rows:** versions, episodes, trailers, extras, related, cast, collection, about, then the information columns.
+  - **Order of the rows:** versions, episodes, trailers, related, extras, cast, collection, about, then the information columns.
   - iPhone and iPad pages are black in light mode too, Apple TV's stay colored, each as in Apple's app.
   - Left out from Apple's pages: sharing, where to watch, purchases, provider icons and content warnings. The server has none of it.
   - Apple TV's page for a single episode keeps Rivulet's layout.
@@ -583,36 +585,65 @@ want a button of our own.
   see-through, so the hero showed twice. While the hero is still in view, `scrollBackToHero` now moves focus to Play first and then
   scrolls, as Up does. Everywhere else the transition stays, and the picture shows only what lies below the real page's edge.
   Also used by libraries, music, photos, folders, settings, Live TV and the guide, most of them only when chosen again in the sidebar.
+- Nether 28 on every device, on 2026-12-28: the owner reported that everything passed, with the apps built in
+  [pull request 53](https://github.com/maaaaaaanel/Nether/pull/53). That covers what was still untested from Nether 27 and before, the sound
+  settings and the black bars button included. One thing was found: the first title in Apple TV's search results is cut off at the top
+  ([issue 54](https://github.com/maaaaaaanel/Nether/issues/54)). Its parts:
+  - Nether 28, Apple TV: Info in the player shows three lines of the description, where Apple's player and Rivulet have two. The owner
+    wants the empty line used. Select still opens all of it.
+  - Nether 28, Apple TV: rows and their titles, after the owner's photos of both apps on the TV.
+    - A movie's or show's page: 126 points between one row's pictures and the next one's, as in Apple's app. It was about 180, and 200
+      above Related (`gapBelow` in `BelowFoldCollectionView`). The gap under a show's episodes is as before: it was set in Nether 25.
+    - Titles of rows never move, everywhere: Home, libraries, Search, people, and the pages of movies, shows, seasons and episodes. Rivulet
+      moved a title 13 to 20 points up while a picture under it had focus, and says Apple's app does so. The owner sees none there and does
+      not want it. Titles now always rest 13.5 higher (`titleRise`), so the grown picture stays clear of them. No picture moved for it.
+  - Nether 28, all three devices: on a movie's or show's page, Related comes before Extras, as the owner asked.
+    - Titles of the same collection are in Related too (`splitRelated`); Rivulet left them out. A series' own films lead the row, but only
+      those the server lists as related: Nether adds none. The owner saw few titles there for Dune and Spider-Man: Brand New Day. On the
+      servers Rivulet's author measured, Plex's list is films in the library by the same director and lead actors, so a film whose people have few
+      others there gets few. Going by the code: Plex's answer for these two was not looked at.
+    - The collection's row prefers a real series, by the rule of the card at the end (`MovieSuggestion.series`), when Plex names a list
+      first. Without a real series, Plex's choice stays. Movies on Plex only: Emby shows a title's first collection, Jellyfin none.
+  - Nether 28, all three devices: a card at the end of a movie offers another one (`MovieSuggestion` in `RivuletCore/Nether`). Agreed with
+    the owner on 2026-12-28:
+    - First the earliest unwatched movie of the same series released after this one, else the first unwatched title the server calls
+      similar, else nothing. Always from the same server. Other editions of the movie are left out.
+    - Only a collection that is a series counts, not a list such as award nominees or trending. No server says which is which, and names
+      can be in any language, so the titles decide (`isSeries`): at least half share a word with this movie's title or hold the
+      collection's name. In doubt a similar movie is offered, as the owner prefers, so a series such as James Bond or Marvel is missed.
+      Every collection of the movie is read on Plex.
+    - It never counts down or starts by itself, so scenes after the credits are safe. An unfinished suggestion resumes.
+    - It is the episode's card with its own heading, and opens by the Credits setting. Countdown only sets how long before the end it opens
+      when there is no credits marker. Suggest a Movie at the End, under Intros & Credits, turns it off.
+    - Closed during the credits, it does not come back at the end. On Apple TV, closing it after the end closes the player.
+    - The Lock Screen's Next button does not go to it.
+    - Known: Jellyfin has no collections here, as Rivulet does not read them, and Emby gives only a movie's first one.
+  - Nether 27, all three devices ([issue 50](https://github.com/maaaaaaanel/Nether/issues/50)): a subtitle whose title says SDH, hearing
+    impaired or hard of hearing counts as SDH, also without the file's mark. "Non-SDH" does not. The rule is `SubtitleSDH`, used for the
+    server's streams and for the player's own tracks. Both have to use it: `ServerTracks.streamID` compares the two lists.
+    - Besides a title's page, it changes what is picked automatically: turning subtitles back on tells the plain track from the SDH one,
+      and with `Follow Media Server's Tracks` off, SDH Subtitles finds these tracks. The server's own selection for a title stays as it is.
+    - "CC" in a title does not count, nor do words in other languages. The search for new subtitles still goes by the server's mark.
+    - The rule and the matching ran on Linux with the issue's tracks. That Plex sends no mark for that file was not looked at.
+  - Nether 27, Apple TV ([issue 51](https://github.com/maaaaaaanel/Nether/issues/51)): the player's audio menu shows the Enhance Dialogue
+    level that was picked (`pickedOptions` in `CardTrackListView`). It read the system's setting before tvOS had saved it, going by the code.
+  - iPhone and iPad: the black bars button. It worked on the iPad with test videos of every shape, but failed on a 1.43:1 film on a
+    slow remote mount: the search read 12 frames and gave up after 25 s. It now settles for six or more after 20 s and gives up after
+    75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 
 **Built, not yet confirmed on a device**
-- Nether 27, the next two entries, was merged before a test, as the owner asked on 2026-12-28. If one fails, reopen its issue.
-- Nether 27, all three devices ([issue 50](https://github.com/maaaaaaanel/Nether/issues/50)): a subtitle whose title says SDH, hearing
-  impaired or hard of hearing counts as SDH, also without the file's mark. "Non-SDH" does not. The rule is `SubtitleSDH`, used for the
-  server's streams and for the player's own tracks. Both have to use it: `ServerTracks.streamID` compares the two lists.
-  - Besides a title's page, it changes what is picked automatically: turning subtitles back on tells the plain track from the SDH one,
-    and with `Follow Media Server's Tracks` off, SDH Subtitles finds these tracks. The server's own selection for a title stays as it is.
-  - "CC" in a title does not count, nor do words in other languages. The search for new subtitles still goes by the server's mark.
-  - The rule and the matching ran on Linux with the issue's tracks. That Plex sends no mark for that file was not looked at.
-- Nether 27, Apple TV ([issue 51](https://github.com/maaaaaaanel/Nether/issues/51)): the player's audio menu shows the Enhance Dialogue
-  level that was picked (`pickedOptions` in `CardTrackListView`). It read the system's setting before tvOS had saved it, going by the code.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
   in every report, because a report without them makes Jellyfin forget. Written from the servers' known behavior, never tried
   against a real Jellyfin or Emby server.
-- iPhone and iPad: the black bars button. It worked on the iPad with test videos of every shape, but failed on a 1.43:1 film on a
-  slow remote mount: the search read 12 frames and gave up after 25 s. It now settles for six or more after 20 s and gives up after
-  75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
-  The owner has not fully tested this yet.
-- Most of the sound settings, one by one.
 
 **Open**
 - Engine: `nativeVideoFrameRecovery` in 7.87.0 does not notice a picture that shows only its keyframes. The next version, 8.0.0, fixes
   that. It also takes FFmpeg from another package, `FFmpegBuild-SPM`, so `Package.resolved` and the source link in
   `OpenSourceLicenses.swift` have to follow.
-- iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner
-  wants to test it fully first.
-  Change nothing there without asking.
+- iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner's
+  full test on 2026-12-28 passed without one. Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
 

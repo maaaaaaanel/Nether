@@ -53,6 +53,8 @@ with this fork should not be reported to Rivulet's author.
 - On iPad and iPhone, Picture in Picture shows text subtitles.
 - Automatic skips of intros, recaps and commercials wait for a countdown you can set and stop.
 - On iPad and iPhone, a card with a picture and a countdown offers the next episode, as on Apple TV.
+- When a movie ends, a card offers the next one of its series, or a similar one from the server. It never starts by itself, and a
+  switch turns it off.
 - Its own name and artwork.
 
 **Left out:** Discover, Watch Together, trivia, tips, and anything else that needs the original author's servers.

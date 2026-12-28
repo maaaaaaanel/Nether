@@ -67,9 +67,11 @@ struct IOSPlexCastRow: View {
     }
 }
 
-/// Trailers and, under them, the other extras from the full detail; tapping one plays it (`IOSPlaybackGate`).
+/// The trailers, or the other extras, from the full detail; tapping one plays it (`IOSPlaybackGate`).
 struct IOSPlexExtrasRow: View {
     let detail: MediaItemDetail?
+    /// Nether: which of the two rows this is, as Related sits between them.
+    let trailers: Bool
     @Environment(\.plexActions) private var actions
     @Environment(\.openURL) private var openURL
     /// The YouTube trailer awaiting its confirm.
@@ -107,8 +109,7 @@ struct IOSPlexExtrasRow: View {
     }
 
     var body: some View {
-        let extras = self.extras
-        row(String(localized: "Trailers"), extras.filter(\.isTrailer))
+        row(trailers ? String(localized: "Trailers") : String(localized: "Extras"), extras.filter { $0.isTrailer == trailers })
             .confirmationDialog(String(localized: "Open in YouTube"), isPresented: Binding(
                 get: { youTubeID != nil }, set: { if !$0 { youTubeID = nil } }), titleVisibility: .visible) {
                 Button(String(localized: "Open in YouTube")) { youTubeID.map(openYouTube) }
@@ -116,7 +117,6 @@ struct IOSPlexExtrasRow: View {
             } message: {
                 Text("This trailer plays in the YouTube app.")
             }
-        row(String(localized: "Extras"), extras.filter { !$0.isTrailer })
     }
 
     @ViewBuilder

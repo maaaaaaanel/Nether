@@ -83,8 +83,12 @@ final class IOSPlaybackController: NSObject, ObservableObject {
             self?.startNowPlaying()
         }
         observe(player)
-        (newSession as? IOSPlexPlayback)?.$nextEpisode
-            .sink { [weak self] in self?.nowPlaying.hasNext = $0 != nil }
+        let plexSession = newSession as? IOSPlexPlayback
+        plexSession?.$nextEpisode
+            // Nether: a suggested movie is only a guess, so the Lock Screen's Next button does not go to it.
+            .sink { [weak self, weak plexSession] in
+                self?.nowPlaying.hasNext = $0 != nil && plexSession?.suggestionReason == nil
+            }
             .store(in: &cancellables)
         startNowPlaying()
         isPresented = true

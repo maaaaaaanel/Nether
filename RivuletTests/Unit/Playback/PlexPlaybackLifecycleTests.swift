@@ -79,6 +79,7 @@ final class PlexPlaybackLifecycleTests: XCTestCase {
     }
 
     private func stubPlaybackDependencies(_ vm: UniversalPlayerViewModel) {
+        vm.plexMovieSuggestion = { _, _, _ in nil }
         for key in [StreamingQuality.homeKey, StreamingQuality.awayKey] {
             let previous = UserDefaults.standard.object(forKey: key)
             UserDefaults.standard.set(StreamingQuality.original.rawValue, forKey: key)

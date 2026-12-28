@@ -669,6 +669,7 @@ enum SettingsContent {
             skipModeRow("autoSkipAds", "Commercials", marker: "commercial"),
             SettingsRowItem(id: "atTheCredits", title: "Credits",
                             kind: .navigationValue(.creditsPicker, value: { CreditsBehavior.current().label })),
+            toggle("suggestMovieAtEnd", "Suggest a Movie at the End", key: MovieSuggestion.storageKey, default: true),
             SettingsRowItem(id: "skipCountdown", title: "Skip Countdown",
                             kind: .navigationValue(.skipCountdownPicker, value: { SkipCountdown.current.description })),
             toggle("useIntroDB", "Community Markers", key: "useIntroDB", default: false),

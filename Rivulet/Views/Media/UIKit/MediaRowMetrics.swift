@@ -164,6 +164,9 @@ enum MediaRowMetrics {
     /// Header baseline to the resting artwork's top, and one row's artwork bottom to the next's top.
     static let headerBaselineToArt: CGFloat = 21.5
     static let shelfArtGap: CGFloat = 126
+    /// Nether: row titles stay still. They always rest this much higher, where Rivulet moved them only while a
+    /// tile under them had focus, so the grown tile stays clear of the text. The artwork does not move for it.
+    static let titleRise: CGFloat = 13.5
     /// Header baseline to a cast circle's top: the system focus effect grows the circle toward the title.
     static let headerBaselineToPerson: CGFloat = BelowFoldSectionHeader.castBaseline
 

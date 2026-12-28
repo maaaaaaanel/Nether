@@ -13,6 +13,8 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
     let player = AetherPlayer()
     @Published private(set) var request: PlexPlaybackRequest
     @Published private(set) var nextEpisode: PlexMetadata?
+    /// Nether: `nextEpisode` is a movie offered after a movie, and why. Set before it; it never counts down.
+    private(set) var suggestionReason: MovieSuggestion.Reason?
     /// Nether: when the next title is offered, and its countdown.
     @Published private(set) var upNext = UpNextCard()
     /// Titles played in a row by the countdown; the Autoplay Limit stops the chain.
@@ -963,7 +965,7 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
             countdown: countdown)
         var card = upNext
         card.follow(player.currentTime, opening: opening, ended: player.state == .ended,
-                    countdown: AutoplayLimit.current.allowsAutoplay(afterEpisodesInARow: episodesInARow) ? countdown : 0)
+                    countdown: suggestionReason == nil && AutoplayLimit.current.allowsAutoplay(afterEpisodesInARow: episodesInARow) ? countdown : 0)
         guard card != upNext else { return }
         upNext = card
         runUpNextCountdown()
@@ -996,8 +998,16 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         let request = request
         let plex = plex
         nextLookupTask = Task { [weak self] in
-            let next = await plex.nextEpisode(after: episode, in: request)
+            var suggestion: MovieSuggestion.Pick<PlexMetadata>?
+            let next: PlexMetadata?
+            if episode.type == "movie" {
+                if MovieSuggestion.isOn { suggestion = await plex.movieSuggestion(after: episode, in: request) }
+                next = suggestion?.item
+            } else {
+                next = await plex.nextEpisode(after: episode, in: request)
+            }
             guard !Task.isCancelled else { return }
+            self?.suggestionReason = suggestion?.reason
             self?.nextEpisode = next
             // The title may have ended meanwhile, with no more ticks to come.
             if self?.player.state == .ended { self?.followUpNext() }
@@ -1058,6 +1068,7 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
             chosenSubtitle = nil
             didFallBack = false
             stallTracker = StallTracker()
+            suggestionReason = nil
             nextEpisode = nil
             episodesInARow = autoplayed ? episodesInARow + 1 : 1
             upNext = UpNextCard()
@@ -1287,7 +1298,7 @@ private struct IOSPlexPlayerScreen: View {
         guard session.upNext.isShown, let next = session.nextEpisode else { return nil }
         return IOSPlayerUpNext(
             item: next, imageURL: session.upNextImageURL(for: next),
-            remaining: session.upNext.remaining, total: session.upNext.total,
+            remaining: session.upNext.remaining, total: session.upNext.total, suggestion: session.suggestionReason,
             play: { session.playNext() }, dismiss: session.dismissUpNext
         )
     }
@@ -1295,7 +1306,7 @@ private struct IOSPlexPlayerScreen: View {
     private var contextualAction: IOSPlayerContextualAction? {
         // Once dismissed, the next title stays one tap away with the controls up.
         if session.upNext.isOpen, let next = session.nextEpisode {
-            return IOSPlayerContextualAction(title: IOSPlayerUpNext.title(for: next), systemImage: "forward.end.fill",
+            return IOSPlayerContextualAction(title: session.suggestionReason?.heading ?? IOSPlayerUpNext.title(for: next), systemImage: "forward.end.fill",
                                              action: { session.playNext() }, onlyWithControls: true)
         }
         if let marker = session.activeMarker, MarkerSkipMode.current(for: marker.type ?? "") != .off {

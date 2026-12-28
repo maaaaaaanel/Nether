@@ -182,6 +182,35 @@ final class PlaylistPlaybackTests: XCTestCase {
         XCTAssertEqual(vm.playQueue?.index, 1)
     }
 
+    /// Nether: a suggested movie waits for the remote, and closing it after the end closes the player.
+    func test_movieEnd_offersASimilarMovieWithoutCountdown() async {
+        let previous = UserDefaults.standard.object(forKey: MovieSuggestion.storageKey)
+        UserDefaults.standard.removeObject(forKey: MovieSuggestion.storageKey)
+        defer { UserDefaults.standard.set(previous, forKey: MovieSuggestion.storageKey) }
+        let provider = StubMediaProvider(id: pid, kind: .jellyfin)
+        provider.relatedContent = RelatedContent(items: [item("m2")], collection: nil)
+        let m1 = item("m1")
+        let url = URL(string: "http://media.local/m1")!
+        let playback = ProviderPlayback(provider: provider, item: m1, detail: detail(m1, url: url),
+                                        stream: StreamInfo(source: source(url: url), playSessionID: "ps1",
+                                                           trackInfoAvailable: true),
+                                        extras: PlaybackExtras())
+        // Same title and year count as the same movie, so the titles differ here ("m1", "m2").
+        let vm = UniversalPlayerViewModel(providerPlayback: playback, startOffset: nil)
+        vm.reportPlaybackState(.playing)
+
+        await vm.finishPlayback()
+        XCTAssertEqual(vm.postVideoState, .showingEpisodeSummary)
+        XCTAssertEqual(vm.nextEpisode?.ratingKey, "m2")
+        XCTAssertEqual(vm.suggestionReason, .similar)
+        XCTAssertEqual(vm.countdownSeconds, 0)
+        XCTAssertFalse(vm.shouldDismiss)
+        XCTAssertTrue(provider.playbackCalls.isEmpty)
+
+        vm.closePostVideo()
+        XCTAssertTrue(vm.shouldDismiss)
+    }
+
     func test_skipToNextItem_movieOutsideAPlaylist_doesNothing() async {
         let provider = StubMediaProvider(id: pid, kind: .jellyfin)
         let m1 = item("m1")

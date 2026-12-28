@@ -247,6 +247,10 @@ enum SettingsDescriptorStore {
             icon: "backward.end.circle",
             description: "What happens when a recap starts. Manual shows Skip Recap, Automatic skips it, and Off never shows the button. Markers come from the community database below."
         ),
+        "suggestMovieAtEnd": SettingDescriptor(
+            icon: "film.stack",
+            description: "Offers the next movie in the collection, or a similar one from your server. It never starts by itself. The Credits setting decides when it shows."
+        ),
         "skipCountdown": SettingDescriptor(
             icon: "timer",
             description: "How long the Skip button counts down before an automatic skip. Menu stops it. Only for intros, recaps and ads set to Automatic."

@@ -348,6 +348,8 @@
   "Chapter Markers": "Marcadores de Capítulos",
   "Chapters": "Capítulos",
   "Check a tab to show it and drag to move it. A new order appears when you close settings. Library always stays, and Search is always on the right. Edit in the Library tab arranges its libraries.": "Marque um separador para o mostrar e arraste para o mover. A nova ordem aparece quando fechar as definições. A Biblioteca fica sempre e a Pesquisa está sempre à direita. Editar, no separador Biblioteca, organiza as bibliotecas.",
+  "Next in Collection": "Próximo na Coleção",
+  "Offers the next movie in the collection, or a similar one from your server. It never starts by itself. The Credits setting decides when it shows.": "Propõe o próximo filme da coleção, ou um semelhante do seu servidor. Nunca começa sozinho. A definição Créditos decide quando aparece.",
   "Shortcut Tab": "Separador de Atalho",
   "A tab for your Watchlist or one of your libraries.": "Um separador para a Lista para Ver ou uma das suas bibliotecas.",
   "Reset the Tabs?": "Repor os Separadores?",
@@ -854,7 +856,7 @@
   "Manage Live TV sources, layout preferences, multiview settings, and channel display options.": "Gerir fontes de TV em Direto, esquema, multivisualização e apresentação dos canais.",
   "Manage your Plex, Jellyfin and Emby server connections and user profiles.": "Gerir as ligações aos servidores Plex, Jellyfin e Emby e os perfis de utilizador.",
   "Manual": "Manual",
-  "Manual shows a skip button, Automatic skips on its own after the countdown, and Off shows nothing. The X beside the button stops the countdown. For Credits, Up Next opens the next episode card when they start, Skip Button shows only Skip Credits, and Off waits for the end.": "Manual mostra um botão para saltar, Automático salta sozinho após a contagem e Desligado não mostra nada. O X ao lado do botão interrompe a contagem. Nos créditos, A Seguir abre o cartão do próximo episódio quando começam, Botão Saltar mostra só Saltar Créditos e Desligado espera pelo fim.",
+  "Manual shows a skip button, Automatic skips on its own after the countdown, and Off shows nothing. The X beside the button stops the countdown. For Credits, Up Next opens the next episode card when they start, Skip Button shows only Skip Credits, and Off waits for the end. A suggested movie is the next one in the collection, or a similar one from your server, and never starts by itself.": "Manual mostra um botão para saltar, Automático salta sozinho após a contagem e Desligado não mostra nada. O X ao lado do botão interrompe a contagem. Nos créditos, A Seguir abre o cartão do próximo episódio quando começam, Botão Saltar mostra só Saltar Créditos e Desligado espera pelo fim. O filme sugerido é o próximo da coleção, ou um semelhante do seu servidor, e nunca começa sozinho.",
   "Manual shows a skip button, Automatic skips on its own, and Off shows nothing.": "Manual mostra um botão para saltar, Automático salta sozinho e Desligado não mostra nada.",
   "Map": "Mapa",
   "Mark All Unwatched": "Marcar Tudo como Não Visto",
@@ -1496,6 +1498,7 @@
   "Subtitles on": "Legendas ligadas",
   "Subtitles that also describe sounds and name who is speaking.": "Legendas que também descrevem os sons e indicam quem está a falar.",
   "Subtitles: %@": "Legendas: %@",
+  "Suggest a Movie at the End": "Sugerir um Filme no Fim",
   "Suggestions": "Sugestões",
   "Suggestions are off. Erase what Rivulet learned from what you watch, or keep it for if you turn them back on.": "As sugestões estão desligadas. Apague o que o Rivulet aprendeu com o que vê, ou guarde-o para quando as voltar a ligar.",
   "Swipe up to watch": "Deslize para cima para ver",
@@ -1768,6 +1771,7 @@
   "Year in Review": "Ano em Revista",
   "You": "Eu",
   "You can sign back in at any time.": "Pode voltar a iniciar sessão em qualquer altura.",
+  "You Might Also Like": "Também Poderá Gostar",
   "You watched %@ %lld times": {
    "stringUnit": {
     "state": "translated",

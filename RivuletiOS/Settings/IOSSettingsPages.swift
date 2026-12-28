@@ -78,6 +78,7 @@ struct IOSPlaybackSettingsView: View {
     @AppStorage(AutoplayCountdown.storageKey) private var autoplayCountdown = AutoplayCountdown.fiveSeconds.rawValue
     @AppStorage(AutoplayLimit.storageKey) private var autoplayLimit = AutoplayLimit.off.rawValue
     @AppStorage("useIntroDB") private var useIntroDB = false
+    @AppStorage(MovieSuggestion.storageKey) private var suggestsMovie = true
     /// Same keys as the tvOS Home and Away Streaming Quality settings.
     @AppStorage(StreamingQuality.homeKey) private var homeQuality = StreamingQuality.homeDefault
     @AppStorage(StreamingQuality.awayKey) private var awayQuality = StreamingQuality.awayDefault
@@ -137,13 +138,14 @@ struct IOSPlaybackSettingsView: View {
                 )) {
                     ForEach(CreditsBehavior.allCases, id: \.self) { Text($0.label).tag($0) }
                 }
+                Toggle("Suggest a Movie at the End", isOn: $suggestsMovie)
                 Picker("Skip Countdown", selection: $skipCountdown) {
                     ForEach(SkipCountdown.allCases, id: \.self) { Text($0.description).tag($0) }
                 }
             } header: {
                 Text("Intros & Credits")
             } footer: {
-                Text("Manual shows a skip button, Automatic skips on its own after the countdown, and Off shows nothing. The X beside the button stops the countdown. For Credits, Up Next opens the next episode card when they start, Skip Button shows only Skip Credits, and Off waits for the end.")
+                Text("Manual shows a skip button, Automatic skips on its own after the countdown, and Off shows nothing. The X beside the button stops the countdown. For Credits, Up Next opens the next episode card when they start, Skip Button shows only Skip Credits, and Off waits for the end. A suggested movie is the next one in the collection, or a similar one from your server, and never starts by itself.")
             }
 
             Section {

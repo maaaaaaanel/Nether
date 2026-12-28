@@ -218,7 +218,7 @@ final class EmbyProviderTests: XCTestCase {
         XCTAssertEqual(query(try XCTUnwrap(server.requests.first))["UserId"], uid)
     }
 
-    func test_related_movieCollectionRow_excludesItselfAndItsMembersFromRelated() async throws {
+    func test_related_movieCollectionRow_excludesItself_andKeepsItsMembersInRelated() async throws {
         server.respond("/Items/856/Similar", body: EmbyBrowseFixtures.similar.replacingOccurrences(of: #""Id":"166""#, with: #""Id":"857""#))
         server.respond("\(items)/856", body: EmbyTestJSON.item(EmbyBrowseFixtures.moviesWithCollections))
         server.respond(items, query: ["ParentId": "1778"], body: EmbyBrowseFixtures.boxSetMembers)
@@ -226,7 +226,7 @@ final class EmbyProviderTests: XCTestCase {
         XCTAssertEqual(related.collection?.title, "zz-version-matrix-box")
         XCTAssertEqual(related.collection?.members.map(\.ref.itemID), ["857"])
         XCTAssertNil(related.collection?.collection)
-        XCTAssertEqual(related.items, [], "28 Years Later is a member, so it is not Related too")
+        XCTAssertEqual(related.items.map(\.ref.itemID), ["857"], "28 Years Later is a member, and Related too")
         let detail = try XCTUnwrap(server.requests.first { $0.url!.path == "\(items)/856" })
         XCTAssertEqual(query(detail)["Fields"], "Collections")
     }

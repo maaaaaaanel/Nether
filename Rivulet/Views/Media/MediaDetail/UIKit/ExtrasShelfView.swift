@@ -9,10 +9,9 @@ import UIKit
 final class ExtrasShelfView: UIView, UICollectionViewDataSource, UICollectionViewDelegate {
 
     static let headerHeight: CGFloat = 44
-    /// The title's baseline 1 under the cards' frames: Apple's shelf titles rest 21 above the artwork,
-    /// and lift 13 over a focused card (tvOS 27, measured on device).
-    private static let titleBaseline: CGFloat = -1
-    private static let titleLift: CGFloat = 13
+    /// The title's baseline 1 under the cards' frames, where Apple's shelf titles rest (21 above the artwork,
+    /// tvOS 27, measured on device). Nether: `titleRise` higher, as over every row.
+    private static let titleBaseline: CGFloat = -1 + MediaRowMetrics.titleRise
     static let height = headerHeight + EpisodeCell.trailerThumbHeight
 
     var onPlay: ((BelowFoldTrailer) -> Void)?
@@ -83,18 +82,6 @@ final class ExtrasShelfView: UIView, UICollectionViewDataSource, UICollectionVie
         cell.configure(trailer: tile)
         cell.onPlay = { [weak self] in self?.onPlay?(tile) }
         return cell
-    }
-
-    override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
-        super.didUpdateFocus(in: context, with: coordinator)
-        var lift: CGFloat = 0
-        if let next = context.nextFocusedView, next.isDescendant(of: collection) {
-            let tile = next.convert(next.bounds, to: self)
-            if tile.minX < title.frame.maxX && tile.maxX > title.frame.minX { lift = Self.titleLift }
-        }
-        guard title.transform.ty != -lift else { return }
-        coordinator.addCoordinatedAnimations({ self.title.transform = CGAffineTransform(translationX: 0, y: -lift) },
-                                             completion: nil)
     }
 
     /// The cards' thumbs are the focus stops, as in the expanded detail.

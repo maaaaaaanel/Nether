@@ -15,6 +15,14 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 28",
+              all: ["When a movie ends, a card offers the next one in its series, or a similar one from your server. It never starts by itself. Suggest a Movie at the End, in Playback settings, turns it off",
+                    "On a movie's or show's page, Related comes before Extras",
+                    "Related keeps titles of the same collection, which were left out",
+                    "A movie in several collections shows the one that is a real series, not a list such as trending movies"],
+              tv: ["Info, in the player, shows three lines of the description instead of two",
+                   "The rows of a movie's or show's page sit closer together, as in Apple's TV app",
+                   "The titles of rows stay still. They moved up a little when a picture under them was highlighted"]),
         Entry(version: "Nether 27",
               all: ["Subtitles that only say SDH in their title count as SDH: on a title's page, in the player, and when subtitles are turned back on"],
               tv: ["Enhance Dialogue, in the player's audio menu, shows the level you choose right away. It showed the old one until the menu was opened again"]),

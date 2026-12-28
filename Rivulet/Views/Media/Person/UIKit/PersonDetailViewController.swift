@@ -254,7 +254,7 @@ final class PersonDetailViewController: UIViewController {
                   let title = self.sections[indexPath.section].shelfTitle else { return nil }
             let header = collectionView.dequeueReusableSupplementaryView(
                 ofKind: kind, withReuseIdentifier: HubHeaderView.reuseID, for: indexPath) as! HubHeaderView
-            header.configure(title: title, style: .swiftUIInfiniteRow, color: MediaRowMetrics.pageHeaderColor)
+            header.configure(title: title, style: .swiftUIInfiniteRow, color: MediaRowMetrics.pageHeaderColor, raised: true)
             return header
         }
     }
@@ -346,7 +346,6 @@ final class PersonDetailViewController: UIViewController {
     }
 
     private func configureShelf(_ cell: ShelfRowCell, section: Section, entries: [FilmographyEntry]) {
-        cell.liftingHeader = { [weak self] in self?.shelfHeaderText(for: section) }
         cell.cellProvider = { [weak self] innerCV, indexPath in
             guard let self else {
                 return innerCV.dequeueReusableCell(withReuseIdentifier: PosterCell.reuseID, for: indexPath)
@@ -386,14 +385,6 @@ final class PersonDetailViewController: UIViewController {
             contentToken: contentToken(for: entries),
             initialOffset: shelfOffsets[section] ?? 0,
             captionHeight: MediaRowMetrics.posterCaptionSpace)
-    }
-
-    /// The section header's title text, which lifts over a focused first tile.
-    private func shelfHeaderText(for section: Section) -> UIView? {
-        guard let index = sections.firstIndex(of: section) else { return nil }
-        let header = collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader,
-                                                      at: IndexPath(item: 0, section: index))
-        return (header as? HubHeaderView)?.textView
     }
 
     private func entries(for section: Section) -> [FilmographyEntry] {
@@ -511,15 +502,6 @@ final class PersonDetailViewController: UIViewController {
 }
 
 extension PersonDetailViewController: UICollectionViewDelegate {
-    /// Moving up, a row takes focus before its header is on screen: lift the header as it appears.
-    func collectionView(_ collectionView: UICollectionView, willDisplaySupplementaryView view: UICollectionReusableView,
-                        forElementKind elementKind: String, at indexPath: IndexPath) {
-        guard elementKind == UICollectionView.elementKindSectionHeader,
-              let row = collectionView.cellForItem(at: IndexPath(item: 0, section: indexPath.section)) as? ShelfRowCell
-        else { return }
-        row.refreshHeaderLift(header: (view as? HubHeaderView)?.textView)
-    }
-
     func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint,
                                    targetContentOffset: UnsafeMutablePointer<CGPoint>) {
         guard scrollView === collectionView else { return }
