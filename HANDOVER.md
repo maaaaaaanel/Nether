@@ -688,6 +688,20 @@ want a button of our own.
     75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 
 **Built, not yet confirmed on a device**
+- Nether 30, iPhone and iPad ([issue 57](https://github.com/maaaaaaanel/Nether/issues/57)): on a page opened with Details, Go to Show or Go to
+  Season in the touch and hold menu, an actor or a related title opened under the page, which then showed again. Those pages came from a
+  state beside the stack's own list of pages, and the two did not mix. That cause is from reading the code. Now every page of a title
+  goes into the list: see [How pages open on iPhone and iPad](#how-pages-open-on-iphone-and-ipad). The owner merged it untested on
+  2026-12-28. To test:
+  - From a movie's page opened with Details, an actor, one of their movies, another actor, then Back through all of them. The same for a
+    page opened by a tap on its poster, from Home's top picture and from Search.
+  - Go to Show, Go to Season, and the episodes on a show's page. Related and the collection's row.
+  - A library's Folders: into a folder, Details on a video there, an actor, and Back through all of them.
+  - iPad: the same with the sidebar and in a small window, and making the window smaller and larger while such a page is open.
+  - A tap on the open tab goes back to its first page, also from pages opened by the menu.
+- Nether 30, iPad ([issue 56](https://github.com/maaaaaaanel/Nether/issues/56)): the tags in the window behind More start where the text does.
+  They had the page's margin of 34 points, not the window's 20. Not tested either: look at it in full screen and in a small window,
+  where the tags are the scrolling kind, and check that the tags on the page itself have not moved.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -735,6 +749,18 @@ menus are Details, Go to Show, Go to Season, in every row, not only Continue Wat
 
 Nether 23 made the menu depend on the page: a show's page has no Go to Show, a season's page no Go to Season (`EpisodeMenuPlace`). Until
 then Apple TV had neither on both pages, as in Rivulet, and iPhone and iPad had both.
+
+### How pages open on iPhone and iPad
+
+Since Nether 30 each tab has one list of open pages, its stack's path, and `IOSPageStack` is the one place that makes such a stack. Live TV
+has its own, as no title's page opens there. A page gets into the list in two ways only:
+
+- A link with a value: `NavigationLink(value:)`, with the value's page registered in `IOSPlexDestinations`.
+- `openPage`, which the menus use through `open` and `openSeason` in `IOSPlexActionHost`.
+
+Never open a page from which a title can be opened with `navigationDestination(item:)` or `NavigationLink { … }`: those are not in the list,
+and what is opened next can land underneath (issue 57). Rivulet did both, the menus the first and a library's folders the second, so watch
+for it when merging. Photo albums, the photo map and settings still do, as no title opens from them.
 
 **To go back**
 
