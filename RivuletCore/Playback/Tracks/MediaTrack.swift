@@ -107,7 +107,7 @@ nonisolated struct MediaTrack: Identifiable, Equatable, Sendable {
         self.codec = stream.codec
         self.isDefault = stream.default ?? false
         self.isForced = stream.forced ?? false
-        self.isHearingImpaired = stream.hearingImpaired ?? false
+        self.isHearingImpaired = stream.isSDH
         self.isCommentary = false  // Plex has no commentary flag; title-matched instead.
         self.isAudioDescription = false
         self.extendedDisplayTitle = stream.extendedDisplayTitle
@@ -175,7 +175,8 @@ nonisolated struct MediaTrack: Identifiable, Equatable, Sendable {
         if isForced {
             components.append("(Forced)")
         }
-        if isHearingImpaired {
+        // Nether: a title can be what says it (`SubtitleSDH`).
+        if isHearingImpaired, !SubtitleSDH.isNamed(components[0]) {
             components.append("(SDH)")
         }
 

@@ -134,7 +134,7 @@ extension EmbyMediaMapper {
             extendedTitle: label ?? s.displayTitle,
             isDefault: s.isDefault ?? false,
             isForced: s.isForced ?? false,
-            isHearingImpaired: s.isHearingImpaired ?? false,
+            isHearingImpaired: SubtitleSDH.isSDH(marked: s.isHearingImpaired ?? false, titles: s.title, s.displayTitle),
             isEmbedded: !external,
             externalURL: url,
             isSelected: index == defaultIndex

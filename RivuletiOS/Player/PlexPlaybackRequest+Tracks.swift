@@ -16,7 +16,7 @@ extension PlexPlaybackRequest {
                 channels: stream.channels ?? 0,
                 isDefault: stream.default ?? false,
                 isForced: stream.forced ?? false,
-                isHearingImpaired: stream.hearingImpaired ?? false
+                isHearingImpaired: stream.isSDH
             )
         }
     }

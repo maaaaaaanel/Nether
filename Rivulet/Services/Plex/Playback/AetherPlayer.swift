@@ -530,7 +530,8 @@ final class AetherPlayer: PlayerProtocol {
             isDefault: t.isDefault,
             // The engine reports these from the container's disposition bits.
             isForced: t.isForced,
-            isHearingImpaired: t.isHearingImpaired,
+            // Nether: or its title, as for the server's streams.
+            isHearingImpaired: SubtitleSDH.isSDH(marked: t.isHearingImpaired, titles: t.name),
             isCommentary: t.isCommentary,
             isAudioDescription: t.isVisualImpaired,
             // The engine names an untitled track "ENG (subrip)" or "Track 3 (subrip)".
