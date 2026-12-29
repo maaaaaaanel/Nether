@@ -33,8 +33,8 @@ struct IOSPlayerContextualAction {
     var cancel: (() -> Void)?
     /// A Skip leaves the picture after a while; the controls still offer it (#768).
     var fades = false
-    /// Nether: shows only while the controls are up.
-    var onlyWithControls = false
+    /// Nether uses it for the next title too: shows only while the controls are up.
+    var requiresControls = false
 }
 
 struct IOSPlayerFailure: Equatable {
@@ -97,6 +97,9 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     private let chapterCuts: [Double]
     /// Nether: intro, credits and commercials, tinted on the bar as on Apple TV.
     private let markerBands: [MarkerBand]
+    private let startupItemID: String?
+    private let startsWithControlsHidden: Bool
+    private let showsControlsWhileStopped: Bool
     private let rate: Float?
     private let quality: IOSPlayerQuality?
     private let audioTracks: [AetherPlayer.Track]
@@ -109,6 +112,8 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     private let failure: IOSPlayerFailure?
     private let isMuted: Bool
     private let canPictureInPicture: Bool
+    /// The host has a sheet of its own over the player.
+    private let isCovered: Bool
     private let actions: IOSPlayerChromeActions
     private let liveScrub: IOSLiveScrub?
     private let video: (CGFloat?) -> Video
@@ -118,7 +123,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     @AppStorage(SkipLengthKeys.forward) private var skipForwardSeconds = 30
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @ObservedObject private var rotation = IOSPlayerRotation.shared
-    @State private var chromeVisible = true
+    @State private var chromeVisible: Bool
     /// The capsule its close button hid; it still shows with the controls (#556).
     @State private var hiddenAction: String?
     @State private var hideTask: Task<Void, Never>?
@@ -138,6 +143,9 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     @State private var showsSpeedSheet = false
     @State private var showsQualitySheet = false
     @State private var showsTracksSheet = false
+    /// The controls and status bar hold still under a sheet: on iOS 27.3, dragging a sheet that
+    /// shows the status bar over a player that hides it freezes the app.
+    private var isUnderSheet: Bool { isCovered || showsSpeedSheet || showsQualitySheet || showsTracksSheet }
     /// Search for Subtitles opens its own sheet, so it waits for this one to close.
     @State private var pendingSubtitleSearch: (() -> Void)?
 
@@ -155,6 +163,9 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         timeline: IOSPlayerTimeline,
         chapterCuts: [Double] = [],
         markerBands: [MarkerBand] = [],
+        startupItemID: String? = nil,
+        startsWithControlsHidden: Bool = false,
+        showsControlsWhileStopped: Bool = false,
         rate: Float? = nil,
         quality: IOSPlayerQuality? = nil,
         audioTracks: [AetherPlayer.Track] = [],
@@ -166,6 +177,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         failure: IOSPlayerFailure? = nil,
         isMuted: Bool = false,
         canPictureInPicture: Bool = false,
+        isCovered: Bool = false,
         actions: IOSPlayerChromeActions,
         liveScrub: IOSLiveScrub? = nil,
         @ViewBuilder video: @escaping (CGFloat?) -> Video,
@@ -178,6 +190,11 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         self.timeline = timeline
         self.chapterCuts = chapterCuts
         self.markerBands = markerBands
+        self.startupItemID = startupItemID
+        self.startsWithControlsHidden = startsWithControlsHidden
+        self.showsControlsWhileStopped = showsControlsWhileStopped
+        _chromeVisible = State(initialValue: !startsWithControlsHidden || showsControlsWhileStopped
+                               || failure != nil || UIAccessibility.isVoiceOverRunning)
         self.rate = rate
         self.quality = quality
         self.audioTracks = audioTracks
@@ -189,6 +206,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         self.failure = failure
         self.isMuted = isMuted
         self.canPictureInPicture = canPictureInPicture
+        self.isCovered = isCovered
         self.actions = actions
         self.liveScrub = liveScrub
         self.video = video
@@ -230,7 +248,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
             if let upNext {
                 if failure == nil { upNextCard(upNext) }
             } else if let contextualAction, failure == nil,
-                      chromeVisible || !contextualAction.onlyWithControls && hiddenAction != contextualAction.title {
+                      chromeVisible || !contextualAction.requiresControls && hiddenAction != contextualAction.title {
                 contextualCapsule(contextualAction)
             }
 
@@ -246,15 +264,30 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         .tint(.white)
         .environment(\.colorScheme, .dark)
         .preferredColorScheme(.dark)
-        .statusBarHidden(!chromeVisible)
+        .statusBarHidden(!chromeVisible && !isUnderSheet)
         .persistentSystemOverlays(chromeVisible ? .automatic : .hidden)
         .animation(.easeInOut(duration: 0.25), value: chromeVisible)
         .onAppear(perform: scheduleHide)
         .onDisappear { hideTask?.cancel() }
+        .onChange(of: isUnderSheet) { scheduleHide() }
         .onChange(of: isPlaying) { _, playing in
-            // Paused keeps the controls up, like the system player.
-            if !playing { chromeVisible = true }
+            if !playing, !startsWithControlsHidden { chromeVisible = true }
             scheduleHide()
+        }
+        .onChange(of: showsControlsWhileStopped) { _, stopped in
+            // Loading can also leave .playing; a pause or finish brings the controls up.
+            if stopped { chromeVisible = true }
+        }
+        .onChange(of: startupItemID) {
+            if startsWithControlsHidden, !voiceOverEnabled, !isUnderSheet {
+                chromeVisible = false
+            }
+        }
+        .onChange(of: voiceOverEnabled) { _, enabled in
+            if enabled {
+                chromeVisible = true
+                hideTask?.cancel()
+            }
         }
         .onChange(of: failure) { _, failure in
             if failure != nil { chromeVisible = true }
@@ -579,7 +612,6 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
 
     private func speedButton(_ rate: Float) -> some View {
         Button {
-            hideTask?.cancel()
             showsSpeedSheet = true
         } label: {
             Text(Self.speedLabel(rate))
@@ -590,7 +622,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         .glassEffect(.regular.interactive(), in: .capsule)
         .accessibilityLabel("Playback speed")
         .accessibilityValue(Self.speedLabel(rate))
-        .sheet(isPresented: $showsSpeedSheet, onDismiss: scheduleHide) {
+        .sheet(isPresented: $showsSpeedSheet) {
             IOSPickSheet(title: "Playback Speed", choices: Self.speeds, selected: rate,
                          name: Self.speedLabel, onSelect: actions.setRate)
         }
@@ -598,7 +630,6 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
 
     private func qualityButton(_ quality: IOSPlayerQuality) -> some View {
         Button {
-            hideTask?.cancel()
             showsQualitySheet = true
         } label: {
             Text(quality.label)
@@ -610,7 +641,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         .glassEffect(.regular.interactive(), in: .capsule)
         .accessibilityLabel("Quality")
         .accessibilityValue(quality.label)
-        .sheet(isPresented: $showsQualitySheet, onDismiss: scheduleHide) {
+        .sheet(isPresented: $showsQualitySheet) {
             IOSPickSheet(title: "Quality", choices: quality.choices, selected: quality.selected,
                          name: \.label, onSelect: actions.selectQuality)
         }
@@ -618,7 +649,6 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
 
     private var tracksButton: some View {
         Button {
-            hideTask?.cancel()
             showsTracksSheet = true
         } label: {
             Image(systemName: selectedSubtitleID == nil ? "captions.bubble" : "captions.bubble.fill")
@@ -628,7 +658,6 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         .glassEffect(.regular.interactive(), in: .circle)
         .accessibilityLabel("Audio and Subtitles")
         .sheet(isPresented: $showsTracksSheet, onDismiss: {
-            scheduleHide()
             pendingSubtitleSearch?()
             pendingSubtitleSearch = nil
         }) {
@@ -789,11 +818,11 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         }
     }
 
-    /// Hides after 3 s while playing; paused, failed, scrubbing or VoiceOver
-    /// keep the controls up.
+    /// Hides after 3 s while playing; paused, failed, scrubbing, VoiceOver or a
+    /// sheet keep the controls up.
     private func scheduleHide() {
         hideTask?.cancel()
-        guard chromeVisible, isPlaying, failure == nil, !voiceOverEnabled else { return }
+        guard chromeVisible, isPlaying, failure == nil, !voiceOverEnabled, !isUnderSheet else { return }
         hideTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled, scrubValue == nil else { return }

@@ -41,9 +41,9 @@ final class ShellSidebarModelTests: XCTestCase {
             showWatchTogether: false, order: order, hiddenKeys: hidden, profileName: "Bain", hasMediaServer: hasServer)
     }
 
-    func test_homeSearchAndLiveTV_hide_andSettingsStays() {
+    func test_searchAndLiveTV_hide_andHomeAndSettingsStay() {
         let sections = customized(hidden: [SidebarArrangement.home, SidebarArrangement.search, SidebarArrangement.liveTV])
-        XCTAssertEqual(sections.flatMap(\.items).map(\.tab), [.account, .library(key: "1"), .settings])
+        XCTAssertEqual(sections.flatMap(\.items).map(\.tab), [.account, .home, .library(key: "1"), .settings])
     }
 
     func test_liveTVOnly_ignoresAHiddenLiveTV() {
@@ -63,9 +63,9 @@ final class ShellSidebarModelTests: XCTestCase {
                        [.account, .home, .library(key: "1"), .search, .liveTV(sourceId: nil), .settings])
     }
 
-    func test_startTab_isHome_orTheFirstPageWithoutIt() {
+    func test_startTab_isHome_orLiveTVAlone() {
         XCTAssertEqual(ShellSidebarModel.startTab(in: customized()), .home)
-        XCTAssertEqual(ShellSidebarModel.startTab(in: customized(hidden: [SidebarArrangement.home])), .library(key: "1"))
+        XCTAssertEqual(ShellSidebarModel.startTab(in: customized(hasServer: false)), .liveTV(sourceId: nil))
         XCTAssertNil(ShellSidebarModel.startTab(in: []))
     }
 

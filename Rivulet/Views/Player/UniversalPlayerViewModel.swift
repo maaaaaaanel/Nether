@@ -82,7 +82,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         set { SettingsStore.setBool(hidePlaybackControlsOnStartKey, newValue) }
     }
 
-    private let startsWithControlsHidden: Bool
+    let startsWithControlsHidden: Bool
 
     @Published var showControls: Bool {
         didSet {
@@ -431,6 +431,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     private let subtitleImageReader = SubtitleImageReader()
     /// False until the engine's load returns: its default-subtitle pick runs last and must not be pre-empted.
     private var aetherLoadReturned = false
+    /// The load in flight has a transcode to fall back to.
+    private var aetherLoadFallsBack = false
 
     // MARK: - Subtitle delay (OSD stepper, sticky per item)
 
@@ -859,6 +861,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     private var directPlayProbeStatus: Int?
     /// One-shot: the enriched HLS asset failed and we rebuilt on the plain URL.
     private var hasRetriedWithoutEnrichment = false
+    private var hasRetriedWithoutDolbyVision = false
     private var isAttemptingRivuletHLSFallback = false
     /// The play session's decision refused the file: the Aether load gives way to the transcode.
     private var directPlayRefused = false
@@ -979,9 +982,20 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         itemGeneration += 1
     }
 
+    /// A clip has no markers or Up Next, only its Skip, there from the moment it starts opening.
+    private func offerCinemaSkip() {
+        guard isPlayingCinemaExtra, activeMarker == nil else { return }
+        activeMarker = PlexMarker(type: "cinemaExtra")
+        showSkipButton = true
+        // Keep the first frame clear while leaving Skip available in the controls.
+        if startsWithControlsHidden { dismissSkipPill() }
+    }
+
     /// The next clip, or the movie after the last one.
     private func advanceCinemaExtras() async {
         guard let cinemaFeature, !cinemaStopped, cinemaAdvancedGeneration != itemGeneration else { return }
+        // A clip skipped while opening is dropped, so it neither holds up nor starts over what follows.
+        if !aetherLoadReturned { aetherPlayer?.stop(resetDisplayCriteria: false) }
         guard !isSwappingItem else {
             pendingCinemaAdvanceGeneration = itemGeneration
             return
@@ -1138,11 +1152,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         }
         source = .provider(playback)
         providerReportingKey = UUID().uuidString
-        providerReporter = playback.provider.progressReporter(
-            for: playback.item.ref,
-            sourceID: playback.stream.source.id,
-            playSessionID: playback.stream.playSessionID
-        )
+        providerReporter = playback.progressReporter()
         providerReporterStarted = false
         if playback.extrasPending { loadProviderMarkers(playback) }
     }
@@ -1155,10 +1165,10 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             let extras = await playback.provider.playbackExtras(for: ref, sourceID: playback.stream.source.id)
             // The source still being this item is the staleness check: an autoplay swap moves it.
             guard let self, case .provider(var current) = self.source, current.item.ref == ref else { return }
-            current.extras = extras
+            current.extras = current.playable(extras)
             current.extrasPending = false
             self.source = .provider(current)
-            let markers = ProviderPlaybackMetadata.markers(from: extras)
+            let markers = ProviderPlaybackMetadata.markers(from: current.extras)
             if !markers.isEmpty { self.metadata.Marker = markers }
         }
     }
@@ -1957,6 +1967,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                             print("[Player] AVPlayerItem failed with cancellation — ignoring")
                             break
                         }
+                        // Not reported: a retry that fails too is, with this step in its timeline.
+                        if self.retryWithoutDolbyVision() { break }
                         // A transcode quality chose is the server's to fail: the file plays instead (logged, not captured).
                         var playsOriginal = false
                         if case .hls = self.activeRoute { playsOriginal = self.canPlayOriginalAfterTranscodeFailure }
@@ -2228,6 +2240,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         hasAttemptedRivuletHLSFallback = false
         directPlayProbeStatus = nil
         hasRetriedWithoutEnrichment = false
+        hasRetriedWithoutDolbyVision = false
         isAttemptingRivuletHLSFallback = false
 
         // Stop existing player before retrying
@@ -2242,6 +2255,9 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         let stops = stopCount
         await beginCinemaExtrasIfNeeded()
         guard stops == stopCount, !Task.isCancelled else { return }
+        offerCinemaSkip()
+        // A Skip during the waits below starts the next item, which this start must not touch.
+        let generation = itemGeneration
         // Overlaps the metadata fetch; it reads only artwork paths that fetch never writes.
         let seasonPoster = Task { await fetchSeasonPosterIfNeeded() }
         // Fetch detailed metadata if markers or chapters are missing
@@ -2251,7 +2267,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         if !hasMarkers || !hasChapters || !hasStreamDetails {
             await fetchMarkersIfNeeded()
         }
-        guard stops == stopCount, !Task.isCancelled else { return }
+        guard stops == stopCount, generation == itemGeneration, !Task.isCancelled else { return }
         // Arm the local content filter for this item: reload settings, restore
         // any cached filter list, then refresh it and read the subtitle file.
         // After the fetch above, because both key off the file, the external
@@ -2275,7 +2291,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
 
         // Season/show poster for Now Playing artwork (episodes)
         await seasonPoster.value
-        guard stops == stopCount, !Task.isCancelled else { return }
+        guard stops == stopCount, generation == itemGeneration, !Task.isCancelled else { return }
 
         // Resolve the title logo for the pause screen.
         fetchTitleLogoIfNeeded()
@@ -2285,7 +2301,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         // startAVPlayerPlayback() drives both.
         await startAVPlayerPlayback()
         // A clip that can't start never reaches the state funnel's error path.
-        if case .failed = playbackState { await advanceCinemaExtras() }
+        if case .failed = playbackState, generation == itemGeneration { await advanceCinemaExtras() }
     }
 
     // MARK: - AVPlayer Startup
@@ -2293,7 +2309,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     private func startAVPlayerPlayback() async {
         let stops = stopCount, generation = itemGeneration
         await ensureStreamURLPrepared()
-        guard stops == stopCount, generation == itemGeneration, !Task.isCancelled else { return }
+        guard stops == stopCount, generation == itemGeneration, pendingCinemaAdvanceGeneration != generation,
+              !Task.isCancelled else { return }
 
         guard streamURL != nil else {
             errorMessage = String(localized: "No stream URL available")
@@ -2303,6 +2320,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         hasAttemptedRivuletHLSFallback = false
         directPlayProbeStatus = nil
         hasRetriedWithoutEnrichment = false
+        hasRetriedWithoutDolbyVision = false
         isAttemptingRivuletHLSFallback = false
 
         addPlaybackSelectionBreadcrumb(reason: "startAVPlayerPlayback")
@@ -2325,7 +2343,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                 beginPlexPlaybackSession(ratingKey: ratingKey, mediaIndex: mediaIndex)
             }
             try await playbackRouteStart(self, plan, startOffset)
-            guard stops == stopCount, generation == itemGeneration, !Task.isCancelled else { return }
+            guard stops == stopCount, generation == itemGeneration, pendingCinemaAdvanceGeneration != generation,
+                  !Task.isCancelled else { return }
 
             if let ap = aetherPlayer {
                 // Aether kicks playback through its own internal AVPlayer;
@@ -2476,6 +2495,30 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         }
     }
 
+    /// Reloads a refused Dolby Vision copy as its HDR10, SDR or HLG base, which profile 5 lacks.
+    /// Ahead of the plain URL, whose I-frame variant AVPlayer plays as a black picture.
+    /// Returns true when it took over. Once per title.
+    private func retryWithoutDolbyVision() -> Bool {
+        guard case .plex = source, case .hls = activeRoute, metadata.hasDolbyVision,
+              metadata.primaryVideoStream?.DOVIProfile != 5, !hasRetriedWithoutDolbyVision, let url = streamURL else { return false }
+        hasRetriedWithoutDolbyVision = true
+        let stops = stopCount, generation = itemGeneration, resumeTime = playheadForReload
+        updatePlaybackState(.loading)
+        Task {
+            let relay = await HLSTrustRelay.start(for: url, hidesDolbyVision: true)
+            guard stops == stopCount, generation == itemGeneration, streamURL == url else { return }
+            diagnostics.step("hls_retry_base_layer", detail: relay == nil ? "relay failed to start" : nil)
+            // Without a relay this is the plain reload, which can still play.
+            if let relay { hlsRelay = relay }
+            do {
+                try reloadAVPlayer(url: url, allowEnrichment: relay != nil, at: resumeTime)
+            } catch {
+                updatePlaybackState(.failed(.loadFailed(error.localizedDescription)))
+            }
+        }
+        return true
+    }
+
     /// Rebuild the current item on the plain URL after an enriched HLS asset
     /// failed. Returns true when it took over, so the caller stops.
     ///
@@ -2489,18 +2532,21 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             "hls_enricher_retry_plain",
             detail: enricher.lastFailure ?? "item failed with enriched asset active"
         )
-        // A new item starts at 0 and the playlist covers the whole title, so seek back.
-        let resumeTime = playheadForReload
         do {
-            try loadAVPlayer(url: url, headers: streamHeaders, allowEnrichment: false, initialTime: resumeTime)
-            if resumeTime > 0 { player?.seek(to: CMTime(seconds: resumeTime, preferredTimescale: 600)) }
-            player?.play()
+            try reloadAVPlayer(url: url, allowEnrichment: false, at: playheadForReload)
             return true
         } catch {
             // Nothing recoverable left; fall through to the normal failure path.
             hlsManifestEnricher = nil
             return false
         }
+    }
+
+    /// A new item starts at 0 and the playlist covers the whole title, so seek back.
+    private func reloadAVPlayer(url: URL, allowEnrichment: Bool, at time: TimeInterval) throws {
+        try loadAVPlayer(url: url, headers: streamHeaders, allowEnrichment: allowEnrichment, initialTime: time)
+        if time > 0 { player?.seek(to: CMTime(seconds: time, preferredTimescale: 600)) }
+        player?.play()
     }
 
     private func shouldAttemptRivuletFallbackOnItemFailure() -> Bool {
@@ -2636,6 +2682,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                 aetherSubtitleModel.update(cues: [])
                 silentSubtitleTrackId = nil
                 aetherLoadReturned = false
+                aetherLoadFallsBack = canFallBack && !isPlayingCinemaExtra
                 bindAetherPublishers(ap)
                 // Feed title/artwork/description to Aether's internal AVPlayerItem
                 // (it makes its own item, so our native-path externalMetadata never
@@ -2658,6 +2705,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                     throw CancellationError()
                 }
                 aetherLoadReturned = true
+                // Held back while loading; a load that returns failed anyway still says so.
+                if case .failed = ap.playbackState { updatePlaybackState(ap.playbackState) }
                 // An item with no subtitles publishes nothing to replace the last item's list.
                 if ap.subtitleTracks.isEmpty { subtitleTracks = [] }
                 // Adopts the engine's own selection, then starts the unseen read if there is none.
@@ -2789,12 +2838,22 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// True when Plex stacks the playing version from several files (#399).
     /// Only the Aether route plays those through; a transcode would play the first file.
     private var isStacked: Bool {
+        if case .provider(let playback) = source { return playback.stack != nil }
         guard case .plex = source else { return false }
         return (metadata.Media?.first?.Part?.count ?? 0) > 1
     }
 
     /// Every file of a stacked version with its sidecars, nil for one file.
     private func stackedParts() -> StackedParts<AetherPlayer.PartFile>? {
+        if case .provider(let playback) = source, let stack = playback.stack {
+            return stack.mapFiles { file in
+                AetherPlayer.PartFile(url: file.url, externalSubtitles: file.sidecars.map {
+                    AetherPlayer.SidecarSubtitle(
+                        url: $0.url, name: $0.name, language: $0.language, isForced: $0.isForced,
+                        isHearingImpaired: $0.isHearingImpaired, isDefault: $0.isDefault, formatHint: $0.formatHint)
+                })
+            }
+        }
         guard isStacked, let parts = metadata.Media?.first?.Part, let base = URL(string: serverURL) else { return nil }
         var files: [(file: AetherPlayer.PartFile, duration: TimeInterval?)] = []
         for part in parts {
@@ -2969,6 +3028,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                     self.recoverFromOriginalFailure(reason: "aether_runtime_failure")
                     return
                 }
+                // The load's catch falls back to the transcode: no error screen (and Try Again) over it.
+                if case .failed = state, !self.aetherLoadReturned, self.aetherLoadFallsBack { return }
                 if (state == .playing || state == .loading), player.isBuffering {
                     self.updatePlaybackState(.buffering)
                 } else {
@@ -3162,8 +3223,10 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
                       initialTime: TimeInterval? = nil) throws {
         // A preflight of this exact URL already holds its master playlist; hand
         // it to the enricher instead of letting it refetch (RIVULET-6F, RIVULET-6G).
-        let preflightedMaster = preflightMaster?.url == url ? preflightMaster : nil
+        let preflight = preflightMaster?.url == url ? preflightMaster : nil
         let url = avPlayerURL(url)
+        // Under the relay's address when there is one, or the enricher would not know it.
+        let preflightedMaster = preflight.map { PreflightedMaster(url: url, content: $0.content, contentType: $0.contentType) }
         teardownAVPlayerObservers()
         player?.pause()
         hlsManifestEnricher = nil
@@ -3180,7 +3243,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
            url.path.contains("start.m3u8") || url.pathExtension == "m3u8",
            let headers = headers {
             let enricher = HLSManifestEnricher(metadata: metadata, headers: headers, originalURL: url,
-                                               preflightedMaster: preflightedMaster)
+                                               preflightedMaster: preflightedMaster,
+                                               hidesDolbyVision: hlsRelay?.hidesDolbyVision == true)
             if let enrichedURL = enricher.enrichedURL(from: url) {
                 hlsManifestEnricher = enricher
                 asset = AVURLAsset(url: enrichedURL)
@@ -3831,6 +3895,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         let setting = sessionQuality ?? StreamingQuality.setting(home: isHomeLocation)
         qualityChoice = setting
         stallTracker = StallTracker()
+        // A split title plays its files as they are, on the version it started with.
+        guard playback.stack == nil else { activeStreamPlan = .original; return }
         var measured: Int?
         if QualityDecision.needsProbe(setting: setting, isRelay: false) {
             let throughput = await ProviderPlayback.measure(url, reusing: lastThroughput)
@@ -4324,7 +4390,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// AVPlayer and the preflight use system trust, so an origin the Plex API
     /// session accepts on its own rule is reached through a loopback relay (#337).
     private func prepareHLSRelay(for url: URL) async {
-        if hlsRelay?.localURL(for: url) != nil { return }
+        // One that hides Dolby Vision serves only the title that needed it.
+        if let hlsRelay, hlsRelay.localURL(for: url) != nil, !hlsRelay.hidesDolbyVision || hasRetriedWithoutDolbyVision { return }
         hlsRelay = nil
         guard await HLSTrustRelay.systemTrustRefuses(url) else { return }
         hlsRelay = await HLSTrustRelay.start(for: url)
@@ -4625,13 +4692,19 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
 
     /// Resume playback (used by remote commands)
     func resume() {
+        // Startup Controls Hidden also clears the controls a pause brought up.
+        let hidesControls = startsWithControlsHidden && !isPlaying && !isRailPanelOpen
         pausedDueToAppInactive = false
         hidePausedPoster()
         if plexStopDelivery?.allowsReplay == true {
             reopenPlexTimeline(at: currentTime)
         }
         requestPlay()
-        showControlsTemporarily()
+        if hidesControls {
+            showControls = false
+        } else {
+            showControlsTemporarily()
+        }
     }
 
     /// Pause playback (used by remote commands)
@@ -5293,7 +5366,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         case .plex:
             metadata.ratingKey.map { PlexSubtitleSearch(serverURL: serverURL, token: authToken, ratingKey: $0) }
         case .provider(let playback):
-            ProviderSubtitleSearch(provider: playback.provider, ref: playback.item.ref)
+            // A download would time against the whole title and attach to the first file.
+            playback.stack == nil ? ProviderSubtitleSearch(provider: playback.provider, ref: playback.item.ref) : nil
         }
     }
 
@@ -5768,14 +5842,8 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         // Don't check while scrubbing or if post-video already showing
         guard !isScrubbing, postVideoState == .hidden else { return }
 
-        // A clip has no markers or Up Next, only its Skip.
         if isPlayingCinemaExtra {
-            if activeMarker == nil {
-                activeMarker = PlexMarker(type: "cinemaExtra")
-                showSkipButton = true
-                // Keep the first frame clear while leaving Skip available in the controls.
-                if startsWithControlsHidden { dismissSkipPill() }
-            }
+            offerCinemaSkip()
             return
         }
 
@@ -6025,7 +6093,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     /// Fades a floating Skip after a while (#768). An auto-skip countdown and Up Next's pill stay.
     /// Called whenever the chrome is re-evaluated, so a running timer is left alone.
     func updateSkipPillFade() {
-        guard skipPillOwnsFocus, !upNextCollapsed, skipCountdownSeconds == 0,
+        guard skipPillOwnsFocus, playbackState != .loading, !upNextCollapsed, skipCountdownSeconds == 0,
               !UIAccessibility.isVoiceOverRunning else {
             skipPillFadeTask?.cancel()
             skipPillFadeTask = nil
@@ -6265,6 +6333,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
 
         do {
             let detailedMetadata = try await plexMetadataFetch(serverURL, authToken, ratingKey)
+            guard metadata.ratingKey == ratingKey else { return }
 
             // Update metadata with markers from detailed fetch
             if let markers = detailedMetadata.Marker, !markers.isEmpty {
@@ -7490,6 +7559,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
         // would keep the pill on the new episode and skip its credits on a press.
         activeMarker = nil
         showSkipButton = false
+        offerCinemaSkip()
 
         // Clear any replay window left open from the previous episode — its
         // invokedAt is a timestamp on episode N's timeline, meaningless (and

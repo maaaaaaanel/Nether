@@ -254,7 +254,7 @@ enum ShellSidebarModel {
             rows.append(Row(key: SidebarArrangement.search,
                             item: ShellSidebarItem(tab: .search, title: String(localized: "Search"), icon: "magnifyingglass"), serverName: nil))
         }
-        if showHome, !hiddenKeys.contains(SidebarArrangement.home) {
+        if showHome {
             rows.append(Row(key: SidebarArrangement.home,
                             item: ShellSidebarItem(tab: .home, title: String(localized: "Home"), icon: SidebarHomeGlyph.name), serverName: nil))
         }
@@ -321,7 +321,7 @@ enum ShellSidebarModel {
         return gestureOpenedSidebar || (gestureAlreadyMoved && (from == .home || from == .search || to == .account))
     }
 
-    /// Nether: the page the app opens on and Menu returns to. Home, or with Home hidden the first page in the
+    /// Nether: the page the app opens on and Menu returns to. Home, or with only Live TV the first page in the
     /// sidebar, before Search, which would open on a keyboard. Nil when only Settings is left.
     static func startTab(in sections: [ShellSidebarSection]) -> SidebarTab? {
         let notPages: Set<SidebarTab> = [.account, .nowPlaying, .watchTogether, .settings]

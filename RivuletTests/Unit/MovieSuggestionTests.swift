@@ -75,6 +75,12 @@ final class MovieSuggestionTests: XCTestCase {
                                             similar: [conclave], facts: { $0 })?.reason, .similar)
     }
 
+    func testMostSharedGenresLead_andNoneIsLeftOut() {
+        let movies: [(name: String, genres: Set<String>)] = [
+            ("Drama", ["Drama"]), ("Horror", ["Horror"]), ("Both", ["Drama", "Crime"]), ("Crime", ["Crime", "War"])]
+        XCTAssertEqual(MovieSuggestion.sharing(["Crime", "Drama"], in: movies, genresOf: \.genres).map(\.name), ["Both", "Drama", "Crime"])
+    }
+
     func testNothingToOffer() {
         XCTAssertNil(pick(dune))
     }

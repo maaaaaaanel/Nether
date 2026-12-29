@@ -127,7 +127,7 @@ enum SettingsDescriptorStore {
         ),
         "sidebarHomeRow": SettingDescriptor(
             icon: "house.fill",
-            description: "Select to show or hide Home. Hidden, the app opens on the first page in the sidebar. Hold Select to move it."
+            description: "Home always stays in the sidebar. Hold Select to move it up or down."
         ),
         "libraryRow": SettingDescriptor(
             icon: "sidebar.squares.left",
@@ -213,6 +213,10 @@ enum SettingsDescriptorStore {
         "detailRating": SettingDescriptor(
             icon: "star.leadinghalf.filled",
             description: "Choose the one rating shown at the top of a movie or show's details. If a title doesn't have the rating you choose, Rotten Tomatoes is shown instead."
+        ),
+        "upcomingEpisodes": SettingDescriptor(
+            icon: "calendar",
+            description: "Lists a TV show's next episodes, with their air dates, after the ones you have."
         ),
         "themeMusic": SettingDescriptor(
             icon: "music.note",
@@ -353,7 +357,7 @@ enum SettingsDescriptorStore {
         ),
         UniversalPlayerViewModel.hidePlaybackControlsOnStartKey: SettingDescriptor(
             icon: "play.rectangle",
-            description: "Choose whether the playback controls appear when a video starts."
+            description: "Choose whether the playback controls appear when a video starts or resumes."
         ),
         "skipLength": SettingDescriptor(
             icon: "forward.fill",

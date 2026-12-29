@@ -15,6 +15,21 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 32",
+              all: ["More movies offer another one at the end. When Plex knows no related movie you have not watched, it is a well rated one with the same genres"]),
+        Entry(version: "Nether 31",
+              all: ["Everything new in Rivulet up to 1.4.2 (149), except upcoming episodes on a show's page",
+                    "Home always stays in the sidebar and the tabs. It can still be moved",
+                    "Jellyfin and Emby movies split into parts play all the way through"],
+              tv: ["With Startup Controls hidden, the controls also stay hidden when you resume",
+                   "Skip works while a trailer or pre-roll is still opening",
+                   "Dolby Vision that your server converts and your TV refuses plays as HDR10 instead of failing"],
+              mobile: ["The iPhone app opens again when Home was hidden in Tabs. Home comes back by itself",
+                       "Home opens with what it showed last time, and updates when your server answers",
+                       "Startup Controls, in Playback settings, can start videos with the controls hidden",
+                       "Before Movies, in Playback settings, plays your Plex server's trailers and pre-rolls before a movie",
+                       "Controls stay up while a window such as Details is open over a video. Dragging one could freeze the app",
+                       "The app no longer closes at launch when the tab used last is not there"]),
         Entry(version: "Nether 30",
               mobile: ["On a page opened from the menu of touching and holding, people, related titles and everything else open on top of it. They opened underneath, and the same page showed again",
                        "On iPad, the tags in the window behind More line up with the text above and below them"]),

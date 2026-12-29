@@ -51,9 +51,10 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
 - Settings have the same pages, groups, order and names on every device. A new one goes to the same place on all of them:
   `SettingsPageModels` on Apple TV, `RivuletiOS/Settings` and `RivuletiOS/Nether` on iPhone and iPad. A name differs only where the
   devices work differently, such as Select and Tap.
-- The sidebar: one page always stays so settings can be reached. Apple TV: any row moves and hides, in settings (`SidebarRowVisibility`).
-  iPhone: the tabs, in settings (`SidebarRows`, `IOSSidebarSettings`), with Search always last. iPad: only the sidebar's own Edit, for the
-  pages under Library and the top bar (`sidebarSync` in `IOSRootView`). It has no settings page, and Home, Live TV and Search stay.
+- The sidebar: Home always stays, on every device (`SidebarRows.fixed`). Apple TV: every row moves, and the others hide, in settings
+  (`SidebarRowVisibility`). iPhone: the tabs, in settings (`SidebarRows`, `IOSSidebarSettings`), with Search always last. iPad: only the
+  sidebar's own Edit, for the pages under Library and the top bar (`sidebarSync` in `IOSRootView`). It has no settings page, and Home, Live
+  TV and Search stay.
 - Every change a user can notice gets a line in `RivuletCore/Nether/NetherChangelog.swift`. Add to the top entry until it has
   been installed on a device, then start the next number. Never write into Rivulet's lists.
 - Audio and subtitles follow the media server, whichever it is: play the streams it selects for that title, subtitles off when
@@ -124,6 +125,7 @@ When the owner asks for the newest engine:
 - Crash reports come from TestFlight. Nothing is sent to Rivulet's author.
 - CarPlay is not planned. Its code stays, with the entitlement off.
 - Not wanted by the owner: Discover and trending (metadata comes from the Plex server only) and Watch Together.
+  Also not upcoming episodes on a show's page, which come from TMDB (`Nether.listsUpcomingEpisodes`).
   The one exception, asked for by the owner: award badges and episode labels at the top of Home and of a title's
   page (`HeroBadges`), each with a switch.
 - Also off: tips, diagnostics upload, trivia, ratings and scores from the author's servers.

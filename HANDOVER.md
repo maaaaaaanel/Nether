@@ -152,7 +152,12 @@ Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, 
 7. If Rivulet has added Portuguese itself, follow the end of [Languages](#languages). If not, translate its new
    texts into `Scripts/nether/pt-PT.json`: `language.py check` lists those in its catalogs, and the build lists the rest. Until
    then they show in English.
-8. Tell the owner what is new and what to try.
+8. Read what git merged by itself too, not only the conflicts: Rivulet's new code does not know what Nether lets people hide or move.
+9. Rivulet's `.xcode-version` follows the author's Mac. Keep ours, unless the build needs the newer one.
+10. Tell the owner what is new and what to try.
+
+A syntax check runs on Linux, though types are checked only by the Mac builds: `docker run --rm -i -v "$PWD":/work:ro -w /work swift:6.2
+xargs -P8 -n1 swiftc -frontend -parse -swift-version 5`, with the changed Swift files on its input.
 
 ### Take in a new engine version
 
@@ -301,6 +306,8 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
+| Home always stays, on every device | Hiding it kept the iPhone app from opening, and the app is built around it. It can still be moved |
+| No upcoming episodes on a show's page | The owner left them out when Rivulet 1.4.2 (149) added them (2026-12-29). They come from TMDB, not the media server. Rivulet's list has only episodes that have not aired: it never shows aired ones missing from the library. The switch is `Nether.listsUpcomingEpisodes` |
 | Award and episode labels, on Home and on a title's page, are the one exception | Awards and air dates are not on the media server. Each has its own switch, and nothing is asked for one that is off |
 | Details at the top of Home opens the show, and a Go to entry opens the page it names | The owner took Rivulet's show page with an episode in it for a second show page. See [Show, season and episode pages](#show-season-and-episode-pages) |
 | Small bugs wait as issues and are fixed with the next work | A pull request and a round of builds for each is too much |
@@ -534,8 +541,8 @@ want a button of our own.
     `IOSRootView`). What was stored for them is ignored on iPad.
   - Only on iPhone and iPad, as before: Shortcut Tab (iPhone), the Playlists and Favorites switches, Crossfade and Downloads.
   - Only on Apple TV, as before: Profile Picker, Match Apple TV User, Top Shelf, Titles Under Posters, Preview Card, Personalized
-    Recommendations, the library page's rows, Generated Subtitles, Passthrough Formats, Start & Pause, Before Movies, Content Filtering, Combine
-    Sources, Force Refresh Libraries and the remote's tests.
+    Recommendations, the library page's rows, Generated Subtitles, Passthrough Formats, Resume or Restart Prompt, Pause Screen, Content Filtering,
+    Combine Sources, Force Refresh Libraries and the remote's tests. Startup Controls and Before Movies came to iPhone and iPad in Nether 31.
 - Nether 19, iPhone and iPad: the owner found that taps on the right side of the picture at the top of Home did nothing. From the code: the
   parallax holds the next page's artwork over that side, and `clipped()` hides it but does not stop it from taking taps. The artwork now takes
   none, only the link over it does.
@@ -645,6 +652,33 @@ want a button of our own.
     [How pages open on iPhone and iPad](#how-pages-open-on-iphone-and-ipad).
   - iPad ([issue 56](https://github.com/maaaaaaanel/Nether/issues/56)): the tags in the window behind More start where the text does. They
     had the page's margin of 34 points, not the window's 20.
+- Nether 32 on every device, on 2026-12-29: the owner reported that everything passed, with the apps built in
+  [pull request 62](https://github.com/maaaaaaanel/Nether/pull/62). The card at the end of a movie has a second choice on Plex. The owner found on Nether 31 that only movies
+  with a next one in their series offered anything. The Rivulet update did not change that code. Plex's related list is short, and for many
+  movies empty or all watched, and it had 5 s at the start of the movie, when the server is busiest. Which of the two it was is not known:
+  the server's answers were not looked at. So now it gets 15 s, and when nothing is left the library is asked for its best rated
+  unwatched movies of the same genres, those with the most in common first (`sharingGenres`). Jellyfin and Emby search the whole
+  library for similar titles themselves, so they have no such second choice.
+  Found while testing, on iPhone and iPad: refreshing Home shows a server error although the server is reachable
+  ([issue 63](https://github.com/maaaaaaanel/Nether/issues/63)). Not fixed yet.
+- Nether 31 on every device, on 2026-12-29: the owner reported that everything passed but the similar movie at the end of a movie, fixed in
+  Nether 32. The apps were built in [pull request 62](https://github.com/maaaaaaanel/Nether/pull/62). Rivulet up to 1.4.2 (149), its `main` on 2026-12-28 (`62b2f905`). The engine was already the same, 7.87.0.
+  - New on iPhone and iPad: Startup Controls, and Before Movies with Plex's trailers and pre-rolls. Both are in Playback, in Apple TV's order and
+    groups. During such a clip the player has no chapters, marker colors, black bars button or track menus: those belong to the movie.
+  - New on iPhone and iPad: Home opens on the rows of the last launch while the server answers (`HomeFeedCache`). The file holds no
+    token and no address. Clear All Cache removes it (ours), and so does signing out of Plex.
+  - New on Apple TV: with Startup Controls hidden, resuming hides the controls too. A Dolby Vision video that the server converts and
+    the TV refuses is tried again as HDR10. Direct play, and so FEL, does not go through that code.
+  - Jellyfin and Emby: movies split into parts play as one. Its reports go through `ReportedTracks` as before, on the first file's
+    clock. Not tried against a real server.
+  - Left out: [upcoming episodes](#decided-do-not-reopen-without-the-owner). On Apple TV Rivulet's code for them stays in the files, so
+    updates merge, but `UpcomingEpisode.load` always answers with none and asks nothing, and the setting's row is gone. On iPhone and iPad
+    the episode row is Nether's own, so that part was not taken. To have them there, the row needs work.
+  - Home can no longer be hidden, on any device (owner, 2026-12-29). The owner hid it on the iPhone and the app did not open again. Going
+    by the code, the app chose the hidden tab at every launch, which crashes UIKit; Rivulet's `shownTab` now prevents that, and Nether adds
+    Search to it. A Home hidden before comes back by itself (`SidebarRows.fixed`). The owner's iPhone opens again.
+  - Rivulet's `requiresControls` replaced our `onlyWithControls`, which did the same.
+  - Xcode stays at 27.2 (`.xcode-version`); Rivulet moved to 27.3.
 - Nether 29 on Apple TV, on 2026-12-28: the owner reported that it works
   ([issue 54](https://github.com/maaaaaaanel/Nether/issues/54)). The first title in the search results has 13.5 points more room above it (`titleRise`, added to the title's box in `makeHubSectionLayout`). Raised titles
   no longer fitted their box there, and Search hides what is above it. Only when that row is first and its title is raised: People
@@ -671,7 +705,7 @@ want a button of our own.
   - Nether 28, all three devices: a card at the end of a movie offers another one (`MovieSuggestion` in `RivuletCore/Nether`). Agreed with
     the owner on 2026-12-28:
     - First the earliest unwatched movie of the same series released after this one, else the first unwatched title the server calls
-      similar, else nothing. Always from the same server. Other editions of the movie are left out.
+      similar, else, since Nether 32 and on Plex, one with the same genres, else nothing. Always from the same server. Other editions of the movie are left out.
     - Only a collection that is a series counts, not a list such as award nominees or trending. No server says which is which, and names
       can be in any language, so the titles decide (`isSeries`): at least half share a word with this movie's title or hold the
       collection's name. In doubt a similar movie is offered, as the owner prefers, so a series such as James Bond or Marvel is missed.

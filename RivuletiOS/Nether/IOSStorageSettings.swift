@@ -52,6 +52,7 @@ struct IOSStorageSettingsView: View {
             URLCache.shared.removeAllCachedResponses()
             PlexThumbnailService.shared.clearAllCache()
             ArtworkTitleCheck.clearDisk()
+            browse.forgetSavedHome()
             await HeroBadges.shared.clear()
             // Measured before Home asks for its pictures again.
             await measure()

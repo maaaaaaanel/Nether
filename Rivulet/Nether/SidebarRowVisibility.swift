@@ -2,7 +2,7 @@
 
 import SwiftUI
 
-/// Shows and hides any sidebar row by its `SidebarArrangement` key, for Settings > Sidebar and the row's own menu.
+/// Shows and hides any sidebar row but Home by its `SidebarArrangement` key, for Settings > Sidebar and the row's own menu.
 @MainActor
 enum SidebarRowVisibility {
     /// Rows whose switch Rivulet keeps outside the profile's hidden list, with their defaults.
@@ -14,6 +14,7 @@ enum SidebarRowVisibility {
     ]
 
     static func isVisible(_ key: String) -> Bool {
+        if SidebarRows.fixed.contains(key) { return true }
         if let flag = flags[key] { return SettingsStore.bool(flag.key, default: flag.fallback) }
         if isPlaylists(key) { return LibrarySettingsManager.shared.isPlaylistsRowVisible(key) }
         return LibrarySettingsManager.shared.isLibraryVisible(key)
@@ -21,6 +22,7 @@ enum SidebarRowVisibility {
 
     /// `playlistKeys`: every server's Playlists key, which `setPlaylistsRow` needs.
     static func set(_ key: String, visible: Bool, playlistKeys: [String]) {
+        guard !SidebarRows.fixed.contains(key) else { return }
         let settings = LibrarySettingsManager.shared
         if let flag = flags[key] {
             SettingsStore.setBool(flag.key, visible)
@@ -38,7 +40,7 @@ enum SidebarRowVisibility {
     }
 }
 
-/// Leaves a page whose sidebar row is hidden: Home, wherever the app would go there, and Search or Live TV when
+/// Leaves a page that is not in the sidebar: Home when there is only Live TV, and Search or Live TV when
 /// their row is hidden while they are open. A modifier of its own to keep `TVSidebarView`'s chain compilable.
 struct HiddenRowRedirect: ViewModifier {
     @Binding var selectedTab: SidebarTab

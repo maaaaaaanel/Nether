@@ -12,8 +12,9 @@ enum SidebarRows {
     static let downloads = "#downloads"
     /// The main rows, which are also the iPhone's tabs, in their original order.
     static let main = [SidebarArrangement.home, second, library, SidebarArrangement.liveTV, SidebarArrangement.search]
-    /// Never hidden: settings open from any page, so one page always has to stay.
-    static let fixed: Set<String> = [library, downloads]
+    /// Never hidden, on Apple TV too for Home: the owner's choice, after a hidden Home kept the iPhone app from opening.
+    /// A list saved while it could be hidden still names it, so ask `isSidebarRowShown`, never the list.
+    static let fixed: Set<String> = [SidebarArrangement.home, library, downloads]
 
     /// `natural` as `order` arranges it. A row `order` does not name goes below every row that naturally comes before it.
     static func ordered<Row>(_ natural: [Row], by order: [String], key: (Row) -> String) -> [Row] {

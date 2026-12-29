@@ -72,6 +72,7 @@ struct IOSLibrarySettingsView: View {
 
 /// Account > Playback: streaming quality, skip buttons, automatic skips and the markers they use.
 struct IOSPlaybackSettingsView: View {
+    @AppStorage(IOSPlexPlayback.hidePlaybackControlsOnStartKey) private var hidesStartupControls = false
     @AppStorage(SkipLengthKeys.back) private var skipBackwardSeconds = 10
     @AppStorage(SkipLengthKeys.forward) private var skipForwardSeconds = 30
     @AppStorage(SkipCountdown.storageKey) private var skipCountdown = SkipCountdown.fiveSeconds
@@ -88,6 +89,7 @@ struct IOSPlaybackSettingsView: View {
     @AppStorage(DolbyVisionProfile7Mode.key) private var dolbyVisionMode = DolbyVisionProfile7Mode.dualLayer
     /// Bumped on every track-intent write: `TrackIntentStore` is not observable.
     @State private var trackRevision = 0
+    @EnvironmentObject private var plex: PlexSession
 
     var body: some View {
         Form {
@@ -99,6 +101,17 @@ struct IOSPlaybackSettingsView: View {
                 Toggle("Stereo with Subwoofer", isOn: $stereoWithSubwoofer)
             } footer: {
                 Text("Plays surround soundtracks as stereo with the subwoofer channel mixed into left and right, for 2.1 speakers on a stereo connection.")
+            }
+
+            Section {
+                Picker("Startup Controls", selection: $hidesStartupControls) {
+                    Text("Shown").tag(false)
+                    Text("Hidden").tag(true)
+                }
+            } header: {
+                Text("Start & Pause")
+            } footer: {
+                Text("Hidden starts playback with the controls out of view. Tap the video to show them.")
             }
 
             Section {
@@ -165,6 +178,10 @@ struct IOSPlaybackSettingsView: View {
                 Text("Autoplay")
             } footer: {
                 Text("Countdown is how long the next episode's card waits before it plays. Without a credits marker, the card opens that long before the end. Limit stops autoplay after that many episodes in a row.")
+            }
+
+            if plex.isConfigured {
+                NavigationLink("Before Movies") { IOSBeforeMoviesSettingsView() }
             }
 
             if AetherPlayer.displaySupportsDolbyVision {
@@ -250,6 +267,27 @@ struct IOSPlaybackSettingsView: View {
         )) {
             ForEach(MarkerSkipMode.allCases, id: \.self) { Text($0.label).tag($0) }
         }
+    }
+}
+
+private struct IOSBeforeMoviesSettingsView: View {
+    @AppStorage(CinemaExtras.countKey) private var trailerCount = 0
+    @AppStorage(CinemaExtras.preRollsKey) private var playPreRolls = CinemaExtras.defaultPlayPreRolls
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Trailers", selection: $trailerCount) {
+                    ForEach(CinemaExtras.countOptions, id: \.self) { count in
+                        Text(count == 0 ? String(localized: "Off") : count.formatted()).tag(count)
+                    }
+                }
+                Toggle("Play Pre-Rolls", isOn: $playPreRolls)
+            } footer: {
+                Text("Play trailers and pre-rolls from your Plex server when starting a movie from the beginning.")
+            }
+        }
+        .navigationTitle("Before Movies")
     }
 }
 

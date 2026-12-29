@@ -467,10 +467,10 @@ private final class UniversalPlaybackInputTarget: PlaybackInputTarget {
                 )
                 Task { await vm.commitScrub() }
                 onResetRemoteInput?()
+                vm.showControlsTemporarily()
             } else {
                 vm.resume()
             }
-            vm.showControlsTemporarily()
 
         case .pause:
             if vm.isScrubbing {
@@ -501,10 +501,10 @@ private final class UniversalPlaybackInputTarget: PlaybackInputTarget {
                 )
                 Task { await vm.commitScrub() }
                 onResetRemoteInput?()
+                vm.showControlsTemporarily()
             } else {
                 vm.togglePlayPause()
             }
-            vm.showControlsTemporarily()
 
         case .seekRelative(let seconds):
             guard vm.postVideoState == .hidden else { return }
