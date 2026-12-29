@@ -43,6 +43,7 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
   per build. The dual-layer Dolby Vision code is covered by Dolby patents according to the engine's docs, and this app is for
   the owner's devices only.
 - Ask the owner before every build in `nether-builds`, and wait for a yes.
+- Keep `DIFFERENCES.md`, the comparison with Rivulet, current in the same pull request as a change to what it lists.
 - Keep `HANDOVER.md` current in the same pull request as the change: decisions, what a device has confirmed, open points.
 - Never ask for keys, tokens or certificates in chat. They go in GitHub Secrets. Tokens go in the Keychain, never in logs.
 - Signing team and bundle ID live in the git-ignored `Nether.local.json` or in GitHub Secrets, never in the project file.
