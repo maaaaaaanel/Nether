@@ -108,6 +108,8 @@ Do not let these wait: a crash or broken playback gets a pull request at once. A
   `RivuletiOS/` for iPhone and iPad. Documents, the release notes and the workflows do not count. Anything else builds both,
   and so does a run started by hand. The first step of the `check` job shows the choice.
 - The Mac runners are often taken. GitHub cancels a job that waited about 15 minutes. Run that job again; it is not a fault.
+- A push cancels the builds that are waiting or running for the same pull request. When one app is still building, push with `[skip ci]`
+  in the message, and start the next build with a normal commit once that app is delivered.
   No notification of it reached the AI watching pull requests 46 and 47, so look at the job itself. A run can be started again only
   once all its jobs have ended. In pull request 47 the Apple TV job got a Mac at the third try.
 - A commit that changes only documents still builds everything while its pull request changes code. With `[skip ci]` in its
