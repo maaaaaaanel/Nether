@@ -787,7 +787,7 @@ two apps differ in all of them.
 
 - The end of a show's last episode: see Open above.
 - Apple TV only, in Live TV: watching several channels at once, choosing another stream of a channel (Dispatcharr), Scores, and paging teletext.
-- Apple TV names more kinds of playback errors, such as "Format Not Supported" and "Connection Problem"; iPhone and iPad say Couldn't Play
+- Apple TV names more kinds of playback errors, such as "Format Not Supported" and "Invalid Stream"; iPhone and iPad say Couldn't Play
   with the reason below.
 - A saved PIN that no longer works, and signing out of Jellyfin or Emby, are worded differently.
 - A Live TV source's row says "12 ch" on Apple TV and "12 channels" on iPhone and iPad.
