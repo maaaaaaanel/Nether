@@ -735,9 +735,9 @@ want a button of our own.
 
 **Built, not yet confirmed on a device**
 - Nether 33, all three devices, [issue 58](https://github.com/maaaaaaanel/Nether/issues/58): the same texts and player features everywhere. See
-  [The same on every device](#the-same-on-every-device). **Apple TV: confirmed by the owner on 2026-12-29**, the whole test list. Open there:
-  the Live label covered the audio and subtitles buttons in the Live TV player. It is Rivulet's: the label is as tall as the gap between the
-  buttons and the bar. It now sits above the buttons, level with the channel's name.
+  [The same on every device](#the-same-on-every-device). **Apple TV: confirmed by the owner on 2026-12-29**, the whole test
+  list, delays in milliseconds included. The Live label no longer covers the audio and subtitles buttons in the Live TV player: it was as
+  tall as the gap between the buttons and the bar, by Rivulet's design, and now sits above the buttons, level with the channel's name.
   iPhone and iPad: "everything seems to work fine", the owner on 2026-12-29, issue 63 included. Open: the delays in milliseconds and the
   steppers without words.
 - Nether 33, iPhone and iPad, [issue 63](https://github.com/maaaaaaanel/Nether/issues/63): pulling down to refresh Home or Library reported a
