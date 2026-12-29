@@ -637,6 +637,14 @@ want a button of our own.
   see-through, so the hero showed twice. While the hero is still in view, `scrollBackToHero` now moves focus to Play first and then
   scrolls, as Up does. Everywhere else the transition stays, and the picture shows only what lies below the real page's edge.
   Also used by libraries, music, photos, folders, settings, Live TV and the guide, most of them only when chosen again in the sidebar.
+- Nether 30 on iPhone and iPad, on 2026-12-29: the owner reported that all tests passed, with the app built in
+  [pull request 60](https://github.com/maaaaaaanel/Nether/pull/60).
+  - [Issue 57](https://github.com/maaaaaaanel/Nether/issues/57): on a page opened with Details, Go to Show or Go to Season in the touch and
+    hold menu, an actor or a related title opened under the page, which then showed again. Those pages came from a state beside the
+    stack's own list of pages, and the two did not mix. Now every page of a title goes into the list, a library's folders too: see
+    [How pages open on iPhone and iPad](#how-pages-open-on-iphone-and-ipad).
+  - iPad ([issue 56](https://github.com/maaaaaaanel/Nether/issues/56)): the tags in the window behind More start where the text does. They
+    had the page's margin of 34 points, not the window's 20.
 - Nether 29 on Apple TV, on 2026-12-28: the owner reported that it works
   ([issue 54](https://github.com/maaaaaaanel/Nether/issues/54)). The first title in the search results has 13.5 points more room above it (`titleRise`, added to the title's box in `makeHubSectionLayout`). Raised titles
   no longer fitted their box there, and Search hides what is above it. Only when that row is first and its title is raised: People
@@ -688,20 +696,6 @@ want a button of our own.
     75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 
 **Built, not yet confirmed on a device**
-- Nether 30, iPhone and iPad ([issue 57](https://github.com/maaaaaaanel/Nether/issues/57)): on a page opened with Details, Go to Show or Go to
-  Season in the touch and hold menu, an actor or a related title opened under the page, which then showed again. Those pages came from a
-  state beside the stack's own list of pages, and the two did not mix. That cause is from reading the code. Now every page of a title
-  goes into the list: see [How pages open on iPhone and iPad](#how-pages-open-on-iphone-and-ipad). The owner merged it untested on
-  2026-12-28. To test:
-  - From a movie's page opened with Details, an actor, one of their movies, another actor, then Back through all of them. The same for a
-    page opened by a tap on its poster, from Home's top picture and from Search.
-  - Go to Show, Go to Season, and the episodes on a show's page. Related and the collection's row.
-  - A library's Folders: into a folder, Details on a video there, an actor, and Back through all of them.
-  - iPad: the same with the sidebar and in a small window, and making the window smaller and larger while such a page is open.
-  - A tap on the open tab goes back to its first page, also from pages opened by the menu.
-- Nether 30, iPad ([issue 56](https://github.com/maaaaaaanel/Nether/issues/56)): the tags in the window behind More start where the text does.
-  They had the page's margin of 34 points, not the window's 20. Not tested either: look at it in full screen and in a small window,
-  where the tags are the scrolling kind, and check that the tags on the page itself have not moved.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
