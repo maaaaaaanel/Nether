@@ -191,7 +191,7 @@ struct ProfilePickerOverlay: View {
                     } else {
                         isLoading = false
                         // Show PIN entry with error if PIN was invalid
-                        pinEntryError = pinWasInvalid ? String(localized: "Saved PIN is no longer valid. Please enter your PIN.") : nil
+                        pinEntryError = pinWasInvalid ? String(localized: "Your saved PIN no longer works. Enter it again.") : nil
                         showPinEntry = true
                     }
                 }

@@ -78,7 +78,7 @@ final class MediaDetailChromeView: UIView {
     var onPlayVersion: ((String) -> Void)?
     /// Plays a file of another item: another copy of this title, or a show's Play episode.
     var onPlayCopy: ((MediaItem, String) -> Void)?
-    /// Nether: "…", Watch from Beginning.
+    /// Nether: "…", Start from Beginning.
     var onPlayFromBeginning: (() -> Void)?
     var onShowFullDescription: ((MediaItemDetail) -> Void)?
 

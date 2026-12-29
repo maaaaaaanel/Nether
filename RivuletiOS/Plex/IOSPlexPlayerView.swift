@@ -1455,7 +1455,7 @@ private struct IOSPlexPlayerScreen: View {
                                     systemImage: "exclamationmark.icloud.fill")
         }
         guard let failed else { return nil }
-        return IOSPlayerFailure(message: failed, canRetry: player.canRetry)
+        return .playback(failed, player: player)
     }
 
     /// Nether: the card with the next episode, or a playlist's next title.

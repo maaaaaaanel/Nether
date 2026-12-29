@@ -405,7 +405,7 @@ private struct IOSLivePlayerScreen: View {
     private var failure: IOSPlayerFailure? {
         if let notice = session.notice { return IOSPlayerFailure(message: notice, canRetry: true) }
         guard case .failed(let message) = player.state else { return nil }
-        return IOSPlayerFailure(message: message, canRetry: player.canRetry)
+        return .playback(message, player: player)
     }
 
     @ViewBuilder

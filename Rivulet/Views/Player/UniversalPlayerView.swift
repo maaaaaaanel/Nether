@@ -931,7 +931,7 @@ struct UniversalPlayerView: View {
         case .codecUnsupported:
             return String(localized: "Format Not Supported")
         case .invalidURL:
-            return String(localized: "Invalid Stream")
+            return String(localized: "Couldn't Play")
         case .unknown:
             return String(localized: "Couldn't Play")
         case .serverTerminated:

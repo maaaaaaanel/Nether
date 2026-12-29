@@ -154,6 +154,11 @@ final class AetherPlayer: ObservableObject {
     @Published private(set) var rate: Float = 1
     @Published private(set) var isMuted = false
     @Published private(set) var canRetry = true
+    /// Nether: whether this device can't play the format, the kinds Apple TV titles that way.
+    var failedOnFormat: Bool {
+        let kind = engine.errorInfo?.kind
+        return kind == .dolbyVisionRequiresHardware || kind == .demuxedAudioLiveUnsupported
+    }
     @Published var fillsScreen = false {
         didSet {
             if barZoom != .off { endBarZoom() } // Nether: a pinch takes over from the button

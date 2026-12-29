@@ -44,6 +44,13 @@ struct IOSPlayerFailure: Equatable {
     let canRetry: Bool
     var title = String(localized: "Couldn't Play")
     var systemImage = "exclamationmark.triangle.fill"
+
+    /// Nether: titled as on Apple TV.
+    static func playback(_ message: String, player: AetherPlayer) -> IOSPlayerFailure {
+        guard player.failedOnFormat else { return IOSPlayerFailure(message: message, canRetry: player.canRetry) }
+        return IOSPlayerFailure(message: message, canRetry: player.canRetry,
+                                title: String(localized: "Format Not Supported"), systemImage: "film.fill")
+    }
 }
 
 /// Everything the chrome can ask its host to do. Plain closures, so Plex VOD

@@ -33,7 +33,7 @@ struct IOSServerSignInView: View {
                 usersSection
                 Section {
                     Button("Sign Out", role: .destructive) { confirmingSignOut = true }
-                        .confirmationDialog("Sign out of \(name)?", isPresented: $confirmingSignOut, titleVisibility: .visible) {
+                        .confirmationDialog("Sign Out of \(name)?", isPresented: $confirmingSignOut, titleVisibility: .visible) {
                             if synced {
                                 Button("This Device Only") { signOut(.thisDevice) }
                                 Button("All Devices", role: .destructive) { signOut(.everywhere) }

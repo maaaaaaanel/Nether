@@ -757,7 +757,6 @@ want a button of our own.
 - "End of Series" ([issue 58](https://github.com/maaaaaaanel/Nether/issues/58)). The issue said Apple TV shows it after a show's last episode. It does not:
   the text is in `PostVideoOverlayView`, but without a next episode the player closes itself, by Rivulet's choice. iPhone and iPad stay on
   the last picture with the controls. So nothing was added, and the two ends differ. The owner has to choose one.
-- Differences between the devices found while working on issue 58, not changed: see [The same on every device](#the-same-on-every-device).
 
 ## The same on every device
 
@@ -769,7 +768,7 @@ two apps differ in all of them.
 - One meaning per icon: ⓘ is Info. Details on iPhone and iPad has a gauge.
 - Episodes are "S2, E5", everywhere. Live TV guides send their own forms; `GuideEpisode` turns those it knows into this one and leaves
   the rest as sent. Upcoming episodes, which are off, still have Rivulet's form.
-- Starting over is "Start from Beginning" in the player.
+- Starting over is "Start from Beginning", in the player and in menus.
 - An empty page has a short title, "No Favorites", and one sentence on what to do. Never a long sentence as the title.
 - Descriptions of a setting say the same everywhere. Apple TV gives each setting its own, iPhone and iPad put a group's in one footer.
 - The words "program" and "Ad". Rivulet's code keeps `programme` in its own names.
@@ -783,15 +782,17 @@ two apps differ in all of them.
 | Details in Live TV, iPhone and iPad, and its Video and Audio on Apple TV | `LiveDetails.swift` (shared), `liveStream` in both `AetherPlayer` files | What the engine read from the stream. A channel that AVPlayer plays itself may give little or nothing. The stream's address is never shown: it can hold a sign-in |
 | Info for movies and shows, iPhone and iPad | `IOSPlayerInfoPane`, `infoContent` in `IOSPlexPlayerView.swift` | Apple TV's Info card. Not during trailers and pre-rolls |
 
-**Found on the way, not changed. The owner decides**
+**Aligned later the same day, as the owner asked**
 
-- The end of a show's last episode: see Open above.
-- Apple TV only, in Live TV: watching several channels at once, choosing another stream of a channel (Dispatcharr), Scores, and paging teletext.
-- Apple TV names more kinds of playback errors, such as "Format Not Supported" and "Invalid Stream"; iPhone and iPad say Couldn't Play
-  with the reason below.
-- A saved PIN that no longer works, and signing out of Jellyfin or Emby, are worded differently.
-- A Live TV source's row says "12 ch" on Apple TV and "12 channels" on iPhone and iPad.
-- A title's menu says Watch from Beginning, not Start from Beginning.
+- Playback errors: "Couldn't Play" with the reason below, "Format Not Supported" when the device can't play the format, and the server's two,
+  "Playback Stopped" and "Server Can't Play This". Apple TV no longer says "Invalid Stream".
+- "Your saved PIN no longer works. Enter it again."
+- Signing out of Jellyfin or Emby asks "Sign Out of Jellyfin?" first. Apple TV signed out at once.
+- "12 channels" for a Live TV source.
+- "Start from Beginning" in a title's menu too.
+
+**Stays on Apple TV only, by the owner's decision (2026-12-29):** in Live TV, watching several channels at once, choosing another stream of a
+channel (Dispatcharr), Scores, and paging teletext.
 
 ## Show, season and episode pages
 

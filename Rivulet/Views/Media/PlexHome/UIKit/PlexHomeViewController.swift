@@ -4743,7 +4743,7 @@ final class PlexHomeViewController: UIViewController {
             if let provider {
                 sections = await Self.addingServerEntries(to: sections, for: item, provider: provider, from: self)
             }
-            // A show shuffles every episode, beside Watch from Beginning.
+            // A show shuffles every episode, beside Start from Beginning.
             if item.kind == .show, provider != nil, !sections.isEmpty {
                 let shuffle = TileMenuAction(title: "Shuffle", systemImage: "shuffle") { [weak self] in
                     guard let self else { return }
@@ -5998,7 +5998,7 @@ final class PlexHomeViewController: UIViewController {
 
     // MARK: - Direct play
 
-    /// Continue Watching play (tile tap and "Watch from Beginning"). The player needs PlexMetadata,
+    /// Continue Watching play (tile tap and "Start from Beginning"). The player needs PlexMetadata,
     /// resolved lazily by ratingKey; the resume prompt reads the MediaItem so it shows without waiting.
     private func playItem(_ item: MediaItem, fromBeginning: Bool = false, sourceID: String? = nil) {
         // Every Home, library and search play routes here. Only the Plex path
@@ -7813,7 +7813,7 @@ extension PlexHomeViewController: UICollectionViewDelegate {
             // [Refresh Metadata]. CW adds Remove from Continue Watching to
             // the middle group.
             var cwFirst = [
-                TileMenuAction(title: "Watch from Beginning",
+                TileMenuAction(title: "Start from Beginning",
                                systemImage: "arrow.counterclockwise") { [weak self] in
                     self?.playItem(item, fromBeginning: true)
                 },
@@ -7859,12 +7859,12 @@ extension PlexHomeViewController: UICollectionViewDelegate {
         }
 
         // Generic media-item menu (Recently Added, Recommendations):
-        // [Watch from Beginning, Details, Go to Show, Go to Season] | [watched state] |
+        // [Start from Beginning, Details, Go to Show, Go to Season] | [watched state] |
         // [Refresh Metadata].
 
-        // Watch from Beginning starts playback at 0:00.
+        // Start from Beginning starts playback at 0:00.
         var first = [
-            TileMenuAction(title: "Watch from Beginning",
+            TileMenuAction(title: "Start from Beginning",
                            systemImage: "arrow.counterclockwise") { [weak self] in
                 self?.playItem(item, fromBeginning: true)
             },
@@ -7937,7 +7937,7 @@ extension PlexHomeViewController: UICollectionViewDelegate {
 
     /// The Plex tile menu for an item on another server: same entries and
     /// groups, every server call through the item's provider.
-    /// [Watch from Beginning, Details, Go to Show, Go to Season] | [watched state,
+    /// [Start from Beginning, Details, Go to Show, Go to Season] | [watched state,
     /// Remove from Continue Watching] | [Refresh Metadata].
     /// Remove is offered only where the provider can do it (`canRemoveFromContinueWatching`),
     /// Refresh Metadata only where the account may (`canRefreshMetadata`).
@@ -7954,7 +7954,7 @@ extension PlexHomeViewController: UICollectionViewDelegate {
         onAddToPlaylist: (() -> Void)? = nil
     ) -> [[TileMenuAction]] {
         var first = [
-            TileMenuAction(title: "Watch from Beginning", systemImage: "arrow.counterclockwise",
+            TileMenuAction(title: "Start from Beginning", systemImage: "arrow.counterclockwise",
                            handler: onWatchFromBeginning),
             TileMenuAction(title: "Details", systemImage: "info.circle", handler: onMoreInfo)
         ]

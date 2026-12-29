@@ -1555,7 +1555,7 @@ enum SettingsContent {
     /// Canonical confirm/cancel prompt: the Liquid-Glass card
     /// (`ConfirmationPopupViewController`) shared with the rest of the app, not a
     /// system `UIAlertController`. Use this for every Settings confirmation.
-    private static func presentConfirm(on vc: UIViewController, title: String.LocalizationValue,
+    static func presentConfirm(on vc: UIViewController, title: String.LocalizationValue,
                                        message: String.LocalizationValue,
                                        confirmTitle: String.LocalizationValue, destructive: Bool, action: @escaping () -> Void) {
         let popup = ConfirmationPopupViewController(
@@ -1563,6 +1563,11 @@ enum SettingsContent {
             confirmTitle: String(localized: confirmTitle),
             cancelTitle: String(localized: "Cancel"), destructive: destructive, onConfirm: action)
         vc.present(popup, animated: true)
+    }
+
+    /// Nether: "12 channels", as on iPhone and iPad.
+    private static func channelCountText(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 channel") : String(localized: "\(count) channels")
     }
 
     /// The sign-out question when the item is shared through iCloud: this device only, or all of them.
@@ -1589,7 +1594,7 @@ enum SettingsContent {
         var rows: [SettingsRowItem] = (ds.sources + hiddenSources).sorted { $0.displayName < $1.displayName }.map { source in
             SettingsRowItem(id: "src_\(source.id)", verbatim: source.displayName,
                             kind: .navigationAction(.liveTVSourceDetail,
-                                                    value: { hidden.contains(source.id) ? String(localized: "Off") : source.isConnected ? String(localized: "\(source.channelCount) ch") : String(localized: "Offline") },
+                                                    value: { hidden.contains(source.id) ? String(localized: "Off") : source.isConnected ? channelCountText(source.channelCount) : String(localized: "Offline") },
                                                     prepare: { pendingSourceDetail = source }))
         }
         rows.append(SettingsRowItem(id: "addLiveTVSource", title: "Add Source",
