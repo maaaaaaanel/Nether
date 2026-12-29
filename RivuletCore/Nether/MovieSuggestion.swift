@@ -2,7 +2,8 @@
 
 import Foundation
 
-/// Nether: the movie offered when a movie ends. The next one of its series, or else one the server calls similar.
+/// Nether: the movie offered when a movie ends. The next one of its series, or else one the server calls similar,
+/// or else one with the same genres.
 /// Always from the same server, never one that was watched, and it never starts by itself.
 nonisolated enum MovieSuggestion {
     static let storageKey = "suggestMovieAtEnd"
@@ -89,6 +90,15 @@ nonisolated enum MovieSuggestion {
         return similar.first { isOffered(facts($0)) }.map { Pick(item: $0, reason: .similar) }
     }
 
+    /// `items` with the most genres in common first, keeping their order among equals. One without any is left out.
+    static func sharing<Item: Sendable>(_ genres: Set<String>, in items: [Item], genresOf: (Item) -> Set<String>) -> [Item] {
+        items.enumerated()
+            .map { (offset: $0.offset, item: $0.element, shared: genresOf($0.element).intersection(genres).count) }
+            .filter { $0.shared > 0 }
+            .sorted { ($1.shared, $0.offset) < ($0.shared, $1.offset) }
+            .map(\.item)
+    }
+
     // MARK: - Series or list
 
     /// Whether a collection is a series, such as Dune, and not a list, such as Oscar nominees or trending movies. No
@@ -126,15 +136,19 @@ nonisolated enum MovieSuggestion {
 
     // MARK: - Asking the server
 
+    /// The movie has just started when this is asked, and the server is busy with it: five seconds were too few for some.
+    private static let patience: Duration = .seconds(15)
+
     /// Plex. Its related list names one collection at most, so the movie is asked which ones it is in, and each is read.
+    /// That list is short, and for many movies empty or all watched. Then the library is asked by genre.
     @MainActor
     static func onPlex(after movie: PlexMetadata, serverURL: String, token: String) async -> Pick<PlexMetadata>? {
         guard let key = movie.ratingKey else { return nil }
         // Apart, so that slow collections still leave a similar movie.
-        async let related = try? PlaybackReportTimeout.run(operation: { @MainActor in
+        async let related = try? PlaybackReportTimeout.run(for: patience, operation: { @MainActor in
             try await PlexNetworkManager.shared.getRelatedItems(serverURL: serverURL, authToken: token, ratingKey: key)
         })
-        async let read = try? PlaybackReportTimeout.run(operation: { @MainActor in
+        async let read = try? PlaybackReportTimeout.run(for: patience, operation: { @MainActor in
             let full = try await PlexNetworkManager.shared.getFullMetadata(serverURL: serverURL, authToken: token, ratingKey: key)
             return (full, await collections(of: full, serverURL: serverURL, token: token, network: .shared))
         })
@@ -143,7 +157,26 @@ nonisolated enum MovieSuggestion {
         // Similar titles before those that only share an actor or a director.
         let similar = PlexProvider.similarItems(hubs: hubs, currentRatingKey: key)
             + PlexProvider.splitRelated(hubs: hubs, currentRatingKey: key, kind: .movie).related
-        return pick(after: facts(found?.0 ?? movie), collections: found?.1 ?? [], similar: similar, facts: facts)
+        let current = found?.0 ?? movie
+        let first = pick(after: facts(current), collections: found?.1 ?? [], similar: similar, facts: facts)
+        if let first { return first }
+        let sameGenre = try? await PlaybackReportTimeout.run(for: patience, operation: { @MainActor in
+            try await sharingGenres(with: current, serverURL: serverURL, token: token)
+        })
+        return pick(after: facts(current), collections: [], similar: sameGenre ?? [], facts: facts)
+    }
+
+    /// The best rated unwatched movies of the same library, those with the most genres in common first.
+    @MainActor
+    private static func sharingGenres(with movie: PlexMetadata, serverURL: String, token: String) async throws -> [PlexMetadata] {
+        let genres = movie.Genre ?? []
+        let ids = genres.compactMap(\.idString).joined(separator: ",")
+        guard let section = movie.librarySectionID, !ids.isEmpty else { return [] }
+        // A comma is any of them.
+        let page = try await PlexNetworkManager.shared.getHubItems(
+            serverURL: serverURL, authToken: token,
+            hubKey: "/library/sections/\(section)/all?type=1&unwatched=1&genre=\(ids)&sort=audienceRating:desc", count: 100)
+        return sharing(Set(genres.compactMap(\.tag)), in: page.items) { Set(($0.Genre ?? []).compactMap(\.tag)) }
     }
 
     /// The series a movie's page shows as its collection. Plex names one collection, `listed`, and it may be a list: then

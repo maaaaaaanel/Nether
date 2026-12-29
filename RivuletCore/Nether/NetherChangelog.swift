@@ -15,6 +15,8 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 32",
+              all: ["More movies offer another one at the end. When Plex knows no related movie you have not watched, it is a well rated one with the same genres"]),
         Entry(version: "Nether 31",
               all: ["Everything new in Rivulet up to 1.4.2 (149), except upcoming episodes on a show's page",
                     "Home always stays in the sidebar and the tabs. It can still be moved",
