@@ -886,12 +886,12 @@ class PlayerContainerViewController: UIViewController {
                     steppers: [
                         // Delay: sticky per movie/episode (ratingKey).
                         CardStepperConfig(
-                            title: "Delay",
+                            title: "Subtitle Delay",
                             value: { [weak vm] in SubtitleAdjustments.formattedDelay(vm?.subtitleDelaySeconds ?? 0) },
                             onStep: { [weak vm] step in vm?.adjustSubtitleDelay(bySteps: step) }),
                         // Height: one global setting (#461).
                         CardStepperConfig(
-                            title: "Height",
+                            title: "Subtitle Height",
                             value: { [weak vm] in
                                 SubtitleAdjustments.formattedHeight(vm?.subtitleHeightUnits ?? 0)
                             },
@@ -1272,7 +1272,7 @@ class PlayerContainerViewController: UIViewController {
                 return PlayerCardRowView.Card(
                     imageURL: vm.chapterThumbnailURL(chapter),
                     stillLoader: { [weak vm] in await vm?.chapterStill(at: start) },
-                    eyebrow: watching ? String(localized: "Watching") : nil,
+                    eyebrow: watching ? String(localized: "Now Playing") : nil,
                     title: chapter.tag ?? String(localized: "Chapter \(index + 1)"),
                     isCurrent: watching,
                     onSelect: { [weak self, weak vm] in
@@ -1293,7 +1293,7 @@ class PlayerContainerViewController: UIViewController {
                 let state = UpNextRowState.state(for: episode, in: episodes, currentRatingKey: currentKey)
                 let isCurrent = state == .nowPlaying
                 let eyebrow: String? = switch state {
-                case .nowPlaying: String(localized: "Watching")
+                case .nowPlaying: String(localized: "Now Playing")
                 case .upNext: String(localized: "Up Next")
                 case .watched: String(localized: "Watched")
                 case .future: episode.index.map { String(localized: "Episode \($0)") }
@@ -1396,11 +1396,11 @@ class PlayerContainerViewController: UIViewController {
             let item = queue.entries[index].item
             let isCurrent = UpNextRowState.queueState(at: index, currentIndex: queue.index) == .nowPlaying
             let eyebrow: String? = if isCurrent {
-                String(localized: "Watching")
+                String(localized: "Now Playing")
             } else if item.kind == .movie {
                 String(localized: "Movie")
             } else if item.kind == .episode, let season = item.seasonNumber, let episode = item.episodeNumber {
-                String(localized: "S\(season) E\(episode)")
+                String(localized: "S\(season), E\(episode)")
             } else {
                 nil
             }

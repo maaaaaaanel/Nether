@@ -264,7 +264,7 @@ final class EmbyLiveTVTests: XCTestCase {
         XCTAssertEqual(morning.startTime, try Date("2026-11-04T12:00:00Z", strategy: .iso8601))
         XCTAssertEqual(morning.endTime, try Date("2026-11-04T13:30:00Z", strategy: .iso8601), "seven-digit fraction")
         XCTAssertEqual(morning.subtitle, "Pilot")
-        XCTAssertEqual(morning.episodeNumber, "S2 E4")
+        XCTAssertEqual(morning.episodeNumber, "S2, E4")
         XCTAssertEqual(morning.contentRating, "TV-PG")
         XCTAssertTrue(morning.isNew)
         XCTAssertNil(morning.category, "no genres and no flag")

@@ -47,7 +47,7 @@ struct IOSServersSettingsView: View {
                          ? "Sign in to iCloud in the Settings app to sync."
                          : sync.status == .on && sync.blockedAccountIDs.contains(PlexAuthManager.syncID)
                          ? "iCloud has a different Plex account."
-                         : "Keeps your settings, servers and Live TV sources the same on your Apple TV, iPhone and iPad. Sign-ins are stored encrypted in iCloud. Watch progress comes from your servers and is not part of this.")
+                         : "Keeps your settings, servers and Live TV sources the same on your Apple TV, iPhone and iPad. Sign-ins are encrypted in iCloud. Watch progress stays with your servers.")
                 }
             }
         }
@@ -67,7 +67,7 @@ struct IOSPlexSignOutSection: View {
         let synced = sync.isSynced(accountID: PlexAuthManager.syncID)
         Section {
             Button("Sign Out", role: .destructive) { confirming = true }
-                .confirmationDialog("Sign out of Plex?", isPresented: $confirming, titleVisibility: .visible) {
+                .confirmationDialog("Sign Out of Plex?", isPresented: $confirming, titleVisibility: .visible) {
                     if synced {
                         Button("This Device Only") { plex.signOut(scope: .thisDevice) }
                         Button("All Devices", role: .destructive) { plex.signOut(scope: .everywhere) }
@@ -77,7 +77,7 @@ struct IOSPlexSignOutSection: View {
                 } message: {
                     Text(synced
                          ? "Your Plex sign-in is shared through iCloud. Sign out of this device only, or of every device?"
-                         : "You can sign back in at any time.")
+                         : "This signs out of every Plex server on your account.")
                 }
         }
     }

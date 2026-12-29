@@ -73,7 +73,7 @@ enum SettingsDescriptorStore {
         ),
         "cat_liveTV": SettingDescriptor(
             icon: "tv.fill",
-            description: "Manage Live TV sources, layout preferences, multiview settings, and channel display options."
+            description: "Sources, favorite channels, and how Live TV opens."
         ),
         "cat_photos": SettingDescriptor(
             icon: "photo.on.rectangle",
@@ -212,7 +212,7 @@ enum SettingsDescriptorStore {
         ),
         "detailRating": SettingDescriptor(
             icon: "star.leadinghalf.filled",
-            description: "Choose the one rating shown at the top of a movie or show's details. If a title doesn't have the rating you choose, Rotten Tomatoes is shown instead."
+            description: "The rating at the top of a movie or show's page. Rotten Tomatoes is shown when a title doesn't have the one you choose."
         ),
         "upcomingEpisodes": SettingDescriptor(
             icon: "calendar",
@@ -261,7 +261,7 @@ enum SettingsDescriptorStore {
         ),
         "useIntroDB": SettingDescriptor(
             icon: "magnifyingglass",
-            description: "Fills in missing intro, recap and credits markers from introdb.app and TheIntroDB."
+            description: "Fills in missing intro, recap and credits markers from introdb.app and TheIntroDB. Only the show's IMDb ID and episode number are sent."
         ),
         "promptResumeOrRestart": SettingDescriptor(
             icon: "questionmark.circle",
@@ -286,6 +286,11 @@ enum SettingsDescriptorStore {
         SelectAction.Place.showPageEpisode.rawValue: SettingDescriptor(
             icon: "list.and.film",
             description: "What an episode's picture does on a show's or season's page. Its text always opens the episode's page."
+        ),
+        // Nether: Easter Eggs had no description here. The words are iPhone's and iPad's.
+        "easterEggs": SettingDescriptor(
+            icon: "sparkles",
+            description: "Seasonal surprises on Home, like Year in Review in December."
         ),
         "homeStreamingQuality": SettingDescriptor(
             icon: "house.fill",
@@ -333,7 +338,7 @@ enum SettingsDescriptorStore {
         ),
         "upscaleLowResolution": SettingDescriptor(
             icon: "sparkles.tv",
-            description: "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the Apple TV can't keep up. HDR, Dolby Vision and Live TV are not changed."
+            description: "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the device can't keep up. HDR, Dolby Vision and Live TV are not changed."
         ),
         "stereoWithSubwoofer": SettingDescriptor(
             icon: "hifispeaker.2",
@@ -349,7 +354,7 @@ enum SettingsDescriptorStore {
         ),
         "autoplayCountdown": SettingDescriptor(
             icon: "forward.end.alt",
-            description: "How long to wait before automatically playing the next episode. Set to Off to disable autoplay."
+            description: "How long the next episode's card waits before it plays. Without a credits marker, the card opens that long before the end. Off disables autoplay."
         ),
         "autoplayLimit": SettingDescriptor(
             icon: "moon.zzz",
@@ -413,7 +418,7 @@ enum SettingsDescriptorStore {
         ),
         "iCloudSync": SettingDescriptor(
             icon: "icloud",
-            description: "Keeps your settings, servers and Live TV sources the same on every Apple TV, iPhone, iPad and Mac on your Apple Account. Sign-ins are encrypted in iCloud. Watch progress stays with your servers."
+            description: "Keeps your settings, servers and Live TV sources the same on your Apple TV, iPhone and iPad. Sign-ins are encrypted in iCloud. Watch progress stays with your servers."
         ),
         "forceRefresh": SettingDescriptor(
             icon: "arrow.clockwise",

@@ -102,11 +102,11 @@ enum LibraryFilterMenu {
             }
             children.append(UIMenu(title: String(localized: "Decade"), children: [all] + decades))
         }
-        children.append(UIAction(title: String(localized: "Unwatched Only"), state: filter.unwatchedOnly ? .on : .off) { _ in
+        children.append(UIAction(title: String(localized: "Unwatched"), state: filter.unwatchedOnly ? .on : .off) { _ in
             var next = filter; next.unwatchedOnly.toggle(); next.watchedOnly = false; change(next)
         })
         if options.offersWatched {
-            children.append(UIAction(title: String(localized: "Watched Only"), state: filter.watchedOnly ? .on : .off) { _ in
+            children.append(UIAction(title: String(localized: "Watched"), state: filter.watchedOnly ? .on : .off) { _ in
                 var next = filter; next.watchedOnly.toggle(); next.unwatchedOnly = false; change(next)
             })
         }

@@ -40,7 +40,7 @@ final class LiveGuideLabelTests: XCTestCase {
     }
 
     func test_guideDetail_fallsBackToTheEpisodeNumber() {
-        XCTAssertEqual(program(subtitle: "Fed Day", episode: "S1 E22").guideDetail, "Fed Day")
+        XCTAssertEqual(program(subtitle: "Fed Day", episode: "S1, E22").guideDetail, "Fed Day")
         XCTAssertEqual(program(subtitle: nil, episode: "S3 E4").guideDetail, "S3 E4")
         XCTAssertEqual(program(subtitle: "", episode: "S3 E4").guideDetail, "S3 E4")
         XCTAssertNil(program(subtitle: "Ghosts", episode: nil).guideDetail, "a subtitle repeating the title")

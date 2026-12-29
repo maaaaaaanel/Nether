@@ -53,7 +53,9 @@ extension SettingsContent {
                             message: String(localized: "Your Emby sign-in is shared through iCloud. Sign out of this device only, or of every device?"),
                             thisDevice: { signOut(.thisDevice) }, everywhere: { signOut(.everywhere) })
                     } else {
-                        signOut(nil)
+                        // Nether: asks first, as on iPhone and iPad. An accidental Select must not sign out.
+                        presentConfirm(on: vc, title: "Sign Out of Emby?", message: "You can sign back in at any time.",
+                                       confirmTitle: "Sign Out", destructive: true) { signOut(nil) }
                     }
                 }))
             ]

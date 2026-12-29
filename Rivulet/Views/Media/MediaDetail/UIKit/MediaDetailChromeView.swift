@@ -78,7 +78,7 @@ final class MediaDetailChromeView: UIView {
     var onPlayVersion: ((String) -> Void)?
     /// Plays a file of another item: another copy of this title, or a show's Play episode.
     var onPlayCopy: ((MediaItem, String) -> Void)?
-    /// Nether: "…", Watch from Beginning.
+    /// Nether: "…", Start from Beginning.
     var onPlayFromBeginning: (() -> Void)?
     var onShowFullDescription: ((MediaItemDetail) -> Void)?
 
@@ -785,7 +785,7 @@ final class MediaDetailChromeView: UIView {
         guard let host = hostViewController, let subject = versionSubject, let shown = item else { return }
         let target = subject.detail.item
         let title = subject.isPlayTarget
-            ? EpisodePicker.playTitle(for: target, on: shown.kind) : String(localized: "Play Version")
+            ? EpisodePicker.playTitle(for: target, on: shown.kind) : String(localized: "Versions")
         VersionPicker.present(for: subject.detail, copies: otherCopies, title: title, from: host, sourceFrame: sourceFrame,
                               onLoaded: { [weak self] in self?.loadedVersions = $0 }) { [weak self] option in
             switch VersionPicker.pick(option, playTarget: subject.isPlayTarget ? target : nil, shown: target) {

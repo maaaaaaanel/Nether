@@ -117,7 +117,7 @@ final class PlayerInfoCardView: UIView {
             meta.addArrangedSubview(PlayerInfoBadgeView(text: badge, filled: content.filledBadges.contains(badge)))
         }
 
-        let action = PlayerPaneActionButton(title: String(localized: "From Beginning"), symbol: "play.fill")
+        let action = PlayerPaneActionButton(title: String(localized: "Start from Beginning"), symbol: "play.fill")
         action.isHidden = !content.showsFromBeginning
         action.onPress = { [weak self] in self?.onFromBeginning?() }
 
@@ -525,7 +525,7 @@ final class PlayerCardRowView: UIView {
         var imageURL: URL?
         /// Fallback image when there is no URL; the row loads these one at a time.
         var stillLoader: (() async -> UIImage?)? = nil
-        /// "Watching", "Episode 4"... above the title.
+        /// "Now Playing", "Episode 4"... above the title.
         var eyebrow: String?
         var title: String
         /// The card focus lands on when the row is entered.

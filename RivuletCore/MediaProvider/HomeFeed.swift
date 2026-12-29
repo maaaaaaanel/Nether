@@ -230,6 +230,8 @@ final class HomeFeedLoader {
                 }
                 throw error
             }
+            // Nether: cancelled, not failed. The caller stops there, and the other servers go on.
+            if isCancellationError(error) { throw error }
             record(.failure(error), for: selected.id, ticket: ticket)
             publish()
         }
@@ -263,6 +265,9 @@ final class HomeFeedLoader {
             if rows.continueWatching != nil, !continueWatchingOrder.takes(ticket, for: id) { rows.continueWatching = nil }
             servers[id] = rows.keeping(servers[id])
             failures[id] = nil
+        // Nether: a cancelled request says nothing about the server.
+        case .failure(let error) where isCancellationError(error):
+            break
         case .failure(let error):
             failures[id] = error.localizedDescription
         }

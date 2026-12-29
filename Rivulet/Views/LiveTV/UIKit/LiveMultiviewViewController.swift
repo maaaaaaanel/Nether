@@ -618,7 +618,7 @@ final class LiveMultiviewViewController: UIViewController {
             }
         }
         if streamChoices[slot.channel.id] == true {
-            actions.append(TileMenuAction(title: "Stream", systemImage: "dial.medium") { [weak self] in
+            actions.append(TileMenuAction(title: "Quality", systemImage: "dial.medium") { [weak self] in
                 self?.presentStreamMenu(for: slot.channel, sourceFrame: tile.convert(tile.bounds, to: nil))
             })
         }
@@ -678,7 +678,7 @@ final class LiveMultiviewViewController: UIViewController {
                 }
             }
             self.present(TileMenuPopupViewController(sections: [rows], sourceFrame: sourceFrame,
-                                                     header: TileMenuHeader(title: String(localized: "Stream"))), animated: false)
+                                                     header: TileMenuHeader(title: String(localized: "Quality"))), animated: false)
         }
     }
 

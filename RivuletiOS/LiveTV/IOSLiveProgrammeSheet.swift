@@ -100,7 +100,7 @@ struct IOSLiveProgrammeSheet: View {
                     onWatch(channel)
                     dismiss()
                 } label: {
-                    Label(airing ? "Watch" : "Watch \(channel.name) Live", systemImage: "play.fill")
+                    Label(airing ? "Watch" : "Watch \(channel.name)", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glassProminent)

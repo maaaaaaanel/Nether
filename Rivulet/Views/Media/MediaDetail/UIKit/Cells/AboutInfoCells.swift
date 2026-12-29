@@ -482,7 +482,7 @@ final class InfoColumnsView: UIView {
         // Nether: Apple's order, with the region and the picture, which only the popup had.
         if !detail.studios.isEmpty { info.append((String(localized: "Studio"), detail.studios.prefix(2).joined(separator: ", "))) }
         if let released = detail.item.releaseText { info.append((String(localized: "Released"), released)) }
-        if let runtime = detail.item.runtime, runtime > 0 { info.append((String(localized: "Run Time"), Self.runtime(runtime))) }
+        if let runtime = detail.item.runtime, runtime > 0 { info.append((String(localized: "Runtime"), Self.runtime(runtime))) }
         if !detail.genres.isEmpty { info.append((String(localized: "Genres"), detail.genres.prefix(4).joined(separator: ", "))) }
         if let r = detail.contentRating, !r.isEmpty { info.append((String(localized: "Rated"), r)) }
         if let region = detail.regionOfOrigin, !region.isEmpty { info.append((String(localized: "Region of Origin"), region)) }

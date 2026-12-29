@@ -60,22 +60,22 @@ final class JellyfinBrowseSurfaceTests: XCTestCase {
     func test_providerTileMenu_matchesThePlexMenu() {
         let episode = JellyfinFixtures.mediaItem("ep1", kind: .episode, played: true, parent: "season1", grandparent: "show1")
         XCTAssertEqual(menu(episode).map { $0.map(\.title) },
-                       [["Watch from Beginning", "Details", "Go to Show", "Go to Season"],
+                       [["Start from Beginning", "Details", "Go to Show", "Go to Season"],
                         ["Mark as Unwatched"], ["Refresh Metadata"]])
         XCTAssertEqual(menu(JellyfinFixtures.mediaItem("m1")).map { $0.map(\.title) },
-                       [["Watch from Beginning", "Details"], ["Mark as Watched"], ["Refresh Metadata"]])
+                       [["Start from Beginning", "Details"], ["Mark as Watched"], ["Refresh Metadata"]])
     }
 
     func test_providerTileMenu_withoutASeason_hasNoGoToSeason() {
         let episode = JellyfinFixtures.mediaItem("ep1", kind: .episode, grandparent: "show1")
         XCTAssertEqual(menu(episode)[0].map(\.title),
-                       ["Watch from Beginning", "Details", "Go to Show"])
+                       ["Start from Beginning", "Details", "Go to Show"])
     }
 
     func test_providerTileMenu_leavesOutThePageItIsHeldOn() {
         let episode = JellyfinFixtures.mediaItem("ep1", kind: .episode, parent: "season1", grandparent: "show1")
-        XCTAssertEqual(menu(episode, place: .show)[0].map(\.title), ["Watch from Beginning", "Details", "Go to Season"])
-        XCTAssertEqual(menu(episode, place: .season)[0].map(\.title), ["Watch from Beginning", "Details", "Go to Show"])
+        XCTAssertEqual(menu(episode, place: .show)[0].map(\.title), ["Start from Beginning", "Details", "Go to Season"])
+        XCTAssertEqual(menu(episode, place: .season)[0].map(\.title), ["Start from Beginning", "Details", "Go to Show"])
     }
 
     func test_providerTileMenu_continueWatching_removeOnlyWhereJellyfinCanDoIt() {
@@ -330,9 +330,9 @@ final class JellyfinBrowseSurfaceTests: XCTestCase {
             return menu(item).flatMap { $0 }.map(\.title)
         }
         XCTAssertTrue(titles(#"{"Id":"m1","Name":"Heat","Type":"Movie","MediaSourceCount":2}"#)
-            .contains("Play Version"))
+            .contains("Versions"))
         XCTAssertFalse(titles(#"{"Id":"m1","Name":"Heat","Type":"Movie","MediaSourceCount":1}"#)
-            .contains("Play Version"))
+            .contains("Versions"))
     }
 
     func test_sourceBadge_onlyWhileBothServersAreSignedIn() {

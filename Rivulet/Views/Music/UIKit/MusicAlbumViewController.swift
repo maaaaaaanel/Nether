@@ -123,7 +123,7 @@ final class MusicAlbumViewController: UIViewController, UICollectionViewDelegate
         menuTap.delegate = self
         view.addGestureRecognizer(menuTap)
 
-        // Playing row, favorite stars, and the menu's "Play After" subtitle follow the queue.
+        // Playing row, favorite stars, and the menu's "Play Last" subtitle follow the queue.
         let queue = MusicQueue.shared
         Publishers.Merge4(queue.$currentTrack.map { _ in () }, queue.$playbackState.map { _ in () },
                           queue.$favoriteOverrides.map { _ in () }, queue.$queue.map { _ in () })

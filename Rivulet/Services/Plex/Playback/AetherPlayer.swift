@@ -832,6 +832,16 @@ final class AetherPlayer: PlayerProtocol {
             dvProfile: engine.sourceDVProfile, dvBLCompatID: engine.sourceDVBLCompatID, hdr: hdr,
             bitDepth: engine.sourceVideoStreamFormat?.bitDepth, colorMatrix: engine.sourceVideoStreamFormat?.matrix)
     }
+    /// Nether: what the engine read from a channel's stream, for Live TV's Details.
+    var liveStream: PlaybackDetails.LiveStream {
+        PlaybackDetails.LiveStream(
+            codec: engine.sourceVideoCodecName, width: Int(engine.sourceVideoWidth), height: Int(engine.sourceVideoHeight),
+            frameRate: engine.sourceVideoFrameRate, bitrate: Int(engine.sourceVideoBitrate),
+            audio: engine.audioTracks.map {
+                .init(language: $0.language, codec: $0.codec, channels: $0.channels, bitrate: Int($0.bitrate), isAtmos: $0.isAtmos)
+            })
+    }
+
     /// "720p → 1080p (ML)" while the upscale stage runs; nil when it never started.
     var upscaleSummary: String? {
         guard let status = engine.activeUpscale else { return nil }

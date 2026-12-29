@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Copyright (C) 2025-2026 Bain Gurley
 
-// Full-width cells for `.search` mode: SearchRecentsCell (the empty-query "Recently Searched" row,
+// Full-width cells for `.search` mode: SearchRecentsCell (the empty-query "Recent Searches" row,
 // #292) and SearchStateCell (searching, error, no results). Both are unfocusable containers; their
 // FocusableActionButtons take focus. `.searchPrompt` hosts the recents and is blank with none.
 
@@ -63,7 +63,7 @@ final class SearchRecentsCell: UICollectionViewCell {
 
         // Matches the shelf row headers (ShelfRowCell) so Search reads as the
         // same page as Home, not a separate design.
-        headerLabel.text = String(localized: "Recently Searched")
+        headerLabel.text = String(localized: "Recent Searches")
         headerLabel.font = Metrics.headerFont
         headerLabel.textColor = UIColor.white.withAlphaComponent(0.5)
         headerLabel.translatesAutoresizingMaskIntoConstraints = false

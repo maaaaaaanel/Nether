@@ -31,6 +31,8 @@ struct IOSPlayerContextualAction {
     let action: () -> Void
     /// Shows a cancel button beside the capsule (the Up Next countdown).
     var cancel: (() -> Void)?
+    /// What VoiceOver calls that button.
+    var cancelTitle: LocalizedStringKey = "Cancel"
     /// A Skip leaves the picture after a while; the controls still offer it (#768).
     var fades = false
     /// Nether uses it for the next title too: shows only while the controls are up.
@@ -42,6 +44,13 @@ struct IOSPlayerFailure: Equatable {
     let canRetry: Bool
     var title = String(localized: "Couldn't Play")
     var systemImage = "exclamationmark.triangle.fill"
+
+    /// Nether: titled as on Apple TV.
+    static func playback(_ message: String, player: AetherPlayer) -> IOSPlayerFailure {
+        guard player.failedOnFormat else { return IOSPlayerFailure(message: message, canRetry: player.canRetry) }
+        return IOSPlayerFailure(message: message, canRetry: player.canRetry,
+                                title: String(localized: "Format Not Supported"), systemImage: "film.fill")
+    }
 }
 
 /// Everything the chrome can ask its host to do. Plain closures, so Plex VOD
@@ -63,6 +72,8 @@ struct IOSPlayerChromeActions {
     var searchSubtitles: (() -> Void)?
     /// Steps the audio delay by `AudioSync.stepMs` units; nil hides it.
     var stepAudioDelay: ((Int) -> Void)?
+    /// Nether: steps the subtitle delay by `SubtitleDelay.step`; nil hides it.
+    var stepSubtitleDelay: ((Int) -> Void)?
     /// Opens the Details sheet; nil hides the button.
     var details: (() -> Void)?
     var pictureInPicture: () -> Void = {}
@@ -106,6 +117,8 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     private let selectedAudioID: Int?
     private let subtitleTracks: [AetherPlayer.Track]
     private let selectedSubtitleID: Int?
+    /// Nether: seconds, for the Audio and Subtitles sheet.
+    private let subtitleDelay: Double
     private let contextualAction: IOSPlayerContextualAction?
     /// Nether: the card with the next episode. It takes the capsule's place.
     private let upNext: IOSPlayerUpNext?
@@ -172,6 +185,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         selectedAudioID: Int? = nil,
         subtitleTracks: [AetherPlayer.Track] = [],
         selectedSubtitleID: Int? = nil,
+        subtitleDelay: Double = 0,
         contextualAction: IOSPlayerContextualAction? = nil,
         upNext: IOSPlayerUpNext? = nil,
         failure: IOSPlayerFailure? = nil,
@@ -201,6 +215,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
         self.selectedAudioID = selectedAudioID
         self.subtitleTracks = subtitleTracks
         self.selectedSubtitleID = selectedSubtitleID
+        self.subtitleDelay = subtitleDelay
         self.contextualAction = contextualAction
         self.upNext = upNext
         self.failure = failure
@@ -394,7 +409,8 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                         .hoverEffect()
                         .accessibilityLabel("AirPlay")
                     if let details = actions.details {
-                        glassButton("Details", systemImage: "info.circle", action: details)
+                        // Nether: ⓘ is Info, in Live TV and for a movie alike.
+                        glassButton("Details", systemImage: "gauge.with.dots.needle.67percent", action: details)
                     }
                     glassButton(
                         isMuted ? "Unmute" : "Mute",
@@ -600,7 +616,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                         scrubValue: .constant(nil),
                         leadingLabel: programme.lowerBound.formatted(date: .omitted, time: .shortened),
                         trailingLabel: programme.upperBound.formatted(date: .omitted, time: .shortened),
-                        accessibilityValue: String(localized: "Programme progress"),
+                        accessibilityValue: String(localized: "Program progress"),
                         isInteractive: false,
                         onCommit: { _ in },
                         onStep: { _ in }
@@ -620,10 +636,10 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                 .padding(.horizontal, 6)
         }
         .glassEffect(.regular.interactive(), in: .capsule)
-        .accessibilityLabel("Playback speed")
+        .accessibilityLabel("Speed")
         .accessibilityValue(Self.speedLabel(rate))
         .sheet(isPresented: $showsSpeedSheet) {
-            IOSPickSheet(title: "Playback Speed", choices: Self.speeds, selected: rate,
+            IOSPickSheet(title: "Speed", choices: Self.speeds, selected: rate,
                          name: Self.speedLabel, onSelect: actions.setRate)
         }
     }
@@ -669,7 +685,9 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                 onSelectAudio: { id in actions.selectAudio(id) },
                 onSelectSubtitle: { id in actions.selectSubtitle(id) },
                 searchSubtitles: actions.searchSubtitles.map { search in { pendingSubtitleSearch = search } },
-                stepAudioDelay: actions.stepAudioDelay
+                stepAudioDelay: actions.stepAudioDelay,
+                subtitleDelay: subtitleDelay,
+                stepSubtitleDelay: actions.stepSubtitleDelay
             )
         }
     }
@@ -679,8 +697,9 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
     private func upNextCard(_ upNext: IOSPlayerUpNext) -> some View {
         GeometryReader { proxy in
             if chromeVisible, proxy.size.height < 500 {
-                contextualCapsule(IOSPlayerContextualAction(title: upNext.shortTitle, systemImage: "forward.end.fill",
-                                                            action: upNext.play, cancel: upNext.dismiss))
+                contextualCapsule(IOSPlayerContextualAction(title: upNext.heading, systemImage: "forward.end.fill",
+                                                            action: upNext.play, cancel: upNext.dismiss,
+                                                            cancelTitle: "Dismiss"))
             } else {
                 let covered = chromeVisible ? bottomBarTop.map { proxy.frame(in: .named(Self.space)).maxY - $0 } ?? 0 : 0
                 IOSUpNextCard(upNext: upNext, isLarge: proxy.size.width >= 700 && proxy.size.height >= 500)
@@ -700,7 +719,7 @@ struct IOSPlayerChrome<Video: View, Trailing: View>: View {
                 GlassEffectContainer(spacing: 8) {
                     HStack(spacing: 8) {
                         if let cancel = item.cancel {
-                            glassButton("Cancel", systemImage: "xmark", action: cancel)
+                            glassButton(item.cancelTitle, systemImage: "xmark", action: cancel)
                         } else if !chromeVisible {
                             glassButton("Hide", systemImage: "xmark") { hiddenAction = item.title }
                         }
@@ -921,6 +940,8 @@ private struct IOSTracksSheet: View {
     let onSelectSubtitle: (Int?) -> Void
     var searchSubtitles: (() -> Void)?
     var stepAudioDelay: ((Int) -> Void)?
+    var subtitleDelay: Double = 0
+    var stepSubtitleDelay: ((Int) -> Void)?
 
     @AppStorage(AudioSync.key) private var audioDelayMs = 0
     @AppStorage(CaptionHeight.key) private var captionHeightUnits = 0
@@ -943,7 +964,7 @@ private struct IOSTracksSheet: View {
                         Section("Audio Delay") {
                             HStack {
                                 Button { step(-1) } label: { Label("Earlier", systemImage: "minus") }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(IOSStepButtonStyle())
                                 Spacer()
                                 Button { step(-audioDelayMs / AudioSync.stepMs) } label: {
                                     Text(AudioSync.formatted(audioDelayMs))
@@ -953,7 +974,7 @@ private struct IOSTracksSheet: View {
                                 .accessibilityLabel("Reset audio delay")
                                 Spacer()
                                 Button { step(1) } label: { Label("Later", systemImage: "plus") }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(IOSStepButtonStyle())
                             }
                         }
                     }
@@ -981,10 +1002,31 @@ private struct IOSTracksSheet: View {
                         .buttonStyle(.plain)
                     }
                 }
+                if let step = stepSubtitleDelay {
+                    Section("Subtitle Delay") {
+                        HStack {
+                            Button { step(-1) } label: { Label("Earlier", systemImage: "minus") }
+                                .buttonStyle(IOSStepButtonStyle())
+                                .disabled(subtitleDelay <= -SubtitleDelay.maximum)
+                            Spacer()
+                            Button { step(Int((-subtitleDelay / SubtitleDelay.step).rounded())) } label: {
+                                Text(verbatim: SubtitleDelay.formatted(subtitleDelay)).monospacedDigit()
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(subtitleDelay == 0)
+                            .accessibilityLabel("Reset subtitle delay")
+                            .accessibilityValue(Text(verbatim: SubtitleDelay.formatted(subtitleDelay)))
+                            Spacer()
+                            Button { step(1) } label: { Label("Later", systemImage: "plus") }
+                                .buttonStyle(IOSStepButtonStyle())
+                                .disabled(subtitleDelay >= SubtitleDelay.maximum)
+                        }
+                    }
+                }
                 Section("Subtitle Height") {
                     HStack {
                         Button { CaptionHeight.step(by: -1) } label: { Label("Lower", systemImage: "minus") }
-                            .buttonStyle(.plain)
+                            .buttonStyle(IOSStepButtonStyle())
                             .disabled(captionHeightUnits <= CaptionHeight.unitRange.lowerBound)
                         Spacer()
                         Button { CaptionHeight.units = 0 } label: {
@@ -995,7 +1037,7 @@ private struct IOSTracksSheet: View {
                         .accessibilityLabel("Reset subtitle height")
                         Spacer()
                         Button { CaptionHeight.step(by: 1) } label: { Label("Higher", systemImage: "plus") }
-                            .buttonStyle(.plain)
+                            .buttonStyle(IOSStepButtonStyle())
                             .disabled(captionHeightUnits >= CaptionHeight.unitRange.upperBound)
                     }
                 }
@@ -1011,6 +1053,19 @@ private struct IOSTracksSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+/// Nether: the plus and minus of a stepper row. The word is only read aloud.
+private struct IOSStepButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .labelStyle(.iconOnly)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+            .opacity(!isEnabled ? 0.3 : configuration.isPressed ? 0.5 : 1)
     }
 }
 

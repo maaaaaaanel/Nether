@@ -36,7 +36,7 @@ final class CardStepperRowTests: XCTestCase {
     }
 
     func test_listHoldsNoStepperButtons() {
-        let stepper = CardStepperConfig(title: "Delay", value: { "0.0s" }, onStep: { _ in })
+        let stepper = CardStepperConfig(title: "Delay", value: { "0 ms" }, onStep: { _ in })
         let list = CardTrackListView(header: "Subtitles", rows: [], steppers: [stepper], onSelect: { _ in })
         list.frame = CGRect(x: 0, y: 0, width: 450, height: 400)
         list.layoutIfNeeded()

@@ -137,6 +137,11 @@ final class AetherPlayer: ObservableObject {
     @Published private(set) var currentTime: Double = 0
     /// Cue axis: holds the on-screen frame through a seek; captions only.
     @Published private(set) var sourceTime: Double = 0
+    /// Nether: how late the subtitles are shown, in seconds, for this title or channel.
+    @Published private(set) var subtitleDelay: Double = 0
+    private var subtitleDelayKey: String?
+    /// Nether: the time subtitles are looked up at.
+    var subtitleTime: Double { sourceTime - subtitleDelay }
     @Published private(set) var duration: TimeInterval = 0
     @Published private(set) var videoSize: CGSize = .zero
     @Published private(set) var isLive = false
@@ -149,6 +154,11 @@ final class AetherPlayer: ObservableObject {
     @Published private(set) var rate: Float = 1
     @Published private(set) var isMuted = false
     @Published private(set) var canRetry = true
+    /// Nether: whether this device can't play the format, the kinds Apple TV titles that way.
+    var failedOnFormat: Bool {
+        let kind = engine.errorInfo?.kind
+        return kind == .dolbyVisionRequiresHardware || kind == .demuxedAudioLiveUnsupported
+    }
     @Published var fillsScreen = false {
         didSet {
             if barZoom != .off { endBarZoom() } // Nether: a pinch takes over from the button
@@ -217,8 +227,8 @@ final class AetherPlayer: ObservableObject {
         // The engine otherwise uses system trust alone, so a server the API
         // session accepts would browse and never play (#337).
         EngineTLS.serverTrustEvaluator = { PlexCertificateDelegate.trustsServer($0) }
-        // No subtitle delay control here, so image subtitles keep the engine's minimum window.
-        engine.maximumSubtitleOffsetSeconds = 0
+        // Nether: as far as Subtitle Delay goes, as on Apple TV.
+        engine.maximumSubtitleOffsetSeconds = SubtitleDelay.maximum
         // The app owns the session on iOS, so the engine releases it off-main
         // on final teardown (no host-side setActive(false) racing the stop).
         engine.deactivatesAudioSessionOnStop = true
@@ -835,6 +845,18 @@ final class AetherPlayer: ObservableObject {
         engine.setAudioDelay(AudioSync.seconds())
     }
 
+    /// Nether: the delay saved for the title or channel about to play.
+    func useSubtitleDelay(savedFor key: String) {
+        subtitleDelayKey = key
+        subtitleDelay = SubtitleDelay.saved(forKey: key)
+    }
+
+    /// Nether: steps the delay and saves it for what is playing.
+    func stepSubtitleDelay(by steps: Int) {
+        subtitleDelay = SubtitleDelay.rounded(subtitleDelay + Double(steps) * SubtitleDelay.step)
+        if let subtitleDelayKey { SubtitleDelay.save(subtitleDelay, forKey: subtitleDelayKey) }
+    }
+
     func setMuted(_ muted: Bool) {
         isMuted = muted
         engine.volume = muted ? 0 : 1
@@ -1023,6 +1045,19 @@ final class AetherPlayer: ObservableObject {
             dvProfile: engine.sourceDVProfile, dvBLCompatID: engine.sourceDVBLCompatID, hdr: hdr,
             bitDepth: engine.sourceVideoStreamFormat?.bitDepth, colorMatrix: engine.sourceVideoStreamFormat?.matrix)
     }
+
+    /// Nether: what the engine read from a channel's stream, for Live TV's Details.
+    var liveStream: PlaybackDetails.LiveStream {
+        PlaybackDetails.LiveStream(
+            codec: engine.sourceVideoCodecName, width: Int(engine.sourceVideoWidth), height: Int(engine.sourceVideoHeight),
+            frameRate: engine.sourceVideoFrameRate, bitrate: Int(engine.sourceVideoBitrate),
+            audio: engine.audioTracks.map {
+                .init(language: $0.language, codec: $0.codec, channels: $0.channels, bitrate: Int($0.bitrate), isAtmos: $0.isAtmos)
+            })
+    }
+
+    /// Nether: AVPlayer reads some channels itself, as on Apple TV.
+    var liveRouteName: String { engine.videoRoute == .remoteBypass ? "HLS" : "AetherEngine" }
 
     /// Reads the stream head once more for the RPU's el_type, off the start path.
     private func probeEnhancementLayer(url: URL, headers: [String: String]) {
@@ -1343,7 +1378,7 @@ final class AetherPlayer: ObservableObject {
         guard let kind = info?.kind else { return generic }
         switch kind {
         case .sourceRateLimited:
-            return String(localized: "The server is refusing new streams right now. Wait a moment and try again.")
+            return String(localized: "Your server is refusing new streams right now. Wait a moment and try again.")
         case .sourceRefused:
             return String(localized: "The server refused this stream. It may have moved, or your access to it may have changed.")
         case .sourceCertificateRejected:
@@ -1489,8 +1524,14 @@ final class AetherPlayer: ObservableObject {
             oldItem.remove(output)
         }
 
-        let bridge = NativeLegibleBridge { [weak self] strings in
-            self?.handleNativeLegible(strings)
+        let bridge = NativeLegibleBridge { [weak self, weak item] strings in
+            guard let self else { return }
+            // Nether: AVPlayer hands these over as they start, so a delay waits and an advance can't be applied.
+            guard self.subtitleDelay > 0 else { return self.handleNativeLegible(strings) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + self.subtitleDelay) { [weak self, weak item] in
+                guard let self, let item, self.nativeMediaItem === item else { return }
+                self.handleNativeLegible(strings)
+            }
         }
         let output = AVPlayerItemLegibleOutput()
         output.suppressesPlayerRendering = !engine.pictureInPictureActive

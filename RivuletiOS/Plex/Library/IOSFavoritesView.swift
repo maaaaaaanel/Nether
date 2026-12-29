@@ -39,7 +39,8 @@ struct IOSFavoritesView: View {
                 }
             } else if items != nil, shown.isEmpty, albums.isEmpty {
                 ScrollView {
-                    ContentUnavailableView("No favorites match this filter.", systemImage: "heart")
+                    ContentUnavailableView("No Favorites", systemImage: "heart",
+                                           description: Text("No favorites match this filter."))
                         .containerRelativeFrame([.horizontal, .vertical])
                 }
                 .refreshable { await load() }

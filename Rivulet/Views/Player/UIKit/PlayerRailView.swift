@@ -58,7 +58,7 @@ final class PlayerRailView: UIView {
         diameter: Metrics.toolDiameter)
     /// Live TV only: shown while the viewer is behind the live edge.
     let goLiveButton = TransportControlButton(
-        icon: UIImage(systemName: "forward.end.fill"), accessibilityLabel: String(localized: "Go to Live"),
+        icon: UIImage(systemName: "forward.end.fill"), accessibilityLabel: String(localized: "Go Live"),
         diameter: Metrics.toolDiameter)
     /// Live TV only: shown when the channel's source can record.
     let recordButton = TransportControlButton(
@@ -82,10 +82,10 @@ final class PlayerRailView: UIView {
                                             symbol: "text.line.first.and.arrowtriangle.forward")
     /// Nether: "Cast", for who is in it. Its trivia came from Rivulet's author's servers and is off.
     let insightsButton = PlayerInfoPillButton(title: String(localized: "Cast"), symbol: "person.2")
-    /// Technical media info and live playback stats. Live TV only: VOD shows them under Playback.
+    /// Technical media info and live playback stats. Live TV only: VOD has a pane of its own under the same name.
     let detailsButton = PlayerInfoPillButton(title: String(localized: "Details"), symbol: "play.rectangle")
-    /// VOD only. Nether: what is playing and how, all at once. Speed and Quality are tool buttons.
-    let playbackOptionsButton = PlayerInfoPillButton(title: String(localized: "Playback"), symbol: "play.rectangle")
+    /// VOD only. Nether: what is playing and how, all at once, named as on Live TV. Speed and Quality are tool buttons.
+    let playbackOptionsButton = PlayerInfoPillButton(title: String(localized: "Details"), symbol: "play.rectangle")
 
     var onSubtitles: (() -> Void)?
     /// Holding Subtitles turns them on or off (AVKit).
@@ -369,7 +369,7 @@ final class PlayerRailView: UIView {
         }
     }
 
-    /// Live TV: offer "Go to Live" only while the viewer is behind the edge.
+    /// Live TV: offer "Go Live" only while the viewer is behind the edge.
     /// A hidden button that held focus hands it back to the channel list.
     func setGoLiveAvailable(_ available: Bool) {
         guard goLiveButton.isHidden == available else { return }

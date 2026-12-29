@@ -57,7 +57,7 @@ struct MediaItemEntity: AppEntity {
         case "episode":
             let season = metadata.parentIndex ?? 0
             let episode = metadata.index ?? 0
-            let epString = String(format: "S%02dE%02d", season, episode)
+            let epString = String(localized: "S\(season), E\(episode)")
             if let showTitle = metadata.grandparentTitle {
                 return "\(epString) \u{00B7} \(showTitle)"
             }

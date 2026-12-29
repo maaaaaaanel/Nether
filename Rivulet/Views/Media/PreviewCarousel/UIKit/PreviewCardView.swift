@@ -276,7 +276,7 @@ final class PreviewCardView: UICollectionViewCell {
     var onPlayCopy: ((MediaItem, String) -> Void)?
     /// Info button → show the structured info popup (carries the loaded detail).
     var onShowInfo: ((MediaItemDetail) -> Void)?
-    /// Nether: "…", Watch from Beginning.
+    /// Nether: "…", Start from Beginning.
     var onPlayFromBeginning: ((MediaItem) -> Void)?
 
     /// Repaint the hero chrome's watch-derived bits from a re-fetched copy of

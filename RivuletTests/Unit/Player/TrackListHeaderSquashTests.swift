@@ -22,7 +22,7 @@ final class TrackListHeaderSquashTests: XCTestCase {
                 CardTrackListView.Row(title: "English \($0)", subtitle: "English • SRT",
                                       trackId: $0, isSelected: false)
             }
-        let stepper = CardStepperConfig(title: "Delay", value: { "0.0s" }, onStep: { _ in })
+        let stepper = CardStepperConfig(title: "Delay", value: { "0 ms" }, onStep: { _ in })
         let list = CardTrackListView(header: "Subtitles", rows: rows,
                                      steppers: [stepper, stepper], onSelect: { _ in })
 

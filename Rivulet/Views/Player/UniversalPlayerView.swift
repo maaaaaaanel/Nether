@@ -925,24 +925,24 @@ struct UniversalPlayerView: View {
     private func errorTitle(for error: PlayerError) -> String {
         switch error {
         case .networkError, .serverUnreachable:
-            return String(localized: "Connection Problem")
+            return String(localized: "Couldn't Play")
         case .loadFailed, .serverCouldNotPrepare:
-            return String(localized: "Couldn't Load Video")
+            return String(localized: "Couldn't Play")
         case .codecUnsupported:
             return String(localized: "Format Not Supported")
         case .invalidURL:
-            return String(localized: "Invalid Stream")
+            return String(localized: "Couldn't Play")
         case .unknown:
-            return String(localized: "Playback Error")
+            return String(localized: "Couldn't Play")
         case .serverTerminated:
             return String(localized: "Playback Stopped")
         case .serverRefused:
             return String(localized: "Server Can't Play This")
         case .engineFailure(let kind, _):
             switch DirectPlayFailureKind(engineKind: kind) {
-            case .network: return String(localized: "Connection Problem")
+            case .network: return String(localized: "Couldn't Play")
             case .unsupportedCodec: return String(localized: "Format Not Supported")
-            default: return String(localized: "Playback Error")
+            default: return String(localized: "Couldn't Play")
             }
         }
     }

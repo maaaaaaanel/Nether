@@ -518,7 +518,7 @@ final class EpisodeCell: UIView {
         } else if let season = item.seasonNumber, let episode = item.episodeNumber {
             episodeLabel.text = (season == 0
                 ? String(localized: "Specials · Episode \(episode)")
-                : String(localized: "Season \(season) · Episode \(episode)")).uppercased()
+                : String(localized: "S\(season), E\(episode)")).uppercased()
         }
         let footer = [item.kind == .episode ? show : nil, Self.displayDate(for: item)].compactMap { $0 }
         dateLabel.text = footer.joined(separator: " · ")

@@ -192,7 +192,8 @@ extension PlexMarker {
         case "intro": String(localized: "Intro")
         case "recap": String(localized: "Recap")
         case "credits": String(localized: "Credits")
-        case "commercial": String(localized: "Commercial")
+        // Nether: the button says "Skip Ad" on every device; the setting stays Commercials.
+        case "commercial": String(localized: "Ad")
         default: String(localized: "Segment")
         }
     }

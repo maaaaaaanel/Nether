@@ -20,7 +20,8 @@ final class HomeStateView: UIView {
         // "No Content" + refresh. Carries its message because the surfaces do
         // not share one: Discover is fed by TMDB and has nothing to do with the
         // Plex library.
-        case empty(message: String)
+        // Nether: a short title and one sentence, as on iPhone and iPad.
+        case empty(title: String, message: String?)
 
         var iconSystemName: String? {
             switch self {
@@ -36,7 +37,7 @@ final class HomeStateView: UIView {
             case .notConnected: return String(localized: "Not Connected")
             case .loading: return String(localized: "Loading")
             case .error: return String(localized: "Unable to Load")
-            case .empty: return String(localized: "No Content")
+            case .empty(let title, _): return title
             }
         }
 
@@ -45,7 +46,7 @@ final class HomeStateView: UIView {
             case .notConnected: return String(localized: "Connect to your Plex server in Settings.")
             case .loading: return nil
             case .error(let message): return message
-            case .empty(let message): return message
+            case .empty(_, let message): return message
             }
         }
 

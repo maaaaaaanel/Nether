@@ -806,15 +806,15 @@ extension PlexMetadata {
         return (viewCount ?? 0) > 0
     }
 
-    /// Episode string (e.g., "S01E05")
+    /// Episode string (e.g., "S1, E5")
     var episodeString: String? {
         guard type == "episode" else { return nil }
         let season = parentIndex ?? 0
         let episode = index ?? 0
-        return String(format: "S%02dE%02d", season, episode)
+        return String(localized: "S\(season), E\(episode)")
     }
 
-    /// Full episode title (e.g., "S01E05 - Episode Title")
+    /// Full episode title (e.g., "S1, E5 - Episode Title")
     var fullEpisodeTitle: String? {
         guard let epString = episodeString, let title = title else { return nil }
         return "\(epString) - \(title)"

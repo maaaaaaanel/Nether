@@ -350,7 +350,7 @@ struct IOSPlexItemMenu: View {
         }
         Section {
             if isTitle, canPlay {
-                Button("Watch from Beginning", systemImage: "arrow.counterclockwise") { actions.playFromBeginning(item) }
+                Button("Start from Beginning", systemImage: "arrow.counterclockwise") { actions.playFromBeginning(item) }
             }
             if canPlay, item.kind == .show {
                 Button("Shuffle", systemImage: "shuffle") { actions.shuffleShow(item) }
@@ -370,7 +370,7 @@ struct IOSPlexItemMenu: View {
             Button(item.isInProgress ? "Resume" : "Play", systemImage: "play.fill") { actions.play(item) }
         }
         if isTitle, canPlay {
-            Button("Watch from Beginning", systemImage: "arrow.counterclockwise") { actions.playFromBeginning(item) }
+            Button("Start from Beginning", systemImage: "arrow.counterclockwise") { actions.playFromBeginning(item) }
         }
         // The show page has its own Shuffle button and passes showsPlay false.
         if showsPlay, canPlay, item.kind == .show {

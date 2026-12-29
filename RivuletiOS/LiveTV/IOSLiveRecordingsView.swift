@@ -20,7 +20,7 @@ struct IOSLiveRecordingsView: View {
         List {
             Section("Upcoming") {
                 if upcoming.isEmpty, !isLoading {
-                    Text("Nothing is scheduled. Long-press a programme in the guide to record it.")
+                    Text("Nothing is scheduled. Long-press a program in the guide to record it.")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(upcoming) { recording in

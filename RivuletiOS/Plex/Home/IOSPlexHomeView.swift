@@ -26,13 +26,13 @@ struct IOSPlexHomeView: View {
                 IOSPlexConnectView()
             } else if browse.hasHomeContent {
                 IOSPlexHeroFeed(rows: browse.homeRows, heroItems: hero ? heroItems : [],
-                                banners: browse.failedServers, refresh: { await browse.refresh() },
+                                banners: browse.failedServers, refresh: { await browse.refreshFromPull() },
                                 heroSettled: heroFetched, showsYearInReview: true, heroTitle: String(localized: "Home"))
             } else {
                 ScrollView {
                     placeholder.containerRelativeFrame([.horizontal, .vertical])
                 }
-                .refreshable { await browse.refresh() }
+                .refreshable { await browse.refreshFromPull() }
             }
         }
         .iosPlexHeroChrome(hero: hero, title: String(localized: "Home"), alwaysBlack: true)

@@ -267,7 +267,7 @@ final class PhotoGridViewController: UIViewController, SidebarTabReselecting {
         } else if listing.error != nil {
             kind = .error(message: String(localized: "This library could not be loaded."))
         } else {
-            kind = .empty(message: String(localized: "No photos here."))
+            kind = .empty(title: String(localized: "No Photos"), message: nil)
         }
         if let kind { stateView.configure(kind: kind) }
         stateView.isHidden = kind == nil

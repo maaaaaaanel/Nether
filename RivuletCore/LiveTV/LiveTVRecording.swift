@@ -113,9 +113,9 @@ nonisolated enum LiveTVRecordingError: LocalizedError {
         case .notSupported:
             return String(localized: "This source can't record.")
         case .programEnded:
-            return String(localized: "This programme has already ended.")
+            return String(localized: "This program has already ended.")
         case .noGuideIdentity:
-            return String(localized: "The guide doesn't identify this programme well enough to record it.")
+            return String(localized: "The guide doesn't identify this program well enough to record it.")
         }
     }
 }

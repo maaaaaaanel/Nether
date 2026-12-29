@@ -45,7 +45,7 @@ struct DetailPageMenu {
 
         var plays: [TileMenuAction] = []
         if item.kind == .movie || item.kind == .episode {
-            plays.append(TileMenuAction(title: "Watch from Beginning", systemImage: "arrow.counterclockwise",
+            plays.append(TileMenuAction(title: "Start from Beginning", systemImage: "arrow.counterclockwise",
                                         handler: playFromBeginning))
         }
         if item.kind == .show {
