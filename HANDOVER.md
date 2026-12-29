@@ -656,6 +656,20 @@ want a button of our own.
     [How pages open on iPhone and iPad](#how-pages-open-on-iphone-and-ipad).
   - iPad ([issue 56](https://github.com/maaaaaaanel/Nether/issues/56)): the tags in the window behind More start where the text does. They
     had the page's margin of 34 points, not the window's 20.
+- Nether 33 on every device, on 2026-12-29: the owner reported that everything passed, with the apps built in
+  [pull request 64](https://github.com/maaaaaaanel/Nether/pull/64).
+  - The same texts and player features everywhere ([issue 58](https://github.com/maaaaaaanel/Nether/issues/58)). See
+    [The same on every device](#the-same-on-every-device). Asked for while testing: delays in milliseconds on every device, and steppers with only
+    plus and minus on iPhone and iPad.
+  - iPhone and iPad: pulling down to refresh Home or Library no longer reports a server error with the server reachable
+    ([issue 63](https://github.com/maaaaaaanel/Nether/issues/63)). Going by the code: SwiftUI cancels a refresh when the page is drawn again, and
+    the cancelled requests were counted as failures of the server. A cancelled request now stays a cancellation (`plexCall` in
+    `PlexErrorMapping.swift`, `HomeFeed`), and the refresh runs in a task of its own that the page cannot cancel (`BrowseStore.refreshFromPull`).
+    A server that does answer with an error is named with what it said.
+  - Apple TV: the Live label covered the audio and subtitles buttons in the Live TV player. It was as tall as the gap between the buttons and
+    the bar, by Rivulet's design. It now sits above the buttons, level with the channel's name.
+  - Not on the lists the owner went through one by one: S2, E5 in every place, Skip Ad on a marked ad, the Up Next countdown's new words, empty
+    pages, and the changed descriptions in settings.
 - Nether 32 on every device, on 2026-12-29: the owner reported that everything passed, with the apps built in
   [pull request 62](https://github.com/maaaaaaanel/Nether/pull/62). The card at the end of a movie has a second choice on Plex. The owner found on Nether 31 that only movies
   with a next one in their series offered anything. The Rivulet update did not change that code. Plex's related list is short, and for many
@@ -734,17 +748,6 @@ want a button of our own.
     75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 
 **Built, not yet confirmed on a device**
-- Nether 33, all three devices, [issue 58](https://github.com/maaaaaaanel/Nether/issues/58): the same texts and player features everywhere. See
-  [The same on every device](#the-same-on-every-device). **Apple TV: confirmed by the owner on 2026-12-29**, the whole test
-  list, delays in milliseconds included. The Live label no longer covers the audio and subtitles buttons in the Live TV player: it was as
-  tall as the gap between the buttons and the bar, by Rivulet's design, and now sits above the buttons, level with the channel's name.
-  iPhone and iPad: "everything seems to work fine", the owner on 2026-12-29, issue 63 included. Open: the delays in milliseconds and the
-  steppers without words.
-- Nether 33, iPhone and iPad, [issue 63](https://github.com/maaaaaaanel/Nether/issues/63): pulling down to refresh Home or Library reported a
-  server error with the server reachable. Going by the code: SwiftUI cancels a refresh when the page is drawn again, and the cancelled
-  requests were counted as failures of the server. A cancelled request now stays a cancellation (`plexCall` in `PlexErrorMapping.swift`,
-  `HomeFeed`), and the refresh runs in a task of its own that the page cannot cancel (`BrowseStore.refreshFromPull`). A server that does
-  answer with an error is named with what it said.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
