@@ -652,6 +652,15 @@ want a button of our own.
     [How pages open on iPhone and iPad](#how-pages-open-on-iphone-and-ipad).
   - iPad ([issue 56](https://github.com/maaaaaaanel/Nether/issues/56)): the tags in the window behind More start where the text does. They
     had the page's margin of 34 points, not the window's 20.
+- Nether 32 on every device, on 2026-12-29: the owner reported that everything passed, with the apps built in
+  [pull request 62](https://github.com/maaaaaaanel/Nether/pull/62). The card at the end of a movie has a second choice on Plex. The owner found on Nether 31 that only movies
+  with a next one in their series offered anything. The Rivulet update did not change that code. Plex's related list is short, and for many
+  movies empty or all watched, and it had 5 s at the start of the movie, when the server is busiest. Which of the two it was is not known:
+  the server's answers were not looked at. So now it gets 15 s, and when nothing is left the library is asked for its best rated
+  unwatched movies of the same genres, those with the most in common first (`sharingGenres`). Jellyfin and Emby search the whole
+  library for similar titles themselves, so they have no such second choice.
+  Found while testing, on iPhone and iPad: refreshing Home shows a server error although the server is reachable
+  ([issue 63](https://github.com/maaaaaaanel/Nether/issues/63)). Not fixed yet.
 - Nether 31 on every device, on 2026-12-29: the owner reported that everything passed but the similar movie at the end of a movie, fixed in
   Nether 32. The apps were built in [pull request 62](https://github.com/maaaaaaanel/Nether/pull/62). Rivulet up to 1.4.2 (149), its `main` on 2026-12-28 (`62b2f905`). The engine was already the same, 7.87.0.
   - New on iPhone and iPad: Startup Controls, and Before Movies with Plex's trailers and pre-rolls. Both are in Playback, in Apple TV's order and
@@ -721,12 +730,6 @@ want a button of our own.
     75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 
 **Built, not yet confirmed on a device**
-- Nether 32, all three devices: the card at the end of a movie has a second choice on Plex. The owner found on Nether 31 that only movies
-  with a next one in their series offered anything. The Rivulet update did not change that code. Plex's related list is short, and for many
-  movies empty or all watched, and it had 5 s at the start of the movie, when the server is busiest. Which of the two it was is not known:
-  the server's answers were not looked at. So now it gets 15 s, and when nothing is left the library is asked for its best rated
-  unwatched movies of the same genres, those with the most in common first (`sharingGenres`). Jellyfin and Emby search the whole
-  library for similar titles themselves, so they have no such second choice.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
