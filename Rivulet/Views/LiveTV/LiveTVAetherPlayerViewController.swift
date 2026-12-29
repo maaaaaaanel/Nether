@@ -849,15 +849,16 @@ final class LiveTVAetherPlayerViewController: UIViewController {
         ])
         railView.scrubberFocusProxy = scrubberProxy
         remoteInput.wire(scrubberProxy: scrubberProxy)
-        // Where the picture sits relative to live. Right-aligned just above the
-        // track, which keeps it below the rail's button row.
+        // Where the picture sits relative to live. Nether: above the rail's button row, level with the channel's
+        // name. Between the row and the track there is no room for it, and it covered the buttons.
         timeshiftBadge.isHidden = true
         timeshiftBadge.alpha = 0
         view.addSubview(timeshiftBadge)
         timeshiftBadge.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
             timeshiftBadge.trailingAnchor.constraint(equalTo: progressBar.trailingAnchor),
-            timeshiftBadge.bottomAnchor.constraint(equalTo: progressBar.topAnchor, constant: -10),
+            timeshiftBadge.bottomAnchor.constraint(equalTo: railView.topAnchor,
+                                                   constant: PlayerRailView.Metrics.toolTop - 12),
         ])
 
         // Top of the picture, clear of every focus target below.

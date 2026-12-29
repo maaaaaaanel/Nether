@@ -733,7 +733,9 @@ want a button of our own.
 
 **Built, not yet confirmed on a device**
 - Nether 33, all three devices, [issue 58](https://github.com/maaaaaaanel/Nether/issues/58): the same texts and player features everywhere. See
-  [The same on every device](#the-same-on-every-device).
+  [The same on every device](#the-same-on-every-device). **Apple TV: confirmed by the owner on 2026-12-29**, the whole test list. Open there:
+  the Live label covered the audio and subtitles buttons in the Live TV player. It is Rivulet's: the label is as tall as the gap between the
+  buttons and the bar. It now sits above the buttons, level with the channel's name.
 - Nether 33, iPhone and iPad, [issue 63](https://github.com/maaaaaaanel/Nether/issues/63): pulling down to refresh Home or Library reported a
   server error with the server reachable. Going by the code: SwiftUI cancels a refresh when the page is drawn again, and the cancelled
   requests were counted as failures of the server. A cancelled request now stays a cancellation (`plexCall` in `PlexErrorMapping.swift`,
