@@ -5,7 +5,7 @@ import Foundation
 /// The player's subtitle delay, in seconds, kept for each title and channel. Apple TV reads it through
 /// `SubtitleAdjustments`, iPhone and iPad directly. A cue shows when the video is at its own time plus the delay.
 enum SubtitleDelay {
-    /// One stepper press.
+    /// One stepper press: 100 ms.
     static let step: Double = 0.1
     /// Largest delay either way. The engine keeps image subtitles this far behind and ahead.
     static let maximum: Double = 15
@@ -37,9 +37,6 @@ enum SubtitleDelay {
         min(max((value * 10).rounded() / 10, -maximum), maximum)
     }
 
-    /// "0.0s", "+0.3s", "-1.2s".
-    static func formatted(_ value: Double) -> String {
-        if abs(value) < step / 2 { return "0.0s" }
-        return String(format: "%+.1fs", value)
-    }
+    /// "0 ms", "+300 ms", "-1200 ms", as Audio Delay.
+    static func formatted(_ value: Double) -> String { AudioSync.formatted(Int((value * 1000).rounded())) }
 }

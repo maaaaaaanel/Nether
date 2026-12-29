@@ -964,7 +964,7 @@ private struct IOSTracksSheet: View {
                         Section("Audio Delay") {
                             HStack {
                                 Button { step(-1) } label: { Label("Earlier", systemImage: "minus") }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(IOSStepButtonStyle())
                                 Spacer()
                                 Button { step(-audioDelayMs / AudioSync.stepMs) } label: {
                                     Text(AudioSync.formatted(audioDelayMs))
@@ -974,7 +974,7 @@ private struct IOSTracksSheet: View {
                                 .accessibilityLabel("Reset audio delay")
                                 Spacer()
                                 Button { step(1) } label: { Label("Later", systemImage: "plus") }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(IOSStepButtonStyle())
                             }
                         }
                     }
@@ -1006,7 +1006,7 @@ private struct IOSTracksSheet: View {
                     Section("Subtitle Delay") {
                         HStack {
                             Button { step(-1) } label: { Label("Earlier", systemImage: "minus") }
-                                .buttonStyle(.plain)
+                                .buttonStyle(IOSStepButtonStyle())
                                 .disabled(subtitleDelay <= -SubtitleDelay.maximum)
                             Spacer()
                             Button { step(Int((-subtitleDelay / SubtitleDelay.step).rounded())) } label: {
@@ -1018,7 +1018,7 @@ private struct IOSTracksSheet: View {
                             .accessibilityValue(Text(verbatim: SubtitleDelay.formatted(subtitleDelay)))
                             Spacer()
                             Button { step(1) } label: { Label("Later", systemImage: "plus") }
-                                .buttonStyle(.plain)
+                                .buttonStyle(IOSStepButtonStyle())
                                 .disabled(subtitleDelay >= SubtitleDelay.maximum)
                         }
                     }
@@ -1026,7 +1026,7 @@ private struct IOSTracksSheet: View {
                 Section("Subtitle Height") {
                     HStack {
                         Button { CaptionHeight.step(by: -1) } label: { Label("Lower", systemImage: "minus") }
-                            .buttonStyle(.plain)
+                            .buttonStyle(IOSStepButtonStyle())
                             .disabled(captionHeightUnits <= CaptionHeight.unitRange.lowerBound)
                         Spacer()
                         Button { CaptionHeight.units = 0 } label: {
@@ -1037,7 +1037,7 @@ private struct IOSTracksSheet: View {
                         .accessibilityLabel("Reset subtitle height")
                         Spacer()
                         Button { CaptionHeight.step(by: 1) } label: { Label("Higher", systemImage: "plus") }
-                            .buttonStyle(.plain)
+                            .buttonStyle(IOSStepButtonStyle())
                             .disabled(captionHeightUnits >= CaptionHeight.unitRange.upperBound)
                     }
                 }
@@ -1053,6 +1053,19 @@ private struct IOSTracksSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+}
+
+/// Nether: the plus and minus of a stepper row. The word is only read aloud.
+private struct IOSStepButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .labelStyle(.iconOnly)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+            .opacity(!isEnabled ? 0.3 : configuration.isPressed ? 0.5 : 1)
     }
 }
 

@@ -738,6 +738,8 @@ want a button of our own.
   [The same on every device](#the-same-on-every-device). **Apple TV: confirmed by the owner on 2026-12-29**, the whole test list. Open there:
   the Live label covered the audio and subtitles buttons in the Live TV player. It is Rivulet's: the label is as tall as the gap between the
   buttons and the bar. It now sits above the buttons, level with the channel's name.
+  iPhone and iPad: "everything seems to work fine", the owner on 2026-12-29, issue 63 included. Open: the delays in milliseconds and the
+  steppers without words.
 - Nether 33, iPhone and iPad, [issue 63](https://github.com/maaaaaaanel/Nether/issues/63): pulling down to refresh Home or Library reported a
   server error with the server reachable. Going by the code: SwiftUI cancels a refresh when the page is drawn again, and the cancelled
   requests were counted as failures of the server. A cancelled request now stays a cancellation (`plexCall` in `PlexErrorMapping.swift`,
@@ -779,7 +781,7 @@ two apps differ in all of them.
 
 | Feature | Where | How |
 |---|---|---|
-| Subtitle Delay, iPhone and iPad | `SubtitleDelay` (shared), `stepSubtitleDelay` in `AetherPlayer` | Steps of 0.1 s up to 15 s, kept for each title and channel, as on Apple TV. Channels that AVPlayer plays itself give each subtitle as it starts, so there it can only come later, on every device. The engine now keeps image subtitles 15 s behind and ahead, which it needs more memory for |
+| Subtitle Delay, iPhone and iPad | `SubtitleDelay` (shared), `stepSubtitleDelay` in `AetherPlayer` | Steps of 100 ms up to 15 s, kept for each title and channel, as on Apple TV. Channels that AVPlayer plays itself give each subtitle as it starts, so there it can only come later, on every device. The engine now keeps image subtitles 15 s behind and ahead, which it needs more memory for |
 | Details in Live TV, iPhone and iPad, and its Video and Audio on Apple TV | `LiveDetails.swift` (shared), `liveStream` in both `AetherPlayer` files | What the engine read from the stream. A channel that AVPlayer plays itself may give little or nothing. The stream's address is never shown: it can hold a sign-in |
 | Info for movies and shows, iPhone and iPad | `IOSPlayerInfoPane`, `infoContent` in `IOSPlexPlayerView.swift` | Apple TV's Info card. Not during trailers and pre-rolls |
 
@@ -791,6 +793,8 @@ two apps differ in all of them.
 - Signing out of Jellyfin or Emby asks "Sign Out of Jellyfin?" first. Apple TV signed out at once.
 - "12 channels" for a Live TV source.
 - "Start from Beginning" in a title's menu too.
+- Delays are in milliseconds, "+300 ms", for audio and subtitles. Subtitles go in steps of 100, audio in steps of 10. On iPhone and iPad the
+  steppers have only a plus and a minus, without words beside them. Both asked for by the owner after testing.
 - When a title ends and nothing follows, the player closes, on every device. iPhone and iPad stayed on the last picture. In Watch Together, a guest
   waits for the host. "End of Series", which issue 58 asked for, is not shown anywhere: the text is in Rivulet's `PostVideoOverlayView`, but
   Apple TV closes the player instead. The owner chose closing over the card on 2026-12-29.
