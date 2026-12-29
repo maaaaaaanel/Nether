@@ -13,7 +13,9 @@
 import Foundation
 
 struct MediaItemDetail: Sendable {
-    let item: MediaItem
+    var item: MediaItem
+    /// Files the title is split into (Jellyfin and Emby `PartCount`, pt1/pt2).
+    var partCount = 1
 
     let tagline: String?
     // Nether: `var`, so that an episode can take them from its show (`filled(from:)`).

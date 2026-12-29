@@ -497,15 +497,31 @@ struct IOSRootView: View {
         }
     }
 
+    /// The selected tab, or the first one while that one is hidden: selecting a hidden tab crashes UIKit,
+    /// at launch too (RIVULET-FN). `selectedTab` keeps it, so a tab still loading comes back.
+    /// Nether: not always Home as in Rivulet, because Home can be hidden too, and so can Search.
+    private var shownTab: String {
+        let hidden = switch selectedTab {
+        case "home": !isMainRowShown(SidebarArrangement.home)
+        case "search": !isMainRowShown(SidebarArrangement.search)
+        case "live-tv": !showsLiveTV
+        case "discover": !showsSecondTab
+        default: false
+        }
+        return hidden ? startTab : selectedTab
+    }
+
     /// The tab view's selection. Only a tap in the tab bar or sidebar writes through it; the
     /// root's own switches set `selectedTab`. Under the top bar, a tap on Library, from another
     /// tab or on Library itself, only opens the library menu (Nether: Rivulet also went to the page used last). That item is the whole section and
     /// selects whichever of its tabs was picked last, so any of them counts.
     private var tabSelection: Binding<String> {
-        Binding(get: { selectedTab }, set: { tab in
+        Binding(get: { shownTab }, set: { tab in
             // The tab view reports its starting selection once, unchanged, on first appearance.
-            let startup = !tabViewReported && tab == selectedTab
+            let startup = !tabViewReported && tab == shownTab
             tabViewReported = true
+            // Another tab standing in for a hidden one is not a pick.
+            if startup, tab != selectedTab { return }
             // As the portrait sidebar closes on a pick, the tab view writes back the library just left,
             // then the new one again (#983). Neither is a tap.
             if let leftTab, Self.isSidebarTab(leftTab.tab), Self.isSidebarTab(selectedTab),

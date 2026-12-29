@@ -9,4 +9,8 @@ enum Nether {
 
     /// Discover and the trending hero show TMDB titles. Nether shows what is on your own servers.
     static let offersDiscover = false
+
+    /// A show's episodes that have not aired, from TMDB. A show's page lists what is on your server. Off, nothing is asked,
+    /// Apple TV's row stays as it was, and the setting is gone. iPhone and iPad have no row for them: the page is our own.
+    nonisolated static let listsUpcomingEpisodes = false
 }

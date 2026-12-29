@@ -836,6 +836,8 @@ struct IOSServerFailureBanner: View {
     let failure: BrowseStore.FailedServer
     @EnvironmentObject private var browse: BrowseStore
     @Environment(\.pageMargin) private var pageMargin
+    @EnvironmentObject private var downloads: DownloadCenter
+    @Environment(\.openDownloads) private var openDownloads
 
     var body: some View {
         HStack(spacing: 12) {
@@ -845,9 +847,15 @@ struct IOSServerFailureBanner: View {
                 Text(failure.message).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer(minLength: 0)
-            Button("Retry") { Task { await browse.refresh() } }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+            VStack(alignment: .trailing) {
+                Button("Retry") { Task { await browse.refresh() } }
+                // No server answered: the rows are the last launch's, and only downloads play.
+                if browse.contentError != nil, !downloads.visibleRecords.isEmpty {
+                    Button("Go to Downloads", action: openDownloads)
+                }
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
         }
         .padding(.horizontal, pageMargin ?? IOSShelfGeometry.leading)
         .accessibilityElement(children: .combine)
