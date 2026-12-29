@@ -80,7 +80,7 @@ struct IOSSidebarSettingsView: View {
                 // Outside the rows that move, so nothing can be dropped below it either.
                 row(SidebarArrangement.search)
             } footer: {
-                Text("Check a tab to show it and drag to move it. A new order appears when you close settings. Library always stays, and Search is always on the right. Edit in the Library tab arranges its libraries.")
+                Text("Check a tab to show it and drag to move it. A new order appears when you close settings. Home and Library always stay, and Search is always on the right. Edit in the Library tab arranges its libraries.")
             }
             Section {
                 IOSSecondTabPicker().pickerStyle(.menu)

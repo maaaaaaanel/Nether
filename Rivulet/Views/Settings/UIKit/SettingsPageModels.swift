@@ -1465,7 +1465,10 @@ enum SettingsContent {
             var title = entry.item.title
             if namesServer, let server = entry.serverName { title += " (\(server))" }
             if let badge = entry.item.badge, entry.serverName == nil { title += " (\(badge))" }
-            let kind = SettingsRowItem.Kind.toggle(
+            // Nether: Home moves but never hides. An info row could not take focus, so it could not move either.
+            let kind: SettingsRowItem.Kind = SidebarRows.fixed.contains(key)
+                ? .selectable(isSelected: { false }, value: { String(localized: "On") }, handler: { _ in })
+                : .toggle(
                 get: { SidebarRowVisibility.isVisible(key) },
                 set: { SidebarRowVisibility.set(key, visible: $0, playlistKeys: playlistKeys) })
             // Hold Select to grab + reorder (Apple-Home style). The page VC

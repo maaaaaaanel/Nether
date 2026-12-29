@@ -144,7 +144,7 @@ struct TVSidebarView: View {
     }
 
     /// Nether: where the app opens and Menu returns to (`ShellSidebarModel.startTab`). Home while the libraries
-    /// are still loading, so a hidden Home never opens on the wrong page or leaves an empty one offline.
+    /// are still loading.
     private var startTab: SidebarTab {
         guard !authManager.hasCredentials || !dataStore.libraries.isEmpty else { return .home }
         return ShellSidebarModel.startTab(in: shellSections) ?? .home

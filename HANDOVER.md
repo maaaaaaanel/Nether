@@ -152,8 +152,7 @@ Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, 
 7. If Rivulet has added Portuguese itself, follow the end of [Languages](#languages). If not, translate its new
    texts into `Scripts/nether/pt-PT.json`: `language.py check` lists those in its catalogs, and the build lists the rest. Until
    then they show in English.
-8. Read what git merged by itself too, not only the conflicts. In 1.4.2 (149) one such change would have opened Home on an iPhone that hides
-   it, which crashes: Rivulet's Home is always there, ours is not.
+8. Read what git merged by itself too, not only the conflicts: Rivulet's new code does not know what Nether lets people hide or move.
 9. Rivulet's `.xcode-version` follows the author's Mac. Keep ours, unless the build needs the newer one.
 10. Tell the owner what is new and what to try.
 
@@ -307,6 +306,7 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | Pinch to zoom stays as Rivulet made it and is not remembered | The owner likes it. The black bars button is separate |
 | Look and behaviour follow Apple's own apps | When in doubt, do what the Apple TV app does |
 | No Discover, trending or Watch Together | Not wanted. Metadata comes from the Plex server |
+| Home always stays, on every device | Hiding it kept the iPhone app from opening, and the app is built around it. It can still be moved |
 | No upcoming episodes on a show's page | The owner left them out when Rivulet 1.4.2 (149) added them (2026-12-29). They come from TMDB, not the media server. Rivulet's list has only episodes that have not aired: it never shows aired ones missing from the library. The switch is `Nether.listsUpcomingEpisodes` |
 | Award and episode labels, on Home and on a title's page, are the one exception | Awards and air dates are not on the media server. Each has its own switch, and nothing is asked for one that is off |
 | Details at the top of Home opens the show, and a Go to entry opens the page it names | The owner took Rivulet's show page with an episode in it for a second show page. See [Show, season and episode pages](#show-season-and-episode-pages) |
@@ -715,8 +715,9 @@ want a button of our own.
   - Left out: [upcoming episodes](#decided-do-not-reopen-without-the-owner). On Apple TV Rivulet's code for them stays in the files, so
     updates merge, but `UpcomingEpisode.load` always answers with none and asks nothing, and the setting's row is gone. On iPhone and iPad
     the episode row is Nether's own, so that part was not taken. To have them there, the row needs work.
-  - `IOSRootView.shownTab`: when the tab used last is hidden, Rivulet opens Home. Ours opens the first tab that shows, as Home and Search can
-    be hidden here, and opening a hidden tab crashes.
+  - Home can no longer be hidden, on any device (owner, 2026-12-29). The owner hid it on the iPhone and the app did not open again. Going
+    by the code, the app chose the hidden tab at every launch, which crashes UIKit; Rivulet's `shownTab` now prevents that, and Nether adds
+    Search to it. A Home hidden before comes back by itself (`SidebarRows.fixed`). To confirm on that iPhone.
   - Rivulet's `requiresControls` replaced our `onlyWithControls`, which did the same.
   - Xcode stays at 27.2 (`.xcode-version`); Rivulet moved to 27.3.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the

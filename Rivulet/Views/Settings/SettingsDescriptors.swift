@@ -127,7 +127,7 @@ enum SettingsDescriptorStore {
         ),
         "sidebarHomeRow": SettingDescriptor(
             icon: "house.fill",
-            description: "Select to show or hide Home. Hidden, the app opens on the first page in the sidebar. Hold Select to move it."
+            description: "Home always stays in the sidebar. Hold Select to move it up or down."
         ),
         "libraryRow": SettingDescriptor(
             icon: "sidebar.squares.left",

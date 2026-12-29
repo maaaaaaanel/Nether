@@ -1311,7 +1311,7 @@ extension ShellSidebarViewController {
                 ShufflePlayback.shuffle(library, from: self)
             }
         }
-        // Nether: every row can be hidden here, and brought back in Settings > Sidebar.
+        // Nether: every row but Home can be hidden here, and brought back in Settings > Sidebar.
         let hide = TileMenuAction(title: "Hide from Sidebar", systemImage: "eye.slash") { [weak self] in
             self?.hideRow(key)
         }
@@ -1325,7 +1325,7 @@ extension ShellSidebarViewController {
             }
             return [layouts, [move], [hide]]
         }
-        return [[move, shuffle].compactMap { $0 }, [hide]]
+        return [[move, shuffle].compactMap { $0 }] + (SidebarRows.fixed.contains(key) ? [] : [[hide]])
     }
 
     private func hideRow(_ key: String) {

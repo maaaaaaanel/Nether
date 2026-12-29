@@ -289,23 +289,9 @@ struct IOSRootView: View {
         browse.isSidebarRowShown(page.rowKey) && (page != .favorites || showsFavorites)
     }
 
-    /// The first tab: Home, or with Home hidden the first one shown, before Search.
-    private var startTab: String {
-        if isMainRowShown(SidebarArrangement.home) { return "home" }
-        for key in mainOrder {
-            if key == SidebarRows.second, showsSecondTab { return "discover" }
-            if key == SidebarArrangement.liveTV, showsLiveTV { return "live-tv" }
-            if key == SidebarRows.library { break }
-        }
-        return "library"
-    }
-
-    /// Leaves a tab that was just hidden.
+    /// Leaves Search when it was just hidden.
     private func leaveHiddenTab() {
-        if (selectedTab == "home" && !isMainRowShown(SidebarArrangement.home))
-            || (selectedTab == "search" && !isMainRowShown(SidebarArrangement.search)) {
-            selectedTab = startTab
-        }
+        if selectedTab == "search", !isMainRowShown(SidebarArrangement.search) { selectedTab = "home" }
     }
 
     @TabContentBuilder<String>
@@ -317,7 +303,6 @@ struct IOSRootView: View {
         }
         .customizationID("home")
         .customizationBehavior(.disabled, for: .sidebar, .tabBar)
-        .hidden(!isMainRowShown(SidebarArrangement.home))
     }
 
     @TabContentBuilder<String>
@@ -405,11 +390,11 @@ struct IOSRootView: View {
         }
         // Without Plex there is no Discover tab, at launch or after signing out: Home takes its place.
         .onChange(of: showsSecondTab, initial: true) { _, shows in
-            if !shows, selectedTab == "discover" { selectedTab = startTab }
+            if !shows, selectedTab == "discover" { selectedTab = "home" }
         }
         // Not at launch: sources from a server arrive after it, and the tab then comes back on its own.
         .onChange(of: showsLiveTV) { _, shows in
-            if !shows, selectedTab == "live-tv" { selectedTab = startTab }
+            if !shows, selectedTab == "live-tv" { selectedTab = "home" }
         }
         // The tab view's first report, the Library tab picked, or a library loaded.
         .onChange(of: tabBarPlacement) { placeLibraryTab() }
@@ -497,18 +482,12 @@ struct IOSRootView: View {
         }
     }
 
-    /// The selected tab, or the first one while that one is hidden: selecting a hidden tab crashes UIKit,
+    /// The selected tab, or Home while that one is hidden: selecting a hidden tab crashes UIKit,
     /// at launch too (RIVULET-FN). `selectedTab` keeps it, so a tab still loading comes back.
-    /// Nether: not always Home as in Rivulet, because Home can be hidden too, and so can Search.
     private var shownTab: String {
-        let hidden = switch selectedTab {
-        case "home": !isMainRowShown(SidebarArrangement.home)
-        case "search": !isMainRowShown(SidebarArrangement.search)
-        case "live-tv": !showsLiveTV
-        case "discover": !showsSecondTab
-        default: false
-        }
-        return hidden ? startTab : selectedTab
+        let hidden = selectedTab == "live-tv" && !showsLiveTV || selectedTab == "discover" && !showsSecondTab
+            || selectedTab == "search" && !isMainRowShown(SidebarArrangement.search) // Nether: hides too
+        return hidden ? "home" : selectedTab
     }
 
     /// The tab view's selection. Only a tap in the tab bar or sidebar writes through it; the
@@ -520,7 +499,7 @@ struct IOSRootView: View {
             // The tab view reports its starting selection once, unchanged, on first appearance.
             let startup = !tabViewReported && tab == shownTab
             tabViewReported = true
-            // Another tab standing in for a hidden one is not a pick.
+            // Home standing in for a hidden tab is not a pick.
             if startup, tab != selectedTab { return }
             // As the portrait sidebar closes on a pick, the tab view writes back the library just left,
             // then the new one again (#983). Neither is a tap.
@@ -568,8 +547,8 @@ struct IOSRootView: View {
     /// Home is on screen: its own tab, or a stored tab this window does not have (a tab from an
     /// older build, or a library not loaded yet), for which the tab view shows its first tab, Home.
     private var showsHome: Bool {
-        isMainRowShown(SidebarArrangement.home) && (selectedTab == "home" || !(["library", "search"] + (showsSecondTab ? ["discover"] : [])
-            + (showsLiveTV ? ["live-tv"] : []) + sidebarTabs).contains(selectedTab))
+        shownTab == "home" || !(["library", "search"] + (showsSecondTab ? ["discover"] : [])
+            + (showsLiveTV ? ["live-tv"] : []) + sidebarTabs).contains(selectedTab)
     }
 
     /// TMDB's rows, offered with Plex signed in, as on tvOS.
