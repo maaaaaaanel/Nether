@@ -15,6 +15,9 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 33",
+              mobile: ["Pulling down to refresh Home or Library no longer says that the server could not be reached when it could",
+                       "When a server does answer with an error, the message says which one"]),
         Entry(version: "Nether 32",
               all: ["More movies offer another one at the end. When Plex knows no related movie you have not watched, it is a well rated one with the same genres"]),
         Entry(version: "Nether 31",

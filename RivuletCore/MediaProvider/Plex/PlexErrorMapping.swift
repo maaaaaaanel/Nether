@@ -51,6 +51,9 @@ func plexCall<T: Sendable>(_ body: () async throws -> T) async throws -> T {
     do {
         return try await body()
     } catch {
+        // Nether: a cancelled request is no answer from the server, so callers must still recognize it.
+        let cause = if case PlexAPIError.networkError(let inner) = error { inner } else { error }
+        if isCancellationError(cause) { throw cause }
         throw MediaProviderError.mapping(error)
     }
 }

@@ -200,6 +200,12 @@ final class BrowseStore: ObservableObject {
         await loadPermissions(providers)
     }
 
+    /// Nether: for pulling to refresh. iOS cancels the page's own task when the page redraws, which this refresh
+    /// makes it do at once, so the work runs in a task the page cannot cancel.
+    func refreshFromPull() async {
+        await Task { await refresh() }.value
+    }
+
     /// Foreground return: refetch only when Home is more than five minutes old.
     func refreshIfStale() async {
         guard let lastContentRefresh, Date.now.timeIntervalSince(lastContentRefresh) > 300 else { return }

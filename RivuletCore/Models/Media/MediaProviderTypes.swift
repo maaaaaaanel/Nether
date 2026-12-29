@@ -37,7 +37,10 @@ extension MediaProviderError: LocalizedError {
         case .unreachable: String(localized: "Couldn't reach the server.")
         case .unauthorized: String(localized: "The server didn't accept the sign-in.")
         case .notFound: String(localized: "The server doesn't have that.")
-        default: nil
+        // Nether: without a text the page shows "MediaProviderError error 0".
+        case .backendSpecific(let underlying): underlying
+        case .transcodeRequired: String(localized: "This server can't stream this title to this device.")
+        case .notPlayable: String(localized: "Something went wrong starting playback.")
         }
     }
 }

@@ -87,7 +87,7 @@ struct IOSPlexLibrarySplitView: View {
         case nil where topBar:
             // No list beside it to say why nothing is open: sign in, loading, or what failed.
             ScrollView { IOSLibrariesStatus().containerRelativeFrame([.horizontal, .vertical]) }
-                .refreshable { await browse.refresh() }
+                .refreshable { await browse.refreshFromPull() }
                 .navigationTitle("Library")
                 .toolbar { IOSAccountToolbarItem() }
         case nil: ContentUnavailableView("Choose a Library", systemImage: "rectangle.stack")
@@ -258,7 +258,7 @@ struct IOSPlexLibrariesView: View {
                 }
                 .listStyle(.insetGrouped)
                 .environment(\.editMode, .constant(editing ? .active : .inactive))
-                .refreshable { await browse.refresh() }
+                .refreshable { await browse.refreshFromPull() }
             }
         }
         .navigationTitle("Library")
