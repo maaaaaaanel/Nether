@@ -71,6 +71,8 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
     private var reportPosition = PlaybackReportPosition()
     private var countdownTask: Task<Void, Never>?
     private var nextLookupTask: Task<Void, Never>?
+    /// Nether: the search for the next title has answered, so an empty `nextEpisode` means there is none.
+    private var knowsNext = false
     private var nextTask: Task<Void, Never>?
     /// The outgoing item has reported stopped and the next one is being prepared: it must not reopen.
     private var switchingItem = false
@@ -892,6 +894,7 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
             finishItem(at: max(player.duration, player.currentTime))
             // A guest waits on the last frame: the host decides what follows.
             followUpNext()
+            closeIfNothingFollows()
         case .failed:
             timeline.transportChanged(.other)
             fallBackToTranscode()
@@ -1111,8 +1114,10 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
 
     private func lookUpNextEpisode() {
         nextLookupTask?.cancel()
+        knowsNext = false
         if let queue {
             nextEpisode = queue.next
+            knowsNext = true
             return
         }
         let episode = request.item
@@ -1131,7 +1136,22 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
             self?.suggestionReason = suggestion?.reason
             self?.nextEpisode = next
             // The title may have ended meanwhile, with no more ticks to come.
+            self?.knowsNext = true
             if self?.player.state == .ended { self?.followUpNext() }
+            self?.closeIfNothingFollows()
+        }
+    }
+
+    /// Nether: a title that ends with nothing after it closes the player, as on Apple TV. In a room, a guest waits for
+    /// the host's next title.
+    private func closeIfNothingFollows() {
+        // On the next turn, so everyone else has seen the end before the player goes.
+        Task { [weak self] in
+            guard let self, knowsNext, nextEpisode == nil, player.state == .ended, playbackStart.streamHasPlayed,
+                  !switchingItem, !ended, serverStopReason == nil, cinemaClip == nil,
+                  !WatchTogetherClient.shared.blocksLocalAdvance(self),
+                  IOSPlaybackController.shared.session === self else { return }
+            IOSPlaybackController.shared.close()
         }
     }
 

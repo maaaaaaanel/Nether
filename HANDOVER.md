@@ -754,9 +754,6 @@ want a button of our own.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
 - iCloud sync: never tried on a device, and has known gaps. It waits for a paid developer account: see [iCloud sync](#icloud-sync).
-- "End of Series" ([issue 58](https://github.com/maaaaaaanel/Nether/issues/58)). The issue said Apple TV shows it after a show's last episode. It does not:
-  the text is in `PostVideoOverlayView`, but without a next episode the player closes itself, by Rivulet's choice. iPhone and iPad stay on
-  the last picture with the controls. So nothing was added, and the two ends differ. The owner has to choose one.
 
 ## The same on every device
 
@@ -790,6 +787,9 @@ two apps differ in all of them.
 - Signing out of Jellyfin or Emby asks "Sign Out of Jellyfin?" first. Apple TV signed out at once.
 - "12 channels" for a Live TV source.
 - "Start from Beginning" in a title's menu too.
+- When a title ends and nothing follows, the player closes, on every device. iPhone and iPad stayed on the last picture. In Watch Together, a guest
+  waits for the host. "End of Series", which issue 58 asked for, is not shown anywhere: the text is in Rivulet's `PostVideoOverlayView`, but
+  Apple TV closes the player instead. The owner chose closing over the card on 2026-12-29.
 
 **Stays on Apple TV only, by the owner's decision (2026-12-29):** in Live TV, watching several channels at once, choosing another stream of a
 channel (Dispatcharr), Scores, and paging teletext.
