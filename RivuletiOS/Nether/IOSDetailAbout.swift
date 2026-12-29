@@ -141,7 +141,7 @@ struct IOSDetailInformation: View {
             (String(localized: "Studio"), detail?.studios.joined(separator: ", ")),
             (String(localized: "Released"), item.releaseText),
             (String(localized: "Runtime"), item.runtimeText),
-            (String(localized: "Genre"), (detail?.genres.nilIfEmpty ?? item.genres)?.joined(separator: ", ")),
+            (String(localized: "Genres"), (detail?.genres.nilIfEmpty ?? item.genres)?.joined(separator: ", ")),
             (String(localized: "Rated"), detail?.contentRating ?? item.contentRating),
             (String(localized: "Region of Origin"), detail?.regionOfOrigin),
             (String(localized: "Video"), source?.videoText)

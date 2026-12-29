@@ -264,6 +264,7 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         if startsItem {
             reportPosition = PlaybackReportPosition(startTime: request.startTime ?? 0)
             lastPlayhead = 0
+            player.useSubtitleDelay(savedFor: SubtitleDelay.key(ratingKey: loadingRequest.item.ratingKey))
             subtitlesPickedOff = false
             needsStartingTracks = !isTranscoding
             // Plex reads the part's selection when a transcode session starts.
@@ -1015,6 +1016,29 @@ final class IOSPlexPlayback: ObservableObject, IOSPlaybackSession {
         Task { await player.seek(to: marker.end, exact: true) }
     }
 
+    // MARK: - Info
+
+    /// Nether: Apple TV's Info card. The tags are the file's and the tracks' that play now.
+    var infoContent: IOSPlayerInfoPane.Content {
+        let item = request.item
+        let media = item.Media?.first
+        let tags = media.flatMap { media in
+            media.Part?.first.map { part in
+                DetailTags(playing: PlexMediaMapper.mediaSource(media, part, serverURL: request.serverURL, authToken: request.token),
+                           layer: player.detailsHost.enhancementLayer,
+                           audio: mediaAudio.first { $0.id == selectedAudioID },
+                           subtitles: SubtitlePick(selectedSubtitleID), in: mediaSubtitles)
+            }
+        }
+        let minutes = (item.duration ?? 0) / 60000
+        return IOSPlayerInfoPane.Content(
+            posterURL: request.localArtworkURL ?? plex.artworkURL(for: item, kind: .poster, width: 600, height: 900),
+            title: item.displayTitle, subtitle: item.type == "episode" ? item.subtitle : nil,
+            facts: [item.displayContentRating, item.Genre?.first?.tag,
+                    minutes > 0 ? String(localized: "\(minutes) min") : nil].compactMap { $0 },
+            tags: tags, summary: item.summary)
+    }
+
     // MARK: - Chapters
 
     var chapters: [PlexChapter] { (request.item.Chapter ?? []).filter { $0.startTimeOffset != nil } }
@@ -1192,6 +1216,7 @@ private struct IOSPlexPlayerScreen: View {
     @State private var subtitleSearch: SubtitleSearchModel?
     @State private var showsWatchTogether = false
     @State private var showsDetails = false
+    @State private var showsInfo = false
     /// A passing note: Watch Together's, or the session's own.
     @State private var notice: PlaybackNotice?
     @ObservedObject private var room = WatchTogetherSession.shared
@@ -1252,18 +1277,19 @@ private struct IOSPlexPlayerScreen: View {
             selectedAudioID: clip == nil ? session.selectedAudioID : nil,
             subtitleTracks: clip == nil ? session.subtitleTracks : [],
             selectedSubtitleID: clip == nil ? session.selectedSubtitleID : nil,
+            subtitleDelay: player.subtitleDelay,
             contextualAction: contextualAction,
             upNext: upNext,
             failure: failure,
             isMuted: player.isMuted,
             canPictureInPicture: controller.isPictureInPicturePossible,
-            isCovered: showsChapters || subtitleSearch != nil || showsDetails || showsWatchTogether || showsPlaylist,
+            isCovered: showsChapters || subtitleSearch != nil || showsDetails || showsInfo || showsWatchTogether || showsPlaylist,
             actions: playerActions(isCinemaClip: clip != nil)
         ) { osdTop in
             ZStack {
                 IOSPlayerSurface(surface: controller.surface)
                 IOSAetherSubtitleOverlay(
-                    cues: player.subtitleCues.filter { $0.startTime <= player.sourceTime && $0.endTime >= player.sourceTime },
+                    cues: player.subtitleCues.filter { $0.startTime <= player.subtitleTime && $0.endTime >= player.subtitleTime },
                     nativeCues: player.nativeSubtitleCues,
                     style: captionStyle,
                     osdTop: osdTop,
@@ -1284,7 +1310,11 @@ private struct IOSPlexPlayerScreen: View {
             IOSPlayerDetailsPane { PlaybackDetails.sections(for: session.request, host: player.detailsHost, stats: player.advancedStats()) }
                 .equatable()
         }
-        .onChange(of: showsChapters || showsPlaylist || showsDetails || showsWatchTogether || subtitleSearch != nil) { _, open in
+        .sheet(isPresented: $showsInfo) {
+            IOSPlayerInfoPane(content: { session.infoContent }, startFromBeginning: startFromBeginning)
+                .equatable()
+        }
+        .onChange(of: showsChapters || showsPlaylist || showsDetails || showsInfo || showsWatchTogether || subtitleSearch != nil) { _, open in
             session.holdCountdowns(.sheet, open)
         }
         .task(id: session.request.id) { await session.refreshSubtitleSearch() }
@@ -1349,6 +1379,7 @@ private struct IOSPlexPlayerScreen: View {
             selectSubtitle: session.selectSubtitle,
             searchSubtitles: nil,
             stepAudioDelay: player.stepAudioDelay,
+            stepSubtitleDelay: player.stepSubtitleDelay,
             details: nil,
             pictureInPicture: controller.startPictureInPicture,
             toggleMute: { player.setMuted(!player.isMuted) },
@@ -1396,6 +1427,19 @@ private struct IOSPlexPlayerScreen: View {
             }
             .accessibilityLabel("Playlist")
         }
+        Button { showsInfo = true } label: {
+            Image(systemName: "info.circle")
+                .font(.body.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .glassEffect(.regular.interactive(), in: .circle)
+        }
+        .accessibilityLabel("Info")
+    }
+
+    /// Nether: Info's button. A paused title plays on from there, as on Apple TV.
+    private func startFromBeginning() {
+        IOSWatchTogether.seek(session, to: 0)
+        if player.state != .playing { IOSWatchTogether.play(session) }
     }
 
     private var failure: IOSPlayerFailure? {
@@ -1428,7 +1472,7 @@ private struct IOSPlexPlayerScreen: View {
         if session.cinemaClip != nil { return session.cinemaSkipAction }
         // Once dismissed, the next title stays one tap away with the controls up.
         if session.upNext.isOpen, let next = session.nextEpisode {
-            return IOSPlayerContextualAction(title: session.suggestionReason?.heading ?? IOSPlayerUpNext.title(for: next), systemImage: "forward.end.fill",
+            return IOSPlayerContextualAction(title: session.suggestionReason?.heading ?? IOSPlayerUpNext.title, systemImage: "forward.end.fill",
                                              action: { session.playNext() }, requiresControls: true)
         }
         if let marker = session.activeMarker, MarkerSkipMode.current(for: marker.type ?? "") != .off {

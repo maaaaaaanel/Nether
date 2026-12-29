@@ -492,7 +492,7 @@ enum SettingsContent {
     private static var photos: [SettingsRowItem] {
         [
             SettingsRowItem(id: PhotoPreferences.intervalKey, title: "Slideshow Interval", kind: .cycle(
-                value: { String(localized: "\(Int(PhotoPreferences.slideInterval)) s") },
+                value: { String(localized: "\(Int(PhotoPreferences.slideInterval)) seconds") },
                 next: {
                     let all = PhotoPreferences.intervals
                     let i = all.firstIndex(of: PhotoPreferences.slideInterval) ?? 0
@@ -858,7 +858,7 @@ enum SettingsContent {
         let byId = Dictionary(store.channels.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let favorites = store.favoriteIds.compactMap { byId[$0] }
         guard !favorites.isEmpty else {
-            return [SettingsRowItem(id: "noLiveTVFavorites", title: "No Favorites Yet", kind: .info(value: { "" }))]
+            return [SettingsRowItem(id: "noLiveTVFavorites", title: "No Favorites", kind: .info(value: { "" }))]
         }
         // The same channel can come from two sources, so name the source
         // when there is more than one.
@@ -931,7 +931,7 @@ enum SettingsContent {
         let auth = PlexAuthManager.shared
         guard auth.isAuthenticated else {
             return [
-                SettingsRowItem(id: "connectPlex", title: "Connect to Plex",
+                SettingsRowItem(id: "connectPlex", title: "Sign In to Plex",
                                 kind: .action(destructive: false, handler: { presenter in
                     presenter.present(PlexSignInViewController { [weak presenter] in
                         // Connect becomes the server list, which loads on its own.
@@ -1527,7 +1527,7 @@ enum SettingsContent {
             SettingsRowItem(id: "clearAllCache", title: "Clear All Cache",
                             kind: .action(destructive: true, handler: { vc in
                 presentConfirm(on: vc, title: "Clear All Cache?",
-                               message: "Removes all cached images and metadata. Content will be re-downloaded.",
+                               message: "Removes all cached images and metadata. They download again as needed.",
                                confirmTitle: "Clear Cache", destructive: true) {
                     Task {
                         await ImageCacheManager.shared.clearAll()
@@ -1592,7 +1592,7 @@ enum SettingsContent {
                                                     value: { hidden.contains(source.id) ? String(localized: "Off") : source.isConnected ? String(localized: "\(source.channelCount) ch") : String(localized: "Offline") },
                                                     prepare: { pendingSourceDetail = source }))
         }
-        rows.append(SettingsRowItem(id: "addLiveTVSource", title: "Add Live TV Source",
+        rows.append(SettingsRowItem(id: "addLiveTVSource", title: "Add Source",
                                     kind: .navigation(.addLiveTVSource)))
         return rows
     }
@@ -1637,7 +1637,7 @@ enum SettingsContent {
         var rows: [SettingsRowItem] = plexToggle.map { [$0] } ?? serverToggle.map { [$0.row] } ?? []
         rows += [
             SettingsRowItem(id: "src_status", title: "Status",
-                            kind: .info(value: { source.isConnected ? String(localized: "Connected") : String(localized: "Disconnected") })),
+                            kind: .info(value: { source.isConnected ? String(localized: "Connected") : String(localized: "Offline") })),
             SettingsRowItem(id: "src_channels", title: "Channels",
                             kind: .info(value: { "\(source.channelCount)" }))
         ]

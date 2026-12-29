@@ -97,9 +97,14 @@ final class LiveBrowseViewController: UIViewController {
         setUpHeader()
         setUpShelves()
 
-        emptyLabel.text = String(localized: "No channels yet. Add a Live TV source in Settings.")
-        emptyLabel.font = .systemFont(ofSize: 30, weight: .medium)
-        emptyLabel.textColor = UIColor.white.withAlphaComponent(0.6)
+        // Nether: a short title and one sentence, as on every other empty page.
+        let title = NSMutableAttributedString(string: String(localized: "No Channels"), attributes: [
+            .font: UIFont.preferredFont(forTextStyle: .title2), .foregroundColor: UIColor.white])
+        title.append(NSAttributedString(string: "\n" + String(localized: "Add a Live TV source in Settings."), attributes: [
+            .font: UIFont.systemFont(ofSize: 30, weight: .medium), .foregroundColor: UIColor.white.withAlphaComponent(0.6)]))
+        emptyLabel.numberOfLines = 0
+        emptyLabel.textAlignment = .center
+        emptyLabel.attributedText = title
         emptyLabel.isHidden = true
         spinner.color = .white
         spinner.hidesWhenStopped = true

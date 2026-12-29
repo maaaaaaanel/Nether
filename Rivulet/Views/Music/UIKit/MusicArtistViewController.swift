@@ -78,7 +78,7 @@ final class MusicArtistViewController: UIViewController, UICollectionViewDelegat
         shuffleButton.addAction(UIAction { [weak self] _ in self?.playAll(shuffled: true) }, for: .primaryActionTriggered)
         moreButton.showsMenuAsPrimaryAction = true
         refreshMenu()
-        // The menu's "Play After" row names the queue's last track.
+        // The menu's "Play Last" row names the queue's last track.
         let queue = MusicQueue.shared
         Publishers.Merge(queue.$queue.map { _ in () }, queue.$currentTrack.map { _ in () })
             .receive(on: DispatchQueue.main)

@@ -123,8 +123,8 @@ final class HeroButtonRowView: UIView {
 
         playButton.accessibilityLabel = String(localized: "Play")
         watchlistButton.accessibilityLabel = String(localized: "Toggle Watchlist")
-        infoButton.accessibilityLabel = String(localized: "More info")
-        versionsButton.accessibilityLabel = String(localized: "Play Version")
+        infoButton.accessibilityLabel = String(localized: "Details")
+        versionsButton.accessibilityLabel = String(localized: "Versions")
         nextButton.accessibilityLabel = String(localized: "Next featured item")
 
         playButton.addTarget(self, action: #selector(playTapped), for: .primaryActionTriggered)

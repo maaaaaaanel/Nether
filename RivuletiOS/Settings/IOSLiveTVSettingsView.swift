@@ -156,7 +156,7 @@ private struct IOSLiveFavoritesView: View {
         }
         .overlay {
             if favorites.isEmpty {
-                ContentUnavailableView("No Favorites Yet", systemImage: "star",
+                ContentUnavailableView("No Favorites", systemImage: "star",
                                        description: Text("Touch and hold a channel in Live TV to add it."))
             }
         }
@@ -244,7 +244,7 @@ private struct IOSLiveDispatcharrForm: View {
     var body: some View {
         Form {
             Section {
-                IOSFormField("Address", text: $address, prompt: "Required", kind: .url)
+                IOSFormField("Server Address", text: $address, prompt: "Required", kind: .url)
             } header: {
                 Text("Server")
             } footer: {
@@ -373,7 +373,7 @@ private struct IOSLiveTvheadendForm: View {
     var body: some View {
         Form {
             Section {
-                IOSFormField("Address", text: $address, prompt: "Required", kind: .url)
+                IOSFormField("Server Address", text: $address, prompt: "Required", kind: .url)
             } header: {
                 Text("Server")
             } footer: {
@@ -429,7 +429,7 @@ private struct IOSLiveThreadfinForm: View {
     var body: some View {
         Form {
             Section {
-                IOSFormField("Address", text: $address, prompt: "Required", kind: .url)
+                IOSFormField("Server Address", text: $address, prompt: "Required", kind: .url)
             } header: {
                 Text("Server")
             } footer: {

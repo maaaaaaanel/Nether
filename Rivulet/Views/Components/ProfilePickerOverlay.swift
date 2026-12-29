@@ -255,7 +255,7 @@ struct ProfilePickerOverlay: View {
             selectedUserForPin = nil
             finish()
         } else {
-            pinEntryError = String(localized: "Incorrect PIN. Please try again.")
+            pinEntryError = String(localized: "Incorrect PIN. Try again.")
         }
 
         isLoading = false

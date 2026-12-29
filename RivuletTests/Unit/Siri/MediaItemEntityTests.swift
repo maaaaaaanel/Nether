@@ -49,7 +49,7 @@ final class MediaItemEntityTests: XCTestCase {
 
         XCTAssertEqual(entity.id, "200")
         XCTAssertEqual(entity.title, "Pilot")
-        XCTAssertEqual(entity.subtitle, "S01E01 \u{00B7} Breaking Bad")
+        XCTAssertEqual(entity.subtitle, "S1, E1 \u{00B7} Breaking Bad")
         XCTAssertEqual(entity.mediaType, "episode")
     }
 

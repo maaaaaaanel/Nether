@@ -311,7 +311,7 @@ final class NextEpisodeCardView: UIView {
         showLabel.isHidden = (episode.grandparentTitle ?? "").isEmpty
         // A playlist's next item can be a movie: year in place of SxEy.
         numberLabel.text = episode.type == "episode"
-            ? String(format: "S%02dE%02d", episode.parentIndex ?? 0, episode.index ?? 0)
+            ? String(localized: "S\(episode.parentIndex ?? 0), E\(episode.index ?? 0)")
             : episode.year.map(String.init)
         numberLabel.isHidden = numberLabel.text == nil
         titleLabel.text = episode.title ?? String(localized: "Episode")

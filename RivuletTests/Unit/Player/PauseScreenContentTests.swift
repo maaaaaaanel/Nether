@@ -18,11 +18,11 @@ final class PauseScreenContentTests: XCTestCase {
 
     func test_episodeLine_full() {
         XCTAssertEqual(PauseScreenText.episodeLine(season: 2, episode: 5, name: "The Long Tide"),
-                       "Season 2, Episode 5 · The Long Tide")
+                       "S2, E5 · The Long Tide")
     }
 
     func test_episodeLine_dropsMissingParts() {
-        XCTAssertEqual(PauseScreenText.episodeLine(season: 2, episode: 5, name: nil), "Season 2, Episode 5")
+        XCTAssertEqual(PauseScreenText.episodeLine(season: 2, episode: 5, name: nil), "S2, E5")
         XCTAssertEqual(PauseScreenText.episodeLine(season: nil, episode: 5, name: "Pilot"), "Episode 5 · Pilot")
         XCTAssertEqual(PauseScreenText.episodeLine(season: nil, episode: 5, name: nil), "Episode 5")
         XCTAssertEqual(PauseScreenText.episodeLine(season: 2, episode: nil, name: "Pilot"), "Season 2 · Pilot")
@@ -64,7 +64,7 @@ final class PauseScreenContentTests: XCTestCase {
                                 summary: "Storm.", year: 2024, parentIndex: 2,
                                 grandparentTitle: "Saltglass", index: 5)
         XCTAssertEqual(PauseScreenText.title(for: meta), "Saltglass")
-        XCTAssertEqual(PauseScreenText.detailLine(for: meta), "Season 2, Episode 5 · The Long Tide")
+        XCTAssertEqual(PauseScreenText.detailLine(for: meta), "S2, E5 · The Long Tide")
         XCTAssertEqual(PauseScreenText.synopsis(for: meta), "Storm.")
     }
 

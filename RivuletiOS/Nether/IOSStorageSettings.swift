@@ -22,7 +22,7 @@ struct IOSStorageSettingsView: View {
                     .confirmationDialog("Clear All Cache?", isPresented: $isConfirming, titleVisibility: .visible) {
                         Button("Clear Cache", role: .destructive) { clear() }
                     } message: {
-                        Text("Removes all cached images and metadata. Content will be re-downloaded.")
+                        Text("Removes all cached images and metadata. They download again as needed.")
                     }
             } footer: {
                 Text("Your downloads, settings and accounts are kept.")

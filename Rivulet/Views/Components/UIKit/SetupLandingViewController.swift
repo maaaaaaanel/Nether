@@ -211,7 +211,7 @@ final class SetupLandingViewController: UIViewController {
         let liveTVDetail: String? = added.isEmpty ? nil
             : added.count == 1 ? added[0].displayName : String(localized: "\(added.count) Sources")
         Self.setDone(embyCard, prompt: String(localized: "Sign In"), detail: EmbySession.account?.serverName)
-        Self.setDone(liveTVCard, prompt: String(localized: "Add a Source"), detail: liveTVDetail)
+        Self.setDone(liveTVCard, prompt: String(localized: "Add Source"), detail: liveTVDetail)
         // Held in place while hidden, so nothing moves when it appears.
         doneButton.isEnabled = Self.hasAnySource
         doneButton.alpha = doneButton.isEnabled ? 1 : 0

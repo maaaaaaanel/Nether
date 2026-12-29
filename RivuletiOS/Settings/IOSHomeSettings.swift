@@ -38,7 +38,7 @@ struct IOSHomeHeroSettingsView: View {
             }
 
             Section {
-                Button("Reset Hero", role: .destructive) { confirmingReset = true }
+                Button("Reset", role: .destructive) { confirmingReset = true }
             }
         }
         .navigationTitle("Hero")

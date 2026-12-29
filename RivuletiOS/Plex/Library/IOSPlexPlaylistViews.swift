@@ -347,7 +347,7 @@ extension View {
             Button("Continue with \u{201C}\(pending.items[pending.resume].displayTitle)\u{201D}") {
                 if let queue = PlayQueue(entries: pending.items, startingAt: pending.resume) { actions.playQueue(queue) }
             }
-            Button("Play from Beginning") {
+            Button("Start from Beginning") {
                 if let queue = PlayQueue(entries: pending.items, startingAt: 0) { actions.playQueue(queue) }
             }
         }

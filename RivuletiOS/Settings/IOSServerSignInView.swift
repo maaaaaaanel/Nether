@@ -118,7 +118,7 @@ struct IOSServerSignInView: View {
 
     @ViewBuilder private var signInSections: some View {
         Section {
-            IOSFormField("Address", text: $address, prompt: "Required", kind: .url)
+            IOSFormField("Server Address", text: $address, prompt: "Required", kind: .url)
         } header: {
             Text("Server")
         } footer: {

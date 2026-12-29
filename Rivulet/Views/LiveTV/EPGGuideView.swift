@@ -2093,7 +2093,7 @@ struct GuideInfoBar: View {
                         .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(EPGTheme.textSecondary)
                 }
-                Text(program?.title ?? String(localized: "Select a programme"))
+                Text(program?.title ?? String(localized: "Select a program"))
                     .font(.system(size: 44, weight: .bold))
                     .foregroundStyle(EPGTheme.textPrimary)
                     .lineLimit(1)

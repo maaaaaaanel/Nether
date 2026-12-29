@@ -330,9 +330,9 @@ final class JellyfinBrowseSurfaceTests: XCTestCase {
             return menu(item).flatMap { $0 }.map(\.title)
         }
         XCTAssertTrue(titles(#"{"Id":"m1","Name":"Heat","Type":"Movie","MediaSourceCount":2}"#)
-            .contains("Play Version"))
+            .contains("Versions"))
         XCTAssertFalse(titles(#"{"Id":"m1","Name":"Heat","Type":"Movie","MediaSourceCount":1}"#)
-            .contains("Play Version"))
+            .contains("Versions"))
     }
 
     func test_sourceBadge_onlyWhileBothServersAreSignedIn() {

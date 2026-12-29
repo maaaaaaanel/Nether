@@ -1967,7 +1967,26 @@
   "Play resumes the episode at once. Episode Page opens its details, and Show Page those of its show.": "Reproduzir retoma o episódio de imediato. Página do Episódio abre os detalhes do episódio e Página da Série os da série.",
   "Play resumes the movie at once. Movie Page opens its details.": "Reproduzir retoma o filme de imediato. Página do Filme abre os detalhes do filme.",
   "For episodes in the other rows, in libraries and in Search. Play starts the episode, Episode Page opens its details, and Show Page those of its show.": "Para episódios nas outras linhas, nas bibliotecas e na Pesquisa. Reproduzir inicia o episódio e as outras opções abrem os detalhes do episódio ou da série.",
-  "What an episode's picture does on a show's or season's page. Its text always opens the episode's page.": "O que faz a imagem de um episódio na página de uma série ou temporada. O texto abre sempre a página do episódio."
+  "What an episode's picture does on a show's or season's page. Its text always opens the episode's page.": "O que faz a imagem de um episódio na página de uma série ou temporada. O texto abre sempre a página do episódio.",
+  "Ad": "Anúncio",
+  "Subtitle Delay": "Atraso das Legendas",
+  "Reset subtitle delay": "Repor o atraso das legendas",
+  "Select a program": "Selecione um programa",
+  "Program progress": "Progresso do programa",
+  "This program has already ended.": "Este programa já terminou.",
+  "The guide doesn't identify this program well enough to record it.": "O guia não identifica este programa com detalhe suficiente para o gravar.",
+  "The server offered no way to record this program.": "O servidor não ofereceu forma de gravar este programa.",
+  "Nothing is scheduled. Long-press a program in the guide to record it.": "Nada agendado. Mantenha premido um programa no guia para o gravar.",
+  "Add a Live TV source in Settings.": "Adicione uma fonte de TV em Direto nas Definições.",
+  "Hold Select on a movie or show, then choose Add to Favorites.": "Mantenha premido Selecionar num filme ou série e escolha Adicionar aos Favoritos.",
+  "Remove from Recent Searches": "Remover das Pesquisas Recentes",
+  "Sources, favorite channels, and how Live TV opens.": "Fontes, canais favoritos e a forma como a TV em Direto abre.",
+  "Fills in missing intro, recap and credits markers from introdb.app and TheIntroDB. Only the show's IMDb ID and episode number are sent.": "Preenche marcadores de introdução, resumo e créditos em falta, a partir de introdb.app e TheIntroDB. Só são enviados o ID do IMDb da série e o número do episódio.",
+  "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the device can't keep up. HDR, Dolby Vision and Live TV are not changed.": "Torna mais nítido o vídeo SD e 720p com a aprendizagem automática da Apple. Gasta mais energia e para se o dispositivo não acompanhar. Não altera HDR, Dolby Vision e TV em Direto.",
+  "How long the next episode's card waits before it plays. Without a credits marker, the card opens that long before the end. Off disables autoplay.": "Quanto tempo o cartão do próximo episódio espera antes de o reproduzir. Sem marcador de créditos, abre esse tempo antes do fim. Desligado desativa a reprodução automática.",
+  "Keeps your settings, servers and Live TV sources the same on your Apple TV, iPhone and iPad. Sign-ins are encrypted in iCloud. Watch progress stays with your servers.": "Mantém definições, servidores e fontes de TV em Direto iguais na Apple TV, iPhone e iPad. Os acessos são encriptados no iCloud. O progresso fica nos servidores.",
+  "Original plays the file untouched. Auto converts only when your connection needs it. Away covers cellular, a personal hotspot, Low Data Mode and connections outside your home network.": "Original reproduz o ficheiro sem alterações. Auto só converte quando a ligação precisa. Fora de casa inclui dados móveis, um hotspot pessoal, o modo de dados reduzidos e ligações fora da rede doméstica.",
+  "Countdown is how long the next episode's card waits before it plays. Without a credits marker, the card opens that long before the end. Off disables autoplay. Limit is how many more episodes play on their own after the one you picked.": "Contagem Decrescente é o tempo que o cartão do próximo episódio espera antes de o reproduzir. Sem marcador de créditos, o cartão abre esse tempo antes do fim. Desligado desativa a reprodução automática. Limite é quantos episódios se reproduzem sozinhos depois do que escolheu."
  },
  "InfoPlist": {
   "NSLocalNetworkUsageDescription": "O Nether liga-se aos servidores na sua rede local, como o seu servidor Plex, para transmitir a sua biblioteca."

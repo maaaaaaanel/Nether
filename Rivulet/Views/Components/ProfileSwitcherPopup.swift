@@ -244,7 +244,7 @@ struct ProfileSwitcherPopup: View {
             selectedUserForPin = nil
             isPresented = false
         } else {
-            pinEntryError = String(localized: "Incorrect PIN. Please try again.")
+            pinEntryError = String(localized: "Incorrect PIN. Try again.")
         }
 
         isLoading = false

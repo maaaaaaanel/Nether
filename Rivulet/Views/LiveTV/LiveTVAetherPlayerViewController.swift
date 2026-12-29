@@ -117,7 +117,7 @@ final class LiveTVAetherPlayerViewController: UIViewController {
     /// channel switch so a switch picks up the incoming channel's own value.
     private var subtitleHeightUnits: Int = 0
 
-    private var subtitleMediaKey: String { "live:\(channel.id)" }
+    private var subtitleMediaKey: String { SubtitleDelay.key(channelID: channel.id) }
 
     // MARK: Native HLS legible subtitles (remote WebVTT renditions)
     //
@@ -1435,7 +1435,7 @@ final class LiveTVAetherPlayerViewController: UIViewController {
                 CardTrackListView.Row(title: stream.name, subtitle: choices.detail(for: stream),
                                       trackId: stream.id, isSelected: stream.id == choices.currentStreamID)
             }
-            let list = CardTrackListView(header: String(localized: "Stream"), rows: rows) { [weak self] streamID in
+            let list = CardTrackListView(header: String(localized: "Quality"), rows: rows) { [weak self] streamID in
                 self?.activePanel?.dismissPanel()
                 guard let streamID, streamID != choices.currentStreamID,
                       let stream = choices.streams.first(where: { $0.id == streamID }) else { return }
@@ -1627,11 +1627,11 @@ final class LiveTVAetherPlayerViewController: UIViewController {
     private func subtitleAdjustmentSteppers() -> [CardStepperConfig] {
         [
             CardStepperConfig(
-                title: "Delay",
+                title: "Subtitle Delay",
                 value: { [weak self] in SubtitleAdjustments.formattedDelay(self?.subtitleDelaySeconds ?? 0) },
                 onStep: { [weak self] step in self?.adjustSubtitleDelay(bySteps: step) }),
             CardStepperConfig(
-                title: "Height",
+                title: "Subtitle Height",
                 value: { [weak self] in
                     SubtitleAdjustments.formattedHeight(self?.subtitleHeightUnits ?? 0)
                 },
@@ -1917,7 +1917,8 @@ final class LiveTVAetherPlayerViewController: UIViewController {
         let channel = self.channel
 
         if let recording = store.activeRecording(for: program) {
-            var rows = [CardTrackListView.Row(title: String(localized: "Cancel Recording"), subtitle: program.title,
+            var rows = [CardTrackListView.Row(title: recording.status == .recording ? String(localized: "Stop Recording")
+                                                  : String(localized: "Cancel Recording"), subtitle: program.title,
                                               trackId: 0, isSelected: false)]
             if recording.ruleIsSeries {
                 rows.append(CardTrackListView.Row(title: String(localized: "Cancel Series"), subtitle: String(localized: "Stop recording \(recording.title)"),
@@ -1933,7 +1934,7 @@ final class LiveTVAetherPlayerViewController: UIViewController {
                             try await store.cancel(recording)
                         }
                     } catch {
-                        self?.presentMessagePanel(title: "Couldn't Cancel", message: error.localizedDescription)
+                        self?.presentMessagePanel(title: "Recording Didn't Change", message: error.localizedDescription)
                     }
                     self?.updateRailContent()
                 }
@@ -1953,7 +1954,7 @@ final class LiveTVAetherPlayerViewController: UIViewController {
             guard let self, self.channel.id == channel.id else { return }
             guard !options.isEmpty else {
                 self.presentMessagePanel(title: "Can't Record",
-                                         message: String(localized: "The server offered no way to record this programme."))
+                                         message: String(localized: "The server offered no way to record this program."))
                 return
             }
             let rows = options.enumerated().map { index, option in
@@ -2051,14 +2052,14 @@ final class LiveTVAetherPlayerViewController: UIViewController {
     }
 
     /// Source facts plus the engine's live stats. No stream URL: IPTV ones embed credentials.
+    /// Nether: with the video and audio the engine read, so the pane is as tall as a movie's.
     private func presentDetailsPanel() {
-        var source = [PlayerDetailsPaneView.Row(label: String(localized: "Channel"), value: [channel.channelNumber.map { "\($0)" }, channel.name].compactMap { $0 }.joined(separator: " "))]
-        source.append(.init(label: String(localized: "Provider"), value: channel.sourceType.displayName))
         let route = lastResortPlayer != nil ? "AVPlayer" : isNativeHLSRoute ? "HLS" : "AetherEngine"
-        source.append(.init(label: String(localized: "Route"), value: route))
         let stats: (() -> AetherAdvancedStats?)? = aetherPlayer.map { player in { player.advancedStats() } }
         let pane = PlayerDetailsPaneView(
-            media: [.init(title: String(localized: "SOURCE"), rows: source)], statsProvider: stats)
+            media: PlaybackDetails.liveSections(channel: channel, route: route, stream: aetherPlayer?.liveStream,
+                                                host: aetherPlayer?.detailsHost ?? PlaybackDetails.Host()),
+            statsProvider: stats, showsEverything: true)
         presentPane(content: pane, pill: railView.detailsButton)
     }
 
@@ -2642,8 +2643,10 @@ final class LiveTVAetherPlayerViewController: UIViewController {
         overlay.fillsScreen = fillsScreen
         overlay.heightUnits = subtitleHeightUnits
         let pane = activePanel?.isPane == true
-        if overlay.paneOpen != pane {
+        let extraHeight = pane ? activePanel?.extraHeight ?? 0 : 0
+        if overlay.paneOpen != pane || overlay.paneExtraHeight != extraHeight {
             overlay.paneOpen = pane
+            overlay.paneExtraHeight = extraHeight
             if animated { UIView.animate(withDuration: 0.25) { overlay.layoutIfNeeded() } }
         }
         overlay.setControlsVisible(railVisible || timelineVisible, animated: animated)

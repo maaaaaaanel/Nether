@@ -202,6 +202,7 @@ final class IOSLivePlayback: ObservableObject, IOSPlaybackSession {
         keepalive.stop()
         watchTask?.cancel()
         let channel = channel
+        player.useSubtitleDelay(savedFor: SubtitleDelay.key(channelID: channel.id))
         watchTask = store.beganWatching(channel)
 
         let url: URL
@@ -277,6 +278,7 @@ private struct IOSLivePlayerScreen: View {
     @State private var captionStyle = CaptionAppearance.current()
     @State private var showsChannels = false
     @State private var info: LiveProgrammeSelection?
+    @State private var showsDetails = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 15)) { context in
@@ -297,10 +299,11 @@ private struct IOSLivePlayerScreen: View {
                 selectedAudioID: player.currentAudioTrackId,
                 subtitleTracks: player.subtitleTracks,
                 selectedSubtitleID: player.currentSubtitleTrackId,
+                subtitleDelay: player.subtitleDelay,
                 failure: failure,
                 isMuted: player.isMuted,
                 canPictureInPicture: controller.isPictureInPicturePossible,
-                isCovered: showsChannels || info != nil,
+                isCovered: showsChannels || info != nil || showsDetails,
                 actions: IOSPlayerChromeActions(
                     close: controller.close,
                     playPause: player.togglePlayPause,
@@ -310,6 +313,8 @@ private struct IOSLivePlayerScreen: View {
                     selectAudio: player.selectAudioTrack,
                     selectSubtitle: player.selectSubtitleTrack,
                     stepAudioDelay: player.stepAudioDelay,
+                    stepSubtitleDelay: player.stepSubtitleDelay,
+                    details: { showsDetails = true },
                     pictureInPicture: controller.startPictureInPicture,
                     toggleMute: { player.setMuted(!player.isMuted) },
                     setFillsScreen: { player.fillsScreen = $0 },
@@ -321,7 +326,7 @@ private struct IOSLivePlayerScreen: View {
                 ZStack {
                     IOSPlayerSurface(surface: controller.surface)
                     IOSAetherSubtitleOverlay(
-                        cues: player.subtitleCues.filter { $0.startTime <= player.sourceTime && $0.endTime >= player.sourceTime },
+                        cues: player.subtitleCues.filter { $0.startTime <= player.subtitleTime && $0.endTime >= player.subtitleTime },
                         nativeCues: player.nativeSubtitleCues,
                         style: captionStyle,
                         osdTop: osdTop,
@@ -338,6 +343,16 @@ private struct IOSLivePlayerScreen: View {
         }
         .sheet(item: $info) { selection in
             IOSLiveProgrammeSheet(selection: selection, onWatch: nil)
+        }
+        .sheet(isPresented: $showsDetails) {
+            // Nether: the technical side of the channel, as on Apple TV.
+            IOSPlayerDetailsPane {
+                PlaybackDetails.arranged(
+                    media: PlaybackDetails.liveSections(channel: session.channel, route: player.liveRouteName,
+                                                        stream: player.liveStream, host: player.detailsHost),
+                    stats: PlaybackDetails.statsSections(player.advancedStats()))
+            }
+            .equatable()
         }
         .liveRecorder(recorder)
         .alert("Recording in Progress", isPresented: Binding(

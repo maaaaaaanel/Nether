@@ -96,7 +96,7 @@ final class LiveRecordingsViewController: UIViewController {
             sections.append(Section(
                 title: String(localized: "Upcoming"),
                 rows: active.isEmpty
-                    ? [.message(String(localized: "Nothing is scheduled. Long-press a programme in the guide to record it."))]
+                    ? [.message(String(localized: "Nothing is scheduled. Long-press a program in the guide to record it."))]
                     : active.map { .recording($0) }
             ))
             if !rules.isEmpty {

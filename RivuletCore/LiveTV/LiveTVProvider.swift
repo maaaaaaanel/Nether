@@ -486,7 +486,7 @@ extension XMLTVParser.ParsedProgram {
             iconURL: icon.flatMap { URL(string: $0) },
             posterURL: posterIcon.flatMap { URL(string: $0) },
             landscapeURL: landscapeIcon.flatMap { URL(string: $0) },
-            episodeNumber: episodeNum,
+            episodeNumber: GuideEpisode.label(episodeNum),
             isNew: isNew,
             year: year
         )

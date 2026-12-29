@@ -96,7 +96,7 @@ final class JellyfinLiveTVTests: XCTestCase {
         XCTAssertEqual(show.startTime, try Date("2026-10-21T10:00:00Z", strategy: .iso8601))
         XCTAssertEqual(show.endTime, try Date("2026-10-21T13:00:00Z", strategy: .iso8601))
         XCTAssertEqual(show.subtitle, "Fed Day")
-        XCTAssertEqual(show.episodeNumber, "S1 E22")
+        XCTAssertEqual(show.episodeNumber, "S1, E22")
         XCTAssertEqual(show.category, "Series, Bus./financial, News")
         XCTAssertTrue(show.isNew)
         XCTAssertFalse(fox[0].isNew, "not a series and not a premiere")

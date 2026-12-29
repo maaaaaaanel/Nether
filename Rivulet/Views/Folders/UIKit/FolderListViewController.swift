@@ -84,7 +84,7 @@ final class FolderListViewController: UIViewController, UICollectionViewDelegate
         configureDataSource()
 
         let stateFrame = CGRect(x: Self.columnX, y: headerHeight, width: columnWidth, height: 90)
-        emptyLabel.text = String(localized: "This folder is empty")
+        emptyLabel.text = String(localized: "Empty Folder")
         emptyLabel.frame = stateFrame
         spinner.center = CGPoint(x: stateFrame.midX, y: stateFrame.midY)
         anchor.frame = stateFrame
@@ -369,7 +369,7 @@ final class FolderListViewController: UIViewController, UICollectionViewDelegate
             })
         }
         let tileFrame = cell.convert(cell.bounds, to: nil)
-        var first = [TileMenuAction(title: "Play from Beginning", systemImage: "arrow.counterclockwise") {
+        var first = [TileMenuAction(title: "Start from Beginning", systemImage: "arrow.counterclockwise") {
             [weak self] in self?.play(item, fromBeginning: true)
         }]
         if PlaylistMenus.canAdd(item, provider: provider, isVideoFile: true) {

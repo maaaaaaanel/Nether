@@ -16,7 +16,15 @@ enum NetherChangelog {
 
     private static let list = [
         Entry(version: "Nether 33",
-              mobile: ["Pulling down to refresh Home or Library no longer says that the server could not be reached when it could",
+              all: ["The same words for the same things on Apple TV, iPad and iPhone, in movies, shows and Live TV: Details, Speed, Quality, Go Live, Up Next, Skip Ad, Start from Beginning and many more",
+                    "Episodes are always written as S2, E5, in the guide too",
+                    "Empty pages say what is missing and what to do about it",
+                    "Descriptions in settings say the same on every device"],
+              tv: ["Details in Live TV shows the channel's video and audio: format, HDR, size, frame rate and every audio track"],
+              mobile: ["Subtitle Delay, in the player's Audio and Subtitles, for movies, shows and Live TV. It is remembered for each title and channel",
+                       "Info, in the player, for movies and shows: the picture, the description, what is playing, and Start from Beginning",
+                       "Details, in the player, for Live TV. Its button has a new icon, as ⓘ now always opens Info",
+                       "Pulling down to refresh Home or Library no longer says that the server could not be reached when it could",
                        "When a server does answer with an error, the message says which one"]),
         Entry(version: "Nether 32",
               all: ["More movies offer another one at the end. When Plex knows no related movie you have not watched, it is a well rated one with the same genres"]),

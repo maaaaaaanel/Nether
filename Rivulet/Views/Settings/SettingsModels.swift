@@ -78,7 +78,7 @@ enum SettingsPage: Hashable, CaseIterable {
         case .iptv: return String(localized: "Sources")
         case .liveTVSourceDetail: return String(localized: "Source Details")
         case .liveTVFavorites: return String(localized: "Favorites")
-        case .addLiveTVSource: return String(localized: "Add a Source")
+        case .addLiveTVSource: return String(localized: "Add Source")
         case .addXtream: return String(localized: "Xtream Codes")
         case .addDispatcharr: return String(localized: "Dispatcharr")
         case .addTvheadend: return String(localized: "Tvheadend")

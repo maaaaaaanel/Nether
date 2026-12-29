@@ -73,7 +73,7 @@ final class LiveRecorder: ObservableObject {
             do {
                 let options = try await store.recordOptions(for: program, on: channel)
                 if options.isEmpty {
-                    failure = Failure(title: String(localized: "Can't Record"), message: String(localized: "The server offered no way to record this programme."))
+                    failure = Failure(title: String(localized: "Can't Record"), message: String(localized: "The server offered no way to record this program."))
                 } else {
                     offer = Offer(program: program, channel: channel, options: options)
                 }

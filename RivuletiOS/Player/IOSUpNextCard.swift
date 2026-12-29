@@ -14,20 +14,11 @@ struct IOSPlayerUpNext {
     let play: () -> Void
     let dismiss: () -> Void
 
-    static func title(for item: PlexMetadata) -> String {
-        item.type == "episode" ? String(localized: "Next Episode") : String(localized: "Next")
-    }
-
-    /// For the capsule, where the card does not fit.
-    var shortTitle: String {
-        if let suggestion { return suggestion.heading }
-        guard let remaining else { return Self.title(for: item) }
-        return item.type == "episode"
-            ? String(localized: "Next Episode in \(remaining)") : String(localized: "Next in \(remaining)")
-    }
+    /// One wording for the card, its capsule and VoiceOver, and the one Apple TV's card has.
+    static var title: String { String(localized: "Up Next") }
 
     var heading: String {
-        suggestion?.heading ?? remaining.map { String(localized: "Up Next in \($0)") } ?? String(localized: "Up Next")
+        suggestion?.heading ?? remaining.map { String(localized: "Up Next in \($0)") } ?? Self.title
     }
 
     /// "S2, E5 · 45 min"; a playlist's movie has its year.
@@ -77,7 +68,7 @@ struct IOSUpNextCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(upNext.suggestion?.heading ?? IOSPlayerUpNext.title(for: upNext.item)), \(upNext.item.displayTitle)")
+            .accessibilityLabel("\(upNext.suggestion?.heading ?? IOSPlayerUpNext.title), \(upNext.item.displayTitle)")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(.default, upNext.play)
 
@@ -89,7 +80,7 @@ struct IOSUpNextCard: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Cancel")
+            .accessibilityLabel("Dismiss")
         }
         .padding(.leading, 12)
         .padding(.vertical, 12)

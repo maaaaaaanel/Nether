@@ -81,7 +81,7 @@ enum LiveProgramMenu {
 
         let airingNow = program.map { $0.startTime <= Date() && $0.endTime > Date() } ?? true
         watch.append(TileMenuAction(
-            title: airingNow ? "Watch Now" : "Watch \(channel.name)",
+            title: airingNow ? "Watch" : "Watch \(channel.name)",
             systemImage: "play.fill"
         ) { onWatch(channel) })
         if let onMultiview, airingNow {

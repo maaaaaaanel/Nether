@@ -126,7 +126,7 @@ struct IOSPlaybackSettingsView: View {
             } header: {
                 Text("Streaming Quality")
             } footer: {
-                Text("Away covers cellular, a personal hotspot, Low Data Mode and connections outside your home network. Auto converts only when the file will not fit your connection.")
+                Text("Original plays the file untouched. Auto converts only when your connection needs it. Away covers cellular, a personal hotspot, Low Data Mode and connections outside your home network.")
             }
 
             Section {
@@ -164,7 +164,7 @@ struct IOSPlaybackSettingsView: View {
             Section {
                 Toggle("Community Markers", isOn: $useIntroDB)
             } footer: {
-                Text("Fills in intro and credits markers that Plex is missing, from introdb.app and TheIntroDB. Only the show’s IMDb ID and episode number are sent.")
+                Text("Fills in missing intro, recap and credits markers from introdb.app and TheIntroDB. Only the show's IMDb ID and episode number are sent.")
             }
 
             Section {
@@ -177,7 +177,7 @@ struct IOSPlaybackSettingsView: View {
             } header: {
                 Text("Autoplay")
             } footer: {
-                Text("Countdown is how long the next episode's card waits before it plays. Without a credits marker, the card opens that long before the end. Limit stops autoplay after that many episodes in a row.")
+                Text("Countdown is how long the next episode's card waits before it plays. Without a credits marker, the card opens that long before the end. Off disables autoplay. Limit is how many more episodes play on their own after the one you picked.")
             }
 
             if plex.isConfigured {
@@ -197,7 +197,7 @@ struct IOSPlaybackSettingsView: View {
             Section {
                 Toggle("Upscale SD and 720p", isOn: $upscales)
             } footer: {
-                Text("Sharpens video smaller than your screen with Apple's machine learning upscaler. Uses more power, and stops on its own if the device can't keep up. HDR and Dolby Vision play as before.")
+                Text("Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the device can't keep up. HDR, Dolby Vision and Live TV are not changed.")
             }
 
             Section {

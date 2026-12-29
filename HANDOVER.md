@@ -296,6 +296,8 @@ Once Rivulet has Portuguese and Nether has merged it, delete those texts from `p
 | Audio and subtitles follow the media server, with one setting for every server | The owner uses several Plex apps and wants the same choice in all of them. Per-server settings make no sense to them |
 | Jellyfin and Emby support stays | The owner may change media server one day |
 | Original quality at home and away | The owner does not want Auto to convert a video unasked |
+| Texts are the same on every device, by the rules in [The same on every device](#the-same-on-every-device) | The owner uses all three and wants one app |
+| "Skip Ad", not "Skip Commercial", and "program", not "programme" | The owner chose both on 2026-12-29. The setting is still called Commercials |
 | Settings have the same pages, names and order on every device, unless a device works differently | The owner found Home on iPhone and Appearance on Apple TV confusing |
 | The language is chosen in Apple's own Settings, on every device | The owner wants it there, not in the app |
 | Portuguese is kept outside Rivulet's string catalogs, for now | Updates merge without conflicts. See [Languages](#languages) |
@@ -660,7 +662,7 @@ want a button of our own.
   unwatched movies of the same genres, those with the most in common first (`sharingGenres`). Jellyfin and Emby search the whole
   library for similar titles themselves, so they have no such second choice.
   Found while testing, on iPhone and iPad: refreshing Home shows a server error although the server is reachable
-  ([issue 63](https://github.com/maaaaaaanel/Nether/issues/63)). Not fixed yet.
+  ([issue 63](https://github.com/maaaaaaanel/Nether/issues/63)), fixed in Nether 33.
 - Nether 31 on every device, on 2026-12-29: the owner reported that everything passed but the similar movie at the end of a movie, fixed in
   Nether 32. The apps were built in [pull request 62](https://github.com/maaaaaaanel/Nether/pull/62). Rivulet up to 1.4.2 (149), its `main` on 2026-12-28 (`62b2f905`). The engine was already the same, 7.87.0.
   - New on iPhone and iPad: Startup Controls, and Before Movies with Plex's trailers and pre-rolls. Both are in Playback, in Apple TV's order and
@@ -730,6 +732,13 @@ want a button of our own.
     75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 
 **Built, not yet confirmed on a device**
+- Nether 33, all three devices, [issue 58](https://github.com/maaaaaaanel/Nether/issues/58): the same texts and player features everywhere. See
+  [The same on every device](#the-same-on-every-device).
+- Nether 33, iPhone and iPad, [issue 63](https://github.com/maaaaaaanel/Nether/issues/63): pulling down to refresh Home or Library reported a
+  server error with the server reachable. Going by the code: SwiftUI cancels a refresh when the page is drawn again, and the cancelled
+  requests were counted as failures of the server. A cancelled request now stays a cancellation (`plexCall` in `PlexErrorMapping.swift`,
+  `HomeFeed`), and the refresh runs in a task of its own that the page cannot cancel (`BrowseStore.refreshFromPull`). A server that does
+  answer with an error is named with what it said.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -745,7 +754,44 @@ want a button of our own.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
 - TestFlight: the workflow is written, not used yet.
 - iCloud sync: never tried on a device, and has known gaps. It waits for a paid developer account: see [iCloud sync](#icloud-sync).
-- Texts and features that differ between the devices: [issue 58](https://github.com/maaaaaaanel/Nether/issues/58), on hold.
+- "End of Series" ([issue 58](https://github.com/maaaaaaanel/Nether/issues/58)). The issue said Apple TV shows it after a show's last episode. It does not:
+  the text is in `PostVideoOverlayView`, but without a next episode the player closes itself, by Rivulet's choice. iPhone and iPad stay on
+  the last picture with the controls. So nothing was added, and the two ends differ. The owner has to choose one.
+- Differences between the devices found while working on issue 58, not changed: see [The same on every device](#the-same-on-every-device).
+
+## The same on every device
+
+Since Nether 33, from [issue 58](https://github.com/maaaaaaanel/Nether/issues/58). Follow these for every new text, and watch for them when merging Rivulet, whose
+two apps differ in all of them.
+
+- The player: Details (technical), Info (about the title), Speed, Quality, Audio Delay, Subtitle Delay, Subtitle Height, Go Live, Now
+  Playing, Up Next and "Up Next in 5", Dismiss, Couldn't Play, Stop Recording, Watch. Live TV uses the same words as movies and shows.
+- One meaning per icon: ⓘ is Info. Details on iPhone and iPad has a gauge.
+- Episodes are "S2, E5", everywhere. Live TV guides send their own forms; `GuideEpisode` turns those it knows into this one and leaves
+  the rest as sent. Upcoming episodes, which are off, still have Rivulet's form.
+- Starting over is "Start from Beginning" in the player.
+- An empty page has a short title, "No Favorites", and one sentence on what to do. Never a long sentence as the title.
+- Descriptions of a setting say the same everywhere. Apple TV gives each setting its own, iPhone and iPad put a group's in one footer.
+- The words "program" and "Ad". Rivulet's code keeps `programme` in its own names.
+- Stay different on purpose: Select and Tap, Sidebar and Tabs, Remote and Skip Buttons, and Enhance Dialogue, which only tvOS has.
+
+**Player features that were missing, and where they are**
+
+| Feature | Where | How |
+|---|---|---|
+| Subtitle Delay, iPhone and iPad | `SubtitleDelay` (shared), `stepSubtitleDelay` in `AetherPlayer` | Steps of 0.1 s up to 15 s, kept for each title and channel, as on Apple TV. Channels that AVPlayer plays itself give each subtitle as it starts, so there it can only come later, on every device. The engine now keeps image subtitles 15 s behind and ahead, which it needs more memory for |
+| Details in Live TV, iPhone and iPad, and its Video and Audio on Apple TV | `LiveDetails.swift` (shared), `liveStream` in both `AetherPlayer` files | What the engine read from the stream. A channel that AVPlayer plays itself may give little or nothing. The stream's address is never shown: it can hold a sign-in |
+| Info for movies and shows, iPhone and iPad | `IOSPlayerInfoPane`, `infoContent` in `IOSPlexPlayerView.swift` | Apple TV's Info card. Not during trailers and pre-rolls |
+
+**Found on the way, not changed. The owner decides**
+
+- The end of a show's last episode: see Open above.
+- Apple TV only, in Live TV: watching several channels at once, choosing another stream of a channel (Dispatcharr), Scores, and paging teletext.
+- Apple TV names more kinds of playback errors, such as "Format Not Supported" and "Connection Problem"; iPhone and iPad say Couldn't Play
+  with the reason below.
+- A saved PIN that no longer works, and signing out of Jellyfin or Emby, are worded differently.
+- A Live TV source's row says "12 ch" on Apple TV and "12 channels" on iPhone and iPad.
+- A title's menu says Watch from Beginning, not Start from Beginning.
 
 ## Show, season and episode pages
 

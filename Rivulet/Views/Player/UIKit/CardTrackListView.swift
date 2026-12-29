@@ -132,7 +132,7 @@ final class CardTrackListView: UIView, RailPanelMenuHandling {
         let choices = SystemAudioAdjustment.menuChoices
         let toggles = SystemAudioAdjustment.menuToggles
         let steppers = player.map { player in
-            [CardStepperConfig(title: "Delay",
+            [CardStepperConfig(title: "Audio Delay",
                                value: { AudioSync.formatted(AudioSync.offsetMs()) },
                                onStep: { [weak player] step in
                                    AudioSync.step(by: step)
@@ -633,6 +633,10 @@ final class CardStepperRowView: UIControl {
 
         titleLabel.text = config.title
         titleLabel.font = M.titleFont
+        // Nether: the titles say what they move, and some languages need more room for that than the row has.
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.7
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         valueLabel.text = config.value()
         valueLabel.font = .monospacedDigitSystemFont(ofSize: 23, weight: .medium)

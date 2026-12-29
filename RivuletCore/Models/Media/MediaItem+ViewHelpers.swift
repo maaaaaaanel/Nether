@@ -64,12 +64,12 @@ extension MediaItem {
         return String(localized: "\(minutes)m")
     }
 
-    /// "S01E03"-style label for episodes; nil for non-episodes.
+    /// "S1, E3"-style label for episodes; nil for non-episodes.
     var episodeString: String? {
         guard kind == .episode,
               let s = seasonNumber,
               let e = episodeNumber else { return nil }
-        return String(localized: "S\(String(format: "%02d", s))E\(String(format: "%02d", e))")
+        return String(localized: "S\(s), E\(e)")
     }
 }
 

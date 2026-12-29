@@ -27,7 +27,7 @@ final class PersonDetailViewController: UIViewController {
             switch self {
             case .header: nil
             case .movies: String(localized: "Movies")
-            case .shows: String(localized: "Shows")
+            case .shows: String(localized: "TV Shows")
             case .knownFor: String(localized: "Known For")
             }
         }

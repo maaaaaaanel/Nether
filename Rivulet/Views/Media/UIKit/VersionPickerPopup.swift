@@ -5,7 +5,7 @@
 //  VersionPickerPopup.swift
 //  Rivulet
 //
-//  The "Play Version" list for an item with more than one file. Built on the
+//  The "Versions" list for an item with more than one file. Built on the
 //  tile menu popup; the pick plays once and is not remembered.
 //
 
@@ -15,7 +15,7 @@ extension VersionPicker {
     /// The list for `detail` and its other `copies`. `title` heads it (a show names the episode Play
     /// starts). Versions the server holds back are asked for first, under a spinner; `onLoaded` gets them.
     static func present(for detail: MediaItemDetail, copies: [Copy] = [],
-                        title: String = String(localized: "Play Version"),
+                        title: String = String(localized: "Versions"),
                         from host: UIViewController, sourceFrame: CGRect?,
                         onLoaded: ((MediaItemDetail) -> Void)? = nil,
                         onPick: @escaping (Option) -> Void) {

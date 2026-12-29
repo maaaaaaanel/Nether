@@ -402,7 +402,7 @@ enum InfoPopupContent {
             info.append((String(localized: "Episodes"), "\(progress.total)"))
             info.append((String(localized: "Watched"), String(localized: "\(progress.played) of \(progress.total)")))
         }
-        if let rt = detail.item.runtime, rt > 0 { info.append((String(localized: "Run Time"), runtimeString(rt))) }
+        if let rt = detail.item.runtime, rt > 0 { info.append((String(localized: "Runtime"), runtimeString(rt))) }
         if !detail.genres.isEmpty { info.append((String(localized: "Genres"), detail.genres.joined(separator: ", "))) }
         if let r = detail.contentRating, !r.isEmpty { info.append((String(localized: "Rated"), r)) }
         if let region = detail.regionOfOrigin, !region.isEmpty { info.append((String(localized: "Region of Origin"), region)) }

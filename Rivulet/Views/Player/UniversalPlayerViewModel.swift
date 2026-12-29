@@ -438,7 +438,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
 
     /// Persistence key for this item's sticky subtitle adjustments (delay and
     /// height). Shared by both, so a title carries one identity.
-    var subtitleMediaKey: String { "plex:\(metadata.ratingKey ?? "unknown")" }
+    var subtitleMediaKey: String { SubtitleDelay.key(ratingKey: metadata.ratingKey) }
 
     /// The global subtitle height in stepper units. Published so the overlay
     /// re-renders on a step.
@@ -696,9 +696,9 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
     var subtitle: String? {
         if metadata.type == "episode" {
             let show = metadata.grandparentTitle ?? ""
-            let season = metadata.parentIndex.map { String(localized: "S\($0)") } ?? ""
-            let episode = metadata.index.map { String(localized: "E\($0)") } ?? ""
-            return "\(show) \(season)\(episode)"
+            let number = [metadata.parentIndex.map { String(localized: "S\($0)") },
+                          metadata.index.map { String(localized: "E\($0)") }].compactMap { $0 }.joined(separator: ", ")
+            return [show, number].filter { !$0.isEmpty }.joined(separator: " · ")
         }
         return metadata.year.map { String($0) }
     }
@@ -3320,7 +3320,7 @@ final class UniversalPlayerViewModel: ObservableObject, WatchTogetherPlayer {
             let seasonNum = metadata.parentIndex ?? 0
             let episodeNum = metadata.index ?? 0
             let epTitle = metadata.title ?? ""
-            displayTitle = String(localized: "S\(seasonNum) E\(episodeNum) · \(epTitle)")
+            displayTitle = String(localized: "S\(seasonNum), E\(episodeNum) · \(epTitle)")
         } else {
             displayTitle = metadata.title ?? ""
         }

@@ -140,7 +140,7 @@ enum MusicMenus {
                 MusicActions.playNext(tracks)
             },
             // Apple names the track the addition will follow.
-            MusicMenuItem(title: "Play After", symbol: "text.line.last.and.arrowtriangle.forward",
+            MusicMenuItem(title: "Play Last", symbol: "text.line.last.and.arrowtriangle.forward",
                           subtitle: queue.queue.last?.title ?? queue.currentTrack?.title) {
                 MusicActions.playAfter(tracks)
             },

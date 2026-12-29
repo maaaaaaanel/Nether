@@ -123,7 +123,7 @@ final class TvheadendSourceTests: XCTestCase {
         XCTAssertEqual(guide[fox.id]?.map(\.sourceGuid), ["108", "111", "116"])
         let nbc = try XCTUnwrap(channels.first { $0.name == "NBC 13 WVTM" })
         let show = try XCTUnwrap(guide[nbc.id]?.first)
-        XCTAssertEqual(show.episodeNumber, "S14 E18")
+        XCTAssertEqual(show.episodeNumber, "S14, E18")
         XCTAssertTrue(show.isNew)
         XCTAssertFalse(show.isMovie)
         XCTAssertEqual(show.id, "\(nbc.id):1793158440")

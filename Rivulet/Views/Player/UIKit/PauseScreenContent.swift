@@ -41,8 +41,8 @@ enum PauseScreenText {
             name = nil
         }
         switch (season, episode, name) {
-        case let (s?, e?, n?): return String(localized: "Season \(s), Episode \(e) · \(n)")
-        case let (s?, e?, nil): return String(localized: "Season \(s), Episode \(e)")
+        case let (s?, e?, n?): return String(localized: "S\(s), E\(e) · \(n)")
+        case let (s?, e?, nil): return String(localized: "S\(s), E\(e)")
         case let (nil, e?, n?): return String(localized: "Episode \(e) · \(n)")
         case let (nil, e?, nil): return String(localized: "Episode \(e)")
         case let (s?, nil, n?): return String(localized: "Season \(s) · \(n)")

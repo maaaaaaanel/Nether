@@ -730,26 +730,31 @@ final class PlexHomeViewController: UIViewController {
     private var yearInReview: YearInReviewSession?
 
     /// Empty-state copy for the current surface; Discover is TMDB-fed, so it never blames the library.
-    private var emptyStateMessage: String {
+    /// Nether: a short title and one sentence, in the words of iPhone and iPad.
+    private var emptyState: HomeStateView.Kind {
         switch mode {
         case .discover:
-            return String(localized: "Recommendations aren't available right now.")
+            return .empty(title: String(localized: "No Content"), message: String(localized: "Recommendations aren't available right now."))
         case .watchlist:
-            return String(localized: "Nothing in your Watchlist yet.")
+            return .empty(title: String(localized: "No Watchlist Titles"),
+                          message: String(localized: "Movies and shows you add to your Plex Watchlist show here."))
         case .collection:
-            return String(localized: "This collection is empty.")
+            return .empty(title: String(localized: "No Items"), message: String(localized: "This collection is empty."))
         case .playlists:
-            return String(localized: "No playlists yet.")
+            return .empty(title: String(localized: "No Playlists"), message: String(localized: "Add titles from their menu with Add to Playlist."))
         case .favorites:
-            return String(localized: "No favorites yet. Hold Select on a movie or show to add one.")
+            return .empty(title: String(localized: "No Favorites"),
+                          message: String(localized: "Hold Select on a movie or show, then choose Add to Favorites."))
         case .playlist:
-            return String(localized: "This playlist is empty.")
+            return .empty(title: String(localized: "Empty Playlist"), message: nil)
         case .library where providerLibrary != nil:
-            return String(localized: "This library is empty.")
+            return .empty(title: String(localized: "No Items"), message: String(localized: "This library is empty."))
         case .home where isOtherServersOnlyHome:
-            return String(localized: "Your library appears to be empty.")
-        case .home, .library, .search:
-            return String(localized: "Your Plex library appears to be empty.")
+            return .empty(title: String(localized: "Nothing on Home Yet"), message: String(localized: "Your library appears to be empty."))
+        case .home:
+            return .empty(title: String(localized: "Nothing on Home Yet"), message: String(localized: "Your Plex library appears to be empty."))
+        case .library, .search:
+            return .empty(title: String(localized: "No Items"), message: String(localized: "Your Plex library appears to be empty."))
         }
     }
 
@@ -2875,7 +2880,7 @@ final class PlexHomeViewController: UIViewController {
             stateViewHasFocusableAction = true
             setNeedsFocusUpdate()
         } else if hubsEmpty {
-            stateView.configure(kind: .empty(message: emptyStateMessage))
+            stateView.configure(kind: emptyState)
             stateView.isHidden = false
             collectionView.isHidden = true
             backdropView.isHidden = true
@@ -6365,7 +6370,7 @@ final class PlexHomeViewController: UIViewController {
         if title == nil, case .playlist(let playlist) = mode { title = playlist.title }
         let alert = UIAlertController(title: title, message: nil, preferredStyle: .actionSheet)
         for (label, start) in [(String(localized: "Continue with \u{201C}\(entries[resume].item.title)\u{201D}"), resume),
-                               (String(localized: "Play from Beginning"), 0)] {
+                               (String(localized: "Start from Beginning"), 0)] {
             alert.addAction(UIAlertAction(title: label, style: .default) { [weak self] _ in
                 if let queue = PlayQueue(entries: entries, startingAt: start) { self?.playQueue(queue) }
             })
@@ -7386,7 +7391,7 @@ extension PlexHomeViewController: UICollectionViewDelegate {
             guard presentedViewController == nil,
                   let recent = (collectionView.cellForItem(at: indexPath) as? SearchRecentsCell)?.focusedRecent
             else { return }
-            let remove = TileMenuAction(title: "Remove from Recently Searched", systemImage: "xmark") { [weak self] in
+            let remove = TileMenuAction(title: "Remove from Recent Searches", systemImage: "xmark") { [weak self] in
                 self?.removeRecentSearchItem(recent.item)
             }
             present(TileMenuPopupViewController(sections: [[remove]], sourceFrame: recent.frame), animated: false)
@@ -7911,15 +7916,15 @@ extension PlexHomeViewController: UICollectionViewDelegate {
         return [first, middle, last]
     }
 
-    /// "Play Version" for a movie or episode with more than one file.
+    /// "Versions" for a movie or episode with more than one file.
     static func playVersionAction(for item: MediaItem, handler: (() -> Void)?) -> TileMenuAction? {
         guard let handler, item.hasVersionChoice else {
             return nil
         }
-        return TileMenuAction(title: "Play Version", systemImage: "square.stack", handler: handler)
+        return TileMenuAction(title: "Versions", systemImage: "square.stack", handler: handler)
     }
 
-    /// Tile menu "Play Version": fetch the versions, then play the pick.
+    /// Tile menu "Versions": fetch the versions, then play the pick.
     private func presentVersionPicker(for item: MediaItem, from tileFrame: CGRect?) {
         guard let provider = MediaProviderRegistry.shared.provider(for: item.ref.providerID) else { return }
         Task { @MainActor [weak self] in

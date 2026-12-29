@@ -49,7 +49,7 @@ final class PosterCaption {
         switch item.kind {
         case .episode:
             guard let season = item.seasonNumber, let episode = item.episodeNumber else { return item.title }
-            return String(localized: "S\(season) E\(episode) · \(item.title)")
+            return String(localized: "S\(season), E\(episode) · \(item.title)")
         case .season: return item.seriesTitle ?? item.title
         default: return item.title
         }
