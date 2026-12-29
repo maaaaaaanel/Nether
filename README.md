@@ -11,6 +11,8 @@ with this fork should not be reported to Rivulet's author.
 
 ## What is different
 
+The main points. [DIFFERENCES.md](DIFFERENCES.md) has the full comparison with Rivulet, in features and design.
+
 **Picture and sound**
 - [AetherEngine](https://github.com/superuser404notfound/AetherEngine) is built with its optional parts switched on: both
   layers of Dolby Vision Profile 7 (FEL), and the height channels of TrueHD Atmos and DTS:X.

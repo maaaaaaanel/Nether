@@ -1,7 +1,8 @@
 # Handover
 
-For whoever continues Nether: a person, or an AI of any kind. [NETHER.md](NETHER.md) has the rules; this explains the rest.
-Keep both current: a pull request that changes how something works, settles a question or closes an open point updates them.
+For whoever continues Nether: a person, or an AI of any kind. [NETHER.md](NETHER.md) has the rules; this explains the rest. What Nether does
+differently from Rivulet, side by side, is in [DIFFERENCES.md](DIFFERENCES.md).
+Keep all three current: a pull request that changes how something works, settles a question or closes an open point updates them.
 
 ## The project in one minute
 
@@ -15,6 +16,7 @@ Keep both current: a pull request that changes how something works, settles a qu
 
 | Place | What |
 |---|---|
+| `DIFFERENCES.md` | Every difference from Rivulet a user can notice |
 | `RivuletCore/` | Code all apps share. No `#if os(...)` allowed |
 | `Rivulet/` | The Apple TV app, UIKit |
 | `RivuletiOS/` | The iPad and iPhone app, SwiftUI |
@@ -52,7 +54,7 @@ The name, bundle ID and team come from `Nether.local.json` or environment variab
 
 1. Read the open issues and choose which go along (see [Small bugs as issues](#small-bugs-as-issues)). Branch from `main`, with a name that says what the work is (`claude/hero-labels`), never one a tool made up. Look in `CLAUDE.md` for the screen you are changing: many odd-looking things there are deliberate.
 2. Make the change for Apple TV, iPad and iPhone unless it can only exist on one. Shared logic goes in `RivuletCore/`.
-3. Add a line to `RivuletCore/Nether/NetherChangelog.swift` if the owner can notice it. Start commit messages with the device or area: `Apple TV: …`.
+3. Add a line to `RivuletCore/Nether/NetherChangelog.swift` if the owner can notice it, and correct [DIFFERENCES.md](DIFFERENCES.md) if it changes how Nether differs from Rivulet. Start commit messages with the device or area: `Apple TV: …`.
 4. Run what works anywhere:
 
    ```bash
@@ -156,7 +158,8 @@ Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, 
    then they show in English.
 8. Read what git merged by itself too, not only the conflicts: Rivulet's new code does not know what Nether lets people hide or move.
 9. Rivulet's `.xcode-version` follows the author's Mac. Keep ours, unless the build needs the newer one.
-10. Tell the owner what is new and what to try.
+10. Update [DIFFERENCES.md](DIFFERENCES.md): the versions compared, and what Rivulet now does the same way.
+11. Tell the owner what is new and what to try.
 
 A syntax check runs on Linux, though types are checked only by the Mac builds: `docker run --rm -i -v "$PWD":/work:ro -w /work swift:6.2
 xargs -P8 -n1 swiftc -frontend -parse -swift-version 5`, with the changed Swift files on its input.
@@ -803,7 +806,8 @@ two apps differ in all of them.
   Apple TV closes the player instead. The owner chose closing over the card on 2026-12-29.
 
 **Stays on Apple TV only, by the owner's decision (2026-12-29):** in Live TV, watching several channels at once, choosing another stream of a
-channel (Dispatcharr), Scores, and paging teletext.
+channel (Dispatcharr), Scores, and paging teletext. Going by the code, Scores never appears in Nether: its games come from the server of
+Rivulet's author (`ScoresClient`), which Nether does not ask.
 
 ## Show, season and episode pages
 
