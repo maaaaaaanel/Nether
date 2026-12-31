@@ -75,6 +75,28 @@ def requirements(source):
     return dict(re.findall(r'^\s*\.package\(url: "([^"]+)", (.*?)\)[,\s]*(?://.*)?$', manifest, re.M))
 
 
+def engine_pins(source):
+    """Identity -> pin, for the packages the engine itself was released with."""
+    return {pin["identity"]: pin for pin in json.loads((source / "Package.resolved").read_text())["pins"]}
+
+
+def package_problems(source):
+    """Our Package.resolved must have the engine's packages as the engine asks for them, and none it has dropped."""
+    ours = {pin["identity"]: pin for pin in json.loads(resolved_path.read_text())["pins"]}
+    found = []
+    for identity, pin in engine_pins(source).items():
+        if pin["location"] not in requirements(source):
+            continue
+        version = pin["state"].get("version")
+        if identity not in ours:
+            found.append(f"Package.resolved has no {identity} {version}")
+        elif ours[identity]["location"] != pin["location"] or ours[identity]["state"] != pin["state"]:
+            found.append(f"Package.resolved has {identity} {ours[identity]['state'].get('version')}, the engine {version}")
+    if "ffmpegbuild" in ours and "ffmpegbuild-spm" in ours:
+        found.append("Package.resolved has FFmpegBuild and FFmpegBuild-SPM. SwiftPM refuses both together")
+    return found
+
+
 def pinned():
     return PIN.search(project_path.read_text())[2]
 
@@ -95,7 +117,7 @@ def problems(source):
             found.append(f"{'.'.join(path)} is marked as on screen but EngineOptions.swift does not use it")
     if f"(tag {pinned()}, commit" not in licences_path.read_text():
         found.append("OpenSourceLicenses.swift names another engine version")
-    return found
+    return found + package_problems(source)
 
 
 def check():
@@ -130,7 +152,12 @@ def update(version):
         text, count = pin.subn(rf"\g<1>{revision}\g<2>{version}", text)
         if count != 1:
             sys.exit("Package.resolved has no AetherEngine entry")
-        resolved_path.write_text(text)
+        # The engine's own packages, at the versions it was released with.
+        data = json.loads(text)
+        old_pins, new_pins = engine_pins(before), engine_pins(after)
+        kept = [pin for pin in data["pins"] if pin["identity"] not in old_pins.keys() | new_pins.keys()]
+        data["pins"] = sorted(kept + list(new_pins.values()), key=lambda pin: pin["identity"])
+        resolved_path.write_text(json.dumps(data, indent=2, ensure_ascii=False).replace('": ', '" : ') + "\n")
 
         # The LGPL wants the exact source version named.
         licences_path.write_text(NOTICE.sub(f"(tag {version}, commit {revision[:7]})", licences_path.read_text()))
@@ -153,7 +180,7 @@ def update(version):
         was, now = requirements(before), requirements(after)
         for url in sorted(was.keys() | now.keys()):
             if was.get(url) != now.get(url):
-                print(f"PACKAGE  {url}: {was.get(url)} -> {now.get(url)} (update Package.resolved by hand)")
+                print(f"PACKAGE  {url}: {was.get(url)} -> {now.get(url)} (moved in Package.resolved; update OpenSourceLicenses.swift by hand)")
         print("\nStill to do:")
         for problem in problems(after):
             print("-", problem)

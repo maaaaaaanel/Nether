@@ -166,7 +166,8 @@ xargs -P8 -n1 swiftc -frontend -parse -swift-version 5 -enable-bare-slash-regex`
 
 ### Take in a new engine version
 
-Follow "Updating the engine" in NETHER.md. The checks fail while a new option is not accounted for.
+Follow "Updating the engine" in NETHER.md. The checks fail while a new option is not accounted for, or while `Package.resolved` has other
+versions of the engine's own packages than the engine was released with. `engine.py update` moves those by itself.
 
 ### A new iOS, tvOS or Xcode
 
@@ -762,7 +763,30 @@ want a button of our own.
   - Known: a stand-in does not say which server it was. All go to the selected one, so a choice made on another Plex server before
     this version may show nothing and has to be made again.
   - A new setting that holds a server's ID needs nothing: stand-ins are no longer saved while the machine ID is known.
-- Nether 34, every device: Rivulet up to 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). The engine was already the same, 7.87.0.
+- Nether 34, every device: engine 8.0.0, from 7.87.0. It is a major version only because FFmpeg now comes from the package
+  `FFmpegBuild-SPM` (the same frameworks, a smaller download). No code of ours had to change for it. FFmpegBuild 4.5.0 and LibDovi 2.4.0
+  came with it. The fixes that matter most here are in the changelog. It has four new options:
+
+  | Option | In Nether | Why |
+  |---|---|---|
+  | `convertsHDR10PlusToDolbyVision` | Playback > HDR10+ as Dolby Vision, off | Asked for by the owner, outside Engine Options |
+  | `resumeSnapBackSeconds` | Engine Options > Playback > Resume Snap Back | A resume can show its picture sooner, but starts a few seconds earlier |
+  | `audioBitstreamIgnoresDialnorm` | Engine Options > Audio Bitstream Passthrough > Ignore Dialnorm, Apple TV | Only for passthrough. The engine's authors have not tried it on a receiver |
+  | `liveStartAudioLeadSeconds` | Left out | Only for channels without a rewind window, and the app gives every channel one |
+
+- Nether 34, every device: HDR10+ as Dolby Vision (`HDR10PlusSetting`), under Dolby Vision in Playback settings and shown only on a screen
+  with Dolby Vision, as that one is.
+  - What it does: a screen without HDR10+ shows such a film as plain HDR10, with one brightness setting for the whole film. The engine turns
+    HDR10+'s brightness for each scene into Dolby Vision metadata (Profile 8.1). The picture data and HDR10+'s own tone curves are untouched;
+    the curves are not carried over.
+  - It needs a film (not Live TV) in HEVC with HDR10+ and no Dolby Vision of its own. Everything else plays as before.
+  - Off by default, as in the engine. It is meant for screens without HDR10+, and the app cannot ask a TV whether it has that. The
+    engine's authors tried it on one TV, which has HDR10+ too.
+  - Not together with Passthrough or Video Processing: both leave the AVPlayer path, and the engine then notices only after it has switched the
+    TV to Dolby Vision. So `EngineOptions.apply` does not ask for it with either, and the setting's description or Engine Options says so.
+  - Details in the player keeps "HDR: HDR10+" and adds "Playing As: Dolby Vision (from HDR10+)" when the engine really converts.
+  - It has its own key and is not on the Engine Options screen, so there is one place to change it.
+- Nether 34, every device: Rivulet up to 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Rivulet still has engine 7.87.0; Nether has 8.0.0.
   - Seerr, which requests titles that are not in the library, came along and does nothing until it is set up under Servers. The owner has
     not said whether to keep it. A title that is not in the library gets its page from Plex's own catalog.
   - Search: tabs, Live TV, and Best Guesses, which finds a title by its description. That uses a model of about 17 MB inside the app
@@ -780,9 +804,6 @@ want a button of our own.
   against a real Jellyfin or Emby server.
 
 **Open**
-- Engine: `nativeVideoFrameRecovery` in 7.87.0 does not notice a picture that shows only its keyframes. The next version, 8.0.0, fixes
-  that. It also takes FFmpeg from another package, `FFmpegBuild-SPM`, so `Package.resolved` and the source link in
-  `OpenSourceLicenses.swift` have to follow.
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner's
   full test on 2026-12-28 passed without one. Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).

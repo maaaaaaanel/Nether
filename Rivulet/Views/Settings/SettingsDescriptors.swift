@@ -30,6 +30,7 @@ enum SettingsDescriptorStore {
 
     static func descriptor(for id: String) -> SettingDescriptor? {
         if let exact = descriptors[id] { return exact }
+        if id == "hdr10PlusAsDolbyVision" { return SettingDescriptor(icon: "sun.max", description: "\(HDR10PlusSetting.detail)") }
         if let text = AudioSettings.detail(forRow: id) { return SettingDescriptor(icon: "hifispeaker.2", description: "\(text)") }
         // Rows built per item at runtime carry the item's identity in their id,
         // so they cannot have their own entry. Fall back on the row KIND, which

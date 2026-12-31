@@ -2084,7 +2084,11 @@
   "Your request is waiting for approval in Seerr.": "O seu pedido está à espera de aprovação no Seerr.",
   "iCloud has a different Seerr account": "O iCloud tem outra conta do Seerr",
   "iCloud has a different Seerr account.": "O iCloud tem outra conta do Seerr.",
-  "“%@” is on more than one server.": "“%@” está em mais do que um servidor."
+  "“%@” is on more than one server.": "“%@” está em mais do que um servidor.",
+  "HDR10+ as Dolby Vision": "HDR10+ como Dolby Vision",
+  "Dolby Vision (from HDR10+)": "Dolby Vision (a partir de HDR10+)",
+  "Off while Audio Output is Passthrough, as the two can't be combined. Choose another Audio Output to play HDR10+ films in Dolby Vision.": "Desligado enquanto a Saída de Áudio for Passthrough, porque não funcionam em conjunto. Escolha outra opção para reproduzir filmes HDR10+ em Dolby Vision.",
+  "Plays HDR10+ films in Dolby Vision, with the brightness set for each scene. For screens with Dolby Vision but no HDR10+. Applies from the next title.": "Reproduz filmes HDR10+ em Dolby Vision, com o brilho ajustado a cada cena. Para ecrãs com Dolby Vision mas sem HDR10+. Aplica-se a partir do próximo título."
  },
  "InfoPlist": {
   "NSLocalNetworkUsageDescription": "O Nether liga-se aos servidores na sua rede local, como o seu servidor Plex, para transmitir a sua biblioteca."

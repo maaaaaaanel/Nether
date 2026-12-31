@@ -111,7 +111,8 @@ When the owner asks for the newest engine:
    new, gone or changed.
 2. Read the engine's release notes and docs for each new option. Add it to `EngineOptions.swift` with the authors' own
    description, shortened, and to `engine_options.json`, or say there why not. Add conflicts to `EngineOptions.conflicts()`.
-3. For a `PACKAGE` line, update that package in `Package.resolved` and its version in `OpenSourceLicenses.swift`.
+3. For a `PACKAGE` line, update that package's parts and versions in `OpenSourceLicenses.swift`. The engine's `Package.swift` names them.
+   `Package.resolved` is already done.
 4. `engine.py check` and `check_fork.py` must pass, then CI. Tell the owner what is new and what to try on a device.
 
 ## Identity

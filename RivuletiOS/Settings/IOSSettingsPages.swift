@@ -87,6 +87,7 @@ struct IOSPlaybackSettingsView: View {
     @AppStorage(ChapterMarks.key) private var showsChapterMarks = true
     @AppStorage(StereoWithSubwoofer.key) private var stereoWithSubwoofer = false
     @AppStorage(DolbyVisionProfile7Mode.key) private var dolbyVisionMode = DolbyVisionProfile7Mode.dualLayer
+    @AppStorage(HDR10PlusSetting.key) private var convertsHDR10Plus = false
     /// Bumped on every track-intent write: `TrackIntentStore` is not observable.
     @State private var trackRevision = 0
     @EnvironmentObject private var plex: PlexSession
@@ -191,6 +192,12 @@ struct IOSPlaybackSettingsView: View {
                     }
                 } footer: {
                     Text("Dual Layer combines both layers of Profile 7. FEL Curves adds the enhancement layer's brightness to Profile 7, Standard plays it as Profile 8.1, and HDR10 plays its HDR10 base layer.")
+                }
+
+                Section {
+                    Toggle("HDR10+ as Dolby Vision", isOn: $convertsHDR10Plus)
+                } footer: {
+                    Text(HDR10PlusSetting.detail)
                 }
             }
 

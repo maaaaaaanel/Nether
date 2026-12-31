@@ -9,6 +9,8 @@ enum DolbyVisionPlayback: String, Equatable {
     case convertedTo81 = "Profile 8.1 (converted)"
     case convertedTo81Unconfirmed = "Profile 8.1 (converted), TV not confirmed"
     case dolbyVision = "Dolby Vision"
+    /// Nether: an HDR10+ film played with `HDR10PlusSetting`.
+    case fromHDR10Plus = "Dolby Vision (from HDR10+)"
     case dolbyVisionUnconfirmed = "Dolby Vision, TV not confirmed"
     case hdr10BaseLayer = "HDR10 Base Layer"
     case sdr = "SDR"
@@ -20,6 +22,7 @@ enum DolbyVisionPlayback: String, Equatable {
         case .convertedTo81: String(localized: "Profile 8.1 (converted)")
         case .convertedTo81Unconfirmed: String(localized: "Profile 8.1 (converted), TV not confirmed")
         case .dolbyVision: "Dolby Vision"
+        case .fromHDR10Plus: String(localized: "Dolby Vision (from HDR10+)")
         case .dolbyVisionUnconfirmed: String(localized: "Dolby Vision, TV not confirmed")
         case .hdr10BaseLayer: String(localized: "HDR10 Base Layer")
         case .sdr: "SDR"
@@ -158,6 +161,10 @@ enum PlaybackDetails {
                 if let profile7Mode = host.profile7Mode { video.append(Row(label: String(localized: "Profile 7 Mode"), value: profile7Mode.title)) }
             } else if stream.isHDR || host.hdr != nil {
                 video.append(Row(label: "HDR", value: host.hdr?.title ?? "HDR10"))
+                // Nether: what `HDR10PlusSetting` made of it.
+                if host.dolbyVision == .fromHDR10Plus {
+                    video.append(Row(label: String(localized: "Playing As"), value: DolbyVisionPlayback.fromHDR10Plus.title))
+                }
             }
             let color = [(stream.bitDepth ?? host.bitDepth).map { "\($0)-bit" }, stream.colorSpace ?? host.colorMatrix].compactMap { $0 }
             if !color.isEmpty { video.append(Row(label: String(localized: "Color"), value: color.joined(separator: " · "))) }

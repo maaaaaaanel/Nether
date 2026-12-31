@@ -4,7 +4,7 @@ Everything a user can notice that is not the same in Nether and in [Rivulet](htt
 in design. It describes how things are now, not when they changed: that is in the app's changelog (`NetherChangelog.swift`). The
 reasons, and what was tested on a device, are in [HANDOVER.md](HANDOVER.md).
 
-**Compared:** Nether 34 with Rivulet 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Both use AetherEngine 7.87.0.
+**Compared:** Nether 34 with Rivulet 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Nether uses AetherEngine 8.0.0, Rivulet 7.87.0.
 The Rivulet side was read from its code, not tried in its app.
 
 **Devices:** "All" is Apple TV, iPad and iPhone. "Mobile" is iPad and iPhone. What is not listed works as in Rivulet.
@@ -20,6 +20,7 @@ The Rivulet side was read from its code, not tried in its app.
 | What | Rivulet | Nether | Devices |
 |---|---|---|---|
 | Dolby Vision Profile 7 (FEL) | The enhancement layer's brightness is folded into Profile 8.1 (FEL Curves). Dual Layer only in a copy you build yourself | Dual Layer, which combines both layers, is built in and the default | All |
+| HDR10+ films on a screen with Dolby Vision but no HDR10+ | Play as plain HDR10 | Can play as Dolby Vision, with brightness for each scene (HDR10+ as Dolby Vision, off by default) | All |
 | Height channels of TrueHD Atmos and DTS:X | Only in a copy you build yourself. Otherwise lossless up to 7.1 | Built in, chosen with Audio Output | All |
 | Audio Output setting | None | Lossless, Lossless with Height, Dolby Surround, and on Apple TV Passthrough | All |
 | Receiver passthrough | None | Experimental. It has not worked on the one setup tried | Apple TV |

@@ -703,7 +703,9 @@ enum SettingsContent {
     private static var dolbyVisionRows: [SettingsRowItem] {
         guard AetherPlayer.displaySupportsDolbyVision else { return [] }
         return [SettingsRowItem(id: "dolbyVision", title: "Dolby Vision",
-                                kind: .navigationValue(.dolbyVisionPicker, value: { DolbyVisionProfile7Mode.current().title }))]
+                                kind: .navigationValue(.dolbyVisionPicker, value: { DolbyVisionProfile7Mode.current().title })),
+                // Nether:
+                toggle("hdr10PlusAsDolbyVision", "HDR10+ as Dolby Vision", key: HDR10PlusSetting.key, default: false)]
     }
 
     /// Nether: everything the engine offers. The everyday sound settings are `AudioSettings`.

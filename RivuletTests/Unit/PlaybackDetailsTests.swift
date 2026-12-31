@@ -183,6 +183,25 @@ final class PlaybackDetailsTests: XCTestCase {
         XCTAssertEqual(label(.hdr10Plus), "HDR10+")
     }
 
+    /// Nether: HDR10+ converted by the engine keeps its own row and says what it plays as.
+    func testConvertedHDR10PlusSaysSo() throws {
+        let m = try movie(video: #"{"id":1,"streamType":1,"codec":"hevc","displayTitle":"X","colorTrc":"smpte2084"}"#)
+        var host = PlaybackDetails.Host()
+        host.hdr = .hdr10Plus
+        host.dolbyVision = .fromHDR10Plus
+        let rows = PlaybackDetails.mediaSections(metadata: m, modes: modes, host: host)[0].rows
+        XCTAssertEqual(rows.first { $0.label == "HDR" }?.value, "HDR10+")
+        XCTAssertEqual(rows.first { $0.label == "Playing As" }?.value, "Dolby Vision (from HDR10+)")
+        XCTAssertNil(rows.first { $0.label == "Dolby Vision" })
+    }
+
+    func testHDR10PlusConversionStaysOffWhereTheEngineCannotDoIt() {
+        XCTAssertTrue(HDR10PlusSetting.converts(isOn: true, passesAudioThrough: false, processesVideo: false))
+        XCTAssertFalse(HDR10PlusSetting.converts(isOn: true, passesAudioThrough: true, processesVideo: false))
+        XCTAssertFalse(HDR10PlusSetting.converts(isOn: true, passesAudioThrough: false, processesVideo: true))
+        XCTAssertFalse(HDR10PlusSetting.converts(isOn: false, passesAudioThrough: false, processesVideo: false))
+    }
+
     func testSDRSourceShowsNoHDRRow() throws {
         let m = try movie(video: #"{"id":1,"streamType":1,"codec":"h264","displayTitle":"X"}"#)
         XCTAssertNil(PlaybackDetails.mediaSections(metadata: m, modes: modes)[0].rows.first { $0.label == "HDR" })
