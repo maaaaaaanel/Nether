@@ -1040,9 +1040,7 @@ final class AetherPlayer: ObservableObject {
         case .sdr, .dolbyVision: nil
         }
         return PlaybackDetails.Host(
-            // Nether: the first is what `HDR10PlusSetting` does.
-            dolbyVision: engine.dolbyVisionConversion == .hdr10PlusToProfile81 ? .fromHDR10Plus : dolbyVisionPlayback,
-            enhancementLayer: dolbyVisionEnhancementLayer,
+            dolbyVision: dolbyVisionPlayback, enhancementLayer: dolbyVisionEnhancementLayer,
             profile7Mode: engine.sourceDVProfile == 7 ? appliedDolbyVisionMode : nil, upscale: upscaleSummary,
             dvProfile: engine.sourceDVProfile, dvBLCompatID: engine.sourceDVBLCompatID, hdr: hdr,
             bitDepth: engine.sourceVideoStreamFormat?.bitDepth, colorMatrix: engine.sourceVideoStreamFormat?.matrix)

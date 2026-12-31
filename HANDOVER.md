@@ -769,13 +769,15 @@ want a button of our own.
 
   | Option | In Nether | Why |
   |---|---|---|
-  | `convertsHDR10PlusToDolbyVision` | Playback > HDR10+ as Dolby Vision, off | Asked for by the owner, outside Engine Options |
+  | `convertsHDR10PlusToDolbyVision` | Playback > HDR10+ as Dolby Vision, off, Apple TV | Asked for by the owner, outside Engine Options |
   | `resumeSnapBackSeconds` | Engine Options > Playback > Resume Snap Back | A resume can show its picture sooner, but starts a few seconds earlier |
   | `audioBitstreamIgnoresDialnorm` | Engine Options > Audio Bitstream Passthrough > Ignore Dialnorm, Apple TV | Only for passthrough. The engine's authors have not tried it on a receiver |
   | `liveStartAudioLeadSeconds` | Left out | Only for channels without a rewind window, and the app gives every channel one |
 
-- Nether 34, every device: HDR10+ as Dolby Vision (`HDR10PlusSetting`), under Dolby Vision in Playback settings and shown only on a screen
+- Nether 34, Apple TV: HDR10+ as Dolby Vision (`HDR10PlusSetting`), under Dolby Vision in Playback settings and shown only on a TV
   with Dolby Vision, as that one is.
+  - Not on iPhone and iPad, by the owner's decision (2026-12-31). Apple lists HDR10+ for recent iPhones' own screens, so converting there
+    gains nothing and loses HDR10+'s tone curves. It could only help on an external TV without HDR10+, which nobody has tried.
   - What it does: a screen without HDR10+ shows such a film as plain HDR10, with one brightness setting for the whole film. The engine turns
     HDR10+'s brightness for each scene into Dolby Vision metadata (Profile 8.1). The picture data and HDR10+'s own tone curves are untouched;
     the curves are not carried over.

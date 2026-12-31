@@ -20,7 +20,7 @@ The Rivulet side was read from its code, not tried in its app.
 | What | Rivulet | Nether | Devices |
 |---|---|---|---|
 | Dolby Vision Profile 7 (FEL) | The enhancement layer's brightness is folded into Profile 8.1 (FEL Curves). Dual Layer only in a copy you build yourself | Dual Layer, which combines both layers, is built in and the default | All |
-| HDR10+ films on a screen with Dolby Vision but no HDR10+ | Play as plain HDR10 | Can play as Dolby Vision, with brightness for each scene (HDR10+ as Dolby Vision, off by default) | All |
+| HDR10+ films on a TV with Dolby Vision but no HDR10+ | Play as plain HDR10 | Can play as Dolby Vision, with brightness for each scene (HDR10+ as Dolby Vision, off by default) | Apple TV |
 | Height channels of TrueHD Atmos and DTS:X | Only in a copy you build yourself. Otherwise lossless up to 7.1 | Built in, chosen with Audio Output | All |
 | Audio Output setting | None | Lossless, Lossless with Height, Dolby Surround, and on Apple TV Passthrough | All |
 | Receiver passthrough | None | Experimental. It has not worked on the one setup tried | Apple TV |

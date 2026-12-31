@@ -5,6 +5,9 @@ import Foundation
 /// Settings > Playback > HDR10+ as Dolby Vision, for a TV that has Dolby Vision but no HDR10+. Off by default, as in the
 /// engine. Per device and never synced, like the Dolby Vision setting: it depends on the TV. Applies from the next title.
 ///
+/// Only Apple TV has the setting (owner, 2026-12-31): recent iPhones play HDR10+ on their own screen, where converting would only
+/// lose its tone curves. Elsewhere it is never set, so it stays off.
+///
 /// `EngineOptions.apply` hands it to the engine (`convertsHDR10PlusToDolbyVision`), which does nothing on a screen without
 /// Dolby Vision, for a film without HDR10+, for one that has Dolby Vision of its own, or in Live TV.
 enum HDR10PlusSetting {
@@ -18,7 +21,7 @@ enum HDR10PlusSetting {
         isOn && !passesAudioThrough && !processesVideo
     }
 
-    /// The text beside the setting on Apple TV and under it on iPhone and iPad.
+    /// The text beside the setting.
     static var detail: String {
         if isOn, EngineOptions.passesAudioThrough {
             return String(localized: "Off while Audio Output is Passthrough, as the two can't be combined. Choose another Audio Output to play HDR10+ films in Dolby Vision.")
