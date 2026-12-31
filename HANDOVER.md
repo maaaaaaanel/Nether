@@ -752,6 +752,8 @@ want a button of our own.
     75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 
 **Built, not yet confirmed on a device**
+- Nether 34 (pull request 66): on 2026-12-31 the owner reported that a first pass of every test on the list passed on Apple TV, iPhone and iPad,
+  except HDR10+ as Dolby Vision, below. The points below stay here until the pull request is merged.
 - Nether 34, every device: collections chosen for the top of Home disappeared after a restart, while settings showed them as selected
   beside the same ones deselected (reported by the owner on the iPhone).
   - Cause, from reading the code: `MediaProviderRegistry` named the Plex server by its machine ID only in the session in which it was
@@ -788,6 +790,14 @@ want a button of our own.
     TV to Dolby Vision. So `EngineOptions.apply` does not ask for it with either, and the setting's description or Engine Options says so.
   - Details in the player keeps "HDR: HDR10+" and adds "Playing As: Dolby Vision (from HDR10+)" when the engine really converts.
   - It has its own key and is not on the Engine Options screen, so there is one place to change it.
+  - **First test (owner, 2026-12-31): two short clips stayed HDR on a TV with Dolby Vision and without HDR10+.** Read in the engine's code; the
+    app passes the option on correctly, and height sound does not stand in the way:
+    - Clip with HDR10+ Profile B and TrueHD Atmos: its sound starts 838 ms before the picture. The engine looks at 512 packets of any
+      kind for HDR10+ (`headPacketFuse`), and TrueHD has 1200 a second. A file made the same way on Linux had 906 packets before
+      its first picture, so the engine very likely never sees one. iPhone and iPad, which look at every picture, show HDR10+.
+    - Clip with HDR10+ Profile A and DTS:X: iPhone and iPad show HDR10 too, so the engine never accepts its HDR10+. Likely cause, not
+      proven: it refuses metadata with even one spare byte (`validT35`), where MediaInfo does not mind.
+    - libdovi 3.5.0 accepts both clips' mastering values, tried on Linux. Still to try: a whole HDR10+ film.
 - Nether 34, every device: Rivulet up to 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Rivulet still has engine 7.87.0; Nether has 8.0.0.
   - Seerr, which requests titles that are not in the library, came along and does nothing until it is set up under Servers. The owner has
     not said whether to keep it. A title that is not in the library gets its page from Plex's own catalog.
