@@ -2,7 +2,7 @@
 // Copyright (C) 2025-2026 Bain Gurley
 
 //  The detail chrome: logo, genre row, description, quality row, and the action
-//  and cast row. Shared by `PreviewCardView` and the home hero's `HeroButtonRowView`.
+//  and credits row. Shared by `PreviewCardView` and the home hero's `HeroButtonRowView`.
 //  It lays out to whatever width its host gives it; the host owns the vignette and the cascade.
 
 import UIKit
@@ -27,11 +27,9 @@ final class MediaDetailChromeView: UIView {
     private static let episodeDescriptionMaxWidth: CGFloat = 860
     private static let captionFont = UIFont.systemFont(ofSize: 25, weight: .medium)
     private static let descriptionFont = UIFont.systemFont(ofSize: 23, weight: .medium)
-    private static let rolesLabelAlpha: CGFloat = 0.6
     private static let descriptionAlpha: CGFloat = 0.5
-    /// Apple's line pitches: 30 for the synopsis, 32.5 for the Starring block.
+    /// Apple's synopsis line pitch.
     private static let descriptionLineHeight: CGFloat = 30
-    private static let castLineHeight: CGFloat = 32.5
 
     private static func paragraphStyle(lineHeight: CGFloat) -> NSParagraphStyle {
         let p = NSMutableParagraphStyle()
@@ -215,9 +213,9 @@ final class MediaDetailChromeView: UIView {
         return s
     }()
 
-    /// Action buttons left, cast label right. A plain view, since a stack view flashes
+    /// Action buttons left, credits right. A plain view, since a stack view flashes
     /// the buttons stretched wide on the first layout pass.
-    private let actionAndCastRow: UIView = {
+    private let actionAndCreditsRow: UIView = {
         let v = UIView()
         v.translatesAutoresizingMaskIntoConstraints = false
         v.isUserInteractionEnabled = false
@@ -240,18 +238,7 @@ final class MediaDetailChromeView: UIView {
     private lazy var labelOverLogo = titleLabel.view.bottomAnchor.constraint(equalTo: titleLogoImageView.topAnchor, constant: -16)
     private lazy var labelOverText = titleLabel.view.bottomAnchor.constraint(equalTo: titleFallbackLabel.topAnchor, constant: -16)
 
-    /// "Starring …" in a 410pt box on the trailing margin, left-aligned, its
-    /// bottom on the buttons' bottom. The names are brighter than the label.
-    private let castLabel: UILabel = {
-        let l = UILabel()
-        l.translatesAutoresizingMaskIntoConstraints = false
-        l.font = MediaDetailChromeView.captionFont
-        l.textColor = .white
-        l.numberOfLines = 4
-        l.textAlignment = .natural
-        l.lineBreakMode = .byTruncatingTail
-        return l
-    }()
+    private let creditsView = HeroCreditsView(frame: .zero)
 
     // MARK: - Init
 
@@ -289,11 +276,11 @@ final class MediaDetailChromeView: UIView {
 
         // Apple's rhythm: 18 between the text rows, 32 above the buttons.
         chromeStack.setCustomSpacing(32, after: metadataBlock)
-        chromeStack.addArrangedSubview(actionAndCastRow)
+        chromeStack.addArrangedSubview(actionAndCreditsRow)
 
         // The two children compete only over the gap, so neither stretches past its content.
-        actionAndCastRow.addSubview(actionButtonsStack)
-        actionAndCastRow.addSubview(castLabel)
+        actionAndCreditsRow.addSubview(actionButtonsStack)
+        actionAndCreditsRow.addSubview(creditsView)
 
         // Hugging is .required so the stack never stretches beyond the sum
         // of its buttons.
@@ -303,9 +290,6 @@ final class MediaDetailChromeView: UIView {
         let descMaxWidth = descriptionLabel.widthAnchor.constraint(
             lessThanOrEqualToConstant: Self.descriptionMaxWidth)
         descriptionMaxWidth = descMaxWidth
-
-        let castWidth = castLabel.widthAnchor.constraint(equalToConstant: 410)
-        castWidth.priority = .defaultHigh
 
         NSLayoutConstraint.activate([
             // Chrome stack fills self.
@@ -347,30 +331,25 @@ final class MediaDetailChromeView: UIView {
             // 860 pt cap; height follows content.
             metadataBlock.widthAnchor.constraint(lessThanOrEqualToConstant: Self.episodeDescriptionMaxWidth),
 
-            // The action+cast row spans the full chrome width (the stack is
-            // .leading now, so this must be explicit) — buttons leading, cast
-            // trailing.
-            actionAndCastRow.widthAnchor.constraint(equalTo: chromeStack.widthAnchor),
+            // The row spans the chrome width even though the stack uses leading alignment.
+            actionAndCreditsRow.widthAnchor.constraint(equalTo: chromeStack.widthAnchor),
 
             // Action buttons pin to leading + centerY of the row.
-            actionButtonsStack.leadingAnchor.constraint(equalTo: actionAndCastRow.leadingAnchor),
-            actionButtonsStack.centerYAnchor.constraint(equalTo: actionAndCastRow.centerYAnchor),
-            actionButtonsStack.topAnchor.constraint(greaterThanOrEqualTo: actionAndCastRow.topAnchor),
-            actionButtonsStack.bottomAnchor.constraint(lessThanOrEqualTo: actionAndCastRow.bottomAnchor),
+            actionButtonsStack.leadingAnchor.constraint(equalTo: actionAndCreditsRow.leadingAnchor),
+            actionButtonsStack.centerYAnchor.constraint(equalTo: actionAndCreditsRow.centerYAnchor),
+            actionButtonsStack.topAnchor.constraint(greaterThanOrEqualTo: actionAndCreditsRow.topAnchor),
+            actionButtonsStack.bottomAnchor.constraint(lessThanOrEqualTo: actionAndCreditsRow.bottomAnchor),
 
             // Row height derives from the action buttons stack
             // (54pt circle/pill height).
-            actionAndCastRow.heightAnchor.constraint(greaterThanOrEqualTo: actionButtonsStack.heightAnchor),
+            actionAndCreditsRow.heightAnchor.constraint(greaterThanOrEqualTo: actionButtonsStack.heightAnchor),
 
-            // Cast box: 410pt on the trailing margin, bottom on the buttons'
-            // bottom. It may grow upward past the row; nothing sits there.
-            castLabel.trailingAnchor.constraint(equalTo: actionAndCastRow.trailingAnchor),
-            castLabel.bottomAnchor.constraint(equalTo: actionButtonsStack.bottomAnchor),
-            castWidth,
+            // Credits share the buttons' bottom edge and may grow upward past the row.
+            creditsView.trailingAnchor.constraint(equalTo: actionAndCreditsRow.trailingAnchor),
+            creditsView.bottomAnchor.constraint(equalTo: actionButtonsStack.bottomAnchor),
 
-            // Min 10pt gap between buttons and cast box: a very long button
-            // row narrows the box, the buttons keep their widths.
-            castLabel.leadingAnchor.constraint(greaterThanOrEqualTo: actionButtonsStack.trailingAnchor, constant: 10)
+            // Let the credits narrow when the action buttons need more space.
+            creditsView.leadingAnchor.constraint(greaterThanOrEqualTo: actionButtonsStack.trailingAnchor, constant: 10)
         ])
 
         applyMode()
@@ -381,10 +360,10 @@ final class MediaDetailChromeView: UIView {
     private func applyMode() {
         switch mode {
         case .carouselStable:
-            actionAndCastRow.isUserInteractionEnabled = false
+            actionAndCreditsRow.isUserInteractionEnabled = false
             isUserInteractionEnabled = false
         case .expandedDetail:
-            actionAndCastRow.isUserInteractionEnabled = true
+            actionAndCreditsRow.isUserInteractionEnabled = true
             isUserInteractionEnabled = true
         }
     }
@@ -392,7 +371,7 @@ final class MediaDetailChromeView: UIView {
     /// Toggles button focusability without changing mode, so Up from the below-fold
     /// cannot escape into the faded chrome.
     func setActionRowFocusable(_ on: Bool) {
-        actionAndCastRow.isUserInteractionEnabled = on
+        actionAndCreditsRow.isUserInteractionEnabled = on
     }
 
     // MARK: - Reset (host calls during cell reuse)
@@ -422,7 +401,7 @@ final class MediaDetailChromeView: UIView {
         tagRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         actionButtonsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         playButton = nil
-        castLabel.text = nil
+        creditsView.setCredits()
     }
 
     /// The logo, or the title as text until there is one.
@@ -513,6 +492,7 @@ final class MediaDetailChromeView: UIView {
         titleFallbackLabel.text = nil
         descriptionLabel.text = nil
         descriptionLabel.attributedText = nil
+        creditsView.setCredits()
         resolvedGenres = []
         genreRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         qualityRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
@@ -593,6 +573,7 @@ final class MediaDetailChromeView: UIView {
     /// `MetadataSource` (TMDB) for catalog-only items.
     private func loadDetail(for item: MediaItem, token: UInt64) {
         pendingLoads += 1
+        if item.isMetadataOnly { loadFullCatalogDetail(for: item, token: token) }
         Task { [weak self] in
             guard let self else { return }
             guard var fetched = await Self.fetchDetail(item.ref) else {
@@ -617,6 +598,11 @@ final class MediaDetailChromeView: UIView {
             await MainActor.run {
                 defer { self.finishLoad(token) }
                 guard self.loadToken == token else { return }
+                if self.fullDetailToken == token, let full = self.detail {
+                    // The fuller detail came first: only the ratings can add to it.
+                    self.showFullCatalogDetail(full, addingRatings: fetched.ratings, item: item)
+                    return
+                }
                 self.detail = fetched
                 self.resolvedGenres = fetched.genres
                 self.applyDetail(item: item, detail: fetched)
@@ -627,6 +613,31 @@ final class MediaDetailChromeView: UIView {
                 }
             }
         }
+    }
+
+    /// The load whose fuller catalog detail is on screen, which the quick one must not replace.
+    private var fullDetailToken: UInt64?
+
+    /// A title not in the library shows its catalog detail at once; the fuller one repaints it as it comes in.
+    private func loadFullCatalogDetail(for item: MediaItem, token: UInt64) {
+        guard let source = MetadataSourceRegistry.shared.source(for: item.ref.providerID) else { return }
+        Task { [weak self] in
+            for await full in source.fullDetails(item.ref) {
+                guard let self, self.loadToken == token else { return }
+                self.fullDetailToken = token
+                let shown = self.detail.flatMap { $0.item.ref == item.ref ? $0 : nil }
+                self.showFullCatalogDetail(full, addingRatings: shown?.ratings ?? [], item: item)
+            }
+        }
+    }
+
+    private func showFullCatalogDetail(_ detail: MediaItemDetail, addingRatings ratings: [MediaRating], item: MediaItem) {
+        var detail = detail
+        let known = Set(detail.ratings.map(\.source))
+        detail.ratings = MediaRating.ordered(detail.ratings + ratings.filter { !known.contains($0.source) })
+        self.detail = detail
+        resolvedGenres = detail.genres
+        applyDetail(item: item, detail: detail)
     }
 
     private var resolvedGenres: [String] = []
@@ -687,33 +698,15 @@ final class MediaDetailChromeView: UIView {
         return nil
     }
 
-    /// Re-render the chrome rows + description + cast with newly-loaded
+    /// Re-render the chrome rows, description, and credits with newly-loaded
     /// detail fields. Called only when the fetch lands and the load
     /// token still matches.
     private func applyDetail(item: MediaItem, detail: MediaItemDetail) {
         rebuildGenreRow(item: item, detail: detail)
         rebuildQualityRow(item: item, detail: detail)
         renderDescription(item: item, detail: detail)
-        castLabel.attributedText = Self.credits(of: detail)
-    }
-
-    /// "Starring …", and under it a movie's director.
-    private static func credits(of detail: MediaItemDetail) -> NSAttributedString? {
-        var rows: [(role: String, names: String)] = []
-        let cast = detail.cast.prefix(3).map(\.name).joined(separator: ", ")
-        if !cast.isEmpty { rows.append((String(localized: "Starring "), cast)) }
-        let directors = detail.directors.prefix(2).map(\.name).joined(separator: ", ")
-        if detail.item.kind == .movie, !directors.isEmpty { rows.append((String(localized: "Director") + " ", directors)) }
-        guard !rows.isEmpty else { return nil }
-        let text = NSMutableAttributedString()
-        for (index, row) in rows.enumerated() {
-            text.append(NSAttributedString(string: (index == 0 ? "" : "\n") + row.role,
-                                           attributes: [.foregroundColor: UIColor.white.withAlphaComponent(rolesLabelAlpha)]))
-            text.append(NSAttributedString(string: row.names))
-        }
-        text.addAttribute(.paragraphStyle, value: paragraphStyle(lineHeight: castLineHeight),
-                          range: NSRange(location: 0, length: text.length))
-        return text
+        // Apple names the director on movies only.
+        creditsView.setCredits(cast: detail.cast, directors: item.kind == .movie ? detail.directors : [])
     }
 
     private func renderDescription(item: MediaItem, detail: MediaItemDetail) {
@@ -887,21 +880,28 @@ final class MediaDetailChromeView: UIView {
         sequence(first: self as UIResponder, next: \.next).first { $0 is UIViewController } as? UIViewController
     }
 
-    /// Watchlist pill (Plex Discover, by tmdb guid) and Info. No Watched: external items have no watch state.
+    /// Request (when Seerr is set up), Watchlist (Plex only), and Info. No Watched: external items have no watch state.
     private func rebuildMetadataOnlyActions(item: MediaItem) {
-        let pill = makeWatchlistPill(item: item)
-
         let info = makeCircleButton(systemImage: "text.page")
         info.onPrimaryAction = { [weak self] in
             guard let self, let detail = self.detail else { return }
             self.onShowFullDescription?(detail)
         }
 
-        actionButtonsStack.addArrangedSubview(pill)
+        // With Seerr set up, Request takes Play's place and becomes the primary focus target.
+        let request = SeerrRequestPill.make(for: item)
+        if let request {
+            actionButtonsStack.addArrangedSubview(request)
+        }
+        // The watchlist is Plex only: Jellyfin and Emby installs without Plex skip it.
+        var watchlist: FocusableActionButton?
+        if PlexAuthManager.shared.isAuthenticated {
+            let pill = makeWatchlistPill(item: item)
+            actionButtonsStack.addArrangedSubview(pill)
+            watchlist = pill
+        }
         actionButtonsStack.addArrangedSubview(info)
-        // The pill is the row's primary focus target (playFocusable feeds
-        // the carousel's land-on-primary routing).
-        playButton = pill
+        playButton = request ?? watchlist ?? info
     }
 
     /// Watchlist pill — same hardcoded geometry as the Play pill

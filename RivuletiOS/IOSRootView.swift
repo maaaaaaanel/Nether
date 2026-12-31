@@ -49,8 +49,12 @@ struct IOSRootView: View {
     /// The iPad sidebar's own tab customization: a library dragged into the top bar stays there.
     @AppStorage("iosTabCustomization") private var tabCustomization = TabViewCustomization()
     @ObservedObject private var liveTV = LiveTVDataStore.shared
+    /// The first-run welcome stands in for the tabs until Start Watching; signing out of everything clears it.
+    @AppStorage(SetupSources.completeKey) private var setupComplete = SetupSources.hasAnySource
     @AppStorage("showFavoritesTab") private var showFavorites = false
     @State private var backgroundedAt: Date?
+    /// Home's pushed pages, so a `rivulet://` link can open one.
+    @State private var homePath = NavigationPath()
     /// The Library tab's selection, column and detail path, so "Go to Downloads" can open it from any tab.
     @State private var librarySelection: IOSLibrarySelection?
     @State private var libraryColumn = NavigationSplitViewColumn.sidebar
@@ -88,8 +92,39 @@ struct IOSRootView: View {
     private static let lastLibraryKey = "iosLastLibrary"
 
     var body: some View {
-        sidebarSync(libraryObservers(launchChrome))
-            .background { if IOSSidebarSettingsView.isPad { IOSLibraryItemTap.Watcher() } }
+        ZStack {
+            if setupComplete {
+                sidebarSync(libraryObservers(launchChrome))
+                    .background { if IOSSidebarSettingsView.isPad { IOSLibraryItemTap.Watcher() } }
+            } else {
+                IOSWelcomeView(onDone: startWatching)
+                    .zIndex(1)
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity))
+                    // Store the key, so connecting a source here can't flip the unset default.
+                    // A new install sets up instead; What's New is for updates.
+                    .onAppear {
+                        setupComplete = false
+                        lastSeenBuild = IOSChangelog.currentVersion
+                        splashGate.landingIsUp()
+                    }
+            }
+        }
+        .onChange(of: SetupSources.hasAnySource) { _, has in
+            if !has { setupComplete = false }
+        }
+        // Over the welcome, the tab bar, sidebar and bars too, until its exit has played.
+        .overlay {
+            if !splashGone {
+                IOSLaunchSplash(finished: splashGate.isFinished) { splashGone = true }
+                    .ignoresSafeArea()
+            }
+        }
+    }
+
+    private func startWatching() {
+        // Live TV alone: open on it, not on a Home with nothing to show.
+        if SetupSources.opensToLiveTV { selectedTab = "live-tv" }
+        withAnimation(.easeInOut(duration: 0.5)) { setupComplete = true }
     }
 
     private var launchChrome: some View {
@@ -136,20 +171,14 @@ struct IOSRootView: View {
                     showingAccount = false
                 }
         }
-        .sheet(isPresented: $showingWhatsNew) { IOSWhatsNewSheet(versions: whatsNewVersions) }
+        // Captured, so the body reads it: otherwise the sheet can open with the old, empty list.
+        .sheet(isPresented: $showingWhatsNew) { [whatsNewVersions] in IOSWhatsNewSheet(versions: whatsNewVersions) }
         .sheet(isPresented: $choosingProfile) { IOSProfilePickerSheet() }
         // Content is withheld until a profile is entered: ask who is watching,
         // and nothing of the locked profile's keeps playing.
         .onChange(of: profiles.needsProfileSelection, initial: true) { _, needed in
             if needed { playback.close() }
             choosingProfile = needed
-        }
-        // Over the tab bar, sidebar and bars too, until its exit has played.
-        .overlay {
-            if !splashGone {
-                IOSLaunchSplash(finished: splashGate.isFinished) { splashGone = true }
-                    .ignoresSafeArea()
-            }
         }
         // Only Home's hero is worth waiting for; another restored tab opens without it.
         .onChange(of: showsHome, initial: true) { _, home in
@@ -158,6 +187,7 @@ struct IOSRootView: View {
         .onChange(of: splashGone) { presentWhatsNewIfReady() }
         .onChange(of: splashGone, initial: true) { _, gone in if gone { IOSExtrasStage.playSeasonal() } }
         .iosPlaybackHost(playback)
+        .modifier(IOSLinkHost(arrived: closeSheets, show: showLinked))
         .task { showWhatsNewIfUpdated() }
         #if DEBUG
         .task { await applyScreenshotState() }
@@ -297,7 +327,7 @@ struct IOSRootView: View {
     @TabContentBuilder<String>
     private var homeTab: some TabContent<String> {
         Tab("Home", systemImage: "house", value: "home") {
-            tabStack(homeZoom) {
+            tabStack(homeZoom, path: $homePath) {
                 IOSPlexHomeView().environment(\.launchHeroReady) { splashGate.heroIsReady() }
             }
         }
@@ -407,6 +437,7 @@ struct IOSRootView: View {
             libraryColumn = .sidebar
             libraryPath = NavigationPath()
             sidebarPaths = [:]
+            homePath = NavigationPath()
         }
         .onChange(of: browse.libraries) { _, libraries in
             if !libraries.isEmpty, !browse.isLoadingOtherServers { dropOrphanedLibraryTab() }
@@ -778,11 +809,27 @@ struct IOSRootView: View {
         }
     }
 
+    private func closeSheets() {
+        showingAccount = false
+        showingNowPlaying = false
+        showingWhatsNew = false
+        showingLibraryMenu = false
+    }
+
+    /// A link's title opens on the Home tab, over the page there: a page swapped in at the same
+    /// depth keeps the old one's state.
+    private func showLinked(_ item: MediaItem) {
+        selectedTab = "home"
+        homePath.append(IOSPlexDetailRoute(item: item, scope: ""))
+    }
+
+    @ViewBuilder
     private func tabStack<Content: View>(
         _ namespace: Namespace.ID,
+        path: Binding<NavigationPath>? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        IOSPageStack(root: content)
+        IOSPageStack(path: path, root: content)
         // A server or profile switch pops every stack: open pages hold the old one's items.
         .id(browse.sessionGeneration)
         .environment(\.plexZoomNamespace, namespace)

@@ -192,6 +192,7 @@ enum SettingsContent {
 
     private static func allRows(for page: SettingsPage) -> [SettingsRowItem] {
         switch page {
+        case .seerr:       return seerr
         case .root:        return root
         case .appearance:  return appearance
         case .playback:    return playback
@@ -845,7 +846,13 @@ enum SettingsContent {
             SettingsRowItem(id: "liveTVSources", title: "Sources", kind: .navigation(.iptv)),
             SettingsRowItem(id: "liveTVFavorites", title: "Favorites", kind: .navigation(.liveTVFavorites)),
         ] + liveTVLookRows + [
-            toggle("combineSources", "Combine Sources", key: "combineLiveTVSources", default: true)
+            toggle("combineSources", "Combine Sources", key: "combineLiveTVSources", default: true),
+            // What Search looks in besides a program's title (read by `LiveProgramSearch.Fields.current`).
+            .header("Search"),
+            toggle("liveTVSearchEpisodeTitles", "Search Episode Titles",
+                   key: LiveProgramSearch.Fields.episodeTitlesKey, default: true),
+            toggle("liveTVSearchDescriptions", "Search Descriptions",
+                   key: LiveProgramSearch.Fields.descriptionsKey, default: false),
         ]
     }
 
@@ -910,7 +917,9 @@ enum SettingsContent {
                 id: "embyServer", title: "Emby Server",
                 kind: .navigationAction(.emby,
                                         value: { EmbySession.account?.serverName ?? "" },
-                                        prepare: { addSourceDraft = AddSourceDraft() }))
+                                        prepare: { addSourceDraft = AddSourceDraft() })),
+            SettingsRowItem(id: "seerrServer", title: "Seerr",
+                            kind: .navigationAction(.seerr, value: { seerrServerValue }, prepare: beginSeerrEditing))
         ] + iCloudRows
     }
 
