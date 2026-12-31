@@ -162,7 +162,7 @@ Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, 
 11. Tell the owner what is new and what to try.
 
 A syntax check runs on Linux, though types are checked only by the Mac builds: `docker run --rm -i -v "$PWD":/work:ro -w /work swift:6.2
-xargs -P8 -n1 swiftc -frontend -parse -swift-version 5`, with the changed Swift files on its input.
+xargs -P8 -n1 swiftc -frontend -parse -swift-version 5 -enable-bare-slash-regex`, with the changed Swift files on its input.
 
 ### Take in a new engine version
 
@@ -751,6 +751,28 @@ want a button of our own.
     75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 
 **Built, not yet confirmed on a device**
+- Nether 34, every device: collections chosen for the top of Home disappeared after a restart, while settings showed them as selected
+  beside the same ones deselected (reported by the owner on the iPhone).
+  - Cause, from reading the code: `MediaProviderRegistry` named the Plex server by its machine ID only in the session in which it was
+    picked. From the next launch on it made up a stand-in from the server's address, and another one when the address changed. Settings
+    saved under one ID did not match the other. Rivulet has this too.
+  - Fix: always the machine ID that is saved at sign-in. `PlexServerIDs.adopt` moves what was saved under a stand-in, at every launch
+    and sign-in change, and keeps one of each. It covers Home's and the hero's lists, row order, hidden and moved libraries, the
+    iPhone's Shortcut Tab, photo views and recent searches. Its own three tests passed on Linux. The whole app has not run with it.
+  - Known: a stand-in does not say which server it was. All go to the selected one, so a choice made on another Plex server before
+    this version may show nothing and has to be made again.
+  - A new setting that holds a server's ID needs nothing: stand-ins are no longer saved while the machine ID is known.
+- Nether 34, every device: Rivulet up to 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). The engine was already the same, 7.87.0.
+  - Seerr, which requests titles that are not in the library, came along and does nothing until it is set up under Servers. The owner has
+    not said whether to keep it. A title that is not in the library gets its page from Plex's own catalog.
+  - Search: tabs, Live TV, and Best Guesses, which finds a title by its description. That uses a model of about 17 MB inside the app
+    and runs on the device.
+  - Apple TV: a card under Top Results follows the Select settings (`followSelectAction`), and a season opens its show. In Rivulet it
+    always opens the title's page.
+  - iPhone and iPad: Rivulet's new `IOSDetailInfoSheet.swift` is deleted, as `IOSDetailMoreSheet` does the same. Keep it deleted when merging.
+  - iPhone and iPad: the welcome screen, and `rivulet://` links to titles by TMDB or IMDb ID, are Rivulet's.
+  - Rivulet's director line on Apple TV replaced ours.
+  - Xcode stays at 27.2 (`.xcode-version`).
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
@@ -874,6 +896,7 @@ starts from Rivulet's `main`, without Nether's names, settings or engine parts. 
 
 | Change | Fits because | Before sending |
 |---|---|---|
+| Choices for Home and the sidebar survive a restart (a Plex server keeps one ID) | A bug on every device. Its own comments describe the changing ID | Test on the owner's devices first |
 | Home's first picture loads by itself | A bug, still in Rivulet for a hero that shows lists. Confirmed on the owner's Apple TV | |
 | Skip and credits pickers show the new choice (iPhone, iPad, Mac) | A bug, small, confirmed on the owner's devices | Fix the Mac app too |
 | Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug, confirmed on the owner's device | |

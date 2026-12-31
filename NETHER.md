@@ -86,7 +86,7 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
 - Keep our code in new files where possible and touch Rivulet's files lightly.
 - Deleted here on purpose, keep them deleted when merging: the author's Claude, pin guard and build workflows (one of
   them uploads the built app), Dependabot, issue templates, the sponsor button, store screenshots and branding, `Docs/superpowers`, `Docs/handoff`,
-  `ci_scripts`, `tools/screenshots`, and in `Scripts` the store and self-build files.
+  `ci_scripts`, `tools/screenshots`, `IOSDetailInfoSheet.swift`, and in `Scripts` the store and self-build files.
 - Never open issues or pull requests on Rivulet without the owner asking.
 
 ## Engine

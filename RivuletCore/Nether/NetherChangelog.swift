@@ -15,6 +15,19 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 34",
+              all: ["Collections and playlists chosen for the top of Home stay there after the app restarts. The ones that came loose are back, each once",
+                    "The same for playlists on Home, the order of its rows, and libraries moved or hidden in the sidebar",
+                    "Everything new in Rivulet up to 1.5.0 (150)",
+                    "Search has tabs for movies, shows, episodes and Live TV, with the best matches first",
+                    "Search finds Live TV channels and programs. Live TV settings can also search episode titles and descriptions",
+                    "Search guesses the title when you describe it",
+                    "Seerr, in Servers settings: request movies and shows you do not have. Nothing changes until you set it up",
+                    "Favorites can show only movies or only shows",
+                    "Live TV settings say when a source was last updated"],
+              tv: ["Search has a dark background"],
+              mobile: ["A welcome screen offers Plex, Jellyfin, Emby and Live TV when no server is set up",
+                       "Links to a title by its TMDB or IMDb number open it from your server"]),
         Entry(version: "Nether 33",
               all: ["The same words for the same things on Apple TV, iPad and iPhone, in movies, shows and Live TV: Details, Speed, Quality, Go Live, Up Next, Skip Ad, Start from Beginning and many more",
                     "Episodes are always written as S2, E5, in the guide too",
