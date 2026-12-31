@@ -24,12 +24,12 @@ final class MusicProviderRegistry {
     private(set) var generation = 0
 
     func provider(for id: String) -> (any MusicProvider)? {
-        providers[id]
+        providers[id] ?? (PlexServerIDs.isStandIn(id) ? primaryProvider : nil)
     }
 
     /// The provider that owns an item.
     func provider(for ref: MediaItemRef) -> (any MusicProvider)? {
-        providers[ref.providerID]
+        provider(for: ref.providerID)
     }
 
     /// The Plex provider registered last. Earlier ones stay, as in `MediaProviderRegistry`:
@@ -88,7 +88,7 @@ final class MusicProviderRegistry {
             return
         }
         let machineID: String = {
-            if let id = auth.selectedServer?.machineIdentifier { return id }
+            if let id = auth.selectedServerMachineID { return id } // Nether: the same after a relaunch, as in MediaProviderRegistry.
             return Self.stableHash(of: serverURL)
         }()
         let displayName = auth.selectedServer?.name

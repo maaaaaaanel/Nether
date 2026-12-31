@@ -4,7 +4,7 @@
 //
 //  PlayerProtocol adapter around AetherEngine, for VOD and each Live TV slot. Video
 //  renders through `bind(view:)` / AetherVideoSurfaceView; `currentAVPlayer` is
-//  republished only for mute and item metadata. HDR and DV handling: CLAUDE.md, "HDR / DV".
+//  republished only for mute and item metadata. HDR and DV handling: Docs/agent/player.md.
 //
 
 import AVFoundation
@@ -827,7 +827,9 @@ final class AetherPlayer: PlayerProtocol {
         case .sdr, .dolbyVision: nil
         }
         return PlaybackDetails.Host(
-            dolbyVision: dolbyVisionPlayback, enhancementLayer: dolbyVisionEnhancementLayer,
+            // Nether: the first is what `HDR10PlusSetting` does.
+            dolbyVision: engine.dolbyVisionConversion == .hdr10PlusToProfile81 ? .fromHDR10Plus : dolbyVisionPlayback,
+            enhancementLayer: dolbyVisionEnhancementLayer,
             profile7Mode: dolbyVisionProfile7Mode, upscale: upscaleSummary,
             dvProfile: engine.sourceDVProfile, dvBLCompatID: engine.sourceDVBLCompatID, hdr: hdr,
             bitDepth: engine.sourceVideoStreamFormat?.bitDepth, colorMatrix: engine.sourceVideoStreamFormat?.matrix)

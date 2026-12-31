@@ -23,20 +23,25 @@ struct MacDetailView: View {
     @State private var members: [MediaItem] = []
     @State private var error: String?
     @State private var loadedRevision: Int?
-    @State private var summaryExpanded = false
+    /// Scrolled past the art: the toolbar gets a background, so its buttons don't sit on the page's text.
+    @State private var pastArt = false
+    @Environment(\.colorScheme) private var systemColorScheme
 
     private var shown: MediaItem { detail?.item ?? item }
 
-    /// A season opens its show: only the season picker shows one season.
-    init(item: MediaItem) { self.item = item.seasonShow ?? item }
+    /// A season opens its show: only the season picker shows one season. It starts on that season.
+    init(item: MediaItem) {
+        self.item = item.seasonShow ?? item
+        _seasonKey = State(initialValue: item.kind == .season ? item.ref : nil)
+    }
     private var isSeries: Bool { shown.kind == .show || shown.kind == .season }
 
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    MacDetailHeader(item: shown, detail: detail, playTarget: playTarget,
-                                    isLoading: detail == nil && error == nil, width: proxy.size.width)
+                    MacDetailHeader(item: shown, detail: detail, playTarget: playTarget, summary: summary,
+                                    width: proxy.size.width, sheetColorScheme: systemColorScheme)
                     if detail == nil, let error {
                         MacErrorView(title: "Couldn't Load", message: error) { await load() }
                     } else {
@@ -45,13 +50,26 @@ struct MacDetailView: View {
                 }
                 .padding(.bottom, 32)
             }
+            // The art runs up under the toolbar, as in the Apple TV app; its buttons float over it.
+            .ignoresSafeArea(.container, edges: .top)
+            .scrollEdgeEffectHidden(true, for: .top)
+            .onScrollGeometryChange(for: Bool.self) { [height = MacDetailHeader.height(width: proxy.size.width)] in
+                $0.contentOffset.y > height - 60
+            } action: { _, past in pastArt = past }
+            // More Like This and the other rails take the page's headings.
+            .environment(\.macShelfTitleFont, MacDetailType.section)
         }
-        // The page is dark in both modes, like the header art it continues.
-        .background(.black)
+        // The page is dark in both modes, like the art it continues.
+        .background(Color(nsColor: .windowBackgroundColor))
         .environment(\.colorScheme, .dark)
         .toolbarColorScheme(.dark, for: .windowToolbar)
+        // Still the window's title for the Window menu and VoiceOver, just not drawn.
         .navigationTitle(shown.showTitle)
+        .toolbar(removing: .title)
+        .toolbarBackgroundVisibility(pastArt ? .visible : .hidden, for: .windowToolbar)
         .toolbar {
+            // With no title drawn, only a spacer keeps Refresh at the trailing end.
+            ToolbarSpacer(.flexible)
             ToolbarItem {
                 Button { Task { await load() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
@@ -80,11 +98,8 @@ struct MacDetailView: View {
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, MacMetrics.pageMargin)
         }
-        if detail != nil || shown.overview != nil {
-            summaryView.padding(.horizontal, MacMetrics.pageMargin)
-        }
-        // A catalog title (TMDB) has no seasons of its own to list.
-        if isSeries, !item.isMetadataOnly { episodesSection }
+        // A title not in the library has no seasons to browse; Request lists them.
+        if isSeries, !shown.isMetadataOnly { episodesSection }
         MacDetailExtras(detail: detail?.adding(extras: seasonExtras))
         if !members.isEmpty {
             MacRail(title: String(localized: "In This Collection"), kind: .poster, items: members) { member, width in
@@ -100,31 +115,14 @@ struct MacDetailView: View {
         MacDetailInformation(item: shown, detail: detail).padding(.horizontal, MacMetrics.pageMargin)
     }
 
-    @ViewBuilder
-    private var summaryView: some View {
+    /// The hero's synopsis: the Play episode's own description on a show, else the title's.
+    private var summary: MacDetailSummary? {
         let episode = playTarget.flatMap {
             EpisodePicker.episodeDescription(for: $0, overview: nil, on: shown.kind)
         }
-        let summary = episode?.body ?? shown.overview ?? ""
-        VStack(alignment: .leading, spacing: 6) {
-            if let tagline = detail?.tagline, !tagline.isEmpty {
-                Text(verbatim: tagline).font(.headline).foregroundStyle(.secondary)
-            }
-            if !summary.isEmpty {
-                Text(AttributedString(boldPrefix: episode.map { $0.prefix + " " } ?? "", summary))
-                    .font(.body)
-                    .lineLimit(summaryExpanded ? nil : 4)
-                    .textSelection(.enabled)
-                if summary.count > 260 {
-                    Button(summaryExpanded ? "Less" : "More") {
-                        withAnimation(.easeInOut(duration: 0.2)) { summaryExpanded.toggle() }
-                    }
-                    .buttonStyle(.link)
-                    .font(.subheadline.bold())
-                }
-            }
-        }
-        .frame(maxWidth: 820, alignment: .leading)
+        let body = episode?.body ?? shown.overview ?? ""
+        guard !body.isEmpty || detail?.tagline?.isEmpty == false else { return nil }
+        return MacDetailSummary(prefix: episode?.prefix, body: body, tagline: detail?.tagline)
     }
 
     // MARK: - Episodes
@@ -201,7 +199,7 @@ struct MacDetailView: View {
             .pickerStyle(.menu)
             .fixedSize()
         } else {
-            Text(verbatim: title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+            Text(verbatim: title).font(MacDetailType.section).accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -223,20 +221,8 @@ struct MacDetailView: View {
     // MARK: - Loading
 
     private func load() async {
+        if item.isMetadataOnly { return await loadCatalogTitle() }
         do {
-            // A title on no server, from a catalog (TMDB), is that catalog's detail alone, as on tvOS.
-            if browse.provider(for: item.ref.providerID) == nil,
-               let source = MetadataSourceRegistry.shared.source(for: item.ref.providerID) {
-                // TMDB answers every failure, a cancelled request included, with "not found".
-                guard let loaded = try? await source.itemDetail(item.ref) else {
-                    if !Task.isCancelled { error = String(localized: "Try again in a moment.") }
-                    return
-                }
-                detail = loaded
-                error = nil
-                loadedRevision = browse.watchStateRevision
-                return
-            }
             let provider = try browse.provider(for: item.ref)
             let loaded = try await provider.fullDetail(for: item.ref)
             detail = loaded
@@ -263,6 +249,24 @@ struct MacDetailView: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    /// A title not in the library (a Seerr result, a Discover pick) has no server: its page fills in
+    /// as TMDB, Plex Discover and Seerr each answer.
+    private func loadCatalogTitle() async {
+        for await page in CatalogTitlePage.updates(for: item, from: CatalogTitlePage(detail: detail, related: related)) {
+            guard !Task.isCancelled else { return }
+            if let found = page.detail { detail = found }
+            related = page.related
+        }
+        guard !Task.isCancelled else { return }
+        // The catalog answers every failure with "not found".
+        guard detail != nil else {
+            error = String(localized: "Try again in a moment.")
+            return
+        }
+        error = nil
+        loadedRevision = browse.watchStateRevision
     }
 
     /// Selecting a new season loads it through `.task(id: seasonKey)`; the same season reloads here so watch state repaints.

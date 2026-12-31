@@ -30,6 +30,7 @@ enum SettingsDescriptorStore {
 
     static func descriptor(for id: String) -> SettingDescriptor? {
         if let exact = descriptors[id] { return exact }
+        if id == "hdr10PlusAsDolbyVision" { return SettingDescriptor(icon: "sun.max", description: "\(HDR10PlusSetting.detail)") }
         if let text = AudioSettings.detail(forRow: id) { return SettingDescriptor(icon: "hifispeaker.2", description: "\(text)") }
         // Rows built per item at runtime carry the item's identity in their id,
         // so they cannot have their own entry. Fall back on the row KIND, which
@@ -336,6 +337,46 @@ enum SettingsDescriptorStore {
             icon: "slider.horizontal.3",
             description: "Every option of the player engine, for testing and fine tuning. The Sound settings above change some of the same options."
         ),
+        "seerrServer": SettingDescriptor(
+            icon: "tray.and.arrow.down",
+            description: "Request movies and shows you don't have through your Seerr server, from Search and from their pages."
+        ),
+        "seerrAddress": SettingDescriptor(
+            icon: "tray.and.arrow.down",
+            description: "Seerr's address, such as 192.168.1.10:5055 or https://seerr.example.com."
+        ),
+        "seerrSignInPlex": SettingDescriptor(
+            icon: "tray.and.arrow.down",
+            description: "Signs in to Seerr with the Plex account in use. Requests follow that user's rights in Seerr."
+        ),
+        "seerrSignInQuickConnect": SettingDescriptor(
+            icon: "tray.and.arrow.down",
+            description: "Shows a code to enter in Jellyfin > Settings > Quick Connect on a device that's already signed in. No password to type."
+        ),
+        "seerrSignInJellyfin": SettingDescriptor(
+            icon: "tray.and.arrow.down",
+            description: "Signs in to Seerr with a Jellyfin or Emby user name and password."
+        ),
+        "seerrSignedIn": SettingDescriptor(
+            icon: "tray.and.arrow.down",
+            description: "The Seerr user requests are made as. They follow that user's rights and may wait for approval."
+        ),
+        "seerrSignOut": SettingDescriptor(
+            icon: "tray.and.arrow.down",
+            description: "Forgets the Seerr session on this Apple TV."
+        ),
+        "seerrAPIKey": SettingDescriptor(
+            icon: "tray.and.arrow.down",
+            description: "Signs in as Seerr's admin with the key from Settings > General in Seerr. Requests are approved automatically."
+        ),
+        "seerrCheck": SettingDescriptor(
+            icon: "tray.and.arrow.down",
+            description: "Checks the address and the sign-in."
+        ),
+        "seerrRemove": SettingDescriptor(
+            icon: "tray.and.arrow.down",
+            description: "Forgets the address, the session and the API key on this Apple TV."
+        ),
         "upscaleLowResolution": SettingDescriptor(
             icon: "sparkles.tv",
             description: "Sharpens SD and 720p video with Apple's machine learning upscaler. Uses more power, and stops if the device can't keep up. HDR, Dolby Vision and Live TV are not changed."
@@ -390,6 +431,14 @@ enum SettingsDescriptorStore {
         ),
 
         // MARK: Live TV
+        "liveTVSearchEpisodeTitles": SettingDescriptor(
+            icon: "text.magnifyingglass",
+            description: "Search also finds programs by their episode title, not only by the program's name."
+        ),
+        "liveTVSearchDescriptions": SettingDescriptor(
+            icon: "text.alignleft",
+            description: "Search also looks in each program's description. Finds more, including programs that only mention what you typed."
+        ),
         "combineSources": SettingDescriptor(
             icon: "square.stack.3d.down.right",
             description: "Shows all Live TV sources together under one sidebar entry."
@@ -803,6 +852,7 @@ enum SettingsDescriptorStore {
     /// call `UIColor(_:)`. These are the same system colors either way.
     static func pageInfo(for page: SettingsPage) -> (icon: String, color: UIColor) {
         switch page {
+        case .seerr: return ("tray.and.arrow.down.fill", .systemIndigo)
         case .root: return ("gearshape.fill", .systemGray)
         case .appearance: return ("paintbrush.fill", .systemPurple)
         case .playback: return ("play.fill", .systemBlue)

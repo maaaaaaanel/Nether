@@ -4,7 +4,7 @@ Everything a user can notice that is not the same in Nether and in [Rivulet](htt
 in design. It describes how things are now, not when they changed: that is in the app's changelog (`NetherChangelog.swift`). The
 reasons, and what was tested on a device, are in [HANDOVER.md](HANDOVER.md).
 
-**Compared:** Nether 33 with Rivulet 1.4.2 (149), its `main` on 2026-12-28 (`62b2f905`). Both use AetherEngine 7.87.0.
+**Compared:** Nether 34 with Rivulet 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Nether uses AetherEngine 8.0.0, Rivulet 7.87.0.
 The Rivulet side was read from its code, not tried in its app.
 
 **Devices:** "All" is Apple TV, iPad and iPhone. "Mobile" is iPad and iPhone. What is not listed works as in Rivulet.
@@ -20,6 +20,7 @@ The Rivulet side was read from its code, not tried in its app.
 | What | Rivulet | Nether | Devices |
 |---|---|---|---|
 | Dolby Vision Profile 7 (FEL) | The enhancement layer's brightness is folded into Profile 8.1 (FEL Curves). Dual Layer only in a copy you build yourself | Dual Layer, which combines both layers, is built in and the default | All |
+| HDR10+ films on a TV with Dolby Vision but no HDR10+ | Play as plain HDR10 | Can play as Dolby Vision, with brightness for each scene (HDR10+ as Dolby Vision, off by default) | Apple TV |
 | Height channels of TrueHD Atmos and DTS:X | Only in a copy you build yourself. Otherwise lossless up to 7.1 | Built in, chosen with Audio Output | All |
 | Audio Output setting | None | Lossless, Lossless with Height, Dolby Surround, and on Apple TV Passthrough | All |
 | Receiver passthrough | None | Experimental. It has not worked on the one setup tried | Apple TV |
@@ -96,7 +97,7 @@ Movies and shows follow Apple's TV app. Rivulet's scores, reviews and file detai
 | Tags | On Apple TV, the file's best picture and sound | What will play: edition, resolution, HDR format, Dolby Vision profile, audio and subtitles. On Apple TV on their own line | All |
 | Tags on a show's page | On Apple TV, those of its next episode | The same everywhere | Mobile gained it |
 | Label above the logo | None | The award or next episode label from Home | All |
-| Stars and director at the top | The stars, on Apple TV only | The stars and, for a movie, the director, on Apple TV and a wide iPad | Apple TV, iPad |
+| Stars and director at the top | Apple TV only | Apple TV and a wide iPad | iPad |
 | Versions | A list behind a button | A row of cards with the picture, sound and size of each | All |
 | A movie's other editions on the same Plex server | Only with a second movie library | Always, by name. Each keeps its own resume point | All |
 | Order of the rows | Extras before related titles. On Apple TV, the collection before both | Related, extras, cast, collection | All |
@@ -142,6 +143,7 @@ Sizes are in points, measured on Apple's TV app.
 
 | What | Rivulet | Nether | Devices |
 |---|---|---|---|
+| Selecting a movie or an episode under Top Results | Opens its page | Follows the Select settings, like the other results | Apple TV |
 | Sidebar | Search and Home are fixed, and Live TV can't be hidden | Every row moves, and all but Home hide | Apple TV |
 | Tabs | A fixed order. Only the second tab can be chosen | Can be moved and hidden, except that Home and Library stay and Search is last. Shortcut Tab is the second one | iPhone |
 | Sidebar | Its own Edit, beside library settings in the app | Only its own Edit, for the pages under Library and the top bar. It has a Settings button | iPad |
@@ -206,6 +208,8 @@ Not a decision, but true today: the Top Shelf and iCloud sync are kept, and need
 
 Those still in the version compared above. [What could go to Rivulet](HANDOVER.md#what-could-go-to-rivulet) says which might be offered.
 
+- **All:** collections and playlists chosen for Home, the order of its rows, and moved or hidden libraries stay after a restart. Rivulet
+  gives the Plex server another ID from the second launch on, so they come loose.
 - **All:** Jellyfin and Emby reports carry the chosen tracks, so the server does not forget them. Never tried on a real server.
 - **Apple TV:** Home's first picture loads by itself after a failed start. The hero no longer shows twice on the way back up. Play/Pause
   resumes with height sound. Enhance Dialogue shows the level just picked. Information on an episode's page is not cut off.

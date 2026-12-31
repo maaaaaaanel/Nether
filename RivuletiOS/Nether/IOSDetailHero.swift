@@ -199,6 +199,8 @@ private struct IOSDetailButtons: View {
     /// What the button shows until the server has answered.
     @State private var pending: Bool?
     @State private var asksAboutShow = false
+    /// Seerr's state for a title not in the library; nil otherwise or when Seerr is off.
+    @State private var request: SeerrRequestModel?
 
     private var isWatched: Bool { pending ?? item.countsAsWatched }
 
@@ -208,12 +210,18 @@ private struct IOSDetailButtons: View {
             if IOSPlaybackGate.canPlay(item.ref) {
                 playButton
             } else if item.isMetadataOnly {
+                // Request in Play's place, for a title a Seerr server can add.
+                if let request { IOSSeerrRequestButton(model: request).fixedSize() }
                 IOSHeroWatchlistButton(item: item)
             }
             if !item.isMetadataOnly { watchedButton }
         }
         .controlSize(.large)
         .onChange(of: item.countsAsWatched) { pending = nil }
+        .task(id: item.ref) { await loadSeerr() }
+        .onReceive(NotificationCenter.default.publisher(for: SeerrSettings.didChangeNotification)) { _ in
+            Task { await loadSeerr() }
+        }
         // The server refused, or did not answer.
         .task(id: pending) {
             guard pending != nil else { return }
@@ -228,6 +236,12 @@ private struct IOSDetailButtons: View {
         } message: {
             if let message = prompt.message { Text(verbatim: message) }
         }
+    }
+
+    private func loadSeerr() async {
+        guard let model = SeerrRequestModel(item: item) else { request = nil; return }
+        request = model
+        await model.load()
     }
 
     private var prompt: ShowWatchPrompt { ShowWatchPrompt(progress: item.childProgress) }

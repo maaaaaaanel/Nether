@@ -45,6 +45,8 @@ extension MediaItemRef {
         guard providerID.hasPrefix("plex:") else { return nil }
         if Self.selectedPlexIDs.withLock({ $0.contains(providerID) }) { return .selected }
         if Self.extraPlexIDs.withLock({ $0.contains(providerID) }) { return .extra(String(providerID.dropFirst("plex:".count))) }
+        // Nether: saved by an older build, which named the selected server by its address.
+        if PlexServerIDs.isStandIn(providerID), !Self.selectedPlexIDs.withLock({ $0.isEmpty }) { return .selected }
         return .unknown
     }
 

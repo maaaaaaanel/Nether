@@ -67,6 +67,10 @@ enum EngineOptions {
             let value = value(option)
             option.choices.first { $0.id == value }?.apply(&options)
         }
+        // Last, because it depends on what was picked above.
+        options.convertsHDR10PlusToDolbyVision = !options.isLive && HDR10PlusSetting.converts(
+            isOn: HDR10PlusSetting.isOn, passesAudioThrough: !options.audioBitstreamPassthroughCodecs.isEmpty,
+            processesVideo: options.videoProcessing != nil)
     }
 
     static func reset() {
@@ -118,6 +122,16 @@ enum EngineOptions {
         }
         if chosen("rendersDTSXObjectAudio") == "on", [automatic, "off"].contains(chosen("objectAudioRendering")) {
             found.append("Render DTS:X Object Audio does nothing while Object Audio Rendering is off.")
+        }
+        if chosen("audioBitstreamIgnoresDialnorm") == "on", chosen("passthrough.ac3") != "on", chosen("passthrough.eac3") != "on" {
+            found.append("Ignore Dialnorm does nothing until Dolby Digital or Dolby Digital Plus passthrough is on.")
+        }
+        if HDR10PlusSetting.isOn {
+            var blockers = passesAudioThrough ? ["Audio Bitstream Passthrough"] : []
+            if ![automatic, "Off"].contains(chosen("videoProcessing")) { blockers.append("Video Processing") }
+            if chosen("preferredDecodePath") == DecodePath.software.rawValue { blockers.append("Preferred Decode Path: Software") }
+            if chosen("hdr10PlusHandling") == HDR10PlusHandling.strip.rawValue { blockers.append("HDR10+ Handling: Strip") }
+            if !blockers.isEmpty { found.append("HDR10+ as Dolby Vision, in Playback, does nothing while this is on: \(blockers.joined(separator: ", ")).") }
         }
         if chosen("lineArt.mode") != automatic || chosen("lineArt.size") != automatic, chosen("upscaleScaler") != "Line Art" {
             found.append("Line Art Mode and Size are ignored unless Upscale Scaler is Line Art.")
@@ -270,6 +284,8 @@ enum EngineOptions {
     } + [
         toggle("audioBitstreamDecodesDTSX", "Decode DTS:X", \.audioBitstreamDecodesDTSX,
                "A DTS:X track decodes instead of going out over the stereo transport, whole or as its core. Many DTS:X frames do not fit there and go as the core alone, so a receiver can keep switching between DTS-HD and DTS and drop out each time.", experimental: true),
+        toggle("audioBitstreamIgnoresDialnorm", "Ignore Dialnorm", \.audioBitstreamIgnoresDialnorm,
+               "Dolby Digital and Dolby Digital Plus tracks go to the receiver with a dialogue level (dialnorm) of -31, so it does not turn them down. Tracks then differ in loudness as they were mastered. A receiver may play an Atmos track without Atmos.", experimental: true),
     ] + (sendsEightChannels ? [
         EngineOption(id: "audioBitstreamDTSHDHighBitRate", title: "DTS-HD High Bit Rate",
                      detail: "DTS-HD goes over eight channels at 192 kHz (HDMI high bit rate) instead of stereo. The wider transport carries the DTS:X peaks that stereo has to send as their core. Some receivers played eight-channel bursts as noise.",
@@ -348,6 +364,9 @@ enum EngineOptions {
                "Whether a native session AVPlayer refuses on its merits may be rebuilt on the software path. Off declines that, and the failure surfaces as an error."),
         toggle("vodStartsPromptly", "VOD Starts Promptly", \.vodStartsPromptly,
                "Starts a native VOD session, and continues after a seek, as soon as the buffer ahead is deep enough and has filled faster than it plays, instead of waiting out AVPlayer's own estimate."),
+        values("resumeSnapBackSeconds", "Resume Snap Back", \.resumeSnapBackSeconds,
+               "Starts a native VOD resume at the keyframe that opens its segment, when that keyframe is at most this many seconds before the resume position. The first picture then shows at once. The cost is replaying up to this many seconds. By default a resume is exact.",
+               [("2 Seconds", 2), ("5 Seconds", 5), ("10 Seconds", 10)]),
         values("vodSegmentDuration", "VOD Segment Duration", \.vodSegmentDuration,
                "How long the native loopback cuts a VOD segment. A start and a seek outside the buffer wait for whole segments, so on a high-bitrate source a shorter cut is a shorter wait. It costs more segments and more loopback requests.",
                [("1 Second", 1), ("2 Seconds", 2), ("4 Seconds", 4)]),
@@ -420,7 +439,7 @@ enum EngineOptions {
         toggle("nativeVideoFrameDiagnostics", "Native Video Frame Diagnostics", \.nativeVideoFrameDiagnostics,
                "Decoded-frame diagnostics for SDR native loopback playback. Reports output gaps, not physical display freezes.", loads: .all),
         toggle("nativeVideoFrameRecovery", "Native Video Frame Recovery", \.nativeVideoFrameRecovery,
-               "Bounded repair of stalled SDR decoded output on native loopback playback. Short gaps, Picture in Picture, background, external playback, pause and seeks never repair.", loads: .all, experimental: true),
+               "Bounded repair of stalled SDR decoded output on native loopback playback. Output that shows only its keyframes counts as stalled too. Short gaps, Picture in Picture, background, external playback, pause and seeks never repair.", loads: .all, experimental: true),
         toggle("omitCriteriaColorExtensions", "Omit Criteria Color Extensions", \.omitCriteriaColorExtensions,
                "Diagnostic lever: omits BT.2020 / transfer / YCbCr matrix from AVDisplayCriteria, so AVPlayer re-reads color from the bitstream."),
         toggle("keepDvh1TagWithoutDV", "Keep dvh1 Tag Without DV", \.keepDvh1TagWithoutDV,

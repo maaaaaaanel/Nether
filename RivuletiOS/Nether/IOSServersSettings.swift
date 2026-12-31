@@ -2,7 +2,7 @@
 
 import SwiftUI
 
-/// Account > Servers, as on Apple TV: Plex, Jellyfin, Emby and iCloud Sync. Only for the owner, not a restricted profile.
+/// Account > Servers, as on Apple TV: Plex, Jellyfin, Emby, Seerr and iCloud Sync. Only for the owner, not a restricted profile.
 struct IOSServersSettingsView: View {
     @EnvironmentObject private var plex: PlexSession
     @ObservedObject private var sync = CloudSync.shared
@@ -32,6 +32,13 @@ struct IOSServersSettingsView: View {
                         } label: {
                             Label("\(server.kind.displayName) Server", systemImage: "server.rack")
                         }
+                    }
+                }
+                NavigationLink { IOSSeerrSettingsView() } label: {
+                    LabeledContent {
+                        Text(verbatim: SeerrSettings.isConfigured ? SeerrSettings.displayHost : "")
+                    } label: {
+                        Label("Seerr", systemImage: "tray.and.arrow.down")
                     }
                 }
             }

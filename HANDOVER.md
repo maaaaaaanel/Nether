@@ -162,11 +162,12 @@ Sideloaded builds have no app extensions, so the Top Shelf cannot work in them, 
 11. Tell the owner what is new and what to try.
 
 A syntax check runs on Linux, though types are checked only by the Mac builds: `docker run --rm -i -v "$PWD":/work:ro -w /work swift:6.2
-xargs -P8 -n1 swiftc -frontend -parse -swift-version 5`, with the changed Swift files on its input.
+xargs -P8 -n1 swiftc -frontend -parse -swift-version 5 -enable-bare-slash-regex`, with the changed Swift files on its input.
 
 ### Take in a new engine version
 
-Follow "Updating the engine" in NETHER.md. The checks fail while a new option is not accounted for.
+Follow "Updating the engine" in NETHER.md. The checks fail while a new option is not accounted for, or while `Package.resolved` has other
+versions of the engine's own packages than the engine was released with. `engine.py update` moves those by itself.
 
 ### A new iOS, tvOS or Xcode
 
@@ -750,6 +751,68 @@ want a button of our own.
     slow remote mount: the search read 12 frames and gave up after 25 s. It now settles for six or more after 20 s and gives up after
     75 s (`BarStills`). Plex's preview thumbnails make it quick. A film with full-frame scenes is not zoomed, so they are never cut.
 
+**Confirmed by the owner on 2026-12-31: Nether 34**, [pull request 66](https://github.com/maaaaaaanel/Nether/pull/66). Every test on the list
+passed on Apple TV, iPhone and iPad. Not on the list, so not tried: Seerr, Ignore Dialnorm, Resume Snap Back and the welcome screen.
+
+- Nether 34, every device: collections chosen for the top of Home disappeared after a restart, while settings showed them as selected
+  beside the same ones deselected (reported by the owner on the iPhone).
+  - Cause, from reading the code: `MediaProviderRegistry` named the Plex server by its machine ID only in the session in which it was
+    picked. From the next launch on it made up a stand-in from the server's address, and another one when the address changed. Settings
+    saved under one ID did not match the other. Rivulet has this too.
+  - Fix: always the machine ID that is saved at sign-in. `PlexServerIDs.adopt` moves what was saved under a stand-in, at every launch
+    and sign-in change, and keeps one of each. It covers Home's and the hero's lists, row order, hidden and moved libraries, the
+    iPhone's Shortcut Tab, photo views and recent searches. Its own three tests passed on Linux. The owner's devices kept the collections.
+  - Known: a stand-in does not say which server it was. All go to the selected one, so a choice made on another Plex server before
+    this version may show nothing and has to be made again.
+  - A new setting that holds a server's ID needs nothing: stand-ins are no longer saved while the machine ID is known.
+- Nether 34, every device: engine 8.0.0, from 7.87.0. It is a major version only because FFmpeg now comes from the package
+  `FFmpegBuild-SPM` (the same frameworks, a smaller download). No code of ours had to change for it. FFmpegBuild 4.5.0 and LibDovi 2.4.0
+  came with it. The fixes that matter most here are in the changelog. It has four new options:
+
+  | Option | In Nether | Why |
+  |---|---|---|
+  | `convertsHDR10PlusToDolbyVision` | Playback > HDR10+ as Dolby Vision, off, Apple TV | Asked for by the owner, outside Engine Options |
+  | `resumeSnapBackSeconds` | Engine Options > Playback > Resume Snap Back | A resume can show its picture sooner, but starts a few seconds earlier |
+  | `audioBitstreamIgnoresDialnorm` | Engine Options > Audio Bitstream Passthrough > Ignore Dialnorm, Apple TV | Only for passthrough. The engine's authors have not tried it on a receiver |
+  | `liveStartAudioLeadSeconds` | Left out | Only for channels without a rewind window, and the app gives every channel one |
+
+- Nether 34, Apple TV: HDR10+ as Dolby Vision (`HDR10PlusSetting`), under Dolby Vision in Playback settings and shown only on a TV
+  with Dolby Vision, as that one is.
+  - Not on iPhone and iPad, by the owner's decision (2026-12-31). Apple lists HDR10+ for recent iPhones' own screens, so converting there
+    gains nothing and loses HDR10+'s tone curves. It could only help on an external TV without HDR10+, which nobody has tried.
+  - What it does: a screen without HDR10+ shows such a film as plain HDR10, with one brightness setting for the whole film. The engine turns
+    HDR10+'s brightness for each scene into Dolby Vision metadata (Profile 8.1). The picture data and HDR10+'s own tone curves are untouched;
+    the curves are not carried over.
+  - It needs a film (not Live TV) in HEVC with HDR10+ and no Dolby Vision of its own. Everything else plays as before.
+  - Off by default, as in the engine. It is meant for screens without HDR10+, and the app cannot ask a TV whether it has that. The
+    engine's authors tried it on one TV, which has HDR10+ too.
+  - Not together with Passthrough or Video Processing: both leave the AVPlayer path, and the engine then notices only after it has switched the
+    TV to Dolby Vision. So `EngineOptions.apply` does not ask for it with either, and the setting's description or Engine Options says so.
+  - Details in the player keeps "HDR: HDR10+" and adds "Playing As: Dolby Vision (from HDR10+)" when the engine really converts.
+  - It has its own key and is not on the Engine Options screen, so there is one place to change it.
+  - **Confirmed (owner, 2026-12-31)** on a TV with Dolby Vision and without HDR10+: a clip with HDR10+ Profile B and Dolby Digital Plus switched
+    the TV to Dolby Vision. iPhone and iPad play it as HDR10+. A whole film has not been tried: the owner has none with HDR10+ and no Dolby
+    Vision.
+  - **Known limits, both in engine 8.0.0.** Two clips stay HDR. The app passes the option on correctly, and height sound is not in the way:
+    - Sound that starts well before the picture. The engine looks at the first 512 packets of any kind (`headPacketFuse`), and TrueHD has
+      1200 a second. In the clip (Profile B, TrueHD Atmos) sound starts 838 ms early. A file made the same way had 906 packets before
+      its first picture. Very likely the cause, as iPhone and iPad, which look at every picture, do show HDR10+. It comes from how the clip
+      was cut, so whole films should rarely have it.
+    - HDR10+ whose unused last bits are not all zero. The engine refuses it (`validT35`), so iPhone and iPad say HDR10 too. The clip's
+      (Profile A, DTS:X) bytes were decoded: every value is valid, 339 bits in 43 bytes, and the 5 left over are `10000`. Such a file
+      is called HDR10 everywhere in the app. Profile A itself is not the problem.
+    - Both would have to change in the engine. Nothing has been reported to its author; ask the owner first. Try both clips after an update.
+- Nether 34, every device: Rivulet up to 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Rivulet still has engine 7.87.0; Nether has 8.0.0.
+  - Seerr, which requests titles that are not in the library, came along and does nothing until it is set up under Servers. A title that is not in the library gets its page from Plex's own catalog.
+  - Search: tabs, Live TV, and Best Guesses, which finds a title by its description. That uses a model of about 17 MB inside the app
+    and runs on the device.
+  - Apple TV: a card under Top Results follows the Select settings (`followSelectAction`), and a season opens its show. In Rivulet it
+    always opens the title's page.
+  - iPhone and iPad: Rivulet's new `IOSDetailInfoSheet.swift` is deleted, as `IOSDetailMoreSheet` does the same. Keep it deleted when merging.
+  - iPhone and iPad: the welcome screen, and `rivulet://` links to titles by TMDB or IMDb ID, are Rivulet's.
+  - Rivulet's director line on Apple TV replaced ours.
+  - Xcode stays at 27.2 (`.xcode-version`).
+
 **Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
@@ -758,12 +821,10 @@ want a button of our own.
   against a real Jellyfin or Emby server.
 
 **Open**
-- Engine: `nativeVideoFrameRecovery` in 7.87.0 does not notice a picture that shows only its keyframes. The next version, 8.0.0, fixes
-  that. It also takes FFmpeg from another package, `FFmpegBuild-SPM`, so `Package.resolved` and the source link in
-  `OpenSourceLicenses.swift` have to follow.
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner's
   full test on 2026-12-28 passed without one. Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
+- Seerr, from Rivulet 1.5.0: the owner has not said whether to keep it. It does nothing until it is set up.
 - TestFlight: the workflow is written, not used yet.
 - iCloud sync: never tried on a device, and has known gaps. It waits for a paid developer account: see [iCloud sync](#icloud-sync).
 
@@ -874,6 +935,7 @@ starts from Rivulet's `main`, without Nether's names, settings or engine parts. 
 
 | Change | Fits because | Before sending |
 |---|---|---|
+| Choices for Home and the sidebar survive a restart (a Plex server keeps one ID) | A bug on every device. Its own comments describe the changing ID | Test on the owner's devices first |
 | Home's first picture loads by itself | A bug, still in Rivulet for a hero that shows lists. Confirmed on the owner's Apple TV | |
 | Skip and credits pickers show the new choice (iPhone, iPad, Mac) | A bug, small, confirmed on the owner's devices | Fix the Mac app too |
 | Home's descriptions are not cut at "Dr." (Apple TV) | A small, clear bug, confirmed on the owner's device | |

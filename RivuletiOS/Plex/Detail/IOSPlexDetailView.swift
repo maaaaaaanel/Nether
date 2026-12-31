@@ -34,10 +34,11 @@ struct IOSPlexDetailView: View {
 
     private var shown: MediaItem { detail?.item ?? item }
 
-    /// A season opens its show, where the season picker shows one season. Nether: unless `opensSeason`, which Go to Season
+    /// A season opens its show, on that season. Nether: unless `opensSeason`, which Go to Season
     /// sets, asks for the season's own page.
     init(item: MediaItem, opensSeason: Bool = false) {
         self.item = opensSeason ? item : item.seasonShow ?? item
+        _seasonKey = State(initialValue: item.kind == .season ? item.ref : nil)
     }
     private var isSeries: Bool { shown.kind == .show || shown.kind == .season }
     private var source: MediaSource? { detail?.primarySource ?? versions.episodeSource }
@@ -142,8 +143,8 @@ struct IOSPlexDetailView: View {
                 .padding(.horizontal, leading)
         }
         if !isSeries, IOSPlaybackGate.canPlay(shown.ref) { IOSVersionsRow(versions: versions) }
-        // A catalog title (TMDB) has no seasons of its own to list.
-        if isSeries, !item.isMetadataOnly {
+        // A title not in the library has no seasons to browse; Request lists them.
+        if isSeries, !shown.isMetadataOnly {
             episodesSection
         }
         let withExtras = detail?.adding(extras: seasonExtras)
@@ -207,20 +208,8 @@ struct IOSPlexDetailView: View {
     // MARK: - Loading
 
     private func load() async {
+        if item.isMetadataOnly { return await loadCatalogTitle() }
         do {
-            // A title on no server, from a catalog (TMDB), is that catalog's detail alone, as on tvOS.
-            if browse.provider(for: item.ref.providerID) == nil,
-               let source = MetadataSourceRegistry.shared.source(for: item.ref.providerID) {
-                // TMDB answers every failure, a cancelled request included, with "not found".
-                guard let loaded = try? await source.itemDetail(item.ref) else {
-                    if !Task.isCancelled { error = String(localized: "Try again in a moment.") }
-                    return
-                }
-                detail = loaded
-                error = nil
-                loadedRevision = browse.watchStateRevision
-                return
-            }
             let provider = try browse.provider(for: item.ref)
             let loaded = try await provider.fullDetail(for: item.ref)
             detail = loaded
@@ -247,6 +236,24 @@ struct IOSPlexDetailView: View {
         } catch {
             self.error = error.localizedDescription
         }
+    }
+
+    /// A title not in the library (a Seerr result, a Watchlist pick) has no server: its page fills in
+    /// as Plex Discover and Seerr each answer.
+    private func loadCatalogTitle() async {
+        for await page in CatalogTitlePage.updates(for: item, from: CatalogTitlePage(detail: detail, related: related)) {
+            guard !Task.isCancelled else { return }
+            if let found = page.detail { detail = found }
+            related = page.related
+        }
+        guard !Task.isCancelled else { return }
+        // The catalog answers every failure with "not found".
+        guard detail != nil else {
+            error = String(localized: "Try again in a moment.")
+            return
+        }
+        error = nil
+        loadedRevision = browse.watchStateRevision
     }
 
     private func loadShow() async {

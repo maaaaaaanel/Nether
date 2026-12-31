@@ -86,7 +86,7 @@ How to do the usual jobs, what has been decided and what is still open: [HANDOVE
 - Keep our code in new files where possible and touch Rivulet's files lightly.
 - Deleted here on purpose, keep them deleted when merging: the author's Claude, pin guard and build workflows (one of
   them uploads the built app), Dependabot, issue templates, the sponsor button, store screenshots and branding, `Docs/superpowers`, `Docs/handoff`,
-  `ci_scripts`, `tools/screenshots`, and in `Scripts` the store and self-build files.
+  `ci_scripts`, `tools/screenshots`, `IOSDetailInfoSheet.swift`, and in `Scripts` the store and self-build files.
 - Never open issues or pull requests on Rivulet without the owner asking.
 
 ## Engine
@@ -111,7 +111,8 @@ When the owner asks for the newest engine:
    new, gone or changed.
 2. Read the engine's release notes and docs for each new option. Add it to `EngineOptions.swift` with the authors' own
    description, shortened, and to `engine_options.json`, or say there why not. Add conflicts to `EngineOptions.conflicts()`.
-3. For a `PACKAGE` line, update that package in `Package.resolved` and its version in `OpenSourceLicenses.swift`.
+3. For a `PACKAGE` line, update that package's parts and versions in `OpenSourceLicenses.swift`. The engine's `Package.swift` names them.
+   `Package.resolved` is already done.
 4. `engine.py check` and `check_fork.py` must pass, then CI. Tell the owner what is new and what to try on a device.
 
 ## Identity
