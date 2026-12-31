@@ -801,7 +801,8 @@ passed on Apple TV, iPhone and iPad. Not on the list, so not tried: Seerr, Ignor
     - HDR10+ whose unused last bits are not all zero. The engine refuses it (`validT35`), so iPhone and iPad say HDR10 too. The clip's
       (Profile A, DTS:X) bytes were decoded: every value is valid, 339 bits in 43 bytes, and the 5 left over are `10000`. Such a file
       is called HDR10 everywhere in the app. Profile A itself is not the problem.
-    - Both would have to change in the engine. A report for its author is written; the owner sends it. Try both clips after an update.
+    - Both would have to change in the engine. The owner reported both on 2026-12-31:
+      [AetherEngine issue 1537](https://github.com/superuser404notfound/AetherEngine/issues/1537). Try both clips after an update.
 - Nether 34, every device: Rivulet up to 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Rivulet still has engine 7.87.0; Nether has 8.0.0.
   - Seerr, which requests titles that are not in the library, came along and does nothing until it is set up under Servers. The owner keeps it for now
     (2026-12-31); it has not been tried. A title that is not in the library gets its page from Plex's own catalog.
