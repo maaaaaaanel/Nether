@@ -801,9 +801,10 @@ passed on Apple TV, iPhone and iPad. Not on the list, so not tried: Seerr, Ignor
     - HDR10+ whose unused last bits are not all zero. The engine refuses it (`validT35`), so iPhone and iPad say HDR10 too. The clip's
       (Profile A, DTS:X) bytes were decoded: every value is valid, 339 bits in 43 bytes, and the 5 left over are `10000`. Such a file
       is called HDR10 everywhere in the app. Profile A itself is not the problem.
-    - Both would have to change in the engine. Nothing has been reported to its author; ask the owner first. Try both clips after an update.
+    - Both would have to change in the engine. A report for its author is written; the owner sends it. Try both clips after an update.
 - Nether 34, every device: Rivulet up to 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Rivulet still has engine 7.87.0; Nether has 8.0.0.
-  - Seerr, which requests titles that are not in the library, came along and does nothing until it is set up under Servers. A title that is not in the library gets its page from Plex's own catalog.
+  - Seerr, which requests titles that are not in the library, came along and does nothing until it is set up under Servers. The owner keeps it for now
+    (2026-12-31); it has not been tried. A title that is not in the library gets its page from Plex's own catalog.
   - Search: tabs, Live TV, and Best Guesses, which finds a title by its description. That uses a model of about 17 MB inside the app
     and runs on the device.
   - Apple TV: a card under Top Results follows the Select settings (`followSelectAction`), and a season opens its show. In Rivulet it
@@ -824,7 +825,6 @@ passed on Apple TV, iPhone and iPad. Not on the list, so not tried: Seerr, Ignor
 - iPhone: the black bars button cuts more than a third of the picture in two of the test videos. A limit was offered. The owner's
   full test on 2026-12-28 passed without one. Change nothing there without asking.
 - Unit tests are not run by any build. The owner wants that later: see [The tests](#the-tests).
-- Seerr, from Rivulet 1.5.0: the owner has not said whether to keep it. It does nothing until it is set up.
 - TestFlight: the workflow is written, not used yet.
 - iCloud sync: never tried on a device, and has known gaps. It waits for a paid developer account: see [iCloud sync](#icloud-sync).
 
