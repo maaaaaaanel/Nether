@@ -19,6 +19,7 @@ The main points. [DIFFERENCES.md](DIFFERENCES.md) has the full comparison with R
 - Receiver passthrough, which is experimental and has not worked on the one setup tried.
 - The everyday sound settings are in Playback settings, with a short explanation for each. An Engine Options screen has
   nearly every other option of the engine, and says when two of them conflict.
+- On Apple TV, HDR10+ films can play as Dolby Vision, for a TV that has Dolby Vision but no HDR10+. Off until switched on.
 - A player button that zooms past black bars in the picture.
 
 **Media server**
