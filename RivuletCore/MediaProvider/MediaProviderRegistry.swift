@@ -19,8 +19,9 @@ final class MediaProviderRegistry {
     /// Told the other servers after each populate. tvOS loads their library settings here.
     @ObservationIgnored var onSecondaryProvidersChanged: (([any MediaProvider]) -> Void)?
 
+    /// Nether: an item saved by an older build can still name the server by its address (`PlexServerIDs`).
     func provider(for id: String) -> (any MediaProvider)? {
-        providers[id]
+        providers[id] ?? (PlexServerIDs.isStandIn(id) ? plexProvider : nil)
     }
 
     func enabledProviders() -> [any MediaProvider] {
@@ -112,10 +113,17 @@ final class MediaProviderRegistry {
     func populateFromCurrentAuth() {
         let auth = PlexAuthManager.shared
         let extras = PlexExtraServers.shared
+        // Nether: the id saved at sign-in, so it is the same after a relaunch.
+        let machineID = auth.selectedServerMachineID
+        if auth.selectedServerURL != nil, let machineID, PlexServerIDs.adopt(machineID: machineID) {
+            for name in [HomePlaylistPins.changedNotification, HeroSources.changedNotification, HomeRowSettings.changedNotification] {
+                NotificationCenter.default.post(name: name, object: nil)
+            }
+        }
         populate(
             plexServerURL: auth.selectedServerURL,
             plexToken: auth.selectedServerToken,
-            plexMachineID: auth.selectedServer?.machineIdentifier,
+            plexMachineID: machineID,
             plexName: auth.selectedServer?.name
                 ?? UserDefaults.standard.string(forKey: "selectedServerName")
                 ?? "Plex",
