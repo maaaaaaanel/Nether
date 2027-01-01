@@ -113,7 +113,8 @@ Do not let these wait: a crash or broken playback gets a pull request at once. A
 - A push cancels the builds that are waiting or running for the same pull request. When one app is still building, push with `[skip ci]`
   in the message, and start the next build with a normal commit once that app is delivered.
   No notification of it reached the AI watching pull requests 46 and 47, so look at the job itself. A run can be started again only
-  once all its jobs have ended. In pull request 47 the Apple TV job got a Mac at the third try.
+  once all its jobs have ended. In pull requests 47 and 69 the Apple TV job got a Mac at the third try. In 69 the AI was told when
+  everything had passed, but not when a job was cancelled.
 - A commit that changes only documents still builds everything while its pull request changes code. With `[skip ci]` in its
   message it starts nothing and leaves a running build alone.
 - The Apple TV build takes 11 to 25 minutes, iPad and iPhone 11 to 18.
@@ -793,17 +794,18 @@ passed on Apple TV, iPhone and iPad. Not on the list, so not tried: Seerr, Ignor
   - **Confirmed (owner, 2026-12-31)** on a TV with Dolby Vision and without HDR10+: a clip with HDR10+ Profile B and Dolby Digital Plus switched
     the TV to Dolby Vision. iPhone and iPad play it as HDR10+. A whole film has not been tried: the owner has none with HDR10+ and no Dolby
     Vision.
-  - **Known limits, both in engine 8.0.0.** Two clips stay HDR. The app passes the option on correctly, and height sound is not in the way:
-    - Sound that starts well before the picture. The engine looks at the first 512 packets of any kind (`headPacketFuse`), and TrueHD has
+  - **Two clips stayed HDR with engine 8.0.0.** Engine 8.1.0 fixed both, confirmed in Nether 35. The app passes the option on correctly, and height sound is not in the way:
+    - Sound that starts well before the picture. Engine 8.0.0 looked at only the first 512 packets of any kind (`headPacketFuse`), and TrueHD has
       1200 a second. In the clip (Profile B, TrueHD Atmos) sound starts 838 ms early. A file made the same way had 906 packets before
       its first picture. Very likely the cause, as iPhone and iPad, which look at every picture, do show HDR10+. It comes from how the clip
       was cut, so whole films should rarely have it.
-    - HDR10+ whose unused last bits are not all zero. The engine refuses it (`validT35`), so iPhone and iPad say HDR10 too. The clip's
+    - HDR10+ whose unused last bits are not all zero. Engine 8.0.0 refused it (`validT35`), so iPhone and iPad said HDR10 too. The clip's
       (Profile A, DTS:X) bytes were decoded: every value is valid, 339 bits in 43 bytes, and the 5 left over are `10000`. Such a file
-      is called HDR10 everywhere in the app. Profile A itself is not the problem.
-    - Both would have to change in the engine. The owner reported both on 2026-12-31:
-      [AetherEngine issue 1537](https://github.com/superuser404notfound/AetherEngine/issues/1537). Try both clips after an update.
-- Nether 34, every device: Rivulet up to 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Rivulet still has engine 7.87.0; Nether has 8.0.0.
+      was called HDR10 everywhere in the app. Profile A itself is not the problem.
+    - The owner reported both on 2026-12-31:
+      [AetherEngine issue 1537](https://github.com/superuser404notfound/AetherEngine/issues/1537). Since 8.1.0 the engine reads up to 8192
+      packets or 32 MB to reach the first picture, and no longer checks the left over bits.
+- Nether 34, every device: Rivulet up to 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Rivulet still has engine 7.87.0.
   - Seerr, which requests titles that are not in the library, came along and does nothing until it is set up under Servers. The owner keeps it for now
     (2026-12-31); it has not been tried. A title that is not in the library gets its page from Plex's own catalog.
   - Search: tabs, Live TV, and Best Guesses, which finds a title by its description. That uses a model of about 17 MB inside the app
@@ -814,6 +816,11 @@ passed on Apple TV, iPhone and iPad. Not on the list, so not tried: Seerr, Ignor
   - iPhone and iPad: the welcome screen, and `rivulet://` links to titles by TMDB or IMDb ID, are Rivulet's.
   - Rivulet's director line on Apple TV replaced ours.
   - Xcode stays at 27.2 (`.xcode-version`).
+- Nether 35, every device: engine 8.1.0, from 8.0.0. No new options and no code of ours had to change; its packages are the same.
+  - **Confirmed (owner, 2027-01-01)** on Apple TV, iPhone and iPad. With HDR10+ as Dolby Vision on, the two clips that stayed HDR (see Nether 34)
+    now switch the TV to Dolby Vision. iPhone and iPad call both HDR10+. Dolby Vision FEL, TrueHD Atmos and Plex's tracks play as before.
+  - The owner reported the test list as a whole. An 8K film and AirPlay to a TV were optional in it, so do not count them as tried.
+    The passthrough fixes of 8.1.0 were not in it.
 
 **Built, not yet confirmed on a device**
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the

@@ -4,7 +4,7 @@ Everything a user can notice that is not the same in Nether and in [Rivulet](htt
 in design. It describes how things are now, not when they changed: that is in the app's changelog (`NetherChangelog.swift`). The
 reasons, and what was tested on a device, are in [HANDOVER.md](HANDOVER.md).
 
-**Compared:** Nether 34 with Rivulet 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Nether uses AetherEngine 8.0.0, Rivulet 7.87.0.
+**Compared:** Nether 35 with Rivulet 1.5.0 (150), its `main` on 2026-12-31 (`ce792ea3`). Nether uses AetherEngine 8.1.0, Rivulet 7.87.0.
 The Rivulet side was read from its code, not tried in its app.
 
 **Devices:** "All" is Apple TV, iPad and iPhone. "Mobile" is iPad and iPhone. What is not listed works as in Rivulet.
