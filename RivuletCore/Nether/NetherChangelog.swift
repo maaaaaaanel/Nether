@@ -15,6 +15,15 @@ enum NetherChangelog {
     }
 
     private static let list = [
+        Entry(version: "Nether 35",
+              all: ["The newest player engine, 8.1.0. When the connection to the server turns too slow for a movie, the player opens a new one instead of waiting for minutes",
+                    "HDR10+ is recognized in movies that were shown as plain HDR10 because of how the file was made",
+                    "More Dolby Vision files play, in HDR or SDR, instead of failing"],
+              tv: ["HDR10+ as Dolby Vision also works when the sound starts before the picture, as in some files with TrueHD",
+                   "8K movies play in 4K instead of closing the app",
+                   "EWA Lanczos no longer freezes the picture on the first Apple TV 4K",
+                   "Passthrough stays silent instead of making noise when the HDMI output is not ready for it"],
+              mobile: ["AirPlay to a TV starts in more cases where it kept loading"]),
         Entry(version: "Nether 34",
               all: ["Collections and playlists chosen for the top of Home stay there after the app restarts. The ones that came loose are back, each once",
                     "The same for playlists on Home, the order of its rows, and libraries moved or hidden in the sidebar",
