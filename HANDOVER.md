@@ -113,7 +113,8 @@ Do not let these wait: a crash or broken playback gets a pull request at once. A
 - A push cancels the builds that are waiting or running for the same pull request. When one app is still building, push with `[skip ci]`
   in the message, and start the next build with a normal commit once that app is delivered.
   No notification of it reached the AI watching pull requests 46 and 47, so look at the job itself. A run can be started again only
-  once all its jobs have ended. In pull request 47 the Apple TV job got a Mac at the third try.
+  once all its jobs have ended. In pull requests 47 and 69 the Apple TV job got a Mac at the third try. In 69 the AI was told when
+  everything had passed, but not when a job was cancelled.
 - A commit that changes only documents still builds everything while its pull request changes code. With `[skip ci]` in its
   message it starts nothing and leaves a running build alone.
 - The Apple TV build takes 11 to 25 minutes, iPad and iPhone 11 to 18.
@@ -793,7 +794,7 @@ passed on Apple TV, iPhone and iPad. Not on the list, so not tried: Seerr, Ignor
   - **Confirmed (owner, 2026-12-31)** on a TV with Dolby Vision and without HDR10+: a clip with HDR10+ Profile B and Dolby Digital Plus switched
     the TV to Dolby Vision. iPhone and iPad play it as HDR10+. A whole film has not been tried: the owner has none with HDR10+ and no Dolby
     Vision.
-  - **Two clips stayed HDR with engine 8.0.0.** Engine 8.1.0 fixes both causes; not yet tried on a device. The app passes the option on correctly, and height sound is not in the way:
+  - **Two clips stayed HDR with engine 8.0.0.** Engine 8.1.0 fixed both, confirmed in Nether 35. The app passes the option on correctly, and height sound is not in the way:
     - Sound that starts well before the picture. Engine 8.0.0 looked at only the first 512 packets of any kind (`headPacketFuse`), and TrueHD has
       1200 a second. In the clip (Profile B, TrueHD Atmos) sound starts 838 ms early. A file made the same way had 906 packets before
       its first picture. Very likely the cause, as iPhone and iPad, which look at every picture, do show HDR10+. It comes from how the clip
@@ -815,11 +816,13 @@ passed on Apple TV, iPhone and iPad. Not on the list, so not tried: Seerr, Ignor
   - iPhone and iPad: the welcome screen, and `rivulet://` links to titles by TMDB or IMDb ID, are Rivulet's.
   - Rivulet's director line on Apple TV replaced ours.
   - Xcode stays at 27.2 (`.xcode-version`).
+- Nether 35, every device: engine 8.1.0, from 8.0.0. No new options and no code of ours had to change; its packages are the same.
+  - **Confirmed (owner, 2027-01-01)** on Apple TV, iPhone and iPad. With HDR10+ as Dolby Vision on, the two clips that stayed HDR (see Nether 34)
+    now switch the TV to Dolby Vision. iPhone and iPad call both HDR10+. Dolby Vision FEL, TrueHD Atmos and Plex's tracks play as before.
+  - The owner reported the test list as a whole. An 8K film and AirPlay to a TV were optional in it, so do not count them as tried.
+    The passthrough fixes of 8.1.0 were not in it.
 
 **Built, not yet confirmed on a device**
-- Nether 35, every device: engine 8.1.0, from 8.0.0. No new options and no code of ours had to change; its packages are the same. To
-  confirm, with HDR10+ as Dolby Vision on: the two clips that stayed HDR (see Nether 34 above) should switch the TV to Dolby Vision. On
-  iPhone and iPad the Profile A clip should now say HDR10+.
 - `Follow Media Server's Tracks` covers Jellyfin, Emby and, on Apple TV, the account's other Plex servers too. It was Plex only; the
   stored key is still `followPlexSubtitles`, so the choice made then stays. Jellyfin and Emby have no selection per title: they give a
   default from the user's settings there, and remember the stream numbers in the playback reports. `ReportedTracks` puts those
